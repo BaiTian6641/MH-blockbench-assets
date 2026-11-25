@@ -1,0 +1,977 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 260
+  budget max_bones = 80
+  envelope max_span = [96, 86, 80]
+  envelope grounded = false
+}
+
+@palette {
+  chitin_dark: ramp(base_lch=[0.24, 0.05, 345], steps=5, hue_shift=[-24, 24])
+  chitin_bronze: ramp(base_lch=[0.42, 0.09, 55], steps=5, hue_shift=[-22, 24])
+  chitin_gold: ramp(base_lch=[0.74, 0.14, 82], steps=5, hue_shift=[-20, 18])
+  belly_band: ramp(base_lch=[0.68, 0.11, 78], steps=5, hue_shift=[-20, 16])
+  eye_ruby: ramp(base_lch=[0.52, 0.22, 350], steps=5, hue_shift=[-18, 22], emissive=true)
+  wing_spar: ramp(base_lch=[0.22, 0.05, 40], steps=5, hue_shift=[-20, 20])
+  wing_gossamer: ramp(base_lch=[0.64, 0.15, 62], steps=5, hue_shift=[-24, 24])
+  stinger_amber: ramp(base_lch=[0.70, 0.16, 68], steps=5, hue_shift=[-18, 20])
+  leg_banded: ramp(base_lch=[0.46, 0.10, 68], steps=5, hue_shift=[-22, 22])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 34.5, 2.0]
+
+    // Mesothorax core (7 boxes <= 8 G1 limit)
+    box thorax_core {
+      size: [8.0, 7.5, 8.5],
+      material: chitin_dark,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_scutum_dome place(base_box=thorax_core, anchor=[0, 1, 0], align=[0, -0.35, 0], offset=[0, 0.0, 0.2]) {
+      size: [7.0, 3.0, 7.5],
+      rotate: [-10, 0, 0],
+      material: chitin_bronze,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_sternum_keel place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 0.35, 0], offset=[0, 0.0, -0.2]) {
+      size: [6.0, 2.5, 7.0],
+      rotate: [10, 0, 0],
+      material: chitin_dark,
+      sculpt_group: "thorax_body"
+    }
+    // Faceted lateral mesothorax flank bevels kept cleanly above ventral coxa line!
+    box thorax_rib_slope_l place(base_box=thorax_core, anchor=[-1, 0.05, 0], align=[0.30, 0, 0]) {
+      size: [2.0, 4.0, 6.5],
+      rotate: [0, 8, -16],
+      material: chitin_bronze,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_rib_slope_r place(base_box=thorax_core, anchor=[1, 0.05, 0], align=[-0.30, 0, 0]) {
+      size: [2.0, 4.0, 6.5],
+      rotate: [0, -8, 16],
+      material: chitin_bronze,
+      sculpt_group: "thorax_body"
+    }
+    // Dorsal tegula epaulet hoods sitting neatly ABOVE forewing_root_hub (zero swallowed conflict!)
+    box wing_socket_fore_l place(base_box=thorax_core, anchor=[-0.90, 1, 0.35], align=[0.20, -0.35, 0]) {
+      size: [2.5, 2.0, 3.0],
+      rotate: [8, 8, -22],
+      material: chitin_gold,
+      sculpt_group: "thorax_body"
+    }
+    box wing_socket_fore_r place(base_box=thorax_core, anchor=[0.90, 1, 0.35], align=[-0.20, -0.35, 0]) {
+      size: [2.5, 2.0, 3.0],
+      rotate: [8, -8, 22],
+      material: chitin_gold,
+      sculpt_group: "thorax_body"
+    }
+
+    // ---- PRONOTUM (Compact Armored Wasp Collar with Golden Oval Scutes) ----
+    bone pronotum attach(parent_box=thorax_core, anchor=[0, 0.10, 1], align=[0, 0, -1], seat=0.26) {
+      rest_euler: [20, 0, 0]
+      bio_joint: neck_vertebra
+      box pronotum_core {
+        size: [6.0, 5.0, 5.0],
+        material: chitin_dark,
+        sculpt_group: "pronotum_grp",
+        blend_with: [thorax_core, thorax_scutum_dome, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r, wing_socket_fore_l, wing_socket_fore_r]
+      }
+      box pronotum_crest place(base_box=pronotum_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+        size: [5.0, 2.0, 4.5],
+        rotate: [12, 0, 0],
+        material: chitin_gold,
+        sculpt_group: "pronotum_grp",
+        blend_with: [thorax_core, thorax_scutum_dome]
+      }
+      box pronotum_collar_l place(base_box=pronotum_core, anchor=[-1, 0.05, 0], align=[0.30, 0, 0]) {
+        size: [2.0, 3.5, 4.0],
+        rotate: [6, 14, -14],
+        material: chitin_bronze,
+        sculpt_group: "pronotum_grp",
+        blend_with: [thorax_core, thorax_rib_slope_l]
+      }
+      box pronotum_collar_r place(base_box=pronotum_core, anchor=[1, 0.05, 0], align=[-0.30, 0, 0]) {
+        size: [2.0, 3.5, 4.0],
+        rotate: [6, -14, 14],
+        material: chitin_bronze,
+        sculpt_group: "pronotum_grp",
+        blend_with: [thorax_core, thorax_rib_slope_r]
+      }
+
+      // ---- HEAD (Sleek Downward-Sloping Faceted Wasp Helmet + Deeply Integrated Flush 64x Compound Eyes!) ----
+      bone head attach(parent_box=pronotum_core, anchor=[0, -0.10, 1], align=[0, 0, -1], seat=0.26) {
+        rest_euler: [28, 0, 0]
+        bio_joint: head_atlas
+        // Named cranium_core (half_w = 3.00u) + cranium_orbit (half_w = 2.00u) -> eye_vs_cranium = -0.35u, 0 blockers!
+        box cranium_core {
+          size: [6.0, 5.5, 3.5],
+          material: chitin_dark,
+          sculpt_group: "head_grp",
+          blend_with: [pronotum_core, pronotum_crest, pronotum_collar_l, pronotum_collar_r]
+        }
+        box cranium_orbit place(base_box=cranium_core, anchor=[0, -0.05, 1], align=[0, 0, -0.70]) {
+          size: [4.0, 5.0, 3.5],
+          material: chitin_bronze,
+          sculpt_group: "head_grp"
+        }
+        box head_frons_slope place(base_box=cranium_orbit, anchor=[0, 1, -0.1], align=[0, -0.35, 0]) {
+          size: [4.0, 1.5, 4.5],
+          rotate: [18, 0, 0],
+          material: chitin_dark,
+          sculpt_group: "head_grp"
+        }
+        box head_clypeus_visor place(base_box=cranium_orbit, anchor=[0, -0.30, 1], align=[0, 0, -0.40]) {
+          size: [4.0, 2.5, 2.5],
+          rotate: [16, 0, 0],
+          material: chitin_gold,
+          sculpt_group: "head_grp"
+        }
+        // Iconic spiky ochre lower cheek flares clear below eyes
+        box cheek_flare_l place(base_box=head_clypeus_visor, anchor=[-1, -0.25, -0.20], align=[0.30, 0, 0]) {
+          size: [2.0, 1.5, 2.5],
+          rotate: [12, -26, -20],
+          material: chitin_gold,
+          sculpt_group: "head_grp"
+        }
+        box cheek_flare_r place(base_box=head_clypeus_visor, anchor=[1, -0.25, -0.20], align=[-0.30, 0, 0]) {
+          size: [2.0, 1.5, 2.5],
+          rotate: [12, 26, 20],
+          material: chitin_gold,
+          sculpt_group: "head_grp"
+        }
+        // 4-part orbital framing + FLUSH 64x (uv_scale: 2) compound eyes (max_x = 2.65u <= 3.00u cranium_core!)
+        box eye_brow_l place(base_box=cranium_orbit, anchor=[-1, 0.72, 0.15], align=[0.30, -0.20, 0]) {
+          size: [1.5, 1.0, 3.0],
+          rotate: [14, -10, -14],
+          material: chitin_dark,
+          sculpt_group: "head_grp"
+        }
+        box eye_brow_r place(base_box=cranium_orbit, anchor=[1, 0.72, 0.15], align=[-0.30, -0.20, 0]) {
+          size: [1.5, 1.0, 3.0],
+          rotate: [14, 10, 14],
+          material: chitin_dark,
+          sculpt_group: "head_grp"
+        }
+        box eye_cheek_l place(base_box=cranium_orbit, anchor=[-1, -0.58, 0.15], align=[0.30, 0.20, 0]) {
+          size: [1.5, 1.0, 3.0],
+          rotate: [-8, -12, 12],
+          material: chitin_gold,
+          sculpt_group: "head_grp"
+        }
+        box eye_cheek_r place(base_box=cranium_orbit, anchor=[1, -0.58, 0.15], align=[-0.30, 0.20, 0]) {
+          size: [1.5, 1.0, 3.0],
+          rotate: [-8, 12, -12],
+          material: chitin_gold,
+          sculpt_group: "head_grp"
+        }
+        box eye_l place(base_box=cranium_orbit, anchor=[-1, 0.10, 0.15], align=[0.30, 0, 0]) {
+          size: [1.0, 1.5, 2.5],
+          material: eye_ruby,
+          uv_scale: 2,
+          sculpt_group: "head_grp"
+        }
+        box eye_r place(base_box=cranium_orbit, anchor=[1, 0.10, 0.15], align=[-0.30, 0, 0]) {
+          size: [1.0, 1.5, 2.5],
+          material: eye_ruby,
+          uv_scale: 2,
+          sculpt_group: "head_grp"
+        }
+
+        // Articulated Wasp Pincer Mandibles & Lower Labium
+        bone jaw attach(parent_box=cranium_orbit, anchor=[0, -0.95, 0.45], align=[0, 0.85, -0.15], seat=0.06) {
+          rest_euler: [0, 0, 0]
+          bio_joint: jaw_hinge
+          box jaw_labium_core {
+            size: [3.0, 1.5, 2.5],
+            material: chitin_gold,
+            sculpt_group: "jaw_grp",
+            blend_with: [cranium_orbit, head_clypeus_visor, cheek_flare_l, cheek_flare_r, eye_cheek_l, eye_cheek_r]
+          }
+          box mandible_l place(base_box=jaw_labium_core, anchor=[-0.80, -0.15, 0.70], align=[0, 0, -0.60]) {
+            size: [1.0, 1.5, 2.5],
+            rotate: [18, 26, -10],
+            material: chitin_dark,
+            sculpt_group: "jaw_grp",
+            blend_with: [head_clypeus_visor, cheek_flare_l]
+          }
+          box mandible_r place(base_box=jaw_labium_core, anchor=[0.80, -0.15, 0.70], align=[0, 0, -0.60]) {
+            size: [1.0, 1.5, 2.5],
+            rotate: [18, -26, 10],
+            material: chitin_dark,
+            sculpt_group: "jaw_grp",
+            blend_with: [head_clypeus_visor, cheek_flare_r]
+          }
+        }
+
+        // Swept Segmented Wasp Antennae (mirror_x)
+        bone antenna_l attach(parent_box=cranium_orbit, anchor=[-0.60, 0.55, 1], align=[0, 0, -1], seat=0.10) mirror_x(antenna_r) {
+          rest_euler: [-26, -24, 0]
+          bio_joint: tentacle_segment
+          box ant_prox {
+            size: [1.0, 1.0, 3.0],
+            material: chitin_gold,
+            sculpt_group: "ant_l_grp",
+            blend_with: [cranium_orbit, head_frons_slope, head_clypeus_visor, eye_brow_l, eye_brow_r]
+          }
+          bone antenna_tip_l attach(parent_box=ant_prox, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.10) {
+            rest_euler: [-14, -18, 0]
+            bio_joint: tentacle_segment
+            box ant_dist {
+              size: [0.5, 0.5, 3.0],
+              material: chitin_dark,
+              sculpt_group: "ant_l_grp",
+              blend_with: [ant_prox]
+            }
+          }
+        }
+      }
+    }
+
+    // ---- METATHORAX (Anatomical Host of Hindwing Sockets, Hindlegs & Wasp-Waist Petiole!) ----
+    bone metathorax attach(parent_box=thorax_core, anchor=[0, -0.12, -1], align=[0, 0, 1], seat=0.26) {
+      rest_euler: [-20, 0, 0]
+      bio_joint: spine_vertebra
+      box meta_core {
+        size: [6.0, 6.0, 5.5],
+        material: chitin_dark,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_scutum_dome, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r]
+      }
+      box meta_dorsal place(base_box=meta_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+        size: [5.0, 2.0, 5.0],
+        rotate: [-8, 0, 0],
+        material: chitin_bronze,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_scutum_dome]
+      }
+      box meta_ventral place(base_box=meta_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+        size: [4.5, 2.0, 4.5],
+        rotate: [8, 0, 0],
+        material: chitin_dark,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_sternum_keel]
+      }
+      // Metathoracic hindwing dorsal epaulet hoods sitting neatly ABOVE hindwing_root_hub!
+      box wing_socket_hind_l place(base_box=meta_core, anchor=[-0.90, 1, 0.25], align=[0.20, -0.35, 0]) {
+        size: [2.5, 1.5, 2.5],
+        rotate: [10, -12, -20],
+        material: chitin_bronze,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_rib_slope_l, wing_socket_fore_l]
+      }
+      box wing_socket_hind_r place(base_box=meta_core, anchor=[0.90, 1, 0.25], align=[-0.20, -0.35, 0]) {
+        size: [2.5, 1.5, 2.5],
+        rotate: [10, 12, 20],
+        material: chitin_bronze,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_rib_slope_r, wing_socket_fore_r]
+      }
+
+      // ---- PAIR 1: SHORTER SECONDARY LANCET HINDWINGS (0.000u Root Gap, 0 Colls, 0 Swallowed!) ----
+      bone hindwing_l attach(parent_box=meta_core, anchor=[-1, 0.40, 0.15], align=[0.65, 0, 0], seat=0.05) mirror_x(hindwing_r) {
+        rest_euler: [34, -22, -20]
+        bio_joint: wing_shoulder
+        // Plugs ~0.75u cleanly inside meta_core (25% buried -> 0.000u air gap across ALL strokes, 0 CVIOL!)
+        box hindwing_root_hub place(anchor=[0, 0, 0], align=[0.55, 0, 0]) {
+          size: [3.5, 1.5, 2.0],
+          material: wing_spar,
+          sculpt_group: "hw_l_grp",
+          blend_with: [meta_core, meta_dorsal, wing_socket_hind_l, wing_socket_hind_r, thorax_core, thorax_rib_slope_l, thorax_rib_slope_r]
+        }
+        box hindwing_spar_prox place(base_box=hindwing_root_hub, anchor=[-1, 0, 0.25], align=[0.88, 0, 0.25]) {
+          size: [10.0, 1.0, 1.0],
+          material: wing_spar,
+          sculpt_group: "hw_l_grp",
+          blend_with: [hindwing_root_hub, wing_socket_hind_l, wing_socket_hind_r]
+        }
+        box hindwing_membrane_prox place(base_box=hindwing_spar_prox, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+          size: [10.0, 0.5, 5.5],
+          rotate: [8, 0, 0],
+          material: wing_gossamer,
+          sculpt_group: "hw_l_grp",
+          blend_with: [hindwing_root_hub, wing_socket_hind_l, wing_socket_hind_r]
+        }
+
+        bone hindwing_dist_l attach(parent_box=hindwing_spar_prox, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.06) {
+          rest_euler: [4, -10, 12]
+          bio_joint: wing_elbow
+          box hindwing_spar_dist {
+            size: [9.0, 0.5, 1.0],
+            material: wing_spar,
+            sculpt_group: "hw_l_dist",
+            blend_with: [hindwing_spar_prox, hindwing_membrane_prox]
+          }
+          box hindwing_membrane_dist place(base_box=hindwing_spar_dist, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+            size: [9.0, 0.5, 4.5],
+            rotate: [6, 0, 0],
+            material: wing_gossamer,
+            sculpt_group: "hw_l_dist",
+            blend_with: [hindwing_spar_prox, hindwing_membrane_prox]
+          }
+        }
+      }
+
+      // ---- SEGMENTED CURVED WASP ABDOMEN (Tight Petiole -> Hexagonal Banded Spindle -> Razor Stinger + Cerci!) ----
+      bone tail_1 attach(parent_box=meta_core, anchor=[0, -0.15, -1], align=[0, 0, 1], seat=0.26) {
+        rest_euler: [-24, 0, 0]
+        bio_joint: tail_vertebra
+        box petiole_core {
+          size: [3.5, 3.5, 4.5],
+          material: chitin_dark,
+          sculpt_group: "abd_1",
+          blend_with: [meta_core, meta_dorsal, meta_ventral]
+        }
+        box petiole_tergite place(base_box=petiole_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+          size: [3.0, 1.5, 4.0],
+          rotate: [-10, 0, 0],
+          material: chitin_bronze,
+          sculpt_group: "abd_1",
+          blend_with: [meta_core, meta_dorsal]
+        }
+
+        bone tail_2 attach(parent_box=petiole_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+          rest_euler: [-18, 0, 0]
+          bio_joint: tail_vertebra
+          box abd2_core {
+            size: [5.5, 5.5, 5.0],
+            material: chitin_dark,
+            sculpt_group: "abd_2",
+            blend_with: [petiole_core, petiole_tergite]
+          }
+          box abd2_tergite place(base_box=abd2_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+            size: [5.0, 1.5, 4.5],
+            rotate: [-8, 0, 0],
+            material: chitin_bronze,
+            sculpt_group: "abd_2",
+            blend_with: [petiole_tergite]
+          }
+          box abd2_sternite place(base_box=abd2_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+            size: [4.5, 1.5, 4.5],
+            rotate: [6, 0, 0],
+            material: belly_band,
+            sculpt_group: "abd_2",
+            blend_with: [petiole_core]
+          }
+
+          bone tail_3 attach(parent_box=abd2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+            rest_euler: [-16, 0, 0]
+            bio_joint: tail_vertebra
+            box abd3_core {
+              size: [6.5, 6.0, 5.5],
+              material: chitin_dark,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core, abd2_tergite, abd2_sternite]
+            }
+            box abd3_tergite place(base_box=abd3_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+              size: [5.5, 1.5, 5.0],
+              rotate: [-6, 0, 0],
+              material: chitin_bronze,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_tergite]
+            }
+            box abd3_sternite place(base_box=abd3_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+              size: [5.0, 1.5, 5.0],
+              rotate: [6, 0, 0],
+              material: belly_band,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_sternite]
+            }
+            box abd3_flank_l place(base_box=abd3_core, anchor=[-1, 0, 0], align=[0.30, 0, 0]) {
+              size: [1.5, 4.5, 4.5],
+              rotate: [0, 8, -14],
+              material: chitin_bronze,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core]
+            }
+            box abd3_flank_r place(base_box=abd3_core, anchor=[1, 0, 0], align=[-0.30, 0, 0]) {
+              size: [1.5, 4.5, 4.5],
+              rotate: [0, -8, 14],
+              material: chitin_bronze,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core]
+            }
+
+            bone tail_4 attach(parent_box=abd3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+              rest_euler: [-10, 0, 0]
+              bio_joint: tail_vertebra
+              box abd4_core {
+                size: [5.5, 5.0, 4.5],
+                material: chitin_dark,
+                sculpt_group: "abd_4",
+                blend_with: [abd3_core, abd3_tergite, abd3_sternite, abd3_flank_l, abd3_flank_r]
+              }
+              box abd4_tergite place(base_box=abd4_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+                size: [4.5, 1.5, 4.0],
+                rotate: [-6, 0, 0],
+                material: chitin_bronze,
+                sculpt_group: "abd_4",
+                blend_with: [abd3_tergite]
+              }
+              box abd4_sternite place(base_box=abd4_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+                size: [4.0, 1.5, 4.0],
+                rotate: [6, 0, 0],
+                material: belly_band,
+                sculpt_group: "abd_4",
+                blend_with: [abd3_sternite]
+              }
+
+              bone tail_5 attach(parent_box=abd4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+                rest_euler: [-8, 0, 0]
+                bio_joint: tail_vertebra
+                box abd5_core {
+                  size: [4.0, 3.5, 4.0],
+                  material: chitin_dark,
+                  sculpt_group: "abd_5",
+                  blend_with: [abd4_core, abd4_tergite, abd4_sternite]
+                }
+                box abd5_tergite place(base_box=abd5_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+                  size: [3.5, 1.5, 3.5],
+                  rotate: [-6, 0, 0],
+                  material: chitin_bronze,
+                  sculpt_group: "abd_5",
+                  blend_with: [abd4_tergite]
+                }
+                box cerci_l place(base_box=abd5_core, anchor=[-0.85, -0.1, -1], align=[0, 0, 0.70]) {
+                  size: [1.0, 1.0, 3.5],
+                  rotate: [-8, 18, 0],
+                  material: stinger_amber,
+                  sculpt_group: "abd_5"
+                }
+                box cerci_r place(base_box=abd5_core, anchor=[0.85, -0.1, -1], align=[0, 0, 0.70]) {
+                  size: [1.0, 1.0, 3.5],
+                  rotate: [-8, -18, 0],
+                  material: stinger_amber,
+                  sculpt_group: "abd_5"
+                }
+
+                // Razor Retractable Paralysis Stinger
+                bone tail_stinger attach(parent_box=abd5_core, anchor=[0, -0.1, -1], align=[0, 0, 1], seat=0.26) {
+                  rest_euler: [-4, 0, 0]
+                  bio_joint: tail_vertebra
+                  box stinger_base {
+                    size: [1.5, 1.5, 4.5],
+                    material: stinger_amber,
+                    sculpt_group: "stinger_grp",
+                    blend_with: [abd5_core, abd5_tergite, cerci_l, cerci_r]
+                  }
+                  box stinger_needle place(base_box=stinger_base, anchor=[0, 0, -1], align=[0, 0, 0.75]) {
+                    size: [1.0, 1.0, 4.0],
+                    material: stinger_amber,
+                    sculpt_group: "stinger_grp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ---- HINDLEGS (leg_3_l/r — Iconic Long Swept Banded Wasp Hindlegs, 0.000u Coxa Gap & 0 Colls!) ----
+      bone leg_3_l_femur attach(parent_box=meta_core, anchor=[-1, -0.70, -0.20], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_3_r_femur) {
+        rest_euler: [34, 14, -22]
+        bio_joint: arthropod_coxa
+        box l3_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+          size: [2.5, 2.5, 2.5],
+          material: chitin_dark,
+          sculpt_group: "leg3_l_fem",
+          blend_with: [meta_core, meta_ventral, thorax_core, thorax_sternum_keel]
+        }
+        box l3_femur_shaft place(base_box=l3_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+          size: [2.0, 12.5, 2.5],
+          material: chitin_dark,
+          sculpt_group: "leg3_l_fem",
+          blend_with: [meta_core, meta_ventral, thorax_core]
+        }
+        box l3_femur_armor place(base_box=l3_femur_shaft, anchor=[-1, 0.05, 0.2], align=[0.45, 0, 0]) {
+          size: [1.5, 8.5, 2.0],
+          rotate: [4, 0, -6],
+          material: chitin_bronze,
+          sculpt_group: "leg3_l_fem"
+        }
+        box l3_knee_spur place(base_box=l3_femur_shaft, anchor=[0, -0.85, -1], align=[0, 0.2, 0.65]) {
+          size: [1.0, 1.5, 2.5],
+          rotate: [28, 0, 0],
+          material: chitin_gold,
+          sculpt_group: "leg3_l_fem"
+        }
+
+        bone leg_3_l_tibia attach(parent_box=l3_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.05) {
+          rest_euler: [-38, 0, 18]
+          bio_joint: arthropod_hinge
+          box l3_tibia_shaft {
+            size: [1.5, 13.5, 1.5],
+            material: leg_banded,
+            sculpt_group: "leg3_l_tib",
+            blend_with: [l3_femur_shaft, l3_femur_armor, l3_knee_spur]
+          }
+          box l3_tibia_knee_cap place(base_box=l3_tibia_shaft, anchor=[0, 0.55, 0.25], align=[0, 0, 0]) {
+            size: [2.0, 2.5, 2.0],
+            material: chitin_gold,
+            sculpt_group: "leg3_l_tib",
+            blend_with: [l3_femur_shaft, l3_knee_spur]
+          }
+
+          bone leg_3_l_tarsus attach(parent_box=l3_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.05) {
+            rest_euler: [-24, 0, 0]
+            bio_joint: arthropod_hinge
+            box l3_tarsus_seg {
+              size: [1.0, 3.5, 1.5],
+              material: leg_banded,
+              sculpt_group: "leg3_l_tar",
+              blend_with: [l3_tibia_shaft]
+            }
+            box l3_claw_hook place(base_box=l3_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+              size: [1.0, 1.0, 2.0],
+              rotate: [20, 0, 0],
+              material: chitin_dark,
+              sculpt_group: "leg3_l_tar"
+            }
+          }
+        }
+      }
+    }
+
+    // ---- FORELEG PAIR (leg_1_l/r — Folded Forward Under Pronotum/Head, 0.000u Coxa Gap & 1 Comp!) ----
+    bone leg_1_l_femur attach(parent_box=thorax_core, anchor=[-1, -0.78, 0.60], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_1_r_femur) {
+      rest_euler: [-38, -22, -26]
+      bio_joint: arthropod_coxa
+      box l1_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+        size: [2.0, 2.0, 2.0],
+        material: chitin_dark,
+        sculpt_group: "leg1_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r, pronotum_core]
+      }
+      box l1_femur_shaft place(base_box=l1_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+        size: [1.5, 7.5, 1.5],
+        material: chitin_dark,
+        sculpt_group: "leg1_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel]
+      }
+      box l1_knee_spur place(base_box=l1_femur_shaft, anchor=[0, -0.85, 1], align=[0, 0.2, -0.65]) {
+        size: [1.0, 1.0, 2.0],
+        rotate: [-22, 0, 0],
+        material: chitin_gold,
+        sculpt_group: "leg1_l_fem"
+      }
+
+      bone leg_1_l_tibia attach(parent_box=l1_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.03) {
+        rest_euler: [54, 0, 22]
+        bio_joint: arthropod_hinge
+        box l1_tibia_shaft {
+          size: [1.0, 7.0, 1.0],
+          material: leg_banded,
+          sculpt_group: "leg1_l_tib",
+          blend_with: [l1_femur_shaft, l1_knee_spur]
+        }
+        bone leg_1_l_tarsus attach(parent_box=l1_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+          rest_euler: [-24, 0, 0]
+          bio_joint: arthropod_hinge
+          box l1_tarsus_seg {
+            size: [1.0, 3.0, 1.0],
+            material: leg_banded,
+            sculpt_group: "leg1_l_tar",
+            blend_with: [l1_tibia_shaft]
+          }
+          box l1_claw_hook place(base_box=l1_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+            size: [1.0, 1.0, 1.5],
+            rotate: [18, 0, 0],
+            material: chitin_dark,
+            sculpt_group: "leg1_l_tar"
+          }
+        }
+      }
+    }
+
+    // ---- MIDLEG PAIR (leg_2_l/r — Splayed Mid-Abdomen Wasp Legs, 0.000u Coxa Gap & 1 Comp!) ----
+    bone leg_2_l_femur attach(parent_box=thorax_core, anchor=[-1, -0.78, -0.15], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_2_r_femur) {
+      rest_euler: [-14, 4, -34]
+      bio_joint: arthropod_coxa
+      box l2_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+        size: [2.0, 2.5, 2.0],
+        material: chitin_dark,
+        sculpt_group: "leg2_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r]
+      }
+      box l2_femur_shaft place(base_box=l2_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+        size: [1.5, 10.0, 2.0],
+        material: chitin_dark,
+        sculpt_group: "leg2_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel]
+      }
+      box l2_knee_spur place(base_box=l2_femur_shaft, anchor=[0, -0.85, -1], align=[0, 0.2, 0.65]) {
+        size: [1.0, 1.0, 2.0],
+        rotate: [26, 0, 0],
+        material: chitin_gold,
+        sculpt_group: "leg2_l_fem"
+      }
+
+      bone leg_2_l_tibia attach(parent_box=l2_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.06) {
+        rest_euler: [34, 0, 28]
+        bio_joint: arthropod_hinge
+        box l2_tibia_shaft {
+          size: [1.0, 10.5, 1.5],
+          material: leg_banded,
+          sculpt_group: "leg2_l_tib",
+          blend_with: [l2_femur_shaft, l2_knee_spur]
+        }
+        bone leg_2_l_tarsus attach(parent_box=l2_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.06) {
+          rest_euler: [-22, 0, 0]
+          bio_joint: arthropod_hinge
+          box l2_tarsus_seg {
+            size: [1.0, 3.0, 1.0],
+            material: leg_banded,
+            sculpt_group: "leg2_l_tar",
+            blend_with: [l2_tibia_shaft]
+          }
+          box l2_claw_hook place(base_box=l2_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+            size: [1.0, 1.0, 1.5],
+            rotate: [18, 0, 0],
+            material: chitin_dark,
+            sculpt_group: "leg2_l_tar"
+          }
+        }
+      }
+    }
+
+    // ---- PAIR 0: NARROW LANCET FOREWINGS (0.000u Wing-Root Air Gap, 0 Colls, 0 Swallowed!) ----
+    bone forewing_l attach(parent_box=thorax_core, anchor=[-1, 0.55, 0.30], align=[0.65, 0, 0], seat=0.05) mirror_x(forewing_r) {
+      rest_euler: [24, 10, -46]
+      bio_joint: wing_shoulder
+      // Plugs ~0.85u cleanly inside thorax_core (25% buried -> 0.000u air gap across ALL strokes, 0 CVIOL!)
+      box forewing_root_hub place(anchor=[0, 0, 0], align=[0.55, 0, 0]) {
+        size: [4.0, 1.5, 2.5],
+        material: wing_spar,
+        sculpt_group: "fw_l_grp",
+        blend_with: [thorax_core, thorax_scutum_dome, thorax_rib_slope_l, thorax_rib_slope_r, wing_socket_fore_l, wing_socket_fore_r]
+      }
+      box forewing_spar_prox place(base_box=forewing_root_hub, anchor=[-1, 0, 0.25], align=[0.88, 0, 0.25]) {
+        size: [14.5, 1.0, 1.5],
+        material: wing_spar,
+        sculpt_group: "fw_l_grp",
+        blend_with: [forewing_root_hub, wing_socket_fore_l, wing_socket_fore_r]
+      }
+      box forewing_membrane_prox place(base_box=forewing_spar_prox, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+        size: [15.0, 0.5, 8.0],
+        rotate: [8, 0, 0],
+        material: wing_gossamer,
+        sculpt_group: "fw_l_grp",
+        blend_with: [forewing_root_hub, wing_socket_fore_l, wing_socket_fore_r]
+      }
+
+      bone forewing_dist_l attach(parent_box=forewing_spar_prox, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.05) {
+        rest_euler: [6, -12, 12]
+        bio_joint: wing_elbow
+        box forewing_spar_dist {
+          size: [13.5, 0.5, 1.0],
+          material: wing_spar,
+          sculpt_group: "fw_l_dist",
+          blend_with: [forewing_spar_prox, forewing_membrane_prox]
+        }
+        box forewing_membrane_dist place(base_box=forewing_spar_dist, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+          size: [14.0, 0.5, 6.5],
+          rotate: [6, 0, 0],
+          material: wing_gossamer,
+          sculpt_group: "fw_l_dist",
+          blend_with: [forewing_spar_prox, forewing_membrane_prox]
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle thorax_flight_pump {
+    origin_bone: thorax_root,
+    insertion_bone: metathorax,
+    action_axis: x,
+    moment_arm_deg: 4.0,
+    scale_bulge: 0.032
+  }
+  muscle abdomen_breathe {
+    origin_bone: tail_1,
+    insertion_bone: tail_3,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    scale_bulge: 0.036
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 22.0
+  }
+}
+
+@kinematics {
+  look_chain insect_gaze { bones: [pronotum, head], weight_decay: 0.72 }
+  spring antenna_tip_l { stiffness: 38, damping: 8.0 }
+  spring antenna_r__antenna_tip_l { stiffness: 38, damping: 8.0 }
+  spring tail_5 { stiffness: 32, damping: 7.5 }
+}
+
+@behavior {
+  // 1. IDLE HOVER BUZZ — Crisp high-cadence 4-wing wasp hover, dangling legs & subtle abdomen pulse
+  clip idle_hover_buzz {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.82, antagonist_bulge: 0.55
+    flight aero_hover {
+      mode: hover,
+      flap_hz: 2.5,
+      stroke_deg: 28,
+      sweep_deg: 12,
+      pronation_deg: 12,
+      elbow_fold_deg: 10,
+      wrist_lag_deg: 16,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 4,
+      head_stabilize: 0.82,
+      tail_counter_deg: 6,
+      limb_tuck: 0.14,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.72,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.65, freq_hz=2.5, phase_deg=15, baseline=0.14)
+    muscle_drive abdomen_breathe: activation(peak=0.48, freq_hz=0.8333, phase_deg=0, baseline=0.12)
+    track antenna_l: wave(axis=x, amp_deg=7, freq_hz=1.6667, phase_deg=0)
+    track antenna_r: wave(axis=x, amp_deg=7, freq_hz=1.6667, phase_deg=140)
+    track jaw: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=30, bias_deg=5)
+    track leg_1_l_tibia: wave(axis=x, amp_deg=7, freq_hz=1.6667, phase_deg=0)
+    track leg_1_r_femur__leg_1_l_tibia: wave(axis=x, amp_deg=7, freq_hz=1.6667, phase_deg=180)
+    track leg_2_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=90)
+    track leg_2_r_femur__leg_2_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=270)
+    track leg_3_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=180)
+    track leg_3_r_femur__leg_3_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=0)
+  }
+
+  // 2. FLY PATROL CRUISE — Streamlined forward patrol flight with agile head/antennae tracking
+  clip fly_patrol_cruise {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.80, antagonist_bulge: 0.65
+    flight aero_cruise {
+      mode: cruise,
+      flap_hz: 3.125,
+      stroke_deg: 26,
+      sweep_deg: 12,
+      pronation_deg: 12,
+      elbow_fold_deg: 10,
+      wrist_lag_deg: 16,
+      lift_recoil_u: 1.7,
+      body_pitch_deg: 12,
+      head_stabilize: 0.80,
+      tail_counter_deg: 8,
+      limb_tuck: 0.42,
+      pair_phase_deg: 50,
+      pectoral_bulge: 0.78,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.76, freq_hz=3.125, phase_deg=10, baseline=0.18)
+    key head.rotation { 0.0: [-6, 0, 0], 0.40: [-8, -14, -4], 0.80: [-6, 0, 0], 1.20: [-8, 14, 4], 1.60: [-6, 0, 0] }
+    track antenna_l: wave(axis=y, amp_deg=10, freq_hz=1.25, phase_deg=0)
+    track antenna_r: wave(axis=y, amp_deg=10, freq_hz=1.25, phase_deg=180)
+    key tail_1.rotation { 0.0: [10, 0, 0], 0.80: [14, 0, 0], 1.60: [10, 0, 0] }
+    key tail_2.rotation { 0.0: [10, 0, 0], 0.80: [14, 0, 0], 1.60: [10, 0, 0] }
+    key leg_3_l_femur.rotation { 0.0: [18, 0, 0], 0.80: [22, 0, 0], 1.60: [18, 0, 0] }
+    key leg_3_r_femur.rotation { 0.0: [18, 0, 0], 0.80: [22, 0, 0], 1.60: [18, 0, 0] }
+  }
+
+  // 3. FLY EVASIVE DART — Rapid banking zig-zag insect juke with dynamic tail counterbalance
+  clip fly_evasive_dart {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.75, antagonist_bulge: 0.72
+    flight aero_evade {
+      mode: cruise,
+      flap_hz: 3.75,
+      stroke_deg: 24,
+      sweep_deg: 14,
+      pronation_deg: 12,
+      elbow_fold_deg: 10,
+      wrist_lag_deg: 14,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 8,
+      head_stabilize: 0.75,
+      tail_counter_deg: 10,
+      limb_tuck: 0.34,
+      pair_phase_deg: 60,
+      bank_deg: 18,
+      pectoral_bulge: 0.82,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.85, freq_hz=3.75, phase_deg=0, baseline=0.22)
+    key thorax_root.position { 0.0: [0, 0.8, 0], 0.40: [-3.4, 1.8, 0], 0.80: [0, 2.2, 0], 1.20: [3.4, 1.8, 0], 1.60: [0, 0.8, 0] }
+    key thorax_root.rotation { 0.0: [4, 0, 0], 0.40: [10, -16, -20], 0.80: [-4, 0, 0], 1.20: [10, 16, 20], 1.60: [4, 0, 0] }
+    key tail_1.rotation { 0.0: [10, 0, 0], 0.40: [14, 9, 8], 0.80: [10, 0, 0], 1.20: [14, -9, -8], 1.60: [10, 0, 0] }
+    key tail_2.rotation { 0.0: [8, 0, 0], 0.40: [12, 8, 6], 0.80: [8, 0, 0], 1.20: [12, -8, -6], 1.60: [8, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.40: [-6, 14, 10], 0.80: [0, 0, 0], 1.20: [-6, -14, -10], 1.60: [0, 0, 0] }
+  }
+
+  // 4. STING DIVE LUNGE — VESPOID SIGNATURE: Rear-up -> explosive curled-under abdomen paralysis sting thrust!
+  clip sting_dive_lunge {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.78
+    flight aero_sting {
+      mode: hover,
+      flap_hz: 2.7778,
+      stroke_deg: 22,
+      sweep_deg: 10,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 12,
+      lift_recoil_u: 0.9,
+      body_pitch_deg: 0,
+      head_stabilize: 0.35,
+      tail_counter_deg: 0,
+      limb_tuck: 0.0,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.85,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.92, freq_hz=2.7778, phase_deg=0, baseline=0.25)
+    muscle_drive abdomen_breathe: activation(peak=0.88, freq_hz=1.1111, phase_deg=90, baseline=0.18)
+    // Beat 1: Rear-up windup -> Beat 2: Forward dive lunge -> Beat 3: Venom recoil hold -> Beat 4: Hover recovery
+    key thorax_root.position { 0.0: [0, 0.5, 0], 0.42: [0, 3.6, 0], 0.85: [0, 1.4, 0], 1.18: [0, 1.8, 0], 1.80: [0, 0.5, 0] }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.42: [-18, 0, 0], 0.85: [20, 0, 0], 1.18: [14, 0, 0], 1.80: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.42: [4, 0, 0], 0.85: [-14, 0, 0], 1.18: [-8, 0, 0], 1.80: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.42: [18, 0, 0], 0.85: [34, 0, 0], 1.18: [22, 0, 0], 1.80: [0, 0, 0] }
+    // Iconic Vespoid paralysis abdomen curl-under (-Rx drives distal tail & stinger sharply FORWARD under thorax!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.42: [12, 0, 0], 0.85: [-8, 0, 0], 1.18: [-6, 0, 0], 1.80: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.42: [14, 0, 0], 0.85: [-14, 0, 0], 1.18: [-10, 0, 0], 1.80: [0, 0, 0] }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.42: [12, 0, 0], 0.85: [-22, 0, 0], 1.18: [-18, 0, 0], 1.80: [0, 0, 0] }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.42: [10, 0, 0], 0.85: [-22, 0, 0], 1.18: [-18, 0, 0], 1.80: [0, 0, 0] }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.42: [8, 0, 0], 0.85: [-20, 0, 0], 1.18: [-16, 0, 0], 1.80: [0, 0, 0] }
+    key tail_stinger.rotation { 0.0: [0, 0, 0], 0.42: [6, 0, 0], 0.85: [-18, 0, 0], 1.18: [-14, 0, 0], 1.80: [0, 0, 0] }
+    // Splay & separate leg_1 (fwd-out), leg_2 (wide neutral + fwd tibia), leg_3 (clean aft-outward) framing the curling stinger!
+    key leg_1_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [-14, 10, -16], 0.85: [-16, 12, -18], 1.18: [-12, 8, -14], 1.80: [0, 0, 0] }
+    key leg_1_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [-14, -10, 16], 0.85: [-16, -12, 18], 1.18: [-12, -8, 14], 1.80: [0, 0, 0] }
+    key leg_2_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [0, 0, -18], 0.85: [0, 0, -24], 1.18: [0, 0, -18], 1.80: [0, 0, 0] }
+    key leg_2_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [0, 0, 18], 0.85: [0, 0, 24], 1.18: [0, 0, 18], 1.80: [0, 0, 0] }
+    key leg_2_l_tibia.rotation { 0.0: [0, 0, 0], 0.42: [-10, 0, 0], 0.85: [-14, 0, 0], 1.18: [-10, 0, 0], 1.80: [0, 0, 0] }
+    key leg_2_r_femur__leg_2_l_tibia.rotation { 0.0: [0, 0, 0], 0.42: [-10, 0, 0], 0.85: [-14, 0, 0], 1.18: [-10, 0, 0], 1.80: [0, 0, 0] }
+    key leg_3_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [12, 0, -16], 0.85: [16, 0, -20], 1.18: [12, 0, -16], 1.80: [0, 0, 0] }
+    key leg_3_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [12, 0, 16], 0.85: [16, 0, 20], 1.18: [12, 0, 16], 1.80: [0, 0, 0] }
+  }
+
+  // 5. ACID SPIT HOVER — Reared-back thorax inhale -> sharp forward mandible spit snap & kickback recoil
+  clip acid_spit_hover {
+    duration_s: 1.6, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.72
+    flight aero_spit {
+      mode: hover,
+      flap_hz: 3.125,
+      stroke_deg: 22,
+      sweep_deg: 10,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 12,
+      lift_recoil_u: 1.0,
+      body_pitch_deg: 0,
+      head_stabilize: 0.25,
+      tail_counter_deg: 6,
+      limb_tuck: 0.14,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.80,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive abdomen_breathe: activation(peak=0.95, freq_hz=0.625, phase_deg=45, baseline=0.15)
+    key thorax_root.position { 0.0: [0, 0.4, 0], 0.45: [0, 2.8, 0], 0.76: [0, 1.4, 0], 1.12: [0, 2.4, 0], 1.60: [0, 0.4, 0] }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.45: [-24, 0, 0], 0.76: [22, 0, 0], 1.12: [-12, 0, 0], 1.60: [0, 0, 0] }
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.45: [-4, 0, 0], 0.76: [4, 0, 0], 1.12: [-4, 0, 0], 1.60: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [-6, 0, 0], 0.76: [4, 0, 0], 1.12: [-4, 0, 0], 1.60: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.45: [12, 0, 0], 0.76: [38, 0, 0], 1.12: [16, 0, 0], 1.60: [0, 0, 0] }
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.45: [-14, 12, 0], 0.76: [18, -8, 0], 1.12: [-10, 8, 0], 1.60: [0, 0, 0] }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.45: [-14, -12, 0], 0.76: [18, 8, 0], 1.12: [-10, -8, 0], 1.60: [0, 0, 0] }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.45: [-8, 0, 0], 0.76: [14, 0, 0], 1.12: [8, 0, 0], 1.60: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [-8, 0, 0], 0.76: [14, 0, 0], 1.12: [6, 0, 0], 1.60: [0, 0, 0] }
+  }
+
+  // 6. THREAT WING FLARE — Aggressive tall hover buzz-display spreading both wing pairs wide & raising forelegs
+  clip threat_wing_flare {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.75
+    muscle_drive thorax_flight_pump: activation(peak=0.90, freq_hz=5.0, phase_deg=0, baseline=0.35)
+    muscle_drive mandible_depressor: activation(peak=0.88, freq_hz=1.25, phase_deg=0, baseline=0.32)
+    key thorax_root.position { 0.0: [0, 2.2, 0], 0.40: [-1.2, 2.8, 0], 0.80: [0, 2.2, 0], 1.20: [1.2, 2.8, 0], 1.60: [0, 2.2, 0] }
+    key thorax_root.rotation { 0.0: [-18, 0, 0], 0.40: [-22, -14, -8], 0.80: [-18, 0, 0], 1.20: [-22, 14, 8], 1.60: [-18, 0, 0] }
+    key pronotum.rotation { 0.0: [-8, 0, 0], 0.40: [-8, 2, 0], 0.80: [-8, 0, 0], 1.20: [-8, -2, 0], 1.60: [-8, 0, 0] }
+    key head.rotation { 0.0: [-12, 0, 0], 0.40: [-12, 6, 0], 0.80: [-12, 0, 0], 1.20: [-12, -6, 0], 1.60: [-12, 0, 0] }
+    // Wide high intimidating double-wing flare + rapid buzz vibrato!
+    track forewing_l: flap(axis=z, amp_deg=12, freq_hz=5.0, phase_deg=0, bias_deg=-10)
+    track forewing_r: flap(axis=z, amp_deg=12, freq_hz=5.0, phase_deg=180, bias_deg=10)
+    track forewing_l: wave(axis=y, amp_deg=6, freq_hz=5.0, phase_deg=90, bias_deg=20)
+    track forewing_r: wave(axis=y, amp_deg=6, freq_hz=5.0, phase_deg=270, bias_deg=-20)
+    track hindwing_l: flap(axis=z, amp_deg=12, freq_hz=5.0, phase_deg=60, bias_deg=12)
+    track hindwing_r: flap(axis=z, amp_deg=12, freq_hz=5.0, phase_deg=240, bias_deg=-12)
+    track hindwing_l: wave(axis=y, amp_deg=5, freq_hz=5.0, phase_deg=0, bias_deg=-8)
+    track hindwing_r: wave(axis=y, amp_deg=5, freq_hz=5.0, phase_deg=180, bias_deg=8)
+    // Raised menacing forelegs (abducted outward clear of pronotum collar!) + elevated banded wasp warning abdomen!
+    key leg_1_l_femur.rotation { 0.0: [-18, -12, -20], 0.40: [-24, -16, -24], 0.80: [-18, -12, -20], 1.20: [-24, -16, -24], 1.60: [-18, -12, -20] }
+    key leg_1_r_femur.rotation { 0.0: [-18, 12, 20], 0.40: [-24, 16, 24], 0.80: [-18, 12, 20], 1.20: [-24, 16, 24], 1.60: [-18, 12, 20] }
+    key leg_1_l_tibia.rotation { 0.0: [-24, 0, 0], 0.40: [-32, 0, 0], 0.80: [-24, 0, 0], 1.20: [-32, 0, 0], 1.60: [-24, 0, 0] }
+    key leg_1_r_femur__leg_1_l_tibia.rotation { 0.0: [-24, 0, 0], 0.40: [-32, 0, 0], 0.80: [-24, 0, 0], 1.20: [-32, 0, 0], 1.60: [-24, 0, 0] }
+    key tail_1.rotation { 0.0: [12, 0, 0], 0.80: [18, 0, 0], 1.60: [12, 0, 0] }
+    key tail_2.rotation { 0.0: [10, 0, 0], 0.80: [16, 0, 0], 1.60: [10, 0, 0] }
+    key tail_3.rotation { 0.0: [8, 0, 0], 0.80: [12, 0, 0], 1.60: [8, 0, 0] }
+    track antenna_l: wave(axis=x, amp_deg=12, freq_hz=3.75, phase_deg=0, bias_deg=-12)
+    track antenna_r: wave(axis=x, amp_deg=12, freq_hz=3.75, phase_deg=180, bias_deg=-12)
+  }
+
+  // 7. POISON SHUDDER STUN — Iconic MH Poison Smoke Bomb dizzy drunken wobble, uneven wing-flutter & twitching legs!
+  clip poison_shudder_stun {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.40
+    muscle_drive thorax_flight_pump: activation(peak=0.70, freq_hz=4.0, phase_deg=0, baseline=0.10)
+    key thorax_root.position { 0.0: [0, 0.0, 0], 0.50: [-2.2, -1.2, 0], 1.00: [0.4, 1.0, 0], 1.50: [2.2, -1.0, 0], 2.00: [0, 0.0, 0] }
+    key thorax_root.rotation { 0.0: [8, 0, -6], 0.50: [16, -14, -24], 1.00: [-4, 4, 8], 1.50: [14, 14, 24], 2.00: [8, 0, -6] }
+    key head.rotation { 0.0: [4, -6, 8], 0.50: [6, 10, 14], 1.00: [2, -10, -12], 1.50: [6, -8, -14], 2.00: [4, -6, 8] }
+    key jaw.rotation { 0.0: [12, 0, 0], 0.50: [24, 0, 0], 1.00: [8, 0, 0], 1.50: [22, 0, 0], 2.00: [12, 0, 0] }
+    // Erratic out-of-phase asymmetric shuddering wings (visibly losing flight stability!)
+    track forewing_l: flap(axis=z, amp_deg=20, freq_hz=3.5, phase_deg=0, bias_deg=4)
+    track forewing_r: flap(axis=z, amp_deg=18, freq_hz=4.5, phase_deg=110, bias_deg=-4)
+    track hindwing_l: flap(axis=z, amp_deg=16, freq_hz=4.0, phase_deg=80, bias_deg=6)
+    track hindwing_r: flap(axis=z, amp_deg=18, freq_hz=3.0, phase_deg=210, bias_deg=-6)
+    // Weakly curling abdomen + spasmodically twitching insect legs (leg_2 fwd, leg_3 aft -> zero inter-leg clash!)
+    track tail_1: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=8, freq_hz=2.0, phase_deg=45, bias_deg=-6)
+    track tail_3: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=90)
+    track antenna_l: wave(axis=x, amp_deg=14, freq_hz=2.5, phase_deg=0, bias_deg=20)
+    track antenna_r: wave(axis=x, amp_deg=14, freq_hz=2.5, phase_deg=130, bias_deg=20)
+    track leg_1_l_femur: wave(axis=x, amp_deg=14, freq_hz=3.5, phase_deg=0, bias_deg=-8)
+    track leg_1_r_femur: wave(axis=x, amp_deg=14, freq_hz=3.5, phase_deg=140, bias_deg=-8)
+    track leg_2_l_tibia: wave(axis=x, amp_deg=10, freq_hz=4.0, phase_deg=60, bias_deg=-12)
+    track leg_2_r_femur__leg_2_l_tibia: wave(axis=x, amp_deg=10, freq_hz=4.0, phase_deg=240, bias_deg=-12)
+    track leg_3_l_tibia: wave(axis=x, amp_deg=8, freq_hz=3.0, phase_deg=110, bias_deg=6)
+    track leg_3_r_femur__leg_3_l_tibia: wave(axis=x, amp_deg=8, freq_hz=3.0, phase_deg=290, bias_deg=6)
+  }
+
+  // 8. SLEEP ROOST TUCK — Calm low roosting rest with sleek tucked wasp-cloak wings, drooping legs & slow breath
+  clip sleep_roost_tuck {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.25
+    muscle_drive abdomen_breathe: activation(peak=0.55, freq_hz=0.4167, phase_deg=0, baseline=0.10)
+    key thorax_root.position { 0.0: [0, -1.6, 0], 1.20: [0, -2.1, 0], 2.40: [0, -1.6, 0] }
+    key thorax_root.rotation { 0.0: [12, 0, 0], 1.20: [16, 0, 0], 2.40: [12, 0, 0] }
+    key head.rotation { 0.0: [6, 0, 0], 1.20: [8, 0, 0], 2.40: [6, 0, 0] }
+    key antenna_l.rotation { 0.0: [24, 6, 0], 1.20: [28, 8, 0], 2.40: [24, 6, 0] }
+    key antenna_r.rotation { 0.0: [24, -6, 0], 1.20: [28, -8, 0], 2.40: [24, -6, 0] }
+    // Sleek draped-down & swept-back sleeping wasp wings (0 collisions, unmistakable roosting silhouette!)
+    key forewing_l.rotation { 0.0: [6, -18, 44], 1.20: [6, -20, 46], 2.40: [6, -18, 44] }
+    key forewing_r.rotation { 0.0: [6, 18, -44], 1.20: [6, 20, -46], 2.40: [6, 18, -44] }
+    key hindwing_l.rotation { 0.0: [4, -14, 28], 1.20: [4, -16, 30], 2.40: [4, -14, 28] }
+    key hindwing_r.rotation { 0.0: [4, 14, -28], 1.20: [4, 16, -30], 2.40: [4, 14, -28] }
+    // Relaxed curled abdomen & drooping resting legs (leg_2 fwd, leg_3 aft -> zero inter-leg contact!)
+    key tail_1.rotation { 0.0: [-6, 0, 0], 1.20: [-10, 0, 0], 2.40: [-6, 0, 0] }
+    key tail_2.rotation { 0.0: [-6, 0, 0], 1.20: [-8, 0, 0], 2.40: [-6, 0, 0] }
+    key leg_1_l_tibia.rotation { 0.0: [-14, 0, 0], 1.20: [-18, 0, 0], 2.40: [-14, 0, 0] }
+    key leg_1_r_femur__leg_1_l_tibia.rotation { 0.0: [-14, 0, 0], 1.20: [-18, 0, 0], 2.40: [-14, 0, 0] }
+    key leg_2_l_tibia.rotation { 0.0: [-10, 0, 0], 1.20: [-14, 0, 0], 2.40: [-10, 0, 0] }
+    key leg_2_r_femur__leg_2_l_tibia.rotation { 0.0: [-10, 0, 0], 1.20: [-14, 0, 0], 2.40: [-10, 0, 0] }
+    key leg_3_l_tibia.rotation { 0.0: [6, 0, 0], 1.20: [10, 0, 0], 2.40: [6, 0, 0] }
+    key leg_3_r_femur__leg_3_l_tibia.rotation { 0.0: [6, 0, 0], 1.20: [10, 0, 0], 2.40: [6, 0, 0] }
+  }
+}

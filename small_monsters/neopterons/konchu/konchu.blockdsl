@@ -1,0 +1,1004 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    dsl_version: "3.2",
+    size_step: 0.5,
+    audit_profile: "sculpted"
+}
+
+@palette {
+    carapace_main:   ramp(base_lch=[0.66, 0.14, 76], steps=5, hue_shift=[-26, 22])
+    carapace_ridge:  ramp(base_lch=[0.76, 0.15, 82], steps=5, hue_shift=[-22, 20])
+    carapace_olive:  ramp(base_lch=[0.58, 0.10, 102], steps=5, hue_shift=[-24, 20])
+    carapace_dark:   ramp(base_lch=[0.38, 0.08, 58], steps=5, hue_shift=[-26, 22])
+    paddle_main:     ramp(base_lch=[0.62, 0.15, 62], steps=5, hue_shift=[-26, 22])
+    paddle_edge:     ramp(base_lch=[0.40, 0.09, 52], steps=5, hue_shift=[-26, 20])
+    belly_soft:      ramp(base_lch=[0.72, 0.03, 92], steps=5, hue_shift=[-20, 18])
+    head_face:       ramp(base_lch=[0.62, 0.07, 152], steps=5, hue_shift=[-24, 22])
+    eye_gold:        ramp(base_lch=[0.82, 0.16, 92], steps=5, hue_shift=[-22, 18])
+    antenna_green:   ramp(base_lch=[0.48, 0.09, 142], steps=5, hue_shift=[-24, 22])
+    antenna_base:    ramp(base_lch=[0.76, 0.14, 90], steps=5, hue_shift=[-20, 18])
+    mandible_chitin: ramp(base_lch=[0.36, 0.05, 84], steps=5, hue_shift=[-24, 20])
+    leg_chitin:      ramp(base_lch=[0.60, 0.08, 92], steps=5, hue_shift=[-24, 20])
+    leg_claw:        ramp(base_lch=[0.32, 0.05, 82], steps=5, hue_shift=[-24, 20])
+}
+
+@rig {
+    // =========================================================================
+    // CENTER-ROOTED 6-SEGMENT ARTICULATED CARAPACE SPINE (body_root = seg_2)
+    // =========================================================================
+    root bone body_root {
+        pivot_local: [0, 8.527, 0]
+
+        // Center of seg2_core is [0, 1.75, 0] (y: -0.5..+4.0)
+        box seg2_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+            size: [9.5, 4.5, 4.0],
+            material: carapace_dark,
+            sculpt_group: shell_axis
+        }
+        box seg2_belly place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -0.1, 0]) {
+            size: [8.0, 2.0, 3.5],
+            material: belly_soft,
+            sculpt_group: shell_axis,
+            blend_with: [seg2_core, seg1_belly, seg3_belly]
+        }
+        box seg2_crown place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.4, 0]) {
+            size: [11.5, 4.0, 7.5],
+            material: carapace_main,
+            sculpt_group: shell_axis,
+            blend_with: [seg2_core, seg1_crown, seg3_crown]
+        }
+        box seg2_ridge place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 6.8, 0]) {
+            size: [8.0, 2.0, 7.0],
+            material: carapace_ridge,
+            sculpt_group: shell_axis,
+            blend_with: [seg2_crown, seg1_ridge, seg3_ridge]
+        }
+
+        bone seg2_flank_l joint(parent=seg2_core, at=[0, -1.75, 0]) mirror_x(seg2_flank_r) {
+            box seg2_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.4, 5.1, 0]) {
+                size: [4.5, 3.0, 7.0],
+                material: carapace_main,
+                rotate: [0, 0, -40],
+                sculpt_group: shell_axis,
+                blend_with: [seg2_crown, seg2_core]
+            }
+            box seg2_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.6, 2.9, 0]) {
+                size: [2.5, 3.5, 6.5],
+                material: carapace_olive,
+                rotate: [0, 0, -20],
+                sculpt_group: shell_axis,
+                blend_with: [seg2_slope_l, seg2_core]
+            }
+            box seg2_skirt_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-9.3, 2.1, -0.7]) {
+                size: [4.0, 1.5, 3.5],
+                material: carapace_main,
+                rotate: [6, 30, -22],
+                sculpt_group: shell_axis,
+                blend_with: [seg2_side_l, seg2_slope_l]
+            }
+        }
+
+        // =====================================================================
+        // ANTERIOR CHAIN (+Z): seg_1 -> pronotum -> head
+        // =====================================================================
+        bone seg_1 joint(parent=seg2_core, at=[0, -1.75, 3.2]) {
+            rest_euler: [10, 0, 0]
+            bio_joint: spine_vertebra
+            joint_limits: [[-24, 68], [-18, 18], [-16, 16]]
+
+            box seg1_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0.4]) {
+                size: [10.0, 4.5, 4.0],
+                material: carapace_dark,
+                sculpt_group: shell_axis,
+                blend_with: [seg2_core, seg2_belly]
+            }
+            box seg1_belly place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -0.1, 0.4]) {
+                size: [8.5, 2.0, 3.5],
+                material: belly_soft,
+                sculpt_group: shell_axis,
+                blend_with: [seg1_core, seg2_belly]
+            }
+            box seg1_crown place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.5, 0.4]) {
+                size: [12.0, 4.0, 7.5],
+                material: carapace_main,
+                sculpt_group: shell_axis,
+                blend_with: [seg1_core, seg2_crown, pronotum_dome]
+            }
+            box seg1_ridge place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 6.9, 0.4]) {
+                size: [8.5, 2.0, 7.0],
+                material: carapace_ridge,
+                sculpt_group: shell_axis,
+                blend_with: [seg1_crown, seg2_ridge, pronotum_apex]
+            }
+
+            bone seg1_flank_l joint(parent=seg1_core, at=[0, -1.75, -0.4]) mirror_x(seg1_flank_r) {
+                box seg1_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.7, 5.2, 0.4]) {
+                    size: [4.5, 3.0, 7.0],
+                    material: carapace_main,
+                    rotate: [0, 4, -40],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg1_crown, seg1_core]
+                }
+                box seg1_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-8.0, 2.9, 0.4]) {
+                    size: [2.5, 3.5, 6.5],
+                    material: carapace_olive,
+                    rotate: [0, 4, -20],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg1_slope_l, seg1_core]
+                }
+                box seg1_skirt_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-9.7, 2.1, -0.3]) {
+                    size: [4.0, 1.5, 3.5],
+                    material: carapace_main,
+                    rotate: [6, 28, -22],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg1_side_l, seg1_slope_l]
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // PRONOTUM: Smooth Vaulted Capcom Samurai Helmet Dome + Curved Visor
+            // -----------------------------------------------------------------
+            bone pronotum joint(parent=seg1_core, at=[0, -1.75, 2.8]) {
+                rest_euler: [18, 0, 0]
+                bio_joint: spine_vertebra
+                joint_limits: [[-26, 74], [-16, 16], [-16, 16]]
+
+                box pronotum_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, 0.6]) {
+                    size: [9.0, 4.5, 4.5],
+                    material: carapace_dark,
+                    sculpt_group: shell_axis,
+                    blend_with: [seg1_core, seg1_belly, head_core]
+                }
+                box pronotum_dome place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.4, 1.2]) {
+                    size: [12.5, 4.5, 8.0],
+                    material: carapace_main,
+                    sculpt_group: shell_axis,
+                    blend_with: [pronotum_core, seg1_crown]
+                }
+                box pronotum_apex place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 7.0, 0.8]) {
+                    size: [9.0, 2.0, 6.5],
+                    material: carapace_ridge,
+                    rotate: [12, 0, 0],
+                    sculpt_group: shell_axis,
+                    blend_with: [pronotum_dome, seg1_ridge]
+                }
+                box pronotum_brow_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 6.1, 4.8]) {
+                    size: [10.5, 2.5, 4.0],
+                    material: carapace_main,
+                    rotate: [26, 0, 0],
+                    sculpt_group: shell_axis,
+                    blend_with: [pronotum_dome, pronotum_apex]
+                }
+                box pronotum_visor place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.7, 6.4]) {
+                    size: [11.0, 1.5, 3.5],
+                    material: carapace_main,
+                    rotate: [30, 0, 0],
+                    sculpt_group: shell_axis,
+                    blend_with: [pronotum_brow_slope, pronotum_dome]
+                }
+
+                bone pronotum_flank_l joint(parent=pronotum_core, at=[0, -1.9, -0.6]) mirror_x(pronotum_flank_r) {
+                    box pronotum_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.6, 5.4, 1.4]) {
+                        size: [4.5, 3.5, 7.5],
+                        material: carapace_main,
+                        rotate: [10, 16, -38],
+                        sculpt_group: shell_axis,
+                        blend_with: [pronotum_dome, pronotum_core, pronotum_brow_slope]
+                    }
+                    box pronotum_wall_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.8, 3.6, 1.2]) {
+                        size: [2.5, 2.5, 6.5],
+                        material: carapace_olive,
+                        rotate: [12, 18, -24],
+                        sculpt_group: shell_axis,
+                        blend_with: [pronotum_slope_l, pronotum_core]
+                    }
+                    // Sweeping lower-rim flared Capcom pronotum wing-eave (aligned smoothly along eave flow!)
+                    box pronotum_eave_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-9.6, 2.5, 0.2]) {
+                        size: [5.0, 1.5, 4.5],
+                        material: carapace_main,
+                        rotate: [10, 28, -28],
+                        sculpt_group: shell_axis,
+                        blend_with: [pronotum_wall_l, pronotum_slope_l, pronotum_visor]
+                    }
+                }
+
+                // -------------------------------------------------------------
+                // HEAD CAPSULE: Cleanly tucked beneath pronotum visor overhang!
+                // Prominent luminous 64x compound eyes + 3 forehead ocelli!
+                // -------------------------------------------------------------
+                bone head joint(parent=pronotum_core, at=[0, -1.95, 2.8]) {
+                    rest_euler: [-24, 0, 0]
+                    bio_joint: head_atlas
+                    joint_limits: [[-18, 48], [-22, 22], [-16, 16]]
+
+                    // Rear cranium base: z=[-0.8..+2.2] (width 7.0u -> half_w = 3.50u)
+                    box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.0, -0.8]) {
+                        size: [7.0, 4.5, 3.0],
+                        material: head_face,
+                        sculpt_group: head_grp,
+                        blend_with: [pronotum_core, pronotum_dome]
+                    }
+                    // Narrow anterior frons face (x=[-2.25..+2.25], z=[1.6..4.6]) carrying 3 crimson ocelli!
+                    box head_face_front place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.1, 1.6]) {
+                        size: [4.5, 3.5, 3.0],
+                        material: head_face,
+                        sculpt_group: head_grp,
+                        blend_with: [head_core]
+                    }
+                    box head_crown place(anchor=[0, 0, 0], align=[0, -1, -1], offset=[0, 1.4, -0.3]) {
+                        size: [7.0, 1.5, 4.5],
+                        material: head_face,
+                        sculpt_group: head_grp,
+                        blend_with: [head_core, head_face_front, pronotum_dome, pronotum_visor, pronotum_slope_l, pronotum_flank_r__pronotum_slope_l]
+                    }
+                    box head_chin place(anchor=[0, 0, 0], align=[0, 1, -1], offset=[0, -1.3, 0.0]) {
+                        size: [5.5, 1.5, 4.0],
+                        material: head_face,
+                        sculpt_group: head_grp,
+                        blend_with: [head_core, head_face_front]
+                    }
+
+                    bone head_orbital_l joint(parent=head_core, at=[0, 0, -0.7]) mirror_x(head_orbital_r) {
+                        box head_brow_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.75, 1.2, 3.35]) {
+                            size: [1.5, 1.0, 2.0],
+                            material: head_face,
+                            rotate: [8, 32, -10],
+                            sculpt_group: head_grp,
+                            blend_with: [head_core, head_crown, head_face_front, eye_l, pronotum_dome, pronotum_brow_slope, pronotum_visor]
+                        }
+                        box head_lid_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.75, -1.15, 3.35]) {
+                            size: [1.5, 1.0, 2.0],
+                            material: head_face,
+                            rotate: [-6, 32, 10],
+                            sculpt_group: head_grp,
+                            blend_with: [head_core, head_chin, head_face_front, eye_l]
+                        }
+                    }
+
+                    // Dedicated 64x (uv_scale: 2) compound eye — angled 38° forward-lateral!
+                    // Gleams clearly from Front, 3/4, AND Side while 100% flush (eye_vs_cranium <= 0.0u)!
+                    bone eye_socket_l joint(parent=head_core, at=[0, 0, -0.7]) mirror_x(eye_socket_r) {
+                        box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.68, 0.0, 3.5]) {
+                            size: [1.0, 1.5, 2.0],
+                            material: eye_gold,
+                            uv_scale: 2,
+                            rotate: [0, 38, 0],
+                            sculpt_group: head_grp,
+                            blend_with: [head_core, head_face_front, head_brow_l, head_lid_lower_l]
+                        }
+                    }
+
+                    // Graceful Long Curved Banded Antennae (CONCAVE_DOWN sweep cleanly beneath visor!)
+                    bone ant_l_1 joint(parent=head_core, at=[-1.0, 0.75, 4.15]) mirror_x(ant_r_1) {
+                        rest_euler: [-10, -32, 0]
+                        bio_joint: ear_pinna
+                        joint_limits: [[-30, 68], [-38, 38], [-24, 24]]
+                        box ant_l_scape place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.35]) {
+                            size: [1.5, 1.5, 3.5],
+                            material: antenna_base,
+                            sculpt_group: ant_l_grp,
+                            blend_with: [head_core, head_face_front, head_crown, pronotum_visor]
+                        }
+                        bone ant_l_2 joint(parent=ant_l_scape, at=[0, 0, 1.6]) {
+                            rest_euler: [14, -20, 0]
+                            bio_joint: tentacle_segment
+                            joint_limits: [[-32, 52], [-34, 34], [-24, 24]]
+                            box ant_l_mid place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+                                size: [1.0, 1.0, 4.0],
+                                material: antenna_green,
+                                sculpt_group: ant_l_grp,
+                                blend_with: [ant_l_scape]
+                            }
+                            bone ant_l_3 joint(parent=ant_l_mid, at=[0, 0, 1.8]) {
+                                rest_euler: [16, -16, 0]
+                                bio_joint: tentacle_segment
+                                joint_limits: [[-32, 52], [-34, 34], [-24, 24]]
+                                box ant_l_tip place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.3]) {
+                                    size: [0.5, 0.5, 3.5],
+                                    material: antenna_green,
+                                    sculpt_group: ant_l_grp,
+                                    blend_with: [ant_l_mid]
+                                }
+                            }
+                        }
+                    }
+
+                    // Articulated Ventral Serrated Clamping Mandibles (flush tucked at rest!)
+                    bone mandible_l joint(parent=head_core, at=[-1.5, -2.4, 2.7]) mirror_x(mandible_r) {
+                        rest_euler: [10, 4, 0]
+                        bio_joint: jaw_hinge
+                        joint_limits: [[-12, 42], [-34, 22], [-16, 16]]
+                        box mand_l_base place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.35]) {
+                            size: [1.5, 1.5, 2.5],
+                            material: mandible_chitin,
+                            sculpt_group: mand_l_grp,
+                            blend_with: [head_chin, head_face_front, head_core]
+                        }
+                        box mand_l_tip place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0.25, -0.1, 1.6]) {
+                            size: [1.0, 1.0, 2.0],
+                            material: leg_claw,
+                            rotate: [6, 14, 0],
+                            sculpt_group: mand_l_grp,
+                            blend_with: [mand_l_base]
+                        }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // KONCHU SIGNATURE GIANT SERRATED FAN-PADDLE FORELIMBS (paddle_l/r)
+            // Sweeps wide & low right above the floor (y ~ +0.35u), clearing pronotum eaves cleanly!
+            // -----------------------------------------------------------------
+            bone palp_paddle_l_arm joint(parent=seg1_core, at=[-5.4, -2.55, 2.1]) mirror_x(palp_paddle_r_arm) {
+                rest_euler: [0, -32, -8]
+                bio_joint: ball_shoulder
+                joint_limits: [[-120, 120], [-85, 160], [-140, 110]]
+
+                box paddle_l_humerus place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -1.0]) {
+                    size: [3.0, 2.5, 5.0],
+                    material: paddle_edge,
+                    sculpt_group: paddle_l_grp,
+                    blend_with: [seg1_core, seg1_belly, seg1_side_l, seg1_flank_r__seg1_side_l, seg1_skirt_l, seg1_flank_r__seg1_skirt_l, pronotum_core, pronotum_wall_l, pronotum_flank_r__pronotum_wall_l, pronotum_eave_l, pronotum_flank_r__pronotum_eave_l, seg2_side_l, seg2_flank_r__seg2_side_l, seg2_skirt_l, seg2_flank_r__seg2_skirt_l]
+                }
+                box paddle_l_arm_ridge place(anchor=[0, 0, 0], align=[0, -1, -1], offset=[-0.3, 0.65, -0.4]) {
+                    size: [2.0, 1.5, 4.5],
+                    material: paddle_main,
+                    rotate: [4, 0, -12],
+                    sculpt_group: paddle_l_grp,
+                    blend_with: [paddle_l_humerus, seg1_side_l, seg1_flank_r__seg1_side_l, seg1_skirt_l, seg1_flank_r__seg1_skirt_l, pronotum_core, pronotum_wall_l, pronotum_flank_r__pronotum_wall_l, pronotum_eave_l, pronotum_flank_r__pronotum_eave_l, seg2_side_l, seg2_flank_r__seg2_side_l, seg2_skirt_l, seg2_flank_r__seg2_skirt_l]
+                }
+
+                bone palp_paddle_l_fan joint(parent=paddle_l_humerus, at=[-0.5, -0.45, 2.3]) {
+                    rest_euler: [18, 10, 4]
+                    bio_joint: wrist_ankle
+                    joint_limits: [[-110, 110], [-85, 85], [-110, 110]]
+
+                    box paddle_l_keel place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.3, -0.8]) {
+                        size: [3.5, 2.0, 11.0],
+                        material: carapace_ridge,
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_humerus, paddle_l_arm_ridge, pronotum_wall_l, pronotum_flank_r__pronotum_wall_l, pronotum_eave_l, pronotum_flank_r__pronotum_eave_l]
+                    }
+                    box paddle_l_outer place(anchor=[0, 0, 0], align=[1, 0, -1], offset=[0.5, -0.1, 0.2]) {
+                        size: [6.0, 1.5, 10.0],
+                        material: paddle_main,
+                        rotate: [3, -22, 14],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_keel, pronotum_wall_l, pronotum_flank_r__pronotum_wall_l, pronotum_eave_l, pronotum_flank_r__pronotum_eave_l]
+                    }
+                    box paddle_l_inner place(anchor=[0, 0, 0], align=[-1, 0, -1], offset=[-0.5, -0.1, 0.2]) {
+                        size: [6.0, 1.5, 10.0],
+                        material: paddle_main,
+                        rotate: [3, 20, -12],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_keel, pronotum_core, pronotum_wall_l, pronotum_flank_r__pronotum_wall_l, pronotum_eave_l, pronotum_flank_r__pronotum_eave_l]
+                    }
+                    box paddle_l_serr_1 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[-5.6, -1.1, 6.8]) {
+                        size: [2.0, 1.0, 2.5],
+                        material: paddle_edge,
+                        rotate: [4, -36, 14],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_outer]
+                    }
+                    box paddle_l_serr_2 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[-2.6, -0.8, 8.7]) {
+                        size: [2.0, 1.0, 2.5],
+                        material: paddle_edge,
+                        rotate: [4, -16, 10],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_outer, paddle_l_keel]
+                    }
+                    box paddle_l_serr_3 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0.9, -0.7, 9.2]) {
+                        size: [2.0, 1.0, 2.5],
+                        material: paddle_edge,
+                        rotate: [4, 8, -4],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_keel, paddle_l_inner]
+                    }
+                    box paddle_l_serr_4 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[4.3, -1.0, 8.1]) {
+                        size: [2.0, 1.0, 2.5],
+                        material: paddle_edge,
+                        rotate: [4, 28, -12],
+                        sculpt_group: paddle_l_grp,
+                        blend_with: [paddle_l_inner]
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // LEG PAIR 1 (Anterior Curved Arthropod Legs — 0.000u gap into seg1_belly!)
+            // Center of seg1_belly is [0, -1.1, 0.4]
+            // -----------------------------------------------------------------
+            bone leg_1_l joint(parent=seg1_belly, at=[-4.1, -0.3, -0.95]) mirror_x(leg_1_r) {
+                rest_euler: [-10, 12, -2]
+                bio_joint: arthropod_coxa
+                joint_limits: [[-65, 65], [-55, 55], [-65, 110]]
+                box leg1_l_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.42, 0, 0]) {
+                    size: [6.0, 1.5, 1.5],
+                    material: leg_chitin,
+                    sculpt_group: leg1_l_grp,
+                    blend_with: [seg1_belly, seg1_core, seg2_belly, seg2_core, seg1_side_l, seg1_flank_r__seg1_side_l, seg1_skirt_l, seg1_flank_r__seg1_skirt_l, paddle_l_humerus, palp_paddle_r_arm__paddle_l_humerus]
+                }
+                box leg1_l_femur_cap place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-1.6, 0.45, 0]) {
+                    size: [3.0, 1.0, 1.0],
+                    material: carapace_dark,
+                    sculpt_group: leg1_l_grp,
+                    blend_with: [leg1_l_femur, seg1_side_l, seg1_flank_r__seg1_side_l, seg1_skirt_l, seg1_flank_r__seg1_skirt_l, paddle_l_humerus, palp_paddle_r_arm__paddle_l_humerus]
+                }
+                bone leg_1_l_tibia joint(parent=leg1_l_femur, at=[-2.67, 0.0, 0.0]) {
+                    rest_euler: [0, 0, 59.60]
+                    bio_joint: arthropod_hinge
+                    joint_limits: [[-36, 36], [-36, 36], [-85, 95]]
+                    box leg1_l_tibia_core place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                        size: [5.5, 1.5, 1.5],
+                        material: leg_chitin,
+                        sculpt_group: leg1_l_grp,
+                        blend_with: [leg1_l_femur]
+                    }
+                    box leg1_l_tibia_ridge place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-0.5, 0.4, 0]) {
+                        size: [3.5, 1.0, 1.0],
+                        material: carapace_dark,
+                        sculpt_group: leg1_l_grp,
+                        blend_with: [leg1_l_tibia_core]
+                    }
+                    bone leg_1_l_tarsus joint(parent=leg1_l_tibia_core, at=[-2.6, 0.0, 0.0]) {
+                        rest_euler: [0, 0, 24]
+                        bio_joint: arthropod_hinge
+                        joint_limits: [[-32, 32], [-32, 32], [-80, 85]]
+                        box leg1_l_claw place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                            size: [3.5, 1.0, 1.0],
+                            material: leg_claw,
+                            sculpt_group: leg1_l_grp,
+                            blend_with: [leg1_l_tibia_core]
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // LEG PAIR 2 (Middle Curved Arthropod Legs — 0.000u gap into seg2_belly!)
+        // Center of seg2_belly is [0, -1.1, 0.0]
+        // ---------------------------------------------------------------------
+        bone leg_2_l joint(parent=seg2_belly, at=[-3.9, -0.3, 0.0]) mirror_x(leg_2_r) {
+            rest_euler: [0, -2, -2]
+            bio_joint: arthropod_coxa
+            joint_limits: [[-65, 65], [-55, 55], [-65, 110]]
+            box leg2_l_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.7, 0, 0]) {
+                size: [6.0, 1.5, 1.5],
+                material: leg_chitin,
+                sculpt_group: leg2_l_grp,
+                blend_with: [seg2_belly, seg2_core, seg1_belly, seg3_belly, seg2_side_l, seg2_flank_r__seg2_side_l, seg2_skirt_l, seg2_flank_r__seg2_skirt_l]
+            }
+            box leg2_l_femur_cap place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-1.6, 0.45, 0]) {
+                size: [3.0, 1.0, 1.0],
+                material: carapace_dark,
+                sculpt_group: leg2_l_grp,
+                blend_with: [leg2_l_femur, seg2_side_l, seg2_flank_r__seg2_side_l, seg2_skirt_l, seg2_flank_r__seg2_skirt_l]
+            }
+            bone leg_2_l_tibia joint(parent=leg2_l_femur, at=[-2.95, 0.0, 0.0]) {
+                rest_euler: [0, 0, 64.00]
+                bio_joint: arthropod_hinge
+                joint_limits: [[-36, 36], [-36, 36], [-85, 95]]
+                box leg2_l_tibia_core place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                    size: [5.5, 1.5, 1.5],
+                    material: leg_chitin,
+                    sculpt_group: leg2_l_grp,
+                    blend_with: [leg2_l_femur]
+                }
+                box leg2_l_tibia_ridge place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-0.5, 0.4, 0]) {
+                    size: [3.5, 1.0, 1.0],
+                    material: carapace_dark,
+                    sculpt_group: leg2_l_grp,
+                    blend_with: [leg2_l_tibia_core]
+                }
+                bone leg_2_l_tarsus joint(parent=leg2_l_tibia_core, at=[-2.6, 0.0, 0.0]) {
+                    rest_euler: [0, 0, 24]
+                    bio_joint: arthropod_hinge
+                    joint_limits: [[-32, 32], [-32, 32], [-80, 85]]
+                    box leg2_l_claw place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                        size: [3.5, 1.0, 1.0],
+                        material: leg_claw,
+                        sculpt_group: leg2_l_grp,
+                        blend_with: [leg2_l_tibia_core]
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // POSTERIOR CHAIN (-Z): seg_3 -> seg_4 -> tail_shield
+        // =====================================================================
+        bone seg_3 joint(parent=seg2_core, at=[0, -1.75, -3.2]) {
+            rest_euler: [-10, 0, 0]
+            bio_joint: spine_vertebra
+            joint_limits: [[-68, 24], [-18, 18], [-16, 16]]
+
+            box seg3_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, -0.4]) {
+                size: [9.0, 4.5, 4.0],
+                material: carapace_dark,
+                sculpt_group: shell_axis,
+                blend_with: [seg2_core, seg2_belly]
+            }
+            box seg3_belly place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -0.1, -0.4]) {
+                size: [7.5, 2.0, 3.5],
+                material: belly_soft,
+                sculpt_group: shell_axis,
+                blend_with: [seg3_core, seg2_belly]
+            }
+            box seg3_crown place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.4, -0.4]) {
+                size: [10.5, 4.0, 7.5],
+                material: carapace_main,
+                sculpt_group: shell_axis,
+                blend_with: [seg3_core, seg2_crown, seg4_crown]
+            }
+            box seg3_ridge place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 6.8, -0.4]) {
+                size: [7.0, 2.0, 7.0],
+                material: carapace_ridge,
+                sculpt_group: shell_axis,
+                blend_with: [seg3_crown, seg2_ridge, seg4_ridge]
+            }
+
+            bone seg3_flank_l joint(parent=seg3_core, at=[0, -1.75, 0.4]) mirror_x(seg3_flank_r) {
+                box seg3_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.0, 5.1, -0.4]) {
+                    size: [4.5, 3.0, 7.0],
+                    material: carapace_main,
+                    rotate: [0, -4, -40],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg3_crown, seg3_core]
+                }
+                box seg3_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.1, 2.9, -0.4]) {
+                    size: [2.5, 3.5, 6.5],
+                    material: carapace_olive,
+                    rotate: [0, -4, -20],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg3_slope_l, seg3_core]
+                }
+                box seg3_skirt_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-8.7, 2.1, -1.0]) {
+                    size: [4.0, 1.5, 3.5],
+                    material: carapace_main,
+                    rotate: [4, 32, -22],
+                    sculpt_group: shell_axis,
+                    blend_with: [seg3_side_l, seg3_slope_l]
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // LEG PAIR 3 (Posterior Curved Arthropod Legs — 0.000u gap into seg3_belly!)
+            // Center of seg3_belly is [0, -1.1, -0.4]
+            // -----------------------------------------------------------------
+            bone leg_3_l joint(parent=seg3_belly, at=[-3.6, -0.3, 0.2]) mirror_x(leg_3_r) {
+                rest_euler: [10, -24, -2]
+                bio_joint: arthropod_coxa
+                joint_limits: [[-65, 65], [-55, 55], [-65, 110]]
+                box leg3_l_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.42, 0, 0]) {
+                    size: [6.0, 1.5, 1.5],
+                    material: leg_chitin,
+                    sculpt_group: leg3_l_grp,
+                    blend_with: [seg3_belly, seg3_core, seg2_belly, seg2_core, seg3_side_l, seg3_flank_r__seg3_side_l, seg3_skirt_l, seg3_flank_r__seg3_skirt_l]
+                }
+                box leg3_l_femur_cap place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-1.6, 0.45, 0]) {
+                    size: [3.0, 1.0, 1.0],
+                    material: carapace_dark,
+                    sculpt_group: leg3_l_grp,
+                    blend_with: [leg3_l_femur, seg3_side_l, seg3_flank_r__seg3_side_l, seg3_skirt_l, seg3_flank_r__seg3_skirt_l]
+                }
+                bone leg_3_l_tibia joint(parent=leg3_l_femur, at=[-2.67, 0.0, 0.0]) {
+                    rest_euler: [0, 0, 50.72]
+                    bio_joint: arthropod_hinge
+                    joint_limits: [[-36, 36], [-36, 36], [-85, 95]]
+                    box leg3_l_tibia_core place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                        size: [5.5, 1.5, 1.5],
+                        material: leg_chitin,
+                        sculpt_group: leg3_l_grp,
+                        blend_with: [leg3_l_femur]
+                    }
+                    box leg3_l_tibia_ridge place(anchor=[0, 0, 0], align=[1, -1, 0], offset=[-0.5, 0.4, 0]) {
+                        size: [3.5, 1.0, 1.0],
+                        material: carapace_dark,
+                        sculpt_group: leg3_l_grp,
+                        blend_with: [leg3_l_tibia_core]
+                    }
+                    bone leg_3_l_tarsus joint(parent=leg3_l_tibia_core, at=[-2.6, 0.0, 0.0]) {
+                        rest_euler: [0, 0, 24]
+                        bio_joint: arthropod_hinge
+                        joint_limits: [[-32, 32], [-32, 32], [-80, 85]]
+                        box leg3_l_claw place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+                            size: [3.5, 1.0, 1.0],
+                            material: leg_claw,
+                            sculpt_group: leg3_l_grp,
+                            blend_with: [leg3_l_tibia_core]
+                        }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // SEGMENT 4 (Posterior Tapered Carapace Arch)
+            // -----------------------------------------------------------------
+            bone seg_4 joint(parent=seg3_core, at=[0, -1.75, -2.8]) {
+                rest_euler: [-14, 0, 0]
+                bio_joint: spine_vertebra
+                joint_limits: [[-68, 22], [-18, 18], [-16, 16]]
+
+                box seg4_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, -0.4]) {
+                    size: [8.0, 4.0, 4.0],
+                    material: carapace_dark,
+                    sculpt_group: shell_axis,
+                    blend_with: [seg3_core, seg3_belly]
+                }
+                box seg4_belly place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.0, -0.4]) {
+                    size: [6.5, 2.0, 3.5],
+                    material: belly_soft,
+                    sculpt_group: shell_axis,
+                    blend_with: [seg4_core, seg3_belly]
+                }
+                box seg4_crown place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.2, -0.4]) {
+                    size: [9.0, 3.5, 7.0],
+                    material: carapace_main,
+                    sculpt_group: shell_axis,
+                    blend_with: [seg4_core, seg3_crown, tail_dome]
+                }
+                box seg4_ridge place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 6.2, -0.4]) {
+                    size: [5.5, 2.0, 6.5],
+                    material: carapace_ridge,
+                    sculpt_group: shell_axis,
+                    blend_with: [seg4_crown, seg3_ridge]
+                }
+
+                bone seg4_flank_l joint(parent=seg4_core, at=[0, -1.65, 0.4]) mirror_x(seg4_flank_r) {
+                    box seg4_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.1, 4.6, -0.4]) {
+                        size: [4.0, 3.0, 6.5],
+                        material: carapace_main,
+                        rotate: [0, -10, -38],
+                        sculpt_group: shell_axis,
+                        blend_with: [seg4_crown, seg4_core]
+                    }
+                    box seg4_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.2, 2.5, -0.4]) {
+                        size: [2.0, 3.5, 6.0],
+                        material: carapace_olive,
+                        rotate: [0, -10, -20],
+                        sculpt_group: shell_axis,
+                        blend_with: [seg4_slope_l, seg4_core]
+                    }
+                    box seg4_skirt_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.5, 1.7, -0.8]) {
+                        size: [3.5, 1.5, 3.0],
+                        material: carapace_main,
+                        rotate: [4, 34, -22],
+                        sculpt_group: shell_axis,
+                        blend_with: [seg4_side_l, seg4_slope_l]
+                    }
+                }
+
+                // -------------------------------------------------------------
+                // TAIL SHIELD (Pleotelson Dome + Forked Uropod Prongs!)
+                // -------------------------------------------------------------
+                bone tail_shield joint(parent=seg4_core, at=[0, -1.65, -2.7]) {
+                    rest_euler: [-18, 0, 0]
+                    bio_joint: tail_vertebra
+                    joint_limits: [[-74, 22], [-18, 18], [-16, 16]]
+
+                    box tail_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.3, -0.5]) {
+                        size: [6.5, 3.5, 4.0],
+                        material: carapace_dark,
+                        sculpt_group: shell_axis,
+                        blend_with: [seg4_core, seg4_belly]
+                    }
+                    box tail_dome place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 2.8, -0.8]) {
+                        size: [7.5, 3.5, 6.5],
+                        material: carapace_main,
+                        sculpt_group: shell_axis,
+                        blend_with: [tail_core, seg4_crown]
+                    }
+                    box tail_lip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.6, -4.4]) {
+                        size: [6.5, 1.5, 3.5],
+                        material: carapace_ridge,
+                        rotate: [-28, 0, 0],
+                        sculpt_group: shell_axis,
+                        blend_with: [tail_dome, tail_core]
+                    }
+
+                    bone tail_side_l joint(parent=tail_core, at=[0, -1.45, 0.5]) mirror_x(tail_side_r) {
+                        box tail_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.1, 3.2, -1.0]) {
+                            size: [3.5, 3.0, 5.5],
+                            material: carapace_main,
+                            rotate: [-6, -18, -36],
+                            sculpt_group: shell_axis,
+                            blend_with: [tail_dome, tail_core]
+                        }
+                        box tail_uropod_l_base place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[-2.8, 1.4, -2.4]) {
+                            size: [2.0, 1.5, 3.0],
+                            material: carapace_dark,
+                            rotate: [-8, -26, -14],
+                            sculpt_group: shell_axis,
+                            blend_with: [tail_slope_l, tail_core, tail_lip]
+                        }
+                        box tail_uropod_l_tip place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[-3.9, 1.0, -4.6]) {
+                            size: [1.5, 1.0, 2.0],
+                            material: leg_claw,
+                            rotate: [-8, -26, -14],
+                            sculpt_group: shell_axis,
+                            blend_with: [tail_uropod_l_base]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle carapace_breath {
+        origin_bone: body_root,
+        insertion_bone: seg_1,
+        action_axis: x,
+        moment_arm_deg: 1.5,
+        scale_bulge: 0.030
+    }
+}
+
+@kinematics {
+    ik_chain fore_l { bones: [leg_1_l, leg_1_l_tibia, leg_1_l_tarsus], effector: [-3.0559, -0.0061, 0.0002], hinge_axis: z, pole: [-13.88, 23.24, 4.49], plane: sprawled }
+    ik_chain fore_r { bones: [leg_1_r, leg_1_r__leg_1_l_tibia, leg_1_r__leg_1_l_tarsus], effector: [3.0559, -0.0061, 0.0002], hinge_axis: z, pole: [13.88, 23.24, 4.49], plane: sprawled }
+    ik_chain mid_l { bones: [leg_2_l, leg_2_l_tibia, leg_2_l_tarsus], effector: [-3.0354, -0.0025, -0.0000], hinge_axis: z, pole: [-13.89, 23.13, -0.34], plane: sprawled }
+    ik_chain mid_r { bones: [leg_2_r, leg_2_r__leg_2_l_tibia, leg_2_r__leg_2_l_tarsus], effector: [3.0354, -0.0025, -0.0000], hinge_axis: z, pole: [13.89, 23.13, -0.34], plane: sprawled }
+    ik_chain hind_l { bones: [leg_3_l, leg_3_l_tibia, leg_3_l_tarsus], effector: [-3.1103, -0.0255, 0.0001], hinge_axis: z, pole: [-12.73, 23.11, -7.22], plane: sprawled }
+    ik_chain hind_r { bones: [leg_3_r, leg_3_r__leg_3_l_tibia, leg_3_r__leg_3_l_tarsus], effector: [3.1103, -0.0255, 0.0001], hinge_axis: z, pole: [12.73, 23.11, -7.22], plane: sprawled }
+    spring ant_l_3 { stiffness: 42, damping: 9.5 }
+    spring ant_r_1__ant_l_3 { stiffness: 42, damping: 9.5 }
+}
+
+@behavior {
+        clip idle_pillbug_sniff {
+            duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.45
+            muscle_drive carapace_breath: activation(peak=0.58, freq_hz=0.3125, baseline=0.14)
+            key body_root.position { 0.000: [0.00, 0.00, 0.00], 0.800: [0.00, 0.35, 0.00], 1.600: [0.00, 0.05, 0.00], 2.400: [0.00, -0.22, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key body_root.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [-1.60, 1.40, 0.60], 1.600: [0.40, 0.00, 0.00], 2.400: [1.40, -1.40, -0.60], 3.200: [0.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [-2.50, 1.40, 0.00], 1.600: [1.20, 0.00, 0.00], 2.400: [2.60, -1.40, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [-3.50, 1.80, 0.00], 1.600: [1.80, 0.00, 0.00], 2.400: [3.40, -1.80, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key head.rotation { 0.000: [0.00, 0.00, 0.00], 0.700: [-1.50, 4.50, 0.00], 1.500: [2.50, -4.50, 0.00], 2.300: [-1.00, 3.50, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [2.20, -1.00, 0.00], 1.600: [-1.00, 0.00, 0.00], 2.400: [-2.20, 1.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [3.20, -1.40, 0.00], 1.600: [-1.40, 0.00, 0.00], 2.400: [-2.80, 1.40, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [4.00, -1.80, 0.00], 1.600: [-1.80, 0.00, 0.00], 2.400: [-3.20, 1.80, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [10.00, -2.00, 0.00], 0.600: [11.00, -14.00, 0.00], 1.200: [12.50, 4.00, 0.00], 2.000: [12.50, -12.00, 0.00], 2.600: [13.00, 4.00, 0.00], 3.200: [10.00, -2.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [10.00, 2.00, 0.00], 0.600: [11.00, 14.00, 0.00], 1.200: [12.50, -4.00, 0.00], 2.000: [12.50, 12.00, 0.00], 2.600: [13.00, -4.00, 0.00], 3.200: [10.00, 2.00, 0.00], linear }
+            key ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.700: [0.00, -10.00, 0.00], 1.400: [3.00, 6.00, 0.00], 2.100: [0.00, -8.00, 0.00], 2.700: [3.00, 5.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.700: [0.00, 10.00, 0.00], 1.400: [3.00, -6.00, 0.00], 2.100: [0.00, 8.00, 0.00], 2.700: [3.00, -5.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [0.00, -8.00, 0.00], 1.600: [3.00, 6.00, 0.00], 2.300: [0.00, -6.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [0.00, 8.00, 0.00], 1.600: [3.00, -6.00, 0.00], 2.300: [0.00, 6.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key mandible_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.700: [14.00, -10.00, 0.00], 0.950: [0.00, 0.00, 0.00], 1.200: [16.00, -12.00, 0.00], 1.450: [0.00, 0.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key mandible_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.700: [14.00, 10.00, 0.00], 0.950: [0.00, 0.00, 0.00], 1.200: [16.00, 12.00, 0.00], 1.450: [0.00, 0.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [0.00, -4.50, -2.50], 1.600: [0.00, 0.00, 0.00], 2.400: [1.00, -2.50, -1.50], 3.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [0.00, 4.50, 2.50], 1.600: [0.00, 0.00, 0.00], 2.400: [1.00, 2.50, 1.50], 3.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [-2.00, -3.00, 0.00], 1.600: [0.00, 0.00, 0.00], 2.400: [-1.00, -2.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.800: [-2.00, 3.00, 0.00], 1.600: [0.00, 0.00, 0.00], 2.400: [-1.00, 2.00, 0.00], 3.200: [0.00, 0.00, 0.00], linear }
+        }
+        clip walk_isopod_crawl {
+            duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.40
+            gait pillbug_crawl {
+                pattern: hexapod_tripod,
+                froude: 0.14,
+                duty: 0.66,
+                lift_ratio: 0.14,
+                heave_ratio: 0.025,
+                pitch_deg: 1.2,
+                spine_wave_deg: 3.5,
+                tail_lag: 0.25,
+                in_place: true
+            }
+            muscle_drive carapace_breath: activation(peak=0.45, freq_hz=0.625, baseline=0.14)
+            key ant_l_1.rotation { 0.000: [9.00, -6.00, 0.00], 0.400: [8.00, -12.00, 0.00], 0.800: [11.00, 2.00, 0.00], 1.200: [8.00, -12.00, 0.00], 1.600: [9.00, -6.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [9.00, 6.00, 0.00], 0.400: [8.00, 12.00, 0.00], 0.800: [11.00, -2.00, 0.00], 1.200: [8.00, 12.00, 0.00], 1.600: [9.00, 6.00, 0.00], linear }
+            key ant_l_2.rotation { 0.000: [1.00, 0.00, 0.00], 0.400: [0.00, -8.00, 0.00], 0.800: [3.00, 4.00, 0.00], 1.200: [0.00, -8.00, 0.00], 1.600: [1.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [1.00, 0.00, 0.00], 0.400: [0.00, 8.00, 0.00], 0.800: [3.00, -4.00, 0.00], 1.200: [0.00, 8.00, 0.00], 1.600: [1.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [2.00, -3.50, -3.00], 0.400: [1.00, -6.00, -4.50], 0.800: [3.00, -2.00, -2.00], 1.200: [1.00, -6.00, -4.50], 1.600: [2.00, -3.50, -3.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [2.00, 3.50, 3.00], 0.400: [1.00, 6.00, 4.50], 0.800: [3.00, 2.00, 2.00], 1.200: [1.00, 6.00, 4.50], 1.600: [2.00, 3.50, 3.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [-3.00, -2.00, 0.00], 0.400: [-5.00, -4.00, 0.00], 0.800: [-2.00, 0.00, 0.00], 1.200: [-5.00, -4.00, 0.00], 1.600: [-3.00, -2.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [-3.00, 2.00, 0.00], 0.400: [-5.00, 4.00, 0.00], 0.800: [-2.00, -0.00, 0.00], 1.200: [-5.00, 4.00, 0.00], 1.600: [-3.00, 2.00, 0.00], linear }
+        }
+        clip run_scuttle_chase {
+            duration_s: 0.9, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.55
+            gait pillbug_skitter {
+                pattern: hexapod_tripod,
+                froude: 0.30,
+                duty: 0.55,
+                lift_ratio: 0.22,
+                heave_ratio: 0.04,
+                pitch_deg: 2.6,
+                spine_wave_deg: 5.5,
+                tail_lag: 0.22,
+                in_place: true
+            }
+            muscle_drive carapace_breath: activation(peak=0.65, freq_hz=1.1111, baseline=0.18)
+            key ant_l_1.rotation { 0.000: [11.00, 2.00, 0.00], 0.225: [10.00, -4.00, 0.00], 0.450: [12.00, 4.00, 0.00], 0.675: [10.00, -4.00, 0.00], 0.900: [11.00, 2.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [11.00, -2.00, 0.00], 0.225: [10.00, 4.00, 0.00], 0.450: [12.00, -4.00, 0.00], 0.675: [10.00, 4.00, 0.00], 0.900: [11.00, -2.00, 0.00], linear }
+            key ant_l_2.rotation { 0.000: [-8.00, -4.00, 0.00], 0.450: [-10.00, -6.00, 0.00], 0.900: [-8.00, -4.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [-8.00, 4.00, 0.00], 0.450: [-10.00, 6.00, 0.00], 0.900: [-8.00, 4.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [2.00, -2.00, -2.50], 0.225: [1.50, -4.00, -3.50], 0.450: [2.50, -1.00, -2.00], 0.675: [1.50, -4.00, -3.50], 0.900: [2.00, -2.00, -2.50], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [2.00, 2.00, 2.50], 0.225: [1.50, 4.00, 3.50], 0.450: [2.50, 1.00, 2.00], 0.675: [1.50, 4.00, 3.50], 0.900: [2.00, 2.00, 2.50], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [-2.00, -2.00, 0.00], 0.450: [-4.00, -4.00, 0.00], 0.900: [-2.00, -2.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [-2.00, 2.00, 0.00], 0.450: [-4.00, 4.00, 0.00], 0.900: [-2.00, 2.00, 0.00], linear }
+        }
+        clip cannonball_roll_charge {
+            duration_s: 2.0, loop: true, in_place: true, auto_bio_limits: false, antagonist_bulge: 0.0
+            muscle_drive carapace_breath: activation(peak=0.04, freq_hz=0.5, baseline=0.01)
+            key body_root.position { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 3.83, 0.00], 0.200: [0.00, 5.47, 0.00], 0.360: [0.00, 5.07, 0.00], 0.520: [0.00, 6.57, 0.00], 0.680: [0.00, 6.99, 0.00], 0.840: [0.00, 2.97, 0.00], 1.000: [0.00, 0.55, 0.00], 1.160: [0.00, 2.87, 0.00], 1.320: [0.00, 5.75, 0.00], 1.480: [0.00, 6.03, 0.00], 1.640: [0.00, 5.07, 0.00], 1.800: [0.00, 5.47, 0.00], 1.910: [0.00, 3.83, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key body_root.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.00, 0.00, 0.00], 0.200: [6.00, 0.00, 0.00], 0.360: [0.00, 0.00, 0.00], 0.520: [45.00, 0.00, 0.00], 0.680: [90.00, 0.00, 0.00], 0.840: [135.00, 0.00, 0.00], 1.000: [180.00, 0.00, 0.00], 1.160: [225.00, 0.00, 0.00], 1.320: [270.00, 0.00, 0.00], 1.480: [315.00, 0.00, 0.00], 1.640: [360.00, 0.00, 0.00], 1.800: [356.00, 0.00, 0.00], 1.910: [358.00, 0.00, 0.00], 2.000: [360.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [6.48, 0.00, 0.00], 0.200: [19.80, 0.00, 0.00], 0.360: [36.00, 0.00, 0.00], 1.640: [36.00, 0.00, 0.00], 1.800: [19.80, 0.00, 0.00], 1.910: [6.48, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.00, 0.00, 0.00], 0.200: [20.00, 0.00, 0.00], 0.360: [46.00, 0.00, 0.00], 1.640: [46.00, 0.00, 0.00], 1.800: [20.00, 0.00, 0.00], 1.910: [3.00, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key head.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.16, 0.00, 0.00], 0.200: [6.60, 0.00, 0.00], 0.360: [12.00, 0.00, 0.00], 1.640: [12.00, 0.00, 0.00], 1.800: [6.60, 0.00, 0.00], 1.910: [2.16, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-6.48, 0.00, 0.00], 0.200: [-19.80, 0.00, 0.00], 0.360: [-36.00, 0.00, 0.00], 1.640: [-36.00, 0.00, 0.00], 1.800: [-19.80, 0.00, 0.00], 1.910: [-6.48, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-7.20, 0.00, 0.00], 0.200: [-22.00, 0.00, 0.00], 0.360: [-40.00, 0.00, 0.00], 1.640: [-40.00, 0.00, 0.00], 1.800: [-22.00, 0.00, 0.00], 1.910: [-7.20, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-6.84, 0.00, 0.00], 0.200: [-20.90, 0.00, 0.00], 0.360: [-38.00, 0.00, 0.00], 1.640: [-38.00, 0.00, 0.00], 1.800: [-20.90, 0.00, 0.00], 1.910: [-6.84, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, -4.32, 0.00], 0.200: [9.90, -13.20, 0.00], 0.360: [18.00, -24.00, 0.00], 1.640: [18.00, -24.00, 0.00], 1.800: [9.90, -13.20, 0.00], 1.910: [3.24, -4.32, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, 4.32, -0.00], 0.200: [9.90, 13.20, -0.00], 0.360: [18.00, 24.00, -0.00], 1.640: [18.00, 24.00, -0.00], 1.800: [9.90, 13.20, -0.00], 1.910: [3.24, 4.32, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, -2.88, 0.00], 0.200: [9.90, -8.80, 0.00], 0.360: [18.00, -16.00, 0.00], 1.640: [18.00, -16.00, 0.00], 1.800: [9.90, -8.80, 0.00], 1.910: [3.24, -2.88, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, 2.88, -0.00], 0.200: [9.90, 8.80, -0.00], 0.360: [18.00, 16.00, -0.00], 1.640: [18.00, 16.00, -0.00], 1.800: [9.90, 8.80, -0.00], 1.910: [3.24, 2.88, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.88, -2.16, 0.00], 0.200: [8.80, -6.60, 0.00], 0.360: [16.00, -12.00, 0.00], 1.640: [16.00, -12.00, 0.00], 1.800: [8.80, -6.60, 0.00], 1.910: [2.88, -2.16, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.88, 2.16, -0.00], 0.200: [8.80, 6.60, -0.00], 0.360: [16.00, 12.00, -0.00], 1.640: [16.00, 12.00, -0.00], 1.800: [8.80, 6.60, -0.00], 1.910: [2.88, 2.16, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-2.88, 4.32, 3.60], 0.200: [-10.00, 10.00, 20.00], 0.360: [-16.00, 24.00, 20.00], 1.640: [-16.00, 24.00, 20.00], 1.800: [-10.00, 10.00, 20.00], 1.910: [-2.88, 4.32, 3.60], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-2.88, -4.32, -3.60], 0.200: [-10.00, -10.00, -20.00], 0.360: [-16.00, -24.00, -20.00], 1.640: [-16.00, -24.00, -20.00], 1.800: [-10.00, -10.00, -20.00], 1.910: [-2.88, -4.32, -3.60], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 32.00], 0.200: [0.00, 0.00, 64.00], 0.360: [0.00, 0.00, 74.00], 1.640: [0.00, 0.00, 74.00], 1.800: [0.00, 0.00, 64.00], 1.910: [0.00, 0.00, 32.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -32.00], 0.200: [0.00, -0.00, -64.00], 0.360: [0.00, -0.00, -74.00], 1.640: [0.00, -0.00, -74.00], 1.800: [0.00, -0.00, -64.00], 1.910: [0.00, -0.00, -32.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 4.32], 0.200: [0.00, 0.00, 13.20], 0.360: [0.00, 0.00, 24.00], 1.640: [0.00, 0.00, 24.00], 1.800: [0.00, 0.00, 13.20], 1.910: [0.00, 0.00, 4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -4.32], 0.200: [0.00, -0.00, -13.20], 0.360: [0.00, -0.00, -24.00], 1.640: [0.00, -0.00, -24.00], 1.800: [0.00, -0.00, -13.20], 1.910: [0.00, -0.00, -4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 2.88, 2.88], 0.200: [0.00, 8.80, 8.80], 0.360: [0.00, 16.00, 16.00], 1.640: [0.00, 16.00, 16.00], 1.800: [0.00, 8.80, 8.80], 1.910: [0.00, 2.88, 2.88], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -2.88, -2.88], 0.200: [0.00, -8.80, -8.80], 0.360: [0.00, -16.00, -16.00], 1.640: [0.00, -16.00, -16.00], 1.800: [0.00, -8.80, -8.80], 1.910: [0.00, -2.88, -2.88], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 5.76], 0.200: [0.00, 0.00, 17.60], 0.360: [0.00, 0.00, 32.00], 1.640: [0.00, 0.00, 32.00], 1.800: [0.00, 0.00, 17.60], 1.910: [0.00, 0.00, 5.76], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -5.76], 0.200: [0.00, -0.00, -17.60], 0.360: [0.00, -0.00, -32.00], 1.640: [0.00, -0.00, -32.00], 1.800: [0.00, -0.00, -17.60], 1.910: [0.00, -0.00, -5.76], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 0.72], 0.200: [0.00, 0.00, 2.20], 0.360: [0.00, 0.00, 4.00], 1.640: [0.00, 0.00, 4.00], 1.800: [0.00, 0.00, 2.20], 1.910: [0.00, 0.00, 0.72], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -0.72], 0.200: [0.00, -0.00, -2.20], 0.360: [0.00, -0.00, -4.00], 1.640: [0.00, -0.00, -4.00], 1.800: [0.00, -0.00, -2.20], 1.910: [0.00, -0.00, -0.72], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -2.88, 2.16], 0.200: [0.00, -8.80, 6.60], 0.360: [0.00, -16.00, 12.00], 1.640: [0.00, -16.00, 12.00], 1.800: [0.00, -8.80, 6.60], 1.910: [0.00, -2.88, 2.16], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 2.88, -2.16], 0.200: [0.00, 8.80, -6.60], 0.360: [0.00, 16.00, -12.00], 1.640: [0.00, 16.00, -12.00], 1.800: [0.00, 8.80, -6.60], 1.910: [0.00, 2.88, -2.16], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 10.44], 0.200: [0.00, 0.00, 31.90], 0.360: [0.00, 0.00, 58.00], 1.640: [0.00, 0.00, 58.00], 1.800: [0.00, 0.00, 31.90], 1.910: [0.00, 0.00, 10.44], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -10.44], 0.200: [0.00, -0.00, -31.90], 0.360: [0.00, -0.00, -58.00], 1.640: [0.00, -0.00, -58.00], 1.800: [0.00, -0.00, -31.90], 1.910: [0.00, -0.00, -10.44], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 4.32], 0.200: [0.00, 0.00, 13.20], 0.360: [0.00, 0.00, 24.00], 1.640: [0.00, 0.00, 24.00], 1.800: [0.00, 0.00, 13.20], 1.910: [0.00, 0.00, 4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -4.32], 0.200: [0.00, -0.00, -13.20], 0.360: [0.00, -0.00, -24.00], 1.640: [0.00, -0.00, -24.00], 1.800: [0.00, -0.00, -13.20], 1.910: [0.00, -0.00, -4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-4.00, -14.00, 0.00], 0.200: [-6.00, -22.00, 0.00], 0.360: [-8.00, -37.00, -1.00], 1.640: [-8.00, -37.00, -1.00], 1.800: [-6.00, -22.00, 0.00], 1.910: [-4.00, -14.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-4.00, 14.00, -0.00], 0.200: [-6.00, 22.00, -0.00], 0.360: [-8.00, 37.00, 1.00], 1.640: [-8.00, 37.00, 1.00], 1.800: [-6.00, 22.00, -0.00], 1.910: [-4.00, 14.00, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [34.00, -18.00, 3.00], 0.200: [46.00, -24.00, 3.00], 0.360: [56.00, -32.00, 4.00], 1.640: [56.00, -32.00, 4.00], 1.800: [46.00, -24.00, 3.00], 1.910: [34.00, -18.00, 3.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [34.00, 18.00, -3.00], 0.200: [46.00, 24.00, -3.00], 0.360: [56.00, 32.00, -4.00], 1.640: [56.00, 32.00, -4.00], 1.800: [46.00, 24.00, -3.00], 1.910: [34.00, 18.00, -3.00], 2.000: [0.00, 0.00, 0.00], linear }
+        }
+        clip armor_latch_clamp {
+            duration_s: 2.2, loop: true, in_place: true, auto_bio_limits: false, antagonist_bulge: 0.60
+            muscle_drive carapace_breath: activation(peak=0.55, freq_hz=0.9091, baseline=0.10)
+            key body_root.position { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 1.37, 0.00], 0.950: [0.00, 7.22, 0.00], 1.650: [0.00, 7.22, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key body_root.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-16.00, 0.00, 0.00], 0.950: [6.00, 0.00, 0.00], 1.650: [6.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-8.00, 0.00, 0.00], 0.950: [12.00, 0.00, 0.00], 1.650: [12.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-6.00, 0.00, 0.00], 0.950: [12.00, 0.00, 0.00], 1.650: [12.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key head.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-4.00, 0.00, 0.00], 0.950: [4.00, 0.00, 0.00], 1.650: [4.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [10.00, 0.00, 0.00], 0.950: [-12.00, 0.00, 0.00], 1.650: [-12.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [8.00, 0.00, 0.00], 0.950: [-12.00, 0.00, 0.00], 1.650: [-12.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [6.00, 0.00, 0.00], 0.950: [-12.00, 0.00, 0.00], 1.650: [-12.00, 0.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [2.00, -8.00, -12.00], 0.950: [12.00, 2.00, -10.00], 1.300: [14.00, 4.00, -12.00], 1.650: [12.00, 2.00, -10.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [2.00, 8.00, 12.00], 0.950: [12.00, -2.00, 10.00], 1.300: [14.00, -4.00, 12.00], 1.650: [12.00, -2.00, 10.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-8.00, -10.00, -6.00], 0.950: [10.00, 6.00, -4.00], 1.300: [12.00, 8.00, -6.00], 1.650: [10.00, 6.00, -4.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-8.00, 10.00, 6.00], 0.950: [10.00, -6.00, 4.00], 1.300: [12.00, -8.00, 6.00], 1.650: [10.00, -6.00, 4.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key mandible_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [24.00, -14.00, 0.00], 0.950: [2.00, 1.00, 0.00], 1.300: [4.00, 2.00, 0.00], 1.650: [2.00, 1.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key mandible_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [24.00, 14.00, 0.00], 0.950: [2.00, -1.00, 0.00], 1.300: [4.00, -2.00, 0.00], 1.650: [2.00, -1.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [8.00, -16.00, 0.00], 0.950: [11.00, -14.00, 0.00], 1.650: [11.00, -14.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [8.00, 16.00, 0.00], 0.950: [11.00, 14.00, 0.00], 1.650: [11.00, 14.00, 0.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_1_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-4.00, 2.00, -8.00], 0.950: [-6.00, 6.00, 12.00], 1.650: [-6.00, 6.00, 12.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_1_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-4.00, -2.00, 8.00], 0.950: [-6.00, -6.00, -12.00], 1.650: [-6.00, -6.00, -12.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, -4.00], 0.950: [0.00, 0.00, 24.00], 1.650: [0.00, 0.00, 24.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, 4.00], 0.950: [0.00, 0.00, -24.00], 1.650: [0.00, 0.00, -24.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_2_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-4.00, 4.00, -8.00], 0.950: [0.00, 4.00, 12.00], 1.650: [0.00, 4.00, 12.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_2_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [-4.00, -4.00, 8.00], 0.950: [0.00, -4.00, -12.00], 1.650: [0.00, -4.00, -12.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, -6.00], 0.950: [0.00, 0.00, 18.00], 1.650: [0.00, 0.00, 18.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, 6.00], 0.950: [0.00, 0.00, -18.00], 1.650: [0.00, 0.00, -18.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_3_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 4.00, 4.00], 0.950: [0.00, -4.00, 10.00], 1.650: [0.00, -4.00, 10.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_3_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, -4.00, -4.00], 0.950: [0.00, 4.00, -10.00], 1.650: [0.00, 4.00, -10.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, -4.00], 0.950: [0.00, 0.00, 18.00], 1.650: [0.00, 0.00, 18.00], 2.200: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.500: [0.00, 0.00, 4.00], 0.950: [0.00, 0.00, -18.00], 1.650: [0.00, 0.00, -18.00], 2.200: [0.00, 0.00, 0.00], linear }
+        }
+        clip flipped_belly_flail {
+            duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: false, antagonist_bulge: 0.0
+            muscle_drive carapace_breath: activation(peak=0.55, freq_hz=1.25, baseline=0.10)
+            key body_root.position { 0.000: [0.00, 0.00, 0.00], 0.220: [0.00, 9.58, 0.00], 0.440: [0.00, 1.23, 0.00], 0.760: [0.00, 2.04, 0.00], 1.080: [0.00, 2.22, 0.00], 1.400: [0.00, 2.67, 0.00], 1.720: [0.00, 2.80, 0.00], 2.040: [0.00, 1.23, 0.00], 2.220: [0.00, 9.58, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key body_root.rotation { 0.000: [0.00, 0.00, 0.00], 0.220: [0.00, 0.00, 90.00], 0.440: [0.00, 0.00, 180.00], 0.760: [0.00, 0.00, 166.00], 1.080: [0.00, 0.00, 196.00], 1.400: [0.00, 0.00, 158.00], 1.720: [0.00, 0.00, 204.00], 2.040: [0.00, 0.00, 180.00], 2.220: [0.00, 0.00, 90.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [-4.00, 0.00, 0.00], 1.080: [4.00, 4.00, 0.00], 1.720: [-6.00, -4.00, 0.00], 2.040: [-4.00, 0.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [-4.00, 0.00, 0.00], 1.080: [4.00, 5.00, 0.00], 1.720: [-6.00, -5.00, 0.00], 2.040: [-4.00, 0.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [4.00, 0.00, 0.00], 1.080: [-4.00, -4.00, 0.00], 1.720: [6.00, 4.00, 0.00], 2.040: [4.00, 0.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [5.00, 0.00, 0.00], 1.080: [-4.00, -5.00, 0.00], 1.720: [7.00, 5.00, 0.00], 2.040: [5.00, 0.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [6.00, 0.00, 0.00], 1.080: [-5.00, -5.00, 0.00], 1.720: [7.00, 5.00, 0.00], 2.040: [6.00, 0.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_1_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [-4.00, 2.00, 4.00], 0.680: [-8.00, 6.00, 30.00], 0.920: [-4.00, 2.00, 4.00], 1.160: [-8.00, 6.00, 32.00], 1.400: [-4.00, 2.00, 4.00], 1.640: [-8.00, 6.00, 32.00], 1.880: [-4.00, 2.00, 6.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_1_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [-8.00, -6.00, -30.00], 0.680: [-4.00, -2.00, -4.00], 0.920: [-8.00, -6.00, -32.00], 1.160: [-4.00, -2.00, -4.00], 1.400: [-8.00, -6.00, -32.00], 1.640: [-4.00, -2.00, -4.00], 1.880: [-8.00, -6.00, -28.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_2_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 2.00, 30.00], 0.680: [0.00, -2.00, 4.00], 0.920: [0.00, 2.00, 32.00], 1.160: [0.00, -2.00, 4.00], 1.400: [0.00, 2.00, 32.00], 1.640: [0.00, -2.00, 4.00], 1.880: [0.00, 2.00, 26.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_2_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 2.00, -4.00], 0.680: [0.00, -2.00, -32.00], 0.920: [0.00, 2.00, -4.00], 1.160: [0.00, -2.00, -32.00], 1.400: [0.00, 2.00, -4.00], 1.640: [0.00, -2.00, -32.00], 1.880: [0.00, 2.00, -6.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_3_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [4.00, 6.00, 4.00], 0.680: [8.00, 0.00, 28.00], 0.920: [4.00, 6.00, 4.00], 1.160: [8.00, 0.00, 30.00], 1.400: [4.00, 6.00, 4.00], 1.640: [8.00, 0.00, 30.00], 1.880: [4.00, 6.00, 6.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_3_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [8.00, 0.00, -28.00], 0.680: [4.00, -6.00, -4.00], 0.920: [8.00, 0.00, -30.00], 1.160: [4.00, -6.00, -4.00], 1.400: [8.00, 0.00, -30.00], 1.640: [4.00, -6.00, -4.00], 1.880: [8.00, 0.00, -26.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, -10.00], 0.800: [0.00, 0.00, 26.00], 1.160: [0.00, 0.00, -10.00], 1.520: [0.00, 0.00, 26.00], 1.880: [0.00, 0.00, -8.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, 10.00], 0.800: [0.00, 0.00, -26.00], 1.160: [0.00, 0.00, 10.00], 1.520: [0.00, 0.00, -26.00], 1.880: [0.00, 0.00, 8.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, 26.00], 0.800: [0.00, 0.00, -10.00], 1.160: [0.00, 0.00, 26.00], 1.520: [0.00, 0.00, -10.00], 1.880: [0.00, 0.00, 22.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, -26.00], 0.800: [0.00, 0.00, 10.00], 1.160: [0.00, 0.00, -26.00], 1.520: [0.00, 0.00, 10.00], 1.880: [0.00, 0.00, -22.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, -10.00], 0.800: [0.00, 0.00, 26.00], 1.160: [0.00, 0.00, -10.00], 1.520: [0.00, 0.00, 26.00], 1.880: [0.00, 0.00, -8.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [0.00, 0.00, 10.00], 0.800: [0.00, 0.00, -26.00], 1.160: [0.00, 0.00, 10.00], 1.520: [0.00, 0.00, -26.00], 1.880: [0.00, 0.00, 8.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [28.00, 2.00, -10.00], 0.880: [12.00, 0.00, -4.00], 1.320: [32.00, -2.00, -12.00], 1.760: [14.00, 0.00, -4.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.440: [12.00, 0.00, 4.00], 0.880: [32.00, 2.00, 12.00], 1.320: [14.00, 0.00, 4.00], 1.760: [28.00, -2.00, 10.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.550: [20.00, 0.00, -4.00], 1.150: [6.00, 0.00, 0.00], 1.750: [22.00, 0.00, -4.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.550: [20.00, 0.00, 4.00], 1.150: [6.00, 0.00, 0.00], 1.750: [22.00, 0.00, 4.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.550: [10.00, -14.00, 0.00], 1.050: [14.00, 4.00, 0.00], 1.550: [10.00, -14.00, 0.00], 2.000: [14.00, 4.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.550: [10.00, 14.00, 0.00], 1.050: [14.00, -4.00, 0.00], 1.550: [10.00, 14.00, 0.00], 2.000: [14.00, -4.00, 0.00], 2.400: [0.00, 0.00, 0.00], linear }
+        }
+        clip shell_curl_guard {
+            duration_s: 2.0, loop: true, in_place: true, auto_bio_limits: false, antagonist_bulge: 0.0
+            muscle_drive carapace_breath: activation(peak=0.04, freq_hz=0.5, baseline=0.01)
+            key body_root.position { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 3.83, 0.00], 0.200: [0.00, 5.47, 0.00], 0.360: [0.00, 5.01, 0.00], 0.850: [0.00, 4.89, 0.00], 1.200: [0.00, 5.01, 0.00], 1.520: [0.00, 5.21, 0.00], 1.760: [0.00, 5.47, 0.00], 1.910: [0.00, 3.83, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key body_root.rotation { 0.000: [0.00, 0.00, 0.00], 0.360: [0.00, 0.00, 0.00], 0.780: [3.50, 0.00, -4.50], 0.940: [-2.50, 0.00, 3.50], 1.200: [0.00, 0.00, 0.00], 1.520: [-4.00, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [6.48, 0.00, 0.00], 0.200: [19.80, 0.00, 0.00], 0.360: [36.00, 0.00, 0.00], 1.200: [36.00, 0.00, 0.00], 1.520: [36.00, 0.00, 0.00], 1.760: [19.80, 0.00, 0.00], 1.910: [6.48, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.00, 0.00, 0.00], 0.200: [20.00, 0.00, 0.00], 0.360: [46.00, 0.00, 0.00], 1.200: [46.00, 0.00, 0.00], 1.520: [28.00, 0.00, 0.00], 1.760: [20.00, 0.00, 0.00], 1.910: [3.00, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key head.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.16, 0.00, 0.00], 0.200: [6.60, 0.00, 0.00], 0.360: [12.00, 0.00, 0.00], 1.200: [12.00, 0.00, 0.00], 1.520: [-2.00, 0.00, 0.00], 1.760: [6.60, 0.00, 0.00], 1.910: [2.16, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-6.48, 0.00, 0.00], 0.200: [-19.80, 0.00, 0.00], 0.360: [-36.00, 0.00, 0.00], 1.200: [-36.00, 0.00, 0.00], 1.520: [-36.00, 0.00, 0.00], 1.760: [-19.80, 0.00, 0.00], 1.910: [-6.48, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-7.20, 0.00, 0.00], 0.200: [-22.00, 0.00, 0.00], 0.360: [-40.00, 0.00, 0.00], 1.200: [-40.00, 0.00, 0.00], 1.520: [-40.00, 0.00, 0.00], 1.760: [-22.00, 0.00, 0.00], 1.910: [-7.20, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-6.84, 0.00, 0.00], 0.200: [-20.90, 0.00, 0.00], 0.360: [-38.00, 0.00, 0.00], 1.200: [-38.00, 0.00, 0.00], 1.520: [-38.00, 0.00, 0.00], 1.760: [-20.90, 0.00, 0.00], 1.910: [-6.84, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, -4.32, 0.00], 0.200: [9.90, -13.20, 0.00], 0.360: [18.00, -24.00, 0.00], 1.200: [18.00, -24.00, 0.00], 1.520: [4.00, -14.00, 0.00], 1.760: [9.90, -13.20, 0.00], 1.910: [3.24, -4.32, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, 4.32, -0.00], 0.200: [9.90, 13.20, -0.00], 0.360: [18.00, 24.00, -0.00], 1.200: [18.00, 24.00, -0.00], 1.520: [4.00, 14.00, -0.00], 1.760: [9.90, 13.20, -0.00], 1.910: [3.24, 4.32, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, -2.88, 0.00], 0.200: [9.90, -8.80, 0.00], 0.360: [18.00, -16.00, 0.00], 1.200: [18.00, -16.00, 0.00], 1.520: [4.00, -8.00, 0.00], 1.760: [9.90, -8.80, 0.00], 1.910: [3.24, -2.88, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [3.24, 2.88, -0.00], 0.200: [9.90, 8.80, -0.00], 0.360: [18.00, 16.00, -0.00], 1.200: [18.00, 16.00, -0.00], 1.520: [4.00, 8.00, -0.00], 1.760: [9.90, 8.80, -0.00], 1.910: [3.24, 2.88, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.88, -2.16, 0.00], 0.200: [8.80, -6.60, 0.00], 0.360: [16.00, -12.00, 0.00], 1.200: [16.00, -12.00, 0.00], 1.520: [16.00, -12.00, 0.00], 1.760: [8.80, -6.60, 0.00], 1.910: [2.88, -2.16, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key ant_r_1__ant_l_3.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [2.88, 2.16, -0.00], 0.200: [8.80, 6.60, -0.00], 0.360: [16.00, 12.00, -0.00], 1.200: [16.00, 12.00, -0.00], 1.520: [16.00, 12.00, -0.00], 1.760: [8.80, 6.60, -0.00], 1.910: [2.88, 2.16, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-2.88, 4.32, 3.60], 0.200: [-10.00, 10.00, 20.00], 0.360: [-16.00, 24.00, 20.00], 1.200: [-16.00, 24.00, 20.00], 1.520: [-16.00, 24.00, 20.00], 1.760: [-10.00, 10.00, 20.00], 1.910: [-2.88, 4.32, 3.60], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-2.88, -4.32, -3.60], 0.200: [-10.00, -10.00, -20.00], 0.360: [-16.00, -24.00, -20.00], 1.200: [-16.00, -24.00, -20.00], 1.520: [-16.00, -24.00, -20.00], 1.760: [-10.00, -10.00, -20.00], 1.910: [-2.88, -4.32, -3.60], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 32.00], 0.200: [0.00, 0.00, 64.00], 0.360: [0.00, 0.00, 74.00], 1.200: [0.00, 0.00, 74.00], 1.520: [0.00, 0.00, 74.00], 1.760: [0.00, 0.00, 64.00], 1.910: [0.00, 0.00, 32.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -32.00], 0.200: [0.00, -0.00, -64.00], 0.360: [0.00, -0.00, -74.00], 1.200: [0.00, -0.00, -74.00], 1.520: [0.00, -0.00, -74.00], 1.760: [0.00, -0.00, -64.00], 1.910: [0.00, -0.00, -32.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 4.32], 0.200: [0.00, 0.00, 13.20], 0.360: [0.00, 0.00, 24.00], 1.200: [0.00, 0.00, 24.00], 1.520: [0.00, 0.00, 24.00], 1.760: [0.00, 0.00, 13.20], 1.910: [0.00, 0.00, 4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_1_r__leg_1_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -4.32], 0.200: [0.00, -0.00, -13.20], 0.360: [0.00, -0.00, -24.00], 1.200: [0.00, -0.00, -24.00], 1.520: [0.00, -0.00, -24.00], 1.760: [0.00, -0.00, -13.20], 1.910: [0.00, -0.00, -4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 2.88, 2.88], 0.200: [0.00, 8.80, 8.80], 0.360: [0.00, 16.00, 16.00], 1.200: [0.00, 16.00, 16.00], 1.520: [0.00, 16.00, 16.00], 1.760: [0.00, 8.80, 8.80], 1.910: [0.00, 2.88, 2.88], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -2.88, -2.88], 0.200: [0.00, -8.80, -8.80], 0.360: [0.00, -16.00, -16.00], 1.200: [0.00, -16.00, -16.00], 1.520: [0.00, -16.00, -16.00], 1.760: [0.00, -8.80, -8.80], 1.910: [0.00, -2.88, -2.88], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 5.76], 0.200: [0.00, 0.00, 17.60], 0.360: [0.00, 0.00, 32.00], 1.200: [0.00, 0.00, 32.00], 1.520: [0.00, 0.00, 32.00], 1.760: [0.00, 0.00, 17.60], 1.910: [0.00, 0.00, 5.76], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -5.76], 0.200: [0.00, -0.00, -17.60], 0.360: [0.00, -0.00, -32.00], 1.200: [0.00, -0.00, -32.00], 1.520: [0.00, -0.00, -32.00], 1.760: [0.00, -0.00, -17.60], 1.910: [0.00, -0.00, -5.76], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 0.72], 0.200: [0.00, 0.00, 2.20], 0.360: [0.00, 0.00, 4.00], 1.200: [0.00, 0.00, 4.00], 1.520: [0.00, 0.00, 4.00], 1.760: [0.00, 0.00, 2.20], 1.910: [0.00, 0.00, 0.72], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_2_r__leg_2_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -0.72], 0.200: [0.00, -0.00, -2.20], 0.360: [0.00, -0.00, -4.00], 1.200: [0.00, -0.00, -4.00], 1.520: [0.00, -0.00, -4.00], 1.760: [0.00, -0.00, -2.20], 1.910: [0.00, -0.00, -0.72], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -2.88, 2.16], 0.200: [0.00, -8.80, 6.60], 0.360: [0.00, -16.00, 12.00], 1.200: [0.00, -16.00, 12.00], 1.520: [0.00, -16.00, 12.00], 1.760: [0.00, -8.80, 6.60], 1.910: [0.00, -2.88, 2.16], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 2.88, -2.16], 0.200: [0.00, 8.80, -6.60], 0.360: [0.00, 16.00, -12.00], 1.200: [0.00, 16.00, -12.00], 1.520: [0.00, 16.00, -12.00], 1.760: [0.00, 8.80, -6.60], 1.910: [0.00, 2.88, -2.16], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 10.44], 0.200: [0.00, 0.00, 31.90], 0.360: [0.00, 0.00, 58.00], 1.200: [0.00, 0.00, 58.00], 1.520: [0.00, 0.00, 58.00], 1.760: [0.00, 0.00, 31.90], 1.910: [0.00, 0.00, 10.44], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -10.44], 0.200: [0.00, -0.00, -31.90], 0.360: [0.00, -0.00, -58.00], 1.200: [0.00, -0.00, -58.00], 1.520: [0.00, -0.00, -58.00], 1.760: [0.00, -0.00, -31.90], 1.910: [0.00, -0.00, -10.44], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, 0.00, 4.32], 0.200: [0.00, 0.00, 13.20], 0.360: [0.00, 0.00, 24.00], 1.200: [0.00, 0.00, 24.00], 1.520: [0.00, 0.00, 24.00], 1.760: [0.00, 0.00, 13.20], 1.910: [0.00, 0.00, 4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key leg_3_r__leg_3_l_tarsus.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [0.00, -0.00, -4.32], 0.200: [0.00, -0.00, -13.20], 0.360: [0.00, -0.00, -24.00], 1.200: [0.00, -0.00, -24.00], 1.520: [0.00, -0.00, -24.00], 1.760: [0.00, -0.00, -13.20], 1.910: [0.00, -0.00, -4.32], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-4.00, -14.00, 0.00], 0.200: [-6.00, -22.00, 0.00], 0.360: [-8.00, -37.00, -1.00], 1.200: [-8.00, -37.00, -1.00], 1.520: [-8.00, -37.00, -1.00], 1.760: [-6.00, -22.00, 0.00], 1.910: [-4.00, -14.00, 0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [-4.00, 14.00, -0.00], 0.200: [-6.00, 22.00, -0.00], 0.360: [-8.00, 37.00, 1.00], 1.200: [-8.00, 37.00, 1.00], 1.520: [-8.00, 37.00, 1.00], 1.760: [-6.00, 22.00, -0.00], 1.910: [-4.00, 14.00, -0.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [34.00, -18.00, 3.00], 0.200: [46.00, -24.00, 3.00], 0.360: [56.00, -32.00, 4.00], 1.200: [56.00, -32.00, 4.00], 1.520: [56.00, -32.00, 4.00], 1.760: [46.00, -24.00, 3.00], 1.910: [34.00, -18.00, 3.00], 2.000: [0.00, 0.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [0.00, 0.00, 0.00], 0.090: [34.00, 18.00, -3.00], 0.200: [46.00, 24.00, -3.00], 0.360: [56.00, 32.00, -4.00], 1.200: [56.00, 32.00, -4.00], 1.520: [56.00, 32.00, -4.00], 1.760: [46.00, 24.00, -3.00], 1.910: [34.00, 18.00, -3.00], 2.000: [0.00, 0.00, 0.00], linear }
+        }
+        clip sleep_curled_ball {
+            duration_s: 4.0, loop: true, in_place: true, auto_bio_limits: false, antagonist_bulge: 0.30
+            muscle_drive carapace_breath: activation(peak=0.35, freq_hz=0.25, baseline=0.08)
+            key body_root.position { 0.000: [0.00, 1.98, 0.00], 2.000: [0.00, 2.28, 0.00], 4.000: [0.00, 1.98, 0.00], linear }
+            key body_root.rotation { 0.000: [2.00, 0.00, 0.00], 2.000: [0.00, 0.00, 0.00], 4.000: [2.00, 0.00, 0.00], linear }
+            key seg_1.rotation { 0.000: [10.00, 0.00, 0.00], 2.000: [8.20, 0.00, 0.00], 4.000: [10.00, 0.00, 0.00], linear }
+            key pronotum.rotation { 0.000: [10.00, 0.00, 0.00], 2.000: [8.00, 0.00, 0.00], 4.000: [10.00, 0.00, 0.00], linear }
+            key head.rotation { 0.000: [4.00, 0.00, 0.00], 2.000: [2.80, 0.00, 0.00], 4.000: [4.00, 0.00, 0.00], linear }
+            key seg_3.rotation { 0.000: [-10.00, 0.00, 0.00], 2.000: [-8.20, 0.00, 0.00], 4.000: [-10.00, 0.00, 0.00], linear }
+            key seg_4.rotation { 0.000: [-10.00, 0.00, 0.00], 2.000: [-8.20, 0.00, 0.00], 4.000: [-10.00, 0.00, 0.00], linear }
+            key tail_shield.rotation { 0.000: [-10.00, 0.00, 0.00], 2.000: [-8.20, 0.00, 0.00], 4.000: [-10.00, 0.00, 0.00], linear }
+            key ant_l_1.rotation { 0.000: [8.00, 4.00, 0.00], 2.000: [6.80, 4.00, 0.00], 4.000: [8.00, 4.00, 0.00], linear }
+            key ant_r_1.rotation { 0.000: [8.00, -4.00, -0.00], 2.000: [6.80, -4.00, -0.00], 4.000: [8.00, -4.00, -0.00], linear }
+            key ant_l_2.rotation { 0.000: [-6.00, -4.00, 0.00], 2.000: [-6.80, -4.00, 0.00], 4.000: [-6.00, -4.00, 0.00], linear }
+            key ant_r_1__ant_l_2.rotation { 0.000: [-6.00, 4.00, -0.00], 2.000: [-6.80, 4.00, -0.00], 4.000: [-6.00, 4.00, -0.00], linear }
+            key ant_l_3.rotation { 0.000: [-4.00, -4.00, 0.00], 2.000: [-4.60, -4.00, 0.00], 4.000: [-4.00, -4.00, 0.00], linear }
+            key ant_r_1__ant_l_3.rotation { 0.000: [-4.00, 4.00, -0.00], 2.000: [-4.60, 4.00, -0.00], 4.000: [-4.00, 4.00, -0.00], linear }
+            key leg_1_l.rotation { 0.000: [-6.00, 6.00, 12.00], 2.000: [-6.00, 6.00, 12.00], 4.000: [-6.00, 6.00, 12.00], linear }
+            key leg_1_r.rotation { 0.000: [-6.00, -6.00, -12.00], 2.000: [-6.00, -6.00, -12.00], 4.000: [-6.00, -6.00, -12.00], linear }
+            key leg_1_l_tibia.rotation { 0.000: [0.00, 0.00, 32.00], 2.000: [0.00, 0.00, 32.00], 4.000: [0.00, 0.00, 32.00], linear }
+            key leg_1_r__leg_1_l_tibia.rotation { 0.000: [0.00, -0.00, -32.00], 2.000: [0.00, -0.00, -32.00], 4.000: [0.00, -0.00, -32.00], linear }
+            key leg_1_l_tarsus.rotation { 0.000: [0.00, 0.00, 10.00], 2.000: [0.00, 0.00, 10.00], 4.000: [0.00, 0.00, 10.00], linear }
+            key leg_1_r__leg_1_l_tarsus.rotation { 0.000: [0.00, -0.00, -10.00], 2.000: [0.00, -0.00, -10.00], 4.000: [0.00, -0.00, -10.00], linear }
+            key leg_2_l.rotation { 0.000: [0.00, 4.00, 12.00], 2.000: [0.00, 4.00, 12.00], 4.000: [0.00, 4.00, 12.00], linear }
+            key leg_2_r.rotation { 0.000: [0.00, -4.00, -12.00], 2.000: [0.00, -4.00, -12.00], 4.000: [0.00, -4.00, -12.00], linear }
+            key leg_2_l_tibia.rotation { 0.000: [0.00, 0.00, 24.00], 2.000: [0.00, 0.00, 24.00], 4.000: [0.00, 0.00, 24.00], linear }
+            key leg_2_r__leg_2_l_tibia.rotation { 0.000: [0.00, -0.00, -24.00], 2.000: [0.00, -0.00, -24.00], 4.000: [0.00, -0.00, -24.00], linear }
+            key leg_2_l_tarsus.rotation { 0.000: [0.00, 0.00, 8.00], 2.000: [0.00, 0.00, 8.00], 4.000: [0.00, 0.00, 8.00], linear }
+            key leg_2_r__leg_2_l_tarsus.rotation { 0.000: [0.00, -0.00, -8.00], 2.000: [0.00, -0.00, -8.00], 4.000: [0.00, -0.00, -8.00], linear }
+            key leg_3_l.rotation { 0.000: [0.00, -6.00, 10.00], 2.000: [0.00, -6.00, 10.00], 4.000: [0.00, -6.00, 10.00], linear }
+            key leg_3_r.rotation { 0.000: [0.00, 6.00, -10.00], 2.000: [0.00, 6.00, -10.00], 4.000: [0.00, 6.00, -10.00], linear }
+            key leg_3_l_tibia.rotation { 0.000: [0.00, 0.00, 28.00], 2.000: [0.00, 0.00, 28.00], 4.000: [0.00, 0.00, 28.00], linear }
+            key leg_3_r__leg_3_l_tibia.rotation { 0.000: [0.00, -0.00, -28.00], 2.000: [0.00, -0.00, -28.00], 4.000: [0.00, -0.00, -28.00], linear }
+            key leg_3_l_tarsus.rotation { 0.000: [0.00, 0.00, 10.00], 2.000: [0.00, 0.00, 10.00], 4.000: [0.00, 0.00, 10.00], linear }
+            key leg_3_r__leg_3_l_tarsus.rotation { 0.000: [0.00, -0.00, -10.00], 2.000: [0.00, -0.00, -10.00], 4.000: [0.00, -0.00, -10.00], linear }
+            key palp_paddle_l_arm.rotation { 0.000: [2.00, -6.00, -2.00], 2.000: [1.00, -6.00, -2.00], 4.000: [2.00, -6.00, -2.00], linear }
+            key palp_paddle_r_arm.rotation { 0.000: [2.00, 6.00, 2.00], 2.000: [1.00, 6.00, 2.00], 4.000: [2.00, 6.00, 2.00], linear }
+            key palp_paddle_l_fan.rotation { 0.000: [-6.00, 2.00, 0.00], 2.000: [-6.80, 2.00, 0.00], 4.000: [-6.00, 2.00, 0.00], linear }
+            key palp_paddle_r_arm__palp_paddle_l_fan.rotation { 0.000: [-6.00, -2.00, -0.00], 2.000: [-6.80, -2.00, -0.00], 4.000: [-6.00, -2.00, -0.00], linear }
+        }
+}

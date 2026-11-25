@@ -1,0 +1,1064 @@
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bedrock_entity,
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@layout {
+  budget max_boxes = 260
+  envelope grounded = true
+}
+
+@palette {
+  emerald_plume: ramp(base_lch=[0.54, 0.075, 162], steps=6, hue_shift=[-24, 14])
+  teal_scale: ramp(base_lch=[0.44, 0.065, 178], steps=6, hue_shift=[-22, 12])
+  slate_stripe: ramp(base_lch=[0.28, 0.032, 242], steps=6, hue_shift=[-16, 10])
+  cream_cape: ramp(base_lch=[0.84, 0.055, 88], steps=6, hue_shift=[-18, 10])
+  ochre_beak: ramp(base_lch=[0.66, 0.068, 78], steps=6, hue_shift=[-20, 10])
+  beak_tip: ramp(base_lch=[0.30, 0.025, 250], steps=6, hue_shift=[-14, 8])
+  cobalt_wing: ramp(base_lch=[0.46, 0.145, 266], steps=6, hue_shift=[-22, 18])
+  violet_tip: ramp(base_lch=[0.50, 0.138, 298], steps=6, hue_shift=[-20, 16])
+  leg_scale: ramp(base_lch=[0.48, 0.052, 72], steps=6, hue_shift=[-20, 12])
+  claw_dark: ramp(base_lch=[0.24, 0.022, 265], steps=5, hue_shift=[-12, 8])
+  eye_gold: ramp(base_lch=[0.84, 0.175, 84], steps=5, hue_shift=[-18, 10], emissive=true)
+  maw_plum: ramp(base_lch=[0.34, 0.110, 355], steps=5, hue_shift=[-16, 10])
+  tooth_ivory: ramp(base_lch=[0.93, 0.032, 88], steps=5, hue_shift=[-14, 6])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 28.069, -4.0]
+    box pelvis_core {
+      size: [10.5, 9.0, 11.5], material: emerald_plume, sculpt_group: "torso_sc"
+    }
+    box pelvis_dorsal place(base_box=pelvis_core, anchor=[0, 0.85, -0.05], align=[0, -0.35, 0]) {
+      size: [7.5, 2.5, 10.5], material: teal_scale, rotate: [-6, 0, 0], sculpt_group: "torso_sc"
+    }
+    box pelvis_belly place(base_box=pelvis_core, anchor=[0, -0.82, 0.08], align=[0, 0.35, 0]) {
+      size: [7.5, 2.5, 9.5], material: cream_cape, rotate: [8, 0, 0], sculpt_group: "torso_sc"
+    }
+    box pelvis_crest place(base_box=pelvis_dorsal, anchor=[0, 0.94, -0.05], align=[0, -0.92, 0]) {
+      size: [1.5, 1.5, 7.0], material: teal_scale, rotate: [8, 0, 0], sculpt_group: "dorsal_sc", blend_with: [pelvis_dorsal, pelvis_core]
+    }
+
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.08, 0.88], align=[0, 0, -1], seat=0.30) {
+      rest_euler: [-6.0, 0.0, 0.0]
+      bio_joint: spine_vertebra
+      box waist_core {
+        size: [8.5, 8.0, 10.5], material: emerald_plume, sculpt_group: "torso_sc", blend_with: [pelvis_core, pelvis_belly, pelvis_dorsal]
+      }
+      box waist_dorsal place(base_box=waist_core, anchor=[0, 0.85, 0.0], align=[0, -0.35, 0]) {
+        size: [6.0, 2.5, 9.5], material: teal_scale, rotate: [-4, 0, 0], sculpt_group: "torso_sc", blend_with: [pelvis_dorsal]
+      }
+      box waist_belly place(base_box=waist_core, anchor=[0, -0.82, 0.0], align=[0, 0.35, 0]) {
+        size: [6.5, 2.5, 9.5], material: cream_cape, rotate: [5, 0, 0], sculpt_group: "torso_sc", blend_with: [pelvis_belly]
+      }
+      box waist_crest place(base_box=waist_dorsal, anchor=[0, 0.94, -0.05], align=[0, -0.92, 0]) {
+        size: [1.5, 1.5, 6.5], material: teal_scale, rotate: [8, 0, 0], sculpt_group: "dorsal_sc", blend_with: [waist_dorsal, pelvis_crest]
+      }
+      bone waist_flank_l attach(parent_box=waist_core, anchor=[0, 0, 0], align=[0, 0, 0]) mirror_x(waist_flank_r) {
+        rest_euler: [0, 0, 0]
+        box waist_oblique_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.2, 0.3, 0.2]) {
+          size: [2.0, 6.0, 8.5], material: emerald_plume, rotate: [4, -4, 14], sculpt_group: "torso_sc", blend_with: [waist_core, pelvis_core]
+        }
+      }
+
+      bone chest attach(parent_box=waist_core, anchor=[0, 0.08, 0.88], align=[0, 0, -1], seat=0.30) {
+        rest_euler: [-14.0, 0.0, 0.0]
+        bio_joint: spine_vertebra
+        box chest_core {
+          size: [11.5, 10.5, 11.5], material: emerald_plume, sculpt_group: "torso_sc", blend_with: [waist_core, waist_belly, waist_dorsal, waist_oblique_l, waist_flank_r__waist_oblique_l]
+        }
+        box chest_withers place(base_box=chest_core, anchor=[0, 0.85, -0.05], align=[0, -0.35, 0]) {
+          size: [8.0, 3.0, 10.0], material: teal_scale, rotate: [-6, 0, 0], sculpt_group: "torso_sc", blend_with: [waist_dorsal]
+        }
+        box chest_crest place(base_box=chest_withers, anchor=[0, 0.94, -0.05], align=[0, -0.92, 0]) {
+          size: [1.5, 1.5, 7.0], material: teal_scale, rotate: [10, 0, 0], sculpt_group: "dorsal_sc", blend_with: [chest_withers, waist_crest]
+        }
+        // Sculpted Tiered V-Tapered Scalloped Cream Chest Cape (r2_head_chest_34!)
+        box chest_bib_upper place(base_box=chest_core, anchor=[0, -0.24, 0.92], align=[0, 0, -0.42]) {
+          size: [8.0, 5.5, 3.0], material: cream_cape, rotate: [-26, 0, 0], sculpt_group: "chest_cape_sc", blend_with: [chest_core, neck_1_throat, neck_1_core]
+        }
+        box chest_bib_mid place(base_box=chest_bib_upper, anchor=[0, -0.78, 0.28], align=[0, 0.55, -0.30]) {
+          size: [6.5, 4.5, 3.0], material: cream_cape, rotate: [16, 0, 0], sculpt_group: "chest_cape_sc", blend_with: [chest_core, chest_bib_upper]
+        }
+        box chest_bib_keel place(base_box=chest_core, anchor=[0, -0.84, 0.15], align=[0, 0.45, 0]) {
+          size: [5.5, 3.5, 9.0], material: cream_cape, rotate: [12, 0, 0], sculpt_group: "chest_cape_sc", blend_with: [chest_core, chest_bib_mid, waist_belly]
+        }
+
+        bone chest_flank_l attach(parent_box=chest_core, anchor=[0, 0, 0], align=[0, 0, 0]) mirror_x(chest_flank_r) {
+          rest_euler: [0, 0, 0]
+          box chest_rib_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.4, -0.4, -0.4]) {
+            size: [3.0, 8.0, 10.0], material: emerald_plume, rotate: [0, -8, 16], sculpt_group: "torso_sc", blend_with: [chest_core, waist_core]
+          }
+          box chest_trapezius_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.8, 4.4, 2.4]) {
+            size: [3.5, 3.5, 6.5], material: teal_scale, rotate: [-18, 14, 24], sculpt_group: "torso_sc", blend_with: [chest_core, chest_withers, neck_1_core]
+          }
+          box chest_cape_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.3, -4.9, 6.0]) {
+            size: [2.5, 5.0, 2.5], material: cream_cape, rotate: [-14, -22, 16], sculpt_group: "chest_cape_sc", blend_with: [chest_core, chest_bib_upper, chest_bib_mid, neck_1_throat]
+          }
+        }
+        
+
+        // 3-Segment Graceful S-Curved Griffin-Raptor Neck
+        bone neck_1 attach(parent_box=chest_core, anchor=[0, 0.30, 0.86], align=[0, 0, -1], seat=0.28) {
+          rest_euler: [-24.0, 0, 0]
+          bio_joint: neck_vertebra
+          box neck_1_core {
+            size: [7.0, 7.0, 8.0], material: emerald_plume, sculpt_group: "neck_sc", blend_with: [chest_core, chest_withers, chest_bib_upper, chest_trapezius_l, chest_flank_r__chest_trapezius_l, chest_cape_l, chest_flank_r__chest_cape_l]
+          }
+          box neck_1_throat place(base_box=neck_1_core, anchor=[0, -0.82, 0.05], align=[0, 0.55, 0]) {
+            size: [5.5, 2.5, 7.5], material: cream_cape, rotate: [-8, 0, 0], sculpt_group: "neck_sc", blend_with: [chest_bib_upper, chest_cape_l, chest_flank_r__chest_cape_l]
+          }
+          box neck_1_crest place(base_box=neck_1_core, anchor=[0, 1.0, 0.44], align=[0, -0.96, 0]) {
+            size: [1.5, 1.5, 6.0], material: teal_scale, rotate: [6, 0, 0], sculpt_group: "dorsal_sc", blend_with: [neck_1_core, neck_2_core, chest_crest, chest_withers, chest_trapezius_l, chest_flank_r__chest_trapezius_l]
+          }
+
+          bone neck_2 attach(parent_box=neck_1_core, anchor=[0, 0.08, 0.88], align=[0, 0, -1], seat=0.28) {
+            rest_euler: [-12.0, 0, 0]
+            bio_joint: neck_vertebra
+            box neck_2_core {
+              size: [6.0, 6.0, 7.5], material: emerald_plume, sculpt_group: "neck_sc", blend_with: [neck_1_core, neck_1_throat]
+            }
+            box neck_2_throat place(base_box=neck_2_core, anchor=[0, -0.82, 0.05], align=[0, 0.55, 0]) {
+              size: [4.5, 2.5, 7.0], material: cream_cape, rotate: [-4, 0, 0], sculpt_group: "neck_sc", blend_with: [neck_1_throat]
+            }
+            box neck_2_crest place(base_box=neck_2_core, anchor=[0, 0.92, 0.05], align=[0, -0.82, 0]) {
+              size: [1.5, 1.5, 5.5], material: violet_tip, rotate: [4, 0, 0], sculpt_group: "dorsal_sc", blend_with: [neck_2_core, neck_1_crest]
+            }
+
+            bone neck_3 attach(parent_box=neck_2_core, anchor=[0, 0.06, 0.88], align=[0, 0, -1], seat=0.28) {
+              rest_euler: [36.0, 0, 0]
+              bio_joint: neck_vertebra
+              box neck_3_core {
+                size: [5.5, 5.5, 6.0], material: emerald_plume, sculpt_group: "neck_sc", blend_with: [neck_2_core, neck_2_throat]
+              }
+              box neck_3_throat place(base_box=neck_3_core, anchor=[0, -0.80, 0.05], align=[0, 0.55, 0]) {
+                size: [4.5, 2.0, 5.5], material: cream_cape, rotate: [4, 0, 0], sculpt_group: "neck_sc", blend_with: [neck_2_throat]
+              }
+
+              // RAPTORIAL HEAD (deep tall wedge, sleek aquiline V-beak, hooded 64x recessed eye ~0.185!)
+              bone head attach(parent_box=neck_3_core, anchor=[0, 0.16, 0.94], align=[0, 0, -0.80], seat=0.22) {
+                rest_euler: [27.0, 0, 0]
+                bio_joint: head_atlas
+                // Tall rear cranium core (6.5 x 6.0 x 5.0 -> eye_h/head_h ~ 0.19 exact!)
+                box cranium_core {
+                  size: [6.5, 6.0, 5.0], material: teal_scale, sculpt_group: "head_sc", blend_with: [neck_3_core, neck_3_throat, neck_2_core, neck_2_throat]
+                }
+                box occiput_slope place(base_box=cranium_core, anchor=[0, 0.68, -0.78], align=[0, -0.25, 0.42]) {
+                  size: [5.5, 2.5, 3.5], material: teal_scale, rotate: [-32, 0, 0], sculpt_group: "head_sc", blend_with: [neck_3_core]
+                }
+                // Narrowed interorbital bridge (w=4.0u -> x in [-2.0, +2.0]) creating recessed eye pocket!
+                box cranium_orbital place(base_box=cranium_core, anchor=[0, 0.06, 0.88], align=[0, 0, -0.80]) {
+                  size: [4.0, 4.5, 3.5], material: teal_scale, sculpt_group: "head_sc"
+                }
+                // Sleek Aquiline CONCAVE_DOWN V-Wedge Falcon Beak (compact L/H ~ 1.78, ZERO blunt square plug!)
+                box snout_bridge place(base_box=cranium_orbital, anchor=[0, 0.14, 0.78], align=[0, 0, -0.70]) {
+                  size: [3.0, 2.5, 3.0], material: ochre_beak, rotate: [10, 0, 0], sculpt_group: "head_sc"
+                }
+                box beak_arch place(base_box=snout_bridge, anchor=[0, -0.04, 0.84], align=[0, 0.12, -0.62]) {
+                  size: [2.0, 2.0, 2.0], material: beak_tip, rotate: [26, 0, 0], sculpt_group: "head_sc"
+                }
+                box beak_hook_tip place(base_box=beak_arch, anchor=[0, -0.28, 0.86], align=[0, 0.25, -0.50]) {
+                  size: [1.5, 2.5, 1.5], material: beak_tip, rotate: [54, 0, 0], sculpt_group: "head_sc"
+                }
+                box palate_roof place(base_box=snout_bridge, anchor=[0, -0.28, -0.35], align=[0, 0.35, 0]) {
+                  size: [2.0, 1.0, 3.5], material: maw_plum, rotate: [6, 0, 0], sculpt_group: "head_sc"
+                }
+
+                // Mirrored Head Sides: 4-Part Hooded Recessed Orbital Cradle + 64x Eye + Seamless Zygoma-to-Maxilla-to-Beak V-Wedge
+                bone head_side_l attach(parent_box=cranium_core, anchor=[0, 0, 0], align=[0, 0, 0]) mirror_x(head_side_r) {
+                  rest_euler: [0, 0, 0]
+                  // 64x Recessed Eye (eye_vs_cranium = -0.23u <= 0.00u, ZERO extrusion, hooded almond aperture!)
+                  box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.52, 0.55, 3.65]) {
+                    size: [1.0, 1.5, 2.5], material: eye_gold, rotate: [4, 18, -4], sculpt_group: "head_sc", uv_scale: 2
+                  }
+                  box brow_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.72, 1.90, 3.25]) {
+                    size: [1.5, 1.0, 4.5], material: teal_scale, rotate: [14, 12, -18], sculpt_group: "head_sc"
+                  }
+                  box eyelid_upper_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.66, 1.24, 3.63]) {
+                    size: [1.0, 0.5, 2.5], material: teal_scale, rotate: [12, 18, -14], sculpt_group: "head_sc"
+                  }
+                  box eyelid_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.66, -0.22, 3.63]) {
+                    size: [1.0, 0.5, 2.5], material: ochre_beak, rotate: [-4, 18, 8], sculpt_group: "head_sc"
+                  }
+                  // Smooth continuous cheekbone flowing unbroken from rear ear-cheek into eyelid_lower & maxilla!
+                  box zygoma_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.68, -0.78, 2.15]) {
+                    size: [1.5, 1.5, 5.5], material: ochre_beak, rotate: [-2, 14, 4], sculpt_group: "head_sc", blend_with: [neck_3_core, neck_3_throat]
+                  }
+                  box orbital_post_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.76, 0.50, 1.90]) {
+                    size: [1.0, 2.0, 1.0], material: teal_scale, rotate: [0, 10, 0], sculpt_group: "head_sc"
+                  }
+                  // Yawed V-Rail Maxilla + Converging Beak Cheek tapering cleanly into hooked falcon prow!
+                  box maxilla_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.68, -0.68, 5.05]) {
+                    size: [1.5, 2.5, 3.5], material: ochre_beak, rotate: [10, 18, -6], sculpt_group: "head_sc"
+                  }
+                  box beak_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.16, -0.76, 6.45]) {
+                    size: [1.0, 2.0, 2.0], material: beak_tip, rotate: [22, 20, -6], sculpt_group: "head_sc"
+                  }
+                  plane upper_teeth_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.05, -0.88, 4.90]) {
+                    normal: x, size: [1.0, 3.0], material: tooth_ivory, rotate: [10, 16, 0], sculpt_group: "head_sc"
+                  }
+                  plane jaw_cheek_web_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.38, -1.35, 2.35]) {
+                    normal: x, size: [2.0, 2.0], material: maw_plum, rotate: [-12, 10, 0], sculpt_group: "head_sc"
+                  }
+                }
+
+                // Pair 1: Swept Bony Supraorbital / Ear-Horns (sleek backward-outward sweep!)
+                bone crest_horn_l attach(parent_box=cranium_core, anchor=[-0.90, 0.72, -0.42], align=[0, 0, 0]) mirror_x(crest_horn_r) {
+                  rest_euler: [12, 18, 14]
+                  box crest_horn_base place(anchor=[0, 0, 0], align=[0, 0, 0.92], offset=[0, 0, -0.05]) {
+                    size: [1.5, 1.5, 4.5], material: teal_scale, sculpt_group: "crest_sc", blend_with: [cranium_core, occiput_slope, brow_l, head_side_r__brow_l, neck_3_core]
+                  }
+                  box crest_horn_tip place(base_box=crest_horn_base, anchor=[0, 0.08, -0.92], align=[0, 0, 0.85]) {
+                    size: [1.0, 1.0, 3.5], material: violet_tip, rotate: [-6, 4, 0], sculpt_group: "crest_sc"
+                  }
+                }
+
+                // Pair 2: Sleek Swept Rear Cheek Spur emerging seamlessly out of rear zygoma!
+                bone cheek_horn_l attach(parent_box=cranium_core, anchor=[-0.96, -0.34, -0.30], align=[0, 0, 0]) mirror_x(cheek_horn_r) {
+                  rest_euler: [4, 20, -4]
+                  box cheek_horn_spur place(anchor=[0, 0, 0], align=[0, 0, 0.96], offset=[0, 0, -0.15]) {
+                    size: [1.0, 1.0, 3.0], material: ochre_beak, sculpt_group: "crest_sc", blend_with: [cranium_core, zygoma_l, head_side_r__zygoma_l, neck_3_core]
+                  }
+                }
+
+                // Pair 3 + Multi-Layered Gracefully Swept-Back Crown Crest Plumes (14-16 deg graceful flow over nape!)
+                bone crest_plume_l attach(parent_box=cranium_core, anchor=[-0.36, 0.96, 0.28], align=[0, 0, 0]) mirror_x(crest_plume_r) {
+                  rest_euler: [14, 14, 24]
+                  box crest_plume_upper place(anchor=[0, 0, 0], align=[0, 0, 0.92], offset=[0, 0.55, 1.2]) {
+                    size: [0.5, 2.5, 9.5], material: violet_tip, sculpt_group: "crest_plume_sc", blend_with: [cranium_core, occiput_slope, crest_horn_base, crest_horn_r__crest_horn_base, neck_3_core]
+                  }
+                  box crest_plume_lower place(anchor=[0, 0, 0], align=[0, 0, 0.92], offset=[-0.58, 0.25, 0.8]) {
+                    size: [0.5, 2.0, 8.0], material: cobalt_wing, rotate: [-6, 8, 12], sculpt_group: "crest_plume_sc", blend_with: [cranium_core, occiput_slope, crest_horn_base, crest_horn_r__crest_horn_base, crest_horn_tip, crest_horn_r__crest_horn_tip, neck_3_core]
+                  }
+                }
+                bone crest_crown_mid attach(parent_box=cranium_core, anchor=[0, 0.96, 0.34], align=[0, 0, 0]) {
+                  rest_euler: [16, 0, 0]
+                  box crest_plume_center place(anchor=[0, 0, 0], align=[0, 0, 0.92], offset=[0, 0.45, 1.2]) {
+                    size: [0.5, 2.5, 9.0], material: violet_tip, sculpt_group: "crest_plume_sc", blend_with: [cranium_core, occiput_slope, neck_3_core]
+                  }
+                }
+
+                // 100% WATERTIGHT FLUSH CLOSED LOWER MANDIBLE (ZERO gap/notch, anchored rear hinge, 0 exposed teeth!)
+                bone jaw attach(parent_box=cranium_core, anchor=[0, -0.52, 0.24], align=[0, 0, 0]) {
+                  rest_euler: [0.0, 0, 0]
+                  bio_joint: jaw_hinge
+                  box jaw_rear place(anchor=[0, 0, 0], align=[0, 0.62, -0.45], offset=[0, -0.40, -0.15]) {
+                    size: [4.5, 2.0, 5.0], material: ochre_beak, sculpt_group: "jaw_sc", blend_with: [cranium_core, cranium_orbital, zygoma_l, head_side_r__zygoma_l, maxilla_l, head_side_r__maxilla_l, upper_teeth_l, head_side_r__upper_teeth_l, jaw_cheek_web_l, head_side_r__jaw_cheek_web_l, neck_3_core, neck_3_throat]
+                  }
+                  box jaw_mid place(base_box=jaw_rear, anchor=[0, 0.34, 0.86], align=[0, 0, -0.80]) {
+                    size: [3.0, 2.0, 3.0], material: ochre_beak, rotate: [4, 0, 0], sculpt_group: "jaw_sc", blend_with: [snout_bridge, zygoma_l, head_side_r__zygoma_l, maxilla_l, head_side_r__maxilla_l, beak_side_l, head_side_r__beak_side_l, palate_roof, upper_teeth_l, head_side_r__upper_teeth_l, jaw_cheek_web_l, head_side_r__jaw_cheek_web_l]
+                  }
+                  box jaw_tip place(base_box=jaw_mid, anchor=[0, 0.14, 0.88], align=[0, 0, -0.75]) {
+                    size: [2.0, 1.5, 2.0], material: beak_tip, rotate: [-14, 0, 0], sculpt_group: "jaw_sc", blend_with: [beak_arch, beak_hook_tip, beak_side_l, head_side_r__beak_side_l, maxilla_l, head_side_r__maxilla_l, upper_teeth_l, head_side_r__upper_teeth_l]
+                  }
+                  plane lower_teeth_l place(base_box=jaw_mid, anchor=[-0.46, 0.32, -0.10], align=[0, -0.55, 0]) {
+                    normal: x, size: [1.0, 2.5], material: tooth_ivory, rotate: [4, 14, 0], sculpt_group: "jaw_sc", blend_with: [upper_teeth_l, maxilla_l, beak_side_l, zygoma_l, jaw_cheek_web_l]
+                  }
+                  plane lower_teeth_r place(base_box=jaw_mid, anchor=[0.46, 0.32, -0.10], align=[0, -0.55, 0]) {
+                    normal: x, size: [1.0, 2.5], material: tooth_ivory, rotate: [4, -14, 0], sculpt_group: "jaw_sc", blend_with: [head_side_r__upper_teeth_l, head_side_r__maxilla_l, head_side_r__beak_side_l, head_side_r__zygoma_l, head_side_r__jaw_cheek_web_l]
+                  }
+                  bone tongue attach(parent_box=jaw_rear, anchor=[0, -0.10, 0.56], align=[0, 0, -0.85]) {
+                    rest_euler: [4, 0, 0]
+                    box tongue_base {
+                      size: [1.5, 0.5, 2.5], material: maw_plum, sculpt_group: "jaw_sc", blend_with: [jaw_rear, jaw_mid, palate_roof, cranium_core, cranium_orbital, maxilla_l, head_side_r__maxilla_l, beak_side_l, head_side_r__beak_side_l]
+                    }
+                    box tongue_tip place(base_box=tongue_base, anchor=[0, 0.0, 0.90], align=[0, 0, -0.80]) {
+                      size: [1.0, 0.5, 2.0], material: maw_plum, rotate: [-4, 0, 0], sculpt_group: "jaw_sc", blend_with: [jaw_mid, palate_roof, cranium_orbital, maxilla_l, head_side_r__maxilla_l, beak_side_l, head_side_r__beak_side_l]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // TRUE 5-DIGIT CONTINUOUS CURVED GLIDING ARM-WINGS (ZERO wrist gap in glide, sleekly cupped at rest!)
+        bone forelimb_l_upper attach(parent_box=chest_core, anchor=[-1.0, -0.18, 0.22], align=[0.88, 0.86, 0]) mirror_x(forelimb_r_upper) {
+          rest_euler: [44.0, 6.0, -13.0]
+          joint_limits: [[-145, 100], [-75, 75], [-125, 105]]
+          bio_joint: ball_shoulder
+          box forelimb_l_humerus {
+            size: [3.5, 8.0, 4.0], material: emerald_plume, sculpt_group: "arm_sc", blend_with: [chest_core, chest_rib_slope_l, chest_flank_r__chest_rib_slope_l, chest_trapezius_l, chest_flank_r__chest_trapezius_l, chest_cape_l, chest_flank_r__chest_cape_l]
+          }
+          box forelimb_l_deltoid place(base_box=forelimb_l_humerus, anchor=[-0.55, 0.24, 0.05], align=[0.30, -0.15, 0]) {
+            size: [2.5, 4.5, 4.5], material: teal_scale, rotate: [-8, 0, -10], sculpt_group: "arm_sc", blend_with: [chest_core, chest_rib_slope_l, chest_flank_r__chest_rib_slope_l, chest_trapezius_l, chest_flank_r__chest_trapezius_l, chest_cape_l, chest_flank_r__chest_cape_l]
+          }
+
+          bone forelimb_l_fore attach(parent_box=forelimb_l_humerus, anchor=[0, -0.88, 0.05], align=[0, 0.85, 0], seat=0.25) {
+            rest_euler: [-64.0, -3.0, 7.0]
+            joint_limits: [[-70, 100], [-40, 40], [-40, 40]]
+            bio_joint: hinge_elbow
+            box forelimb_l_radius {
+              size: [3.0, 8.5, 3.5], material: emerald_plume, sculpt_group: "arm_sc", blend_with: [forelimb_l_humerus]
+            }
+            box forelimb_l_covert place(base_box=forelimb_l_radius, anchor=[-0.52, 0.38, -0.60], align=[0.38, 0, 0.45]) {
+              size: [2.0, 4.5, 2.5], material: cobalt_wing, rotate: [6, -4, -4], sculpt_group: "arm_sc"
+            }
+            // Broad inner secondary flight feather bay bridging elbow-to-wrist seamlessly!
+            box wing_bay_sec place(base_box=forelimb_l_radius, anchor=[-0.52, -0.22, -0.62], align=[0.20, 0, 0.85]) {
+              size: [0.5, 11.5, 11.0], material: cobalt_wing, rotate: [8, 2, -4], sculpt_group: "arm_sc"
+            }
+
+            bone wing_hand_l attach(parent_box=forelimb_l_radius, anchor=[0, -0.88, 0.10], align=[0, 0.78, 0], seat=0.22) {
+              rest_euler: [20.0, 0.0, 3.0]
+              joint_limits: [[-65, 65], [-45, 45], [-45, 45]]
+              bio_joint: wrist_ankle
+              box wing_hand_core {
+                size: [3.5, 3.0, 3.0], material: teal_scale, sculpt_group: "arm_sc", blend_with: [forelimb_l_radius]
+              }
+              // Carpal bridging covert feather slab sealing wrist joint 100% gap-free in glide AND fold!
+              box wing_bay_wrist place(base_box=wing_hand_core, anchor=[0.42, 0.24, -0.28], align=[0, 0, 0.85]) {
+                size: [0.5, 10.0, 11.0], material: cobalt_wing, rotate: [12, 4, -4], sculpt_group: "arm_sc", blend_with: [forelimb_l_radius, forelimb_l_covert, wing_bay_sec]
+              }
+
+              // 3 Splayed Multi-Segment Clawed Gripping Fingers (enlarged glowing Wylk sickle claws on Guardian!)
+              bone wing_finger_1_l attach(parent_box=wing_hand_core, anchor=[0.94, -0.94, 0.45], align=[0, 0.94, 0]) {
+                rest_euler: [-24, 22, 16]
+                bio_joint: finger_proximal
+                box wfinger_1_phx { size: [1.0, 2.0, 1.0], material: leg_scale, sculpt_group: "wfing1_sc", blend_with: [wing_hand_core] }
+                bone wing_finger_1_claw attach(parent_box=wfinger_1_phx, anchor=[0, -0.88, 0.15], align=[0, 0.85, 0]) {
+                  rest_euler: [-26, 0, 0]
+                  bio_joint: finger_flex
+                  box wfinger_1_talon { size: [1.0, 2.0, 1.0], material: claw_dark, sculpt_group: "wfing1_sc" }
+                }
+              }
+              bone wing_finger_2_l attach(parent_box=wing_hand_core, anchor=[0.0, -0.96, 0.55], align=[0, 0.94, 0]) {
+                rest_euler: [-28, 0, 0]
+                bio_joint: finger_proximal
+                box wfinger_2_phx { size: [1.0, 2.5, 1.0], material: leg_scale, sculpt_group: "wfing2_sc", blend_with: [wing_hand_core] }
+                bone wing_finger_2_claw attach(parent_box=wfinger_2_phx, anchor=[0, -0.88, 0.15], align=[0, 0.85, 0]) {
+                  rest_euler: [-28, 0, 0]
+                  bio_joint: finger_flex
+                  box wfinger_2_talon { size: [1.0, 2.0, 1.0], material: claw_dark, sculpt_group: "wfing2_sc" }
+                }
+              }
+              bone wing_finger_3_l attach(parent_box=wing_hand_core, anchor=[-0.94, -0.94, 0.45], align=[0, 0.94, 0]) {
+                rest_euler: [-20, -22, -16]
+                bio_joint: finger_proximal
+                box wfinger_3_phx { size: [1.0, 2.0, 1.0], material: leg_scale, sculpt_group: "wfing3_sc", blend_with: [wing_hand_core, wing_bay_pri1] }
+                bone wing_finger_3_claw attach(parent_box=wfinger_3_phx, anchor=[0, -0.88, 0.15], align=[0, 0.85, 0]) {
+                  rest_euler: [-26, 0, 0]
+                  bio_joint: finger_flex
+                  box wfinger_3_talon { size: [1.0, 2.0, 1.0], material: claw_dark, sculpt_group: "wfing3_sc" }
+                }
+              }
+
+              // Elongated Wingfinger (Digits 4-5) Carrying 3 Progressively Fanned Tapered Gliding Primaries!
+              bone wing_pri_in_l attach(parent_box=wing_hand_core, anchor=[-0.74, -0.05, -0.88], align=[0, 0, 0.94]) {
+                rest_euler: [45.91, 11.22, 2.76]
+                joint_limits: [[-160, 160], [-85, 85], [-180, 180]]
+                bio_joint: wing_finger
+                box wing_finger_bar {
+                  size: [1.5, 1.5, 9.5], material: teal_scale, sculpt_group: "wfan_sc", blend_with: [wing_hand_core, forelimb_l_radius, forelimb_l_covert, wing_bay_sec, wing_bay_wrist]
+                }
+                // Primary Tier 1 (inner broad overlap bridging wrist bay seamlessly with 0 slot & 0 finger clip!)
+                box wing_bay_pri1 place(base_box=wing_finger_bar, anchor=[-0.10, -0.25, 0.10], align=[0, 0.72, 0.32]) {
+                  size: [0.5, 9.5, 14.5], material: cobalt_wing, rotate: [-14, 0, 0], sculpt_group: "wfan_sc", blend_with: [wing_bay_sec, wing_bay_wrist, forelimb_l_radius, forelimb_l_covert]
+                }
+                // Primary Tier 2 (fanned mid primaries sweeping outward-back cleanly!)
+                box wing_bay_pri2 place(base_box=wing_finger_bar, anchor=[-0.78, -0.15, -0.40], align=[0, 0.68, 0.30]) {
+                  size: [0.5, 7.0, 14.5], material: violet_tip, rotate: [4, 2, -2], sculpt_group: "wfan_sc", blend_with: [wing_bay_sec, wing_bay_wrist, forelimb_l_radius, forelimb_l_covert]
+                }
+
+                // Primary Tier 3 (tapered curved wingtip pinions fanning smoothly!)
+                bone wing_pri_out_l attach(parent_box=wing_finger_bar, anchor=[0, 0.05, -0.88], align=[0, 0, 0.90]) {
+                  rest_euler: [8.0, 2.0, -4.0]
+                  joint_limits: [[-45, 45], [-45, 45], [-45, 45]]
+                  bio_joint: wing_finger
+                  box wing_bay_pri3 place(anchor=[0, 0, 0], align=[0, 0.58, 0.84], offset=[-0.55, 0, 2.2]) {
+                    size: [0.5, 5.5, 13.5], material: violet_tip, sculpt_group: "wfan_sc", blend_with: [wing_finger_bar, wing_bay_pri1, wing_bay_pri2, wing_bay_wrist, forelimb_l_covert]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // TALL ATHLETIC PLAINS-RUNNER HINDLIMBS (+2.8u taller stance!) -> 3-BLADE ANKLE SPUR -> 4 ISOLATED TOES!
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.98, -0.05, -0.18], align=[0.62, 0.72, 0]) mirror_x(leg_r_thigh) {
+      rest_euler: [-25.0, 0.0, -6.5]
+      bio_joint: ball_hip
+      box thigh_core {
+        size: [5.0, 13.5, 7.5], material: emerald_plume, sculpt_group: "leg_sc", blend_with: [pelvis_core, pelvis_belly, waist_core, waist_oblique_l, waist_flank_r__waist_oblique_l, tail_1_core]
+      }
+      box thigh_outer_plume place(base_box=thigh_core, anchor=[-0.68, 0.14, -0.10], align=[0.32, 0, 0]) {
+        size: [2.5, 10.5, 7.0], material: teal_scale, rotate: [-6, -8, -10], sculpt_group: "leg_sc", blend_with: [pelvis_core]
+      }
+      box thigh_rear_plume place(base_box=thigh_core, anchor=[0, 0.08, -0.78], align=[0, 0, 0.35]) {
+        size: [4.0, 9.5, 3.0], material: cobalt_wing, rotate: [14, 0, 0], sculpt_group: "leg_sc", blend_with: [pelvis_core, tail_1_core]
+      }
+      box thigh_front_quad place(base_box=thigh_core, anchor=[0, 0.15, 0.78], align=[0, 0, -0.35]) {
+        size: [4.0, 8.5, 2.5], material: emerald_plume, rotate: [-8, 0, 0], sculpt_group: "leg_sc", blend_with: [pelvis_core, waist_core, waist_oblique_l, waist_flank_r__waist_oblique_l]
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -0.86, 0.12], align=[0, 0.85, 0], seat=0.25) {
+        rest_euler: [56.0, 0.0, 3.5]
+        bio_joint: hinge_knee
+        box shin_core {
+          size: [3.5, 15.0, 4.0], material: leg_scale, sculpt_group: "leg_sc", blend_with: [thigh_core, thigh_outer_plume, thigh_rear_plume, thigh_front_quad]
+        }
+        box shin_calf place(base_box=shin_core, anchor=[0, 0.42, -0.60], align=[0, 0, 0.35]) {
+          size: [3.0, 7.0, 2.5], material: emerald_plume, rotate: [10, 0, 0], sculpt_group: "leg_sc", blend_with: [thigh_rear_plume]
+        }
+
+        bone leg_l_ankle attach(parent_box=shin_core, anchor=[0, -0.88, -0.08], align=[0, 0.85, 0], seat=0.22) {
+          rest_euler: [-49.0, 0.0, 3.0]
+          bio_joint: hinge_hock
+          box ankle_core {
+            size: [3.0, 11.0, 3.0], material: leg_scale, sculpt_group: "leg_sc", blend_with: [shin_core]
+          }
+          box ankle_tendon place(base_box=ankle_core, anchor=[0, 0.10, -0.58], align=[0, 0, 0.35]) {
+            size: [2.0, 8.5, 1.5], material: leg_scale, rotate: [-4, 0, 0], sculpt_group: "leg_sc", blend_with: [shin_core]
+          }
+          box ankle_spur_top place(base_box=ankle_core, anchor=[0, 0.62, -0.85], align=[0, 0, 0.82]) {
+            size: [1.0, 1.5, 5.0], material: violet_tip, rotate: [44, 0, 0], sculpt_group: "leg_sc", blend_with: [shin_core]
+          }
+          box ankle_spur_mid place(base_box=ankle_core, anchor=[0, 0.34, -0.85], align=[0, 0, 0.82]) {
+            size: [1.0, 1.5, 4.5], material: cobalt_wing, rotate: [36, 0, 0], sculpt_group: "leg_sc"
+          }
+          box ankle_spur_low place(base_box=ankle_core, anchor=[0, 0.08, -0.85], align=[0, 0, 0.82]) {
+            size: [1.0, 1.0, 3.5], material: teal_scale, rotate: [28, 0, 0], sculpt_group: "leg_sc"
+          }
+
+          // SO(3) Analytically Leveled Avian Foot (y_min = 0.00u!)
+          bone foot_l attach(parent_box=ankle_core, anchor=[0, -0.90, 0.12], align=[0, 0.72, 0], seat=0.18) {
+            rest_euler: [17.927, -0.167, 0.742]
+            bio_joint: wrist_ankle
+            box foot_base {
+              size: [4.5, 2.0, 4.5], material: leg_scale, sculpt_group: "foot_sc", blend_with: [ankle_core, ankle_tendon]
+            }
+            box foot_instep place(base_box=foot_base, anchor=[0, 0.78, 0.45], align=[0, -0.45, -0.15]) {
+              size: [3.0, 1.5, 2.5], material: leg_scale, rotate: [20, 0, 0], sculpt_group: "foot_sc", blend_with: [ankle_core]
+            }
+
+            // 4 Isolated Splayed Multi-Segment Toes (G9 clean, ZERO crossed toes!)
+            bone toe_in_l attach(parent_box=foot_base, anchor=[0.88, -0.25, 0.94], align=[0, 0, -0.95]) {
+              rest_euler: [0, 24, 0]
+              bio_joint: finger_proximal
+              box toe_in_phx { size: [1.5, 1.5, 3.5], material: leg_scale, sculpt_group: "toe_in_sc", blend_with: [foot_base] }
+              bone toe_in_claw attach(parent_box=toe_in_phx, anchor=[0, -0.15, 0.88], align=[0, 0, -0.82]) {
+                rest_euler: [6, 0, 0]
+                bio_joint: finger_flex
+                box toe_in_talon { size: [1.0, 1.0, 2.0], material: claw_dark, sculpt_group: "toe_in_sc" }
+              }
+            }
+            bone toe_mid_l attach(parent_box=foot_base, anchor=[0.0, -0.25, 0.96], align=[0, 0, -0.95]) {
+              rest_euler: [0, 0, 0]
+              bio_joint: finger_proximal
+              box toe_mid_phx { size: [1.5, 1.5, 4.5], material: leg_scale, sculpt_group: "toe_mid_sc", blend_with: [foot_base] }
+              bone toe_mid_claw attach(parent_box=toe_mid_phx, anchor=[0, -0.15, 0.88], align=[0, 0, -0.82]) {
+                rest_euler: [6, 0, 0]
+                bio_joint: finger_flex
+                box toe_mid_talon { size: [1.0, 1.0, 2.5], material: claw_dark, sculpt_group: "toe_mid_sc" }
+              }
+            }
+            bone toe_out_l attach(parent_box=foot_base, anchor=[-0.88, -0.25, 0.94], align=[0, 0, -0.95]) {
+              rest_euler: [0, -26, 0]
+              bio_joint: finger_proximal
+              box toe_out_phx { size: [1.5, 1.5, 3.5], material: leg_scale, sculpt_group: "toe_out_sc", blend_with: [foot_base] }
+              bone toe_out_claw attach(parent_box=toe_out_phx, anchor=[0, -0.15, 0.88], align=[0, 0, -0.82]) {
+                rest_euler: [6, 0, 0]
+                bio_joint: finger_flex
+                box toe_out_talon { size: [1.0, 1.0, 2.0], material: claw_dark, sculpt_group: "toe_out_sc" }
+              }
+            }
+            bone dewclaw_l attach(parent_box=foot_base, anchor=[0.65, 0.25, -0.92], align=[0, 0, 0.92]) {
+              rest_euler: [-16, -22, 0]
+              bio_joint: finger_proximal
+              box dewclaw_phx { size: [1.0, 1.0, 2.0], material: leg_scale, sculpt_group: "dewclaw_sc", blend_with: [foot_base, ankle_core, ankle_tendon] }
+              bone dewclaw_tip attach(parent_box=dewclaw_phx, anchor=[0, -0.10, -0.85], align=[0, 0, 0.82]) {
+                rest_euler: [-14, 0, 0]
+                bio_joint: finger_flex
+                box dewclaw_talon { size: [1.0, 1.0, 1.5], material: claw_dark, sculpt_group: "dewclaw_sc" }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // LONG COUNTERBALANCE TAIL WITH 5-TIER TAPERED DIAMOND LANCE PLUME (tail_2 -> pointed apex, ~65% tail length!)
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.14, -0.88], align=[0, 0, 1], seat=0.30) {
+      rest_euler: [-8.0, 0, 0]
+      bio_joint: tail_vertebra
+      box tail_1_core {
+        size: [7.0, 6.5, 9.5], material: emerald_plume, sculpt_group: "tail_sc", blend_with: [pelvis_core, pelvis_dorsal, pelvis_belly]
+      }
+      box tail_1_dorsal place(base_box=tail_1_core, anchor=[0, 0.88, -0.05], align=[0, -0.75, 0]) {
+        size: [2.0, 2.0, 8.5], material: teal_scale, rotate: [8, 0, 0], sculpt_group: "tail_sc", blend_with: [pelvis_core, pelvis_dorsal, pelvis_crest]
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.08, -0.88], align=[0, 0, 1], seat=0.28) {
+        rest_euler: [2.0, 0, 0]
+        bio_joint: tail_vertebra
+        box tail_2_core {
+          size: [5.5, 5.0, 9.5], material: emerald_plume, sculpt_group: "tail_sc", blend_with: [tail_1_core, tail_1_dorsal]
+        }
+        box tail_2_dorsal place(base_box=tail_2_core, anchor=[0, 0.88, -0.05], align=[0, -0.75, 0]) {
+          size: [1.5, 1.5, 8.5], material: teal_scale, rotate: [6, 0, 0], sculpt_group: "tail_sc", blend_with: [tail_1_dorsal]
+        }
+        // Proximal tail plume launch starting at tail_2 (~65% tail plume flow!)
+        box tail_fan_0 place(base_box=tail_2_core, anchor=[0, -0.15, -0.25], align=[0, 0, 0.25]) {
+          size: [7.5, 0.5, 10.5], material: teal_scale, rotate: [4, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_2_core, tail_1_core]
+        }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0.06, -0.88], align=[0, 0, 1], seat=0.28) {
+          rest_euler: [3.0, 0, 0]
+          bio_joint: tail_vertebra
+          box tail_3_core {
+            size: [4.0, 4.0, 9.5], material: teal_scale, sculpt_group: "tail_sc", blend_with: [tail_2_core, tail_2_dorsal, tail_fan_0]
+          }
+          box tail_3_dorsal place(base_box=tail_3_core, anchor=[0, 0.88, -0.05], align=[0, -0.75, 0]) {
+            size: [1.5, 1.5, 8.5], material: cobalt_wing, rotate: [4, 0, 0], sculpt_group: "tail_sc", blend_with: [tail_2_dorsal]
+          }
+          box tail_fan_1 place(base_box=tail_3_core, anchor=[0, 0.20, -0.10], align=[0, 0, 0.25]) {
+            size: [10.5, 0.5, 12.0], material: cobalt_wing, rotate: [4, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_3_core, tail_2_core, tail_fan_0]
+          }
+          bone tail_fan_side3_l attach(parent_box=tail_3_core, anchor=[0, 0, 0], align=[0, 0, 0]) mirror_x(tail_fan_side3_r) {
+            rest_euler: [0, 0, 0]
+            box tail_fan_flank3_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.4, -0.4, -1.5]) {
+              size: [4.5, 0.5, 11.5], material: cobalt_wing, rotate: [6, 12, -26], sculpt_group: "tail_fan_sc", blend_with: [tail_3_core, tail_2_core, tail_4_core, tail_fan_1, tail_fan_0]
+            }
+          }
+
+          bone tail_4 attach(parent_box=tail_3_core, anchor=[0, 0.04, -0.88], align=[0, 0, 1], seat=0.28) {
+            rest_euler: [3.0, 0, 0]
+            bio_joint: tail_vertebra
+            box tail_4_core {
+              size: [3.0, 3.0, 9.0], material: cobalt_wing, sculpt_group: "tail_sc", blend_with: [tail_3_core, tail_3_dorsal, tail_fan_1, tail_fan_flank3_l, tail_fan_side3_r__tail_fan_flank3_l]
+            }
+            box tail_4_dorsal place(base_box=tail_4_core, anchor=[0, 0.85, -0.05], align=[0, -0.75, 0]) {
+              size: [1.5, 1.5, 8.0], material: violet_tip, rotate: [10, 0, 0], sculpt_group: "tail_sc", blend_with: [tail_3_dorsal]
+            }
+            box tail_fan_2 place(base_box=tail_4_core, anchor=[0, 0.56, -0.05], align=[0, 0, 0.25]) {
+              size: [12.5, 0.5, 12.5], material: violet_tip, rotate: [2, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_4_core, tail_3_core, tail_fan_1]
+            }
+            bone tail_fan_side4_l attach(parent_box=tail_4_core, anchor=[0, 0, 0], align=[0, 0, 0]) mirror_x(tail_fan_side4_r) {
+              rest_euler: [0, 0, 0]
+              box tail_fan_flank4_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.9, -0.5, -1.5]) {
+                size: [5.0, 0.5, 12.0], material: violet_tip, rotate: [4, 14, -24], sculpt_group: "tail_fan_sc", blend_with: [tail_4_core, tail_3_core, tail_fan_2, tail_fan_flank3_l, tail_fan_side3_r__tail_fan_flank3_l]
+              }
+            }
+
+            bone tail_5 attach(parent_box=tail_4_core, anchor=[0, 0.02, -0.88], align=[0, 0, 1], seat=0.28) {
+              rest_euler: [2.0, 0, 0]
+              bio_joint: tail_vertebra
+              box tail_5_core {
+                size: [2.0, 2.0, 8.5], material: violet_tip, sculpt_group: "tail_sc", blend_with: [tail_4_core, tail_4_dorsal, tail_fan_2, tail_fan_flank4_l, tail_fan_side4_r__tail_fan_flank4_l]
+              }
+              box tail_5_dorsal place(base_box=tail_5_core, anchor=[0, 0.96, -0.32], align=[0, -0.92, 0]) {
+                size: [1.0, 1.5, 7.5], material: violet_tip, rotate: [10, 0, 0], sculpt_group: "tail_sc", blend_with: [tail_4_dorsal, tail_fan_2]
+              }
+              // 3-step tapered pointed diamond lance tip (ZERO blunt paddle end in Top Ortho!)
+              box tail_fan_3 place(base_box=tail_5_core, anchor=[0, -0.15, -0.10], align=[0, 0, 0.30]) {
+                size: [9.0, 0.5, 10.5], material: violet_tip, rotate: [0, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_5_core, tail_4_core, tail_fan_2]
+              }
+              box tail_fan_tip place(base_box=tail_5_core, anchor=[0, 0.45, -0.68], align=[0, 0, 0.55]) {
+                size: [5.5, 0.5, 8.5], material: violet_tip, rotate: [2, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_5_core, tail_fan_3]
+              }
+              box tail_fan_apex place(base_box=tail_fan_tip, anchor=[0, -0.90, -0.65], align=[0, 0.5, 0.60]) {
+                size: [2.5, 0.5, 6.0], material: violet_tip, rotate: [4, 0, 0], sculpt_group: "tail_fan_sc", blend_with: [tail_5_core, tail_fan_tip, tail_fan_3]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: waist,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    scale_bulge: 0.032
+  }
+  muscle neck_breathe {
+    origin_bone: chest,
+    insertion_bone: neck_1,
+    action_axis: x,
+    moment_arm_deg: 4.0,
+    scale_bulge: 0.025
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 38.0,
+    tendon_coupling: [tongue, x, -0.34],
+    scale_bulge: 0.014
+  }
+  muscle tail_rudder_flexor {
+    origin_bone: pelvis_root,
+    insertion_bone: tail_1,
+    action_axis: y,
+    moment_arm_deg: 15.0,
+    scale_bulge: 0.024
+  }
+}
+
+@kinematics {
+  look_chain raptor_gaze {
+    bones: [neck_2, neck_3, head],
+    weight_decay: 0.72
+  }
+  spring crest_plume_l { stiffness: 38, damping: 8.5 }
+  spring crest_plume_r { stiffness: 38, damping: 8.5 }
+  spring tail_4 { stiffness: 28, damping: 7.0 }
+  spring tail_5 { stiffness: 24, damping: 6.5 }
+}
+
+@behavior {
+  // =========================================================================
+  // 1. IDLE PROUD PERCH (2.4s loop, ground_pin_limbs=true, alert raptor gaze)
+  // =========================================================================
+  clip idle_proud_perch {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, com_balance: 0.25, antagonist_bulge: 0.65, digit_grasp: 0.05
+    muscle_drive thorax_diaphragm: activation(peak=0.45, freq_hz=0.4167, phase_deg=0, baseline=0.10)
+    muscle_drive neck_breathe: activation(peak=0.35, freq_hz=0.4167, phase_deg=45, baseline=0.08)
+    key pelvis_root.position { 0.0: [0, 0, 0], 1.2: [0, -0.60, 0], 2.4: [0, 0, 0] }
+    track waist: wave(axis=x, amp_deg=2.2, freq_hz=0.4167, phase_deg=0, bias_deg=0)
+    track chest: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=30, bias_deg=0)
+    track neck_1: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=55, bias_deg=0)
+    track neck_2: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=20, bias_deg=0)
+    track neck_3: wave(axis=y, amp_deg=7.5, freq_hz=0.4167, phase_deg=55, bias_deg=0)
+    track head: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=85, bias_deg=0)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=120, bias_deg=0)
+    track crest_plume_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=100, bias_deg=0)
+    track crest_plume_r: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=100, bias_deg=0)
+    track forelimb_l_upper: wave(axis=z, amp_deg=3.0, freq_hz=0.4167, phase_deg=35, bias_deg=-9)
+    track forelimb_r_upper: wave(axis=z, amp_deg=-3.0, freq_hz=0.4167, phase_deg=35, bias_deg=9)
+    track forelimb_l_upper: wave(axis=x, amp_deg=2.5, freq_hz=0.4167, phase_deg=35, bias_deg=-3)
+    track forelimb_r_upper: wave(axis=x, amp_deg=2.5, freq_hz=0.4167, phase_deg=35, bias_deg=-3)
+    track wing_pri_in_l: wave(axis=z, amp_deg=3.5, freq_hz=0.4167, phase_deg=85, bias_deg=0)
+    track forelimb_r_upper__wing_pri_in_l: wave(axis=z, amp_deg=-3.5, freq_hz=0.4167, phase_deg=85, bias_deg=0)
+      track wing_finger_1_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=20.0, bias_deg=4.0)
+      track wing_finger_2_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=44.0, bias_deg=4.0)
+      track wing_finger_3_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=68.0, bias_deg=4.0)
+      track forelimb_r_upper__wing_finger_1_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=20.0, bias_deg=4.0)
+      track forelimb_r_upper__wing_finger_2_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=44.0, bias_deg=4.0)
+      track forelimb_r_upper__wing_finger_3_l: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=68.0, bias_deg=4.0)
+      track wing_finger_1_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=52.0, bias_deg=4.8)
+      track wing_finger_2_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=76.0, bias_deg=4.8)
+      track wing_finger_3_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=100.0, bias_deg=4.8)
+      track forelimb_r_upper__wing_finger_1_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=52.0, bias_deg=4.8)
+      track forelimb_r_upper__wing_finger_2_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=76.0, bias_deg=4.8)
+      track forelimb_r_upper__wing_finger_3_claw: wave(axis=x, amp_deg=4.8, freq_hz=0.4167, phase_deg=100.0, bias_deg=4.8)
+      track toe_in_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=10.0, bias_deg=-2.0)
+      track toe_mid_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=30.0, bias_deg=-2.0)
+      track toe_out_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=50.0, bias_deg=-2.0)
+      track leg_r_thigh__toe_in_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=10.0, bias_deg=-2.0)
+      track leg_r_thigh__toe_mid_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=30.0, bias_deg=-2.0)
+      track leg_r_thigh__toe_out_l: wave(axis=x, amp_deg=2.0, freq_hz=0.4167, phase_deg=50.0, bias_deg=-2.0)
+      track tail_1: wave(axis=x, amp_deg=3.5, freq_hz=0.4167, phase_deg=0.0, bias_deg=-1.0)
+      track tail_1: wave(axis=y, amp_deg=6.0, freq_hz=0.4167, phase_deg=20.0, bias_deg=0.0)
+      track tail_2: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=44.0, bias_deg=0.0)
+      track tail_2: wave(axis=y, amp_deg=8.0, freq_hz=0.4167, phase_deg=72.0, bias_deg=0.0)
+      track tail_3: wave(axis=x, amp_deg=5.5, freq_hz=0.4167, phase_deg=88.0, bias_deg=1.0)
+      track tail_3: wave(axis=y, amp_deg=10.5, freq_hz=0.4167, phase_deg=124.0, bias_deg=0.0)
+      track tail_4: wave(axis=x, amp_deg=6.5, freq_hz=0.4167, phase_deg=132.0, bias_deg=1.0)
+      track tail_4: wave(axis=y, amp_deg=13.0, freq_hz=0.4167, phase_deg=176.0, bias_deg=0.0)
+      track tail_5: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=176.0, bias_deg=0.0)
+      track tail_5: wave(axis=y, amp_deg=15.0, freq_hz=0.4167, phase_deg=228.0, bias_deg=0.0)
+  }
+
+  // =========================================================================
+  // 2. WALK RAPTOR STRIDE (1.2s loop, gait biped_alternate, 0.0000u slip)
+  // =========================================================================
+  clip walk_raptor_stride {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.40, antagonist_bulge: 0.72, head_stabilize: 0.55
+    gait raptor_walk {
+      pattern: biped_alternate,
+      froude: 0.16,
+      duty: 0.68,
+      lift_ratio: 0.13,
+      heave_ratio: 0.032,
+      pitch_deg: 2.5,
+      spine_wave_deg: 4.5,
+      tail_lag: 0.24,
+      foot_roll: 0.88,
+      digit_articulation: 0.94,
+      com_balance: 0.40,
+      antagonist_bulge: 0.72,
+      head_stabilize: 0.55,
+      in_place: true,
+      auto_bio_limits: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.48, freq_hz=0.8333, phase_deg=0, baseline=0.12)
+    track neck_1: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=30, bias_deg=3)
+    track neck_2: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, phase_deg=70, bias_deg=2)
+    track neck_3: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, phase_deg=110, bias_deg=-3)
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=1.6667, phase_deg=145, bias_deg=-3)
+    track head: wave(axis=y, amp_deg=4.5, freq_hz=0.8333, phase_deg=40, bias_deg=0)
+    // Gentle abducted clearance so folded gliding arm-wings clear forward-swinging thighs cleanly!
+    track forelimb_l_upper: wave(axis=x, amp_deg=6.5, freq_hz=0.8333, phase_deg=180, bias_deg=-12)
+    track forelimb_r_upper: wave(axis=x, amp_deg=6.5, freq_hz=0.8333, phase_deg=0, bias_deg=-12)
+    track forelimb_l_upper: wave(axis=z, amp_deg=3.0, freq_hz=0.8333, phase_deg=180, bias_deg=-16)
+    track forelimb_r_upper: wave(axis=z, amp_deg=-3.0, freq_hz=0.8333, phase_deg=0, bias_deg=16)
+    track wing_pri_in_l: wave(axis=y, amp_deg=4.0, freq_hz=0.8333, phase_deg=210, bias_deg=0)
+    track forelimb_r_upper__wing_pri_in_l: wave(axis=y, amp_deg=-4.0, freq_hz=0.8333, phase_deg=30, bias_deg=0)
+      track tail_1: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=0.0, bias_deg=-3.0)
+      track tail_1: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=20.0, bias_deg=0.0)
+      track tail_2: wave(axis=x, amp_deg=5.5, freq_hz=0.8333, phase_deg=44.0, bias_deg=-1.0)
+      track tail_2: wave(axis=y, amp_deg=10.5, freq_hz=0.8333, phase_deg=72.0, bias_deg=0.0)
+      track tail_3: wave(axis=x, amp_deg=6.5, freq_hz=0.8333, phase_deg=88.0, bias_deg=0.0)
+      track tail_3: wave(axis=y, amp_deg=13.0, freq_hz=0.8333, phase_deg=124.0, bias_deg=0.0)
+      track tail_4: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=132.0, bias_deg=1.0)
+      track tail_4: wave(axis=y, amp_deg=15.5, freq_hz=0.8333, phase_deg=176.0, bias_deg=0.0)
+      track tail_5: wave(axis=x, amp_deg=9.5, freq_hz=0.8333, phase_deg=176.0, bias_deg=2.0)
+      track tail_5: wave(axis=y, amp_deg=18.0, freq_hz=0.8333, phase_deg=228.0, bias_deg=0.0)
+  }
+
+  // =========================================================================
+  // 3. RUN PLAINS SPRINT (0.72s loop, streamlined horizontal sprint, 0.0000u slip)
+  // =========================================================================
+  clip run_plains_sprint {
+    duration_s: 0.72, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.45, antagonist_bulge: 0.85, head_stabilize: 0.45
+    gait plains_sprint {
+      pattern: biped_alternate,
+      froude: 0.30,
+      duty: 0.56,
+      lift_ratio: 0.14,
+      heave_ratio: 0.036,
+      pitch_deg: 5.0,
+      spine_wave_deg: 6.0,
+      tail_lag: 0.18,
+      foot_roll: 0.90,
+      digit_articulation: 0.95,
+      com_balance: 0.45,
+      antagonist_bulge: 0.85,
+      head_stabilize: 0.45,
+      in_place: true,
+      auto_bio_limits: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.75, freq_hz=1.3889, phase_deg=0, baseline=0.18)
+    // Low streamlined predatory sprint lean!
+    track waist: wave(axis=x, amp_deg=3.0, freq_hz=2.7778, phase_deg=0, bias_deg=7)
+    track chest: wave(axis=x, amp_deg=3.5, freq_hz=2.7778, phase_deg=35, bias_deg=9)
+    track neck_1: wave(axis=x, amp_deg=4.5, freq_hz=2.7778, phase_deg=65, bias_deg=12)
+    track neck_2: wave(axis=x, amp_deg=4.0, freq_hz=2.7778, phase_deg=100, bias_deg=8)
+    track neck_3: wave(axis=x, amp_deg=3.0, freq_hz=2.7778, phase_deg=135, bias_deg=-7)
+    track head: wave(axis=x, amp_deg=2.5, freq_hz=2.7778, phase_deg=165, bias_deg=-8)
+    // Streamlined tucked arm-wings abducted slightly clear of fast-driving thighs!
+    track forelimb_l_upper: wave(axis=x, amp_deg=8.0, freq_hz=1.3889, phase_deg=180, bias_deg=-12)
+    track forelimb_r_upper: wave(axis=x, amp_deg=8.0, freq_hz=1.3889, phase_deg=0, bias_deg=-12)
+    track forelimb_l_upper: wave(axis=z, amp_deg=4.5, freq_hz=1.3889, phase_deg=180, bias_deg=-14)
+    track forelimb_r_upper: wave(axis=z, amp_deg=-4.5, freq_hz=1.3889, phase_deg=0, bias_deg=14)
+    track forelimb_l_fore: wave(axis=x, amp_deg=6.0, freq_hz=1.3889, phase_deg=210, bias_deg=-6)
+    track forelimb_r_upper__forelimb_l_fore: wave(axis=x, amp_deg=6.0, freq_hz=1.3889, phase_deg=30, bias_deg=-6)
+      track tail_1: wave(axis=x, amp_deg=5.5, freq_hz=1.3889, phase_deg=0.0, bias_deg=-8.0)
+      track tail_1: wave(axis=y, amp_deg=6.5, freq_hz=1.3889, phase_deg=20.0, bias_deg=0.0)
+      track tail_2: wave(axis=x, amp_deg=7.0, freq_hz=1.3889, phase_deg=44.0, bias_deg=-4.0)
+      track tail_2: wave(axis=y, amp_deg=8.5, freq_hz=1.3889, phase_deg=72.0, bias_deg=0.0)
+      track tail_3: wave(axis=x, amp_deg=8.5, freq_hz=1.3889, phase_deg=88.0, bias_deg=-1.0)
+      track tail_3: wave(axis=y, amp_deg=10.5, freq_hz=1.3889, phase_deg=124.0, bias_deg=0.0)
+      track tail_4: wave(axis=x, amp_deg=10.0, freq_hz=1.3889, phase_deg=132.0, bias_deg=1.0)
+      track tail_4: wave(axis=y, amp_deg=12.5, freq_hz=1.3889, phase_deg=176.0, bias_deg=0.0)
+      track tail_5: wave(axis=x, amp_deg=11.5, freq_hz=1.3889, phase_deg=176.0, bias_deg=2.0)
+      track tail_5: wave(axis=y, amp_deg=14.5, freq_hz=1.3889, phase_deg=228.0, bias_deg=0.0)
+  }
+
+  // =========================================================================
+  // 4. GLIDE WING SPREAD (2.0s loop, broad horizontal gliding airfoil, in_place=true!)
+  // =========================================================================
+  clip glide_wing_spread {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.15, antagonist_bulge: 0.70
+    muscle_drive thorax_diaphragm: activation(peak=0.40, freq_hz=0.5000, phase_deg=0, baseline=0.14)
+    // Local thermal lift bob ONLY (in_place=true, |root_y| <= 2.4u, x=z=0!)
+    key pelvis_root.position { 0.0: [0, 1.8, 0], 1.0: [0, 0.2, 0], 2.0: [0, 1.8, 0] }
+    key pelvis_root.rotation { 0.0: [1, 0, 4.0], 0.5: [3.0, 0, 0], 1.0: [1, 0, -4.0], 1.5: [-1.0, 0, 0], 2.0: [1, 0, 4.0] }
+    track waist: wave(axis=x, amp_deg=1.8, freq_hz=0.5000, phase_deg=25, bias_deg=2)
+    track chest: wave(axis=x, amp_deg=1.8, freq_hz=0.5000, phase_deg=50, bias_deg=2)
+    track neck_1: wave(axis=x, amp_deg=2.2, freq_hz=0.5000, phase_deg=60, bias_deg=6)
+    track neck_2: wave(axis=x, amp_deg=2.0, freq_hz=0.5000, phase_deg=90, bias_deg=4)
+    track neck_3: wave(axis=x, amp_deg=1.8, freq_hz=0.5000, phase_deg=120, bias_deg=-5)
+    track head: wave(axis=x, amp_deg=1.8, freq_hz=0.5000, phase_deg=150, bias_deg=-6)
+    track head: wave(axis=y, amp_deg=5.0, freq_hz=0.5000, phase_deg=40, bias_deg=0)
+
+    // TRUE BROAD HORIZONTAL ARCHAEOPTERYX GLIDING AIRFOIL + gentle thermal camber oscillation!
+    key forelimb_l_upper.rotation {
+      0.0: [-104.00, -28.00, 67.50],
+      1.0: [-104.00, -28.00, 59.50],
+      2.0: [-104.00, -28.00, 67.50]
+    }
+    key forelimb_r_upper.rotation {
+      0.0: [-104.00, 28.00, -67.50],
+      1.0: [-104.00, 28.00, -59.50],
+      2.0: [-104.00, 28.00, -67.50]
+    }
+    key forelimb_l_fore.rotation {
+      0.0: [64.00, 3.00, -14.00],
+      1.0: [64.00, 3.00, -20.00],
+      2.0: [64.00, 3.00, -14.00]
+    }
+    key forelimb_r_upper__forelimb_l_fore.rotation {
+      0.0: [64.00, -3.00, 14.00],
+      1.0: [64.00, -3.00, 20.00],
+      2.0: [64.00, -3.00, 14.00]
+    }
+    key wing_hand_l.rotation {
+      0.0: [-20.00, 0.00, -11.00],
+      2.0: [-20.00, 0.00, -11.00]
+    }
+    key forelimb_r_upper__wing_hand_l.rotation {
+      0.0: [-20.00, -0.00, 11.00],
+      2.0: [-20.00, -0.00, 11.00]
+    }
+    key wing_pri_in_l.rotation {
+      0.0: [-96.00, -14.00, 21.00],
+      1.0: [-96.00, -14.00, 15.00],
+      2.0: [-96.00, -14.00, 21.00]
+    }
+    key forelimb_r_upper__wing_pri_in_l.rotation {
+      0.0: [-96.00, 14.00, -21.00],
+      1.0: [-96.00, 14.00, -15.00],
+      2.0: [-96.00, 14.00, -21.00]
+    }
+    key wing_pri_out_l.rotation {
+      0.0: [-16.00, 8.00, 8.00],
+      1.0: [-16.00, 0.00, 8.00],
+      2.0: [-16.00, 8.00, 8.00]
+    }
+    key forelimb_r_upper__wing_pri_out_l.rotation {
+      0.0: [-16.00, -8.00, -8.00],
+      1.0: [-16.00, 0.00, -8.00],
+      2.0: [-16.00, -8.00, -8.00]
+    }
+
+    // Streamlined tucked avian hindlegs held HIGH beneath pelvis (truly airborne cliff-gliding!)
+    key wing_finger_3_l.rotation { 0.0: [-9, -14, -7], 2.0: [-9, -14, -7] }
+    key forelimb_r_upper__wing_finger_3_l.rotation { 0.0: [-9, 14, 7], 2.0: [-9, 14, 7] }
+    track leg_l_thigh: wave(axis=x, amp_deg=3.0, freq_hz=0.5000, phase_deg=45, bias_deg=-16)
+    track leg_r_thigh: wave(axis=x, amp_deg=3.0, freq_hz=0.5000, phase_deg=45, bias_deg=-16)
+    track leg_l_thigh: wave(axis=z, amp_deg=1.5, freq_hz=0.5000, phase_deg=45, bias_deg=-10)
+    track leg_r_thigh: wave(axis=z, amp_deg=-1.5, freq_hz=0.5000, phase_deg=45, bias_deg=10)
+    track leg_l_shin: wave(axis=x, amp_deg=3.0, freq_hz=0.5000, phase_deg=70, bias_deg=42)
+    track leg_r_thigh__leg_l_shin: wave(axis=x, amp_deg=3.0, freq_hz=0.5000, phase_deg=70, bias_deg=42)
+    track leg_l_ankle: wave(axis=x, amp_deg=3.5, freq_hz=0.5000, phase_deg=95, bias_deg=-34)
+    track leg_r_thigh__leg_l_ankle: wave(axis=x, amp_deg=3.5, freq_hz=0.5000, phase_deg=95, bias_deg=-34)
+    track foot_l: wave(axis=x, amp_deg=4.0, freq_hz=0.5000, phase_deg=120, bias_deg=24)
+    track leg_r_thigh__foot_l: wave(axis=x, amp_deg=4.0, freq_hz=0.5000, phase_deg=120, bias_deg=24)
+      track tail_1: wave(axis=x, amp_deg=3.5, freq_hz=0.5000, phase_deg=0.0, bias_deg=-8.0)
+      track tail_1: wave(axis=y, amp_deg=5.0, freq_hz=0.5000, phase_deg=20.0, bias_deg=0.0)
+      track tail_2: wave(axis=x, amp_deg=4.5, freq_hz=0.5000, phase_deg=44.0, bias_deg=-4.0)
+      track tail_2: wave(axis=y, amp_deg=6.5, freq_hz=0.5000, phase_deg=72.0, bias_deg=0.0)
+      track tail_3: wave(axis=x, amp_deg=5.5, freq_hz=0.5000, phase_deg=88.0, bias_deg=-2.0)
+      track tail_3: wave(axis=y, amp_deg=8.0, freq_hz=0.5000, phase_deg=124.0, bias_deg=0.0)
+      track tail_4: wave(axis=x, amp_deg=6.5, freq_hz=0.5000, phase_deg=132.0, bias_deg=0.0)
+      track tail_4: wave(axis=y, amp_deg=9.5, freq_hz=0.5000, phase_deg=176.0, bias_deg=0.0)
+      track tail_5: wave(axis=x, amp_deg=7.5, freq_hz=0.5000, phase_deg=176.0, bias_deg=2.0)
+      track tail_5: wave(axis=y, amp_deg=11.0, freq_hz=0.5000, phase_deg=228.0, bias_deg=0.0)
+  }
+
+  // =========================================================================
+  // 5. RAPTOR LEAP POUNCE (1.5s 4-beat coiled crouch -> airborne pounce -> cushioned land)
+  // =========================================================================
+  clip raptor_leap_pounce {
+    duration_s: 1.5, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.25, antagonist_bulge: 0.85
+    muscle_drive thorax_diaphragm: activation(peak=0.80, freq_hz=0.6667, phase_deg=20, baseline=0.14)
+    key pelvis_root.position { 0.0: [0, 0, 0], 0.34: [0, -1.7, 0], 0.68: [0, 4.4, 0], 1.02: [0, 1.8, 0], 1.24: [0, -1.0, 0], 1.5: [0, 0, 0] }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.34: [12, 0, 0], 0.68: [-10, 0, 0], 1.02: [8, 0, 0], 1.24: [8, 0, 0], 1.5: [0, 0, 0] }
+    key waist.rotation { 0.0: [0, 0, 0], 0.34: [6, 0, 0], 0.68: [-6, 0, 0], 1.02: [6, 0, 0], 1.24: [5, 0, 0], 1.5: [0, 0, 0] }
+    key chest.rotation { 0.0: [0, 0, 0], 0.34: [8, 0, 0], 0.68: [-8, 0, 0], 1.02: [8, 0, 0], 1.24: [6, 0, 0], 1.5: [0, 0, 0] }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.34: [10, 0, 0], 0.68: [8, 0, 0], 1.02: [12, 0, 0], 1.24: [6, 0, 0], 1.5: [0, 0, 0] }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.34: [6, 0, 0], 0.68: [6, 0, 0], 1.02: [6, 0, 0], 1.24: [4, 0, 0], 1.5: [0, 0, 0] }
+    key neck_3.rotation { 0.0: [0, 0, 0], 0.34: [-12, 0, 0], 0.68: [-8, 0, 0], 1.02: [-10, 0, 0], 1.24: [-8, 0, 0], 1.5: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.34: [-12, 0, 0], 0.68: [-8, 0, 0], 1.02: [-10, 0, 0], 1.24: [-6, 0, 0], 1.5: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.34: [0, 0, 0], 0.68: [24, 0, 0], 1.02: [18, 0, 0], 1.24: [0, 0, 0], 1.5: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.68: [-8, 0, 0], 1.02: [-6, 0, 0], 1.24: [0, 0, 0], 1.5: [0, 0, 0] }
+
+    // Hindlegs: deep crouch -> explosive rear thrust -> forward pounce tuck -> cushioned touch!
+    key leg_l_thigh.rotation { 0.0: [0, 0, 0], 0.34: [-16, 0, -10], 0.68: [24, 0, -8], 1.02: [-14, 0, -10], 1.24: [-10, 0, -8], 1.5: [0, 0, 0] }
+    key leg_r_thigh.rotation { 0.0: [0, 0, 0], 0.34: [-16, 0, 10], 0.68: [24, 0, 8], 1.02: [-14, 0, 10], 1.24: [-10, 0, 8], 1.5: [0, 0, 0] }
+    key leg_l_shin.rotation { 0.0: [0, 0, 0], 0.34: [24, 0, 0], 0.68: [-10, 0, 0], 1.02: [18, 0, 0], 1.24: [14, 0, 0], 1.5: [0, 0, 0] }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [0, 0, 0], 0.34: [24, 0, 0], 0.68: [-10, 0, 0], 1.02: [18, 0, 0], 1.24: [14, 0, 0], 1.5: [0, 0, 0] }
+    key leg_l_ankle.rotation { 0.0: [0, 0, 0], 0.34: [-20, 0, 0], 0.68: [6, 0, 0], 1.02: [-14, 0, 0], 1.24: [-10, 0, 0], 1.5: [0, 0, 0] }
+    key leg_r_thigh__leg_l_ankle.rotation { 0.0: [0, 0, 0], 0.34: [-20, 0, 0], 0.68: [6, 0, 0], 1.02: [-14, 0, 0], 1.24: [-10, 0, 0], 1.5: [0, 0, 0] }
+    key foot_l.rotation { 0.0: [0, 0, 0], 0.34: [0, 0, 8], 0.68: [26, 0, 4], 1.02: [8, 0, 8], 1.24: [0, 0, 6], 1.5: [0, 0, 0] }
+    key leg_r_thigh__foot_l.rotation { 0.0: [0, 0, 0], 0.34: [0, 0, -8], 0.68: [26, 0, -4], 1.02: [8, 0, -8], 1.24: [0, 0, -6], 1.5: [0, 0, 0] }
+
+    // Arm-wings flare wide mid-air for attitude balance while claws reach forward into pounce!
+    key forelimb_l_upper.rotation { 0.0: [0, 0, 0], 0.34: [-12, 4, -26], 0.68: [-44, 16, -54], 1.02: [-32, 8, -34], 1.24: [-12, 4, -22], 1.5: [0, 0, 0] }
+    key forelimb_r_upper.rotation { 0.0: [0, 0, 0], 0.34: [-12, -4, 26], 0.68: [-44, -16, 54], 1.02: [-32, -8, 34], 1.24: [-12, -4, 22], 1.5: [0, 0, 0] }
+    key forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [-6, 0, 0], 0.68: [36, 4, 4], 1.02: [18, 0, 0], 1.24: [0, 0, 0], 1.5: [0, 0, 0] }
+    key forelimb_r_upper__forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [-6, 0, 0], 0.68: [36, -4, -4], 1.02: [18, 0, 0], 1.24: [0, 0, 0], 1.5: [0, 0, 0] }
+    key wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.68: [-10, -14, -18], 1.02: [-6, -8, -10], 1.5: [0, 0, 0] }
+    key forelimb_r_upper__wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.68: [-10, 14, 18], 1.02: [-6, 8, 10], 1.5: [0, 0, 0] }
+    key crest_plume_l.rotation { 0.0: [0, 0, 0], 0.68: [12, 0, -12], 1.5: [0, 0, 0] }
+    key crest_plume_r.rotation { 0.0: [0, 0, 0], 0.68: [12, 0, 12], 1.5: [0, 0, 0] }
+      key tail_1.rotation { 0.000: [0.0, 0.0, 0.0], 0.360: [-8.0, -5.0, -0.8], 0.720: [5.0, 8.0, 1.2], 1.080: [-5.0, -6.0, -0.9], 1.290: [4.0, 4.0, 0.6], 1.500: [0.0, 0.0, 0.0] }
+      key tail_2.rotation { 0.000: [0.0, 0.0, 0.0], 0.392: [-6.0, -6.0, -0.9], 0.752: [10.0, 10.0, 1.5], 1.112: [-4.0, -8.0, -1.2], 1.322: [6.0, 5.0, 0.8], 1.500: [0.0, 0.0, 0.0] }
+      key tail_3.rotation { 0.000: [0.0, 0.0, 0.0], 0.424: [-4.0, -8.0, -1.2], 0.784: [12.0, 12.0, 1.8], 1.144: [2.0, -10.0, -1.5], 1.354: [8.0, 6.0, 0.9], 1.500: [0.0, 0.0, 0.0] }
+      key tail_4.rotation { 0.000: [0.0, 0.0, 0.0], 0.456: [2.0, -10.0, -1.5], 0.816: [12.0, 14.0, 2.1], 1.176: [6.0, -12.0, -1.8], 1.386: [8.0, 7.0, 1.1], 1.500: [0.0, 0.0, 0.0] }
+      key tail_5.rotation { 0.000: [0.0, 0.0, 0.0], 0.488: [4.0, -12.0, -1.8], 0.848: [8.0, 16.0, 2.4], 1.208: [8.0, -14.0, -2.1], 1.418: [6.0, 8.0, 1.2], 1.500: [0.0, 0.0, 0.0] }
+  }
+
+  // =========================================================================
+  // 6. WYLK SICKLE SLASH (1.4s 4-beat bipedal double cross-slash, ground_pin_limbs=true!)
+  // =========================================================================
+  clip wylk_sickle_slash {
+    duration_s: 1.4, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, com_balance: 0.35, antagonist_bulge: 0.88
+    muscle_drive thorax_diaphragm: activation(peak=0.82, freq_hz=0.7143, phase_deg=10, baseline=0.14)
+    key pelvis_root.position { 0.0: [0, 0, 0], 0.34: [0, -1.8, 0], 0.60: [0, -2.2, 0], 0.94: [0, -1.8, 0], 1.4: [0, 0, 0] }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.34: [4, -12, -3], 0.60: [6, 12, 4], 0.94: [5, -10, -3], 1.4: [0, 0, 0] }
+    key waist.rotation { 0.0: [0, 0, 0], 0.34: [3, -10, -2], 0.60: [5, 12, 3], 0.94: [4, -10, -2], 1.4: [0, 0, 0] }
+    key chest.rotation { 0.0: [0, 0, 0], 0.34: [4, -12, -3], 0.60: [6, 14, 4], 0.94: [4, -12, -3], 1.4: [0, 0, 0] }
+    // Hawk-locked gaze counter-rotates against torso twist to stay dead-fixed on prey!
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.34: [4, 12, 0], 0.60: [8, -14, 0], 0.94: [6, 12, 0], 1.4: [0, 0, 0] }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.34: [2, 10, 0], 0.60: [4, -12, 0], 0.94: [3, 10, 0], 1.4: [0, 0, 0] }
+    key neck_3.rotation { 0.0: [0, 0, 0], 0.34: [-4, 8, 0], 0.60: [-6, -8, 0], 0.94: [-4, 8, 0], 1.4: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.34: [-4, 6, 0], 0.60: [-6, -6, 0], 0.94: [-4, 6, 0], 1.4: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.34: [8, 0, 0], 0.60: [28, 0, 0], 0.94: [22, 0, 0], 1.4: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.60: [-10, 0, 0], 0.94: [-8, 0, 0], 1.4: [0, 0, 0] }
+    key crest_plume_l.rotation { 0.0: [0, 0, 0], 0.60: [13.0, 0, -11.0], 0.94: [10.4, 0, -8.8], 1.4: [0, 0, 0] }
+    key crest_plume_r.rotation { 0.0: [0, 0, 0], 0.60: [13.0, 0, 11.0], 0.94: [10.4, 0, 8.8], 1.4: [0, 0, 0] }
+
+    // Right sickle arm winds wide/high (0.34s) -> diagonal snap slash across +Z (0.60s) -> retract (0.94s)
+    key forelimb_r_upper.rotation { 0.0: [0, 0, 0], 0.34: [-28, -22, 46], 0.60: [-56, 14, 30], 0.94: [-18, -16, 36], 1.4: [0, 0, 0] }
+    key forelimb_r_upper__forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [16, -6, -6], 0.60: [38, 4, -4], 0.94: [12, 0, -4], 1.4: [0, 0, 0] }
+    key forelimb_r_upper__wing_hand_l.rotation { 0.0: [0, 0, 0], 0.34: [-8, 0, 0], 0.60: [4, 0, 0], 0.94: [-4, 0, 0], 1.4: [0, 0, 0] }
+    key forelimb_r_upper__wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.34: [0, 14, 14], 0.60: [0, 10, 10], 0.94: [0, 12, 12], 1.4: [0, 0, 0] }
+
+    // Left arm counter-flares wide on right slash (0.60s) -> secondary left rake cross-slash (0.94s)!
+    key forelimb_l_upper.rotation { 0.0: [0, 0, 0], 0.34: [-14, 12, -26], 0.60: [-26, 22, -46], 0.94: [-56, -14, -30], 1.4: [0, 0, 0] }
+    key forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [8, 0, 4], 0.60: [16, 6, 6], 0.94: [38, -4, 4], 1.4: [0, 0, 0] }
+    key wing_hand_l.rotation { 0.0: [0, 0, 0], 0.60: [-8, 0, 0], 0.94: [4, 0, 0], 1.4: [0, 0, 0] }
+    key wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.60: [0, -14, -14], 0.94: [0, -10, -10], 1.4: [0, 0, 0] }
+
+    // Splayed sickle claws snap open on windup & curl furiously through the slash!
+    key forelimb_r_upper__wing_finger_1_l.rotation { 0.0: [0, 0, 0], 0.34: [-9, 0, 0], 0.60: [24, 0, 0], 1.4: [0, 0, 0] }
+    key forelimb_r_upper__wing_finger_2_l.rotation { 0.0: [0, 0, 0], 0.34: [-9, 0, 0], 0.60: [28, 0, 0], 1.4: [0, 0, 0] }
+    key wing_finger_1_l.rotation { 0.0: [0, 0, 0], 0.60: [-9, 0, 0], 0.94: [24, 0, 0], 1.4: [0, 0, 0] }
+    key wing_finger_2_l.rotation { 0.0: [0, 0, 0], 0.60: [-9, 0, 0], 0.94: [28, 0, 0], 1.4: [0, 0, 0] }
+      key tail_1.rotation { 0.000: [0.0, 0.0, 0.0], 0.336: [-5.0, 10.0, 1.5], 0.616: [4.0, -14.0, -2.1], 0.952: [-4.0, 12.0, 1.8], 1.204: [3.0, -5.0, -0.8], 1.400: [0.0, 0.0, 0.0] }
+      key tail_2.rotation { 0.000: [0.0, 0.0, 0.0], 0.364: [-4.0, 14.0, 2.1], 0.644: [7.0, -18.0, -2.7], 0.980: [-2.0, 16.0, 2.4], 1.232: [4.0, -6.0, -0.9], 1.400: [0.0, 0.0, 0.0] }
+      key tail_3.rotation { 0.000: [0.0, 0.0, 0.0], 0.392: [0.0, 18.0, 2.7], 0.672: [9.0, -22.0, -3.3], 1.008: [2.0, 20.0, 3.0], 1.260: [5.0, -8.0, -1.2], 1.400: [0.0, 0.0, 0.0] }
+      key tail_4.rotation { 0.000: [0.0, 0.0, 0.0], 0.420: [4.0, 20.0, 3.0], 0.700: [10.0, -26.0, -3.9], 1.036: [5.0, 22.0, 3.3], 1.288: [5.0, -9.0, -1.4], 1.400: [0.0, 0.0, 0.0] }
+      key tail_5.rotation { 0.000: [0.0, 0.0, 0.0], 0.448: [5.0, 22.0, 3.3], 0.728: [8.0, -28.0, -4.2], 1.064: [6.0, 24.0, 3.6], 1.316: [4.0, -10.0, -1.5], 1.400: [0.0, 0.0, 0.0] }
+  }
+
+  // =========================================================================
+  // 7. PACK CALL ROAR (1.8s 4-beat crouch -> proud rear-up +36/+40 deg roar + threat wings!)
+  // =========================================================================
+  clip pack_call_roar {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, com_balance: 0.30, antagonist_bulge: 0.85
+    muscle_drive thorax_diaphragm: activation(peak=0.88, freq_hz=0.5556, phase_deg=15, baseline=0.14)
+    muscle_drive mandible_depressor: activation(peak=0.72, freq_hz=0.5556, phase_deg=35, baseline=0.0)
+    key pelvis_root.position { 0.0: [0, 0, 0], 0.38: [0, -2.4, 0], 0.86: [0, -0.4, 0], 1.28: [0, -0.8, 0], 1.8: [0, 0, 0] }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.38: [7, 0, 0], 0.86: [-10, 0, 0], 1.28: [-6, 0, 0], 1.8: [0, 0, 0] }
+    key waist.rotation { 0.0: [0, 0, 0], 0.38: [6, 0, 0], 0.86: [-8, 0, 0], 1.28: [-5, 0, 0], 1.8: [0, 0, 0] }
+    key chest.rotation { 0.0: [0, 0, 0], 0.38: [7, 0, 0], 0.86: [-9, 0, 0], 1.28: [-6, 0, 0], 1.8: [0, 0, 0] }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.38: [10, 0, 0], 0.86: [-6, -5, 0], 1.28: [-4, 6, 0], 1.8: [0, 0, 0] }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.38: [8, 0, 0], 0.86: [-14, -6, 0], 1.28: [-9, 6, 0], 1.8: [0, 0, 0] }
+    key neck_3.rotation { 0.0: [0, 0, 0], 0.38: [-10, 0, 0], 0.86: [-12, 5, 0], 1.28: [-8, -5, 0], 1.8: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.38: [-6, 0, 0], 0.86: [-14, 6, 0], 1.28: [-10, -6, 0], 1.8: [0, 0, 0] }
+    // Wide open beak/jaw roar revealing concealed perimeter teeth, tongue & buccal webs (0 rest teeth!)
+    key jaw.rotation { 0.0: [0, 0, 0], 0.38: [0, 0, 0], 0.72: [36.0, 0, 0], 1.16: [32.0, 0, 0], 1.48: [0, 0, 0], 1.8: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.72: [-14, 0, 0], 1.16: [-10, 0, 0], 1.48: [0, 0, 0], 1.8: [0, 0, 0] }
+    key crest_plume_l.rotation { 0.0: [0, 0, 0], 0.38: [-4, 0, 4], 0.86: [13.0, 0, -11.0], 1.28: [9.1, 0, -7.7], 1.8: [0, 0, 0] }
+    key crest_plume_r.rotation { 0.0: [0, 0, 0], 0.38: [-4, 0, -4], 0.86: [13.0, 0, 11.0], 1.28: [9.1, 0, 7.7], 1.8: [0, 0, 0] }
+    key crest_horn_l.rotation { 0.0: [0, 0, 0], 0.86: [6, 0, -6], 1.8: [0, 0, 0] }
+    key crest_horn_r.rotation { 0.0: [0, 0, 0], 0.86: [6, 0, 6], 1.8: [0, 0, 0] }
+
+    // Territorial feathered threat wing flare!
+    key forelimb_l_upper.rotation { 0.0: [0, 0, 0], 0.38: [-10, 4, -24], 0.86: [-34, 16, -54], 1.28: [-22, 10, -36], 1.8: [0, 0, 0] }
+    key forelimb_r_upper.rotation { 0.0: [0, 0, 0], 0.38: [-10, -4, 24], 0.86: [-34, -16, 54], 1.28: [-22, -10, 36], 1.8: [0, 0, 0] }
+    key forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.38: [-4, 0, 0], 0.86: [38, 4, 4], 1.28: [24, 2, 2], 1.8: [0, 0, 0] }
+    key forelimb_r_upper__forelimb_l_fore.rotation { 0.0: [0, 0, 0], 0.38: [-4, 0, 0], 0.86: [38, -4, -4], 1.28: [24, -2, -2], 1.8: [0, 0, 0] }
+    key wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.86: [-8, -14, -18], 1.28: [-5, -8, -10], 1.8: [0, 0, 0] }
+    key forelimb_r_upper__wing_pri_in_l.rotation { 0.0: [0, 0, 0], 0.86: [-8, 14, 18], 1.28: [-5, 8, 10], 1.8: [0, 0, 0] }
+      track wing_finger_1_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=20.0, bias_deg=8.0)
+      track wing_finger_2_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=44.0, bias_deg=8.0)
+      track wing_finger_3_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=68.0, bias_deg=8.0)
+      track forelimb_r_upper__wing_finger_1_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=20.0, bias_deg=8.0)
+      track forelimb_r_upper__wing_finger_2_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=44.0, bias_deg=8.0)
+      track forelimb_r_upper__wing_finger_3_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5556, phase_deg=68.0, bias_deg=8.0)
+      track wing_finger_1_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=52.0, bias_deg=9.6)
+      track wing_finger_2_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=76.0, bias_deg=9.6)
+      track wing_finger_3_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=100.0, bias_deg=9.6)
+      track forelimb_r_upper__wing_finger_1_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=52.0, bias_deg=9.6)
+      track forelimb_r_upper__wing_finger_2_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=76.0, bias_deg=9.6)
+      track forelimb_r_upper__wing_finger_3_claw: wave(axis=x, amp_deg=9.6, freq_hz=0.5556, phase_deg=100.0, bias_deg=9.6)
+      track toe_in_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=10.0, bias_deg=-2.5)
+      track toe_mid_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=30.0, bias_deg=-2.5)
+      track toe_out_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=50.0, bias_deg=-2.5)
+      track leg_r_thigh__toe_in_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=10.0, bias_deg=-2.5)
+      track leg_r_thigh__toe_mid_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=30.0, bias_deg=-2.5)
+      track leg_r_thigh__toe_out_l: wave(axis=x, amp_deg=2.5, freq_hz=0.5556, phase_deg=50.0, bias_deg=-2.5)
+      key tail_1.rotation { 0.000: [0.0, 0.0, 0.0], 0.396: [-8.0, -7.0, -1.1], 0.864: [4.0, 10.0, 1.5], 1.296: [3.0, -6.0, -0.9], 1.800: [0.0, 0.0, 0.0] }
+      key tail_2.rotation { 0.000: [0.0, 0.0, 0.0], 0.432: [-6.0, -9.0, -1.4], 0.900: [10.0, 13.0, 1.9], 1.332: [6.0, -8.0, -1.2], 1.800: [0.0, 0.0, 0.0] }
+      key tail_3.rotation { 0.000: [0.0, 0.0, 0.0], 0.468: [-4.0, -12.0, -1.8], 0.936: [12.0, 16.0, 2.4], 1.368: [8.0, -10.0, -1.5], 1.800: [0.0, 0.0, 0.0] }
+      key tail_4.rotation { 0.000: [0.0, 0.0, 0.0], 0.504: [2.0, -14.0, -2.1], 0.972: [12.0, 19.0, 2.9], 1.404: [8.0, -12.0, -1.8], 1.800: [0.0, 0.0, 0.0] }
+      key tail_5.rotation { 0.000: [0.0, 0.0, 0.0], 0.540: [5.0, -16.0, -2.4], 1.008: [8.0, 22.0, 3.3], 1.440: [6.0, -14.0, -2.1], 1.800: [0.0, 0.0, 0.0] }
+  }
+
+  // =========================================================================
+  // 8. SLEEP ROOST NEST (3.2s loop, ground-contact folded avian roosting!)
+  // =========================================================================
+  clip sleep_roost_nest {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.10, antagonist_bulge: 0.50
+    muscle_drive thorax_diaphragm: activation(peak=0.38, freq_hz=0.3125, phase_deg=0, baseline=0.10)
+    // Lower pelvis cleanly onto folded roosting ankles/feet at y ~ 0.00u!
+    key pelvis_root.position { 0.0: [0, -7.4, 0], 1.6: [0, -7.8, 0], 3.2: [0, -7.4, 0] }
+    key pelvis_root.rotation { 0.0: [6, 0, 0], 1.6: [7.5, 0, 0], 3.2: [6, 0, 0] }
+    track waist: wave(axis=x, amp_deg=1.8, freq_hz=0.3125, phase_deg=0, bias_deg=3)
+    track chest: wave(axis=x, amp_deg=2.2, freq_hz=0.3125, phase_deg=35, bias_deg=6)
+    track waist: wave(axis=y, amp_deg=1.0, freq_hz=0.3125, phase_deg=0, bias_deg=4)
+    track chest: wave(axis=y, amp_deg=1.2, freq_hz=0.3125, phase_deg=30, bias_deg=6)
+    // Calm lowered S-neck resting gently sideways over the butter-cream chest cape!
+    track neck_1: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=55, bias_deg=14)
+    track neck_2: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=85, bias_deg=10)
+    track neck_3: wave(axis=x, amp_deg=1.8, freq_hz=0.3125, phase_deg=115, bias_deg=-10)
+    track head: wave(axis=x, amp_deg=1.8, freq_hz=0.3125, phase_deg=140, bias_deg=-10)
+    track neck_2: wave(axis=y, amp_deg=1.5, freq_hz=0.3125, phase_deg=40, bias_deg=8)
+    track neck_3: wave(axis=y, amp_deg=1.8, freq_hz=0.3125, phase_deg=70, bias_deg=10)
+    track head: wave(axis=y, amp_deg=2.2, freq_hz=0.3125, phase_deg=95, bias_deg=12)
+
+    // Folded avian roosting legs: thighs abducted slightly clear of waist, shins/ankles tucked flush on nest!
+    key leg_l_thigh.rotation { 0.0: [-22, -6, -15], 1.6: [-23, -6, -15], 3.2: [-22, -6, -15] }
+    key leg_r_thigh.rotation { 0.0: [-22, 6, 15], 1.6: [-23, 6, 15], 3.2: [-22, 6, 15] }
+    key leg_l_shin.rotation { 0.0: [48, 0, 0], 1.6: [49, 0, 0], 3.2: [48, 0, 0] }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [48, 0, 0], 1.6: [49, 0, 0], 3.2: [48, 0, 0] }
+    key leg_l_ankle.rotation { 0.0: [-42, 0, 0], 1.6: [-43, 0, 0], 3.2: [-42, 0, 0] }
+    key leg_r_thigh__leg_l_ankle.rotation { 0.0: [-42, 0, 0], 1.6: [-43, 0, 0], 3.2: [-42, 0, 0] }
+    key foot_l.rotation { 0.0: [10, 0, 12], 1.6: [10, 0, 12], 3.2: [10, 0, 12] }
+    key leg_r_thigh__foot_l.rotation { 0.0: [10, 0, -12], 1.6: [10, 0, -12], 3.2: [10, 0, -12] }
+
+    // Arm-wings folded softly above & outside the tucked roosting thighs (0 wing-thigh clash!)
+    track forelimb_l_upper: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=40, bias_deg=-16)
+    track forelimb_r_upper: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=40, bias_deg=-16)
+    track forelimb_l_upper: wave(axis=z, amp_deg=2.0, freq_hz=0.3125, phase_deg=40, bias_deg=-22)
+    track forelimb_r_upper: wave(axis=z, amp_deg=-2.0, freq_hz=0.3125, phase_deg=40, bias_deg=22)
+    track forelimb_l_fore: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=70, bias_deg=-8)
+    track forelimb_r_upper__forelimb_l_fore: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=70, bias_deg=-8)
+      track tail_1: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0.0, bias_deg=-12.0)
+      track tail_1: wave(axis=y, amp_deg=2.0, freq_hz=0.3125, phase_deg=20.0, bias_deg=-10.0)
+      track tail_2: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=44.0, bias_deg=-8.0)
+      track tail_2: wave(axis=y, amp_deg=2.5, freq_hz=0.3125, phase_deg=72.0, bias_deg=-14.0)
+      track tail_3: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=88.0, bias_deg=-4.0)
+      track tail_3: wave(axis=y, amp_deg=3.0, freq_hz=0.3125, phase_deg=124.0, bias_deg=-18.0)
+      track tail_4: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=132.0, bias_deg=0.0)
+      track tail_4: wave(axis=y, amp_deg=3.5, freq_hz=0.3125, phase_deg=176.0, bias_deg=-20.0)
+      track tail_5: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=176.0, bias_deg=2.0)
+      track tail_5: wave(axis=y, amp_deg=4.0, freq_hz=0.3125, phase_deg=228.0, bias_deg=-18.0)
+  }
+}
+

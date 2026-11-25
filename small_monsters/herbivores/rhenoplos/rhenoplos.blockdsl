@@ -1,0 +1,925 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    dsl_version: "4.1",
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    hide: ramp(base_lch=[0.58, 0.07, 92], steps=5, hue_shift=[-14, 16])
+    carapace: ramp(base_lch=[0.36, 0.05, 300], steps=5, hue_shift=[-14, 16])
+    crest: ramp(base_lch=[0.68, 0.06, 84], steps=5, hue_shift=[-10, 12])
+    horn: ramp(base_lch=[0.32, 0.03, 280], steps=4, hue_shift=[-8, 12])
+    hoof: ramp(base_lch=[0.28, 0.03, 60], steps=4, hue_shift=[-8, 10])
+    belly: ramp(base_lch=[0.70, 0.05, 86], steps=5, hue_shift=[-10, 12])
+    eye_mat: ramp(base_lch=[0.82, 0.16, 82], steps=5, hue_shift=[-12, 14], emissive=true)
+    mouth: ramp(base_lch=[0.46, 0.12, 18], steps=4, hue_shift=[-10, 12])
+    teeth: ramp(base_lch=[0.88, 0.04, 85], steps=4, hue_shift=[-8, 10])
+}
+
+@rig {
+    root bone pelvis_root {
+        pivot_local: [0, 15.7031, -6.5]
+        sculpt_group: "torso_sc"
+
+        box pelvis_core {
+            size: [11.5, 10.0, 10.0],
+            material: hide,
+            prism_group: "pelvis_pg"
+        }
+        box pelvis_belly place(base_box=pelvis_core, anchor=[0, -0.82, 0.08], align=[0, 0.35, 0]) {
+            size: [8.5, 2.5, 8.5],
+            rotate: [6, 0, 0],
+            material: belly,
+            prism_group: "pelvis_pg"
+        }
+        // Huge Domed Rump Carapace Plate + Flanking Armor Domes
+        box pelvis_shell_top place(base_box=pelvis_core, anchor=[0, 0.90, -0.05], align=[0, -0.32, 0]) {
+            size: [8.0, 4.0, 7.5],
+            rotate: [-10, 0, 0],
+            material: carapace,
+            prism_group: "pelvis_pg"
+        }
+        box pelvis_shell_l place(base_box=pelvis_core, anchor=[-0.72, 0.45, -0.10], align=[0.25, -0.20, 0]) {
+            size: [4.0, 5.0, 6.5],
+            rotate: [-8, -10, -24],
+            material: carapace,
+            prism_group: "pelvis_pg"
+        }
+        box pelvis_shell_r place(base_box=pelvis_core, anchor=[0.72, 0.45, -0.10], align=[-0.25, -0.20, 0]) {
+            size: [4.0, 5.0, 6.5],
+            rotate: [-8, 10, 24],
+            material: carapace,
+            prism_group: "pelvis_pg"
+        }
+
+        bone waist attach(parent_box=pelvis_core, anchor=[0, 0.12, 0.85], align=[0, 0, -1], seat=0.28) {
+            rest_euler: [-4, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "torso_sc"
+
+            box waist_core {
+                size: [10.5, 11.0, 9.0],
+                material: hide,
+                prism_group: "waist_pg",
+                blend_with: [pelvis_core, pelvis_belly]
+            }
+            box waist_belly place(base_box=waist_core, anchor=[0, -0.82, 0.0], align=[0, 0.35, 0]) {
+                size: [8.0, 2.5, 8.0],
+                material: belly,
+                prism_group: "waist_pg",
+                blend_with: [pelvis_belly]
+            }
+            box waist_rib_l place(base_box=waist_core, anchor=[-0.76, -0.10, 0.08], align=[0.35, 0, 0]) {
+                size: [2.5, 8.0, 6.5],
+                rotate: [0, 4, 14],
+                material: hide,
+                prism_group: "waist_pg"
+            }
+            box waist_rib_r place(base_box=waist_core, anchor=[0.76, -0.10, 0.08], align=[-0.35, 0, 0]) {
+                size: [2.5, 8.0, 6.5],
+                rotate: [0, -4, -14],
+                material: hide,
+                prism_group: "waist_pg"
+            }
+            // Segmented Domed Mid-Back & Flank Carapace Scutes
+            box waist_shell_top place(base_box=waist_core, anchor=[0, 0.92, -0.05], align=[0, -0.32, 0]) {
+                size: [7.0, 3.5, 6.5],
+                rotate: [4, 0, 0],
+                material: carapace,
+                prism_group: "waist_pg"
+            }
+            box waist_shell_l place(base_box=waist_core, anchor=[-0.86, 0.25, 0.05], align=[0.22, 0, 0]) {
+                size: [3.5, 6.0, 6.0],
+                rotate: [0, 4, -14],
+                material: carapace,
+                prism_group: "waist_pg"
+            }
+            box waist_shell_r place(base_box=waist_core, anchor=[0.86, 0.25, 0.05], align=[-0.22, 0, 0]) {
+                size: [3.5, 6.0, 6.0],
+                rotate: [0, -4, 14],
+                material: carapace,
+                prism_group: "waist_pg"
+            }
+
+            bone chest attach(parent_box=waist_core, anchor=[0, 0.08, 0.84], align=[0, 0, -1], seat=0.28) {
+                rest_euler: [4, 0, 0]
+                bio_joint: spine_vertebra
+                sculpt_group: "torso_sc"
+
+                box chest_core {
+                    size: [13.5, 12.0, 10.5],
+                    material: hide,
+                    prism_group: "chest_pg",
+                    blend_with: [waist_core, waist_belly]
+                }
+                box chest_sternum place(base_box=chest_core, anchor=[0, -0.82, 0.12], align=[0, 0.35, 0]) {
+                    size: [9.5, 3.0, 9.0],
+                    rotate: [-12, 0, 0],
+                    material: belly,
+                    prism_group: "chest_pg",
+                    blend_with: [waist_belly]
+                }
+                box chest_trap_l place(base_box=chest_core, anchor=[-0.64, 0.60, 0.25], align=[0.25, -0.25, -0.10]) {
+                    size: [4.5, 4.5, 5.0],
+                    rotate: [18, 12, -26],
+                    material: hide,
+                    prism_group: "chest_pg"
+                }
+                box chest_trap_r place(base_box=chest_core, anchor=[0.64, 0.60, 0.25], align=[-0.25, -0.25, -0.10]) {
+                    size: [4.5, 4.5, 5.0],
+                    rotate: [18, -12, 26],
+                    material: hide,
+                    prism_group: "chest_pg"
+                }
+                // Signature Rhenoplos High Conical Shoulder Carapace Peak + Flank Domes
+                box chest_shell_peak place(base_box=chest_core, anchor=[0, 0.96, 0.05], align=[0, -0.35, 0]) {
+                    size: [6.0, 4.5, 6.0],
+                    rotate: [-6, 0, 0],
+                    material: carapace,
+                    prism_group: "chest_pg"
+                }
+                box chest_shell_crest_tip place(base_box=chest_shell_peak, anchor=[0, 0.90, -0.05], align=[0, -0.30, 0]) {
+                    size: [3.5, 2.5, 3.5],
+                    rotate: [-10, 0, 0],
+                    material: carapace,
+                    prism_group: "chest_pg"
+                }
+                box chest_shell_l place(base_box=chest_core, anchor=[-0.78, 0.48, -0.05], align=[0.20, -0.18, 0]) {
+                    size: [4.5, 6.0, 6.5],
+                    rotate: [0, 6, -22],
+                    material: carapace,
+                    prism_group: "chest_pg"
+                }
+                box chest_shell_r place(base_box=chest_core, anchor=[0.78, 0.48, -0.05], align=[-0.20, -0.18, 0]) {
+                    size: [4.5, 6.0, 6.5],
+                    rotate: [0, -6, 22],
+                    material: carapace,
+                    prism_group: "chest_pg"
+                }
+
+                bone neck_1 attach(parent_box=chest_core, anchor=[0, -0.05, 0.88], align=[0, 0, -1], seat=0.22) {
+                    rest_euler: [6, 0, 0]
+                    bio_joint: neck_vertebra
+                    sculpt_group: "neck_sc"
+
+                    box neck_1_core {
+                        size: [9.0, 8.0, 7.5],
+                        material: hide,
+                        prism_group: "neck_pg",
+                        blend_with: [chest_core, chest_sternum]
+                    }
+                    box neck_1_throat place(base_box=neck_1_core, anchor=[0, -0.78, 0.08], align=[0, 0.35, 0]) {
+                        size: [6.5, 2.5, 6.0],
+                        rotate: [-10, 0, 0],
+                        material: belly,
+                        prism_group: "neck_pg",
+                        blend_with: [chest_sternum]
+                    }
+
+                    // Rhenoplos Armored Bulldozer Head (100% flush closed beak-jaw, 64x lateral eyes, swept crest + outward-flared ear shields!)
+                    bone head attach(parent_box=neck_1_core, anchor=[0, 0.0, 0.86], align=[0, 0, -1], seat=0.22) {
+                        rest_euler: [6, 0, 0]
+                        bio_joint: head_atlas
+                        sculpt_group: "head_sc"
+
+                        box cranium_core {
+                            size: [9.0, 7.5, 5.5],
+                            material: hide,
+                            prism_group: "head_pg",
+                            blend_with: [neck_1_core]
+                        }
+                        box orbital_wall place(base_box=cranium_core, anchor=[0, 0.05, 0.92], align=[0, 0, -0.78]) {
+                            size: [6.5, 6.0, 4.0],
+                            material: hide,
+                            prism_group: "head_pg"
+                        }
+                        box snout_bridge place(base_box=orbital_wall, anchor=[0, -0.15, 0.88], align=[0, 0, -0.78]) {
+                            size: [5.0, 4.0, 4.5],
+                            rotate: [14, 0, 0],
+                            material: hide,
+                            prism_group: "head_pg"
+                        }
+                        box snout_prow place(base_box=snout_bridge, anchor=[0, -0.12, 0.88], align=[0, 0, -0.72]) {
+                            size: [3.5, 3.0, 2.5],
+                            rotate: [22, 0, 0],
+                            material: hide,
+                            prism_group: "head_pg"
+                        }
+                        // Yawed V-rail maxilla walls (G2 + 100% flush closed upper lip curtain!)
+                        box maxilla_rail_l place(base_box=orbital_wall, anchor=[-0.68, -0.40, 0.85], align=[0, 0, -0.82]) {
+                            size: [1.5, 2.5, 5.0],
+                            rotate: [8, 16, 0],
+                            material: hide,
+                            prism_group: "oral_cavity_pg"
+                        }
+                        box maxilla_rail_r place(base_box=orbital_wall, anchor=[0.68, -0.40, 0.85], align=[0, 0, -0.82]) {
+                            size: [1.5, 2.5, 5.0],
+                            rotate: [8, -16, 0],
+                            material: hide,
+                            prism_group: "oral_cavity_pg"
+                        }
+                        // Heavy Angry Supraorbital Brow Shelves & Lower Cheek Bezel (G14 periorbital frame)
+                        box brow_ridge_l place(base_box=orbital_wall, anchor=[-0.92, 0.62, 0.15], align=[0.35, -0.25, 0]) {
+                            size: [2.0, 1.5, 4.0],
+                            rotate: [18, 10, -22],
+                            material: crest,
+                            prism_group: "head_pg"
+                        }
+                        box brow_ridge_r place(base_box=orbital_wall, anchor=[0.92, 0.62, 0.15], align=[-0.35, -0.25, 0]) {
+                            size: [2.0, 1.5, 4.0],
+                            rotate: [18, -10, 22],
+                            material: crest,
+                            prism_group: "head_pg"
+                        }
+                        box zygoma_cheek_l place(base_box=orbital_wall, anchor=[-0.90, -0.42, -0.10], align=[0.35, 0.25, 0]) {
+                            size: [2.0, 1.5, 3.5],
+                            rotate: [-6, 12, 10],
+                            material: hide,
+                            prism_group: "head_pg"
+                        }
+                        box zygoma_cheek_r place(base_box=orbital_wall, anchor=[0.90, -0.42, -0.10], align=[-0.35, 0.25, 0]) {
+                            size: [2.0, 1.5, 3.5],
+                            rotate: [-6, -12, -10],
+                            material: hide,
+                            prism_group: "head_pg"
+                        }
+                        // v39.1 Single-Primary-Viewing-Plane 64x Focal Eyes (uv_scale: 2, 0% blocked, flush inside cranium_core!)
+                        box eye_l place(base_box=orbital_wall, anchor=[-1.0, 0.12, 0.12], align=[0.95, 0, 0]) {
+                            size: [1.0, 1.5, 2.0],
+                            material: eye_mat,
+                            uv_scale: 2,
+                            prism_group: "head_pg"
+                        }
+                        box eye_r place(base_box=orbital_wall, anchor=[1.0, 0.12, 0.12], align=[-0.95, 0, 0]) {
+                            size: [1.0, 1.5, 2.0],
+                            material: eye_mat,
+                            uv_scale: 2,
+                            prism_group: "head_pg"
+                        }
+
+                        // Concealed Upper Oral Cavity & Blunt Herbivore Teeth (100% hidden inside closed maxilla_rail!)
+                        bone upper_dental joint(parent=orbital_wall, at=[0, -1.6, 2.4], align=[0, 0, 0]) {
+                            rest_euler: [0, 0, 0]
+                            sculpt_group: "head_sc"
+
+                            box upper_palate {
+                                size: [3.0, 0.5, 3.5],
+                                material: mouth,
+                                prism_group: "oral_cavity_pg",
+                                blend_with: [orbital_wall, snout_bridge]
+                            }
+                            box u_tooth_l place(base_box=upper_palate, anchor=[-0.78, -0.95, 0.25], align=[0, 0.85, 0]) {
+                                size: [0.5, 1.0, 2.5],
+                                material: teeth,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box u_tooth_r place(base_box=upper_palate, anchor=[0.78, -0.95, 0.25], align=[0, 0.85, 0]) {
+                                size: [0.5, 1.0, 2.5],
+                                material: teeth,
+                                prism_group: "oral_cavity_pg"
+                            }
+                        }
+
+                        // Iconic Forward-Upward Rhino Nasal Horn + Forehead Spikes
+                        bone nasal_horn joint(parent=snout_bridge, at=[0, 1.2, 1.6], align=[0, -0.4, -0.8]) {
+                            rest_euler: [-26, 0, 0]
+                            sculpt_group: "head_sc"
+
+                            box nasal_horn_base {
+                                size: [2.5, 2.5, 3.5],
+                                material: horn,
+                                prism_group: "horn_pg",
+                                blend_with: [snout_bridge, snout_prow]
+                            }
+                            box nasal_horn_tip place(base_box=nasal_horn_base, anchor=[0, 0.15, 0.88], align=[0, 0, -0.75]) {
+                                size: [1.5, 1.5, 3.0],
+                                rotate: [-14, 0, 0],
+                                material: horn,
+                                prism_group: "horn_pg"
+                            }
+                        }
+                        bone forehead_spikes joint(parent=orbital_wall, at=[0, 2.4, 0.4], align=[0, -0.35, 0]) {
+                            rest_euler: [-20, 0, 0]
+                            sculpt_group: "head_sc"
+
+                            box nasal_nub_mid {
+                                size: [1.5, 2.0, 2.0],
+                                material: horn,
+                                prism_group: "fsp_pg",
+                                blend_with: [orbital_wall, snout_bridge]
+                            }
+                            box brow_spike_l place(base_box=nasal_nub_mid, anchor=[-0.95, 0.10, -0.60], align=[0.55, 0, 0]) {
+                                size: [1.5, 2.0, 2.0],
+                                rotate: [-10, 10, -22],
+                                material: horn,
+                                prism_group: "fsp_pg",
+                                blend_with: [orbital_wall]
+                            }
+                            box brow_spike_r place(base_box=nasal_nub_mid, anchor=[0.95, 0.10, -0.60], align=[-0.55, 0, 0]) {
+                                size: [1.5, 2.0, 2.0],
+                                rotate: [-10, -10, 22],
+                                material: horn,
+                                prism_group: "fsp_pg",
+                                blend_with: [orbital_wall]
+                            }
+                        }
+
+                        // Signature Huge Swept Twin Cranial Dome-Crest Blades (cleanly clear of chest_trap!)
+                        bone crest_l joint(parent=cranium_core, at=[-2.3, 3.2, -0.1], align=[0, -0.25, 0.78]) mirror_x(crest_r) {
+                            rest_euler: [40, 8, 8]
+                            sculpt_group: "head_sc"
+
+                            box crest_base {
+                                size: [3.5, 2.5, 7.5],
+                                material: crest,
+                                prism_group: "crest_pg",
+                                blend_with: [cranium_core, neck_1_core]
+                            }
+                            box crest_tip place(base_box=crest_base, anchor=[0, 0.10, -0.88], align=[0, 0, 0.72]) {
+                                size: [2.5, 2.0, 5.0],
+                                rotate: [8, 5, 4],
+                                material: crest,
+                                prism_group: "crest_pg"
+                            }
+                        }
+
+                        // Signature Large Flared Scoop-Shaped Armored Ear/Cheek Shields (wide dynamic neck clearance!)
+                        bone ear_shield_l joint(parent=cranium_core, at=[-4.9, 1.1, 0.8], align=[0.55, -0.20, 0.72]) mirror_x(ear_shield_r) {
+                            rest_euler: [40, 42, 26]
+                            bio_joint: ear_pinna
+                            sculpt_group: "head_sc"
+
+                            box ear_base {
+                                size: [1.5, 5.0, 7.0],
+                                material: crest,
+                                prism_group: "ear_pg",
+                                blend_with: [cranium_core]
+                            }
+                            box ear_rim place(base_box=ear_base, anchor=[-0.20, 0.25, -0.85], align=[0, 0, 0.65]) {
+                                size: [1.0, 4.0, 4.5],
+                                rotate: [10, 8, 8],
+                                material: crest,
+                                prism_group: "ear_pg"
+                            }
+                        }
+
+                        // 100% Flush Closed Interlocking Lower Beak-Jaw + Concealed Tongue & Lower Teeth
+                        bone jaw joint(parent=cranium_core, at=[0, -2.3, 0.6], align=[0, 0.35, -0.90]) {
+                            rest_euler: [0, 0, 0]
+                            bio_joint: jaw_hinge
+                            sculpt_group: "head_sc"
+
+                            box jaw_core {
+                                size: [4.5, 2.0, 6.5],
+                                material: belly,
+                                prism_group: "oral_cavity_pg",
+                                blend_with: [cranium_core, orbital_wall, snout_bridge]
+                            }
+                            box jaw_rail_l place(base_box=jaw_core, anchor=[-0.68, 0.35, 0.15], align=[0, 0, 0]) {
+                                size: [1.0, 1.5, 5.0],
+                                rotate: [0, 12, 0],
+                                material: hide,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box jaw_rail_r place(base_box=jaw_core, anchor=[0.68, 0.35, 0.15], align=[0, 0, 0]) {
+                                size: [1.0, 1.5, 5.0],
+                                rotate: [0, -12, 0],
+                                material: hide,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box jaw_tip place(base_box=jaw_core, anchor=[0, 0.12, 0.85], align=[0, 0, -0.75]) {
+                                size: [3.0, 1.5, 2.0],
+                                rotate: [-12, 0, 0],
+                                material: hide,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box tongue_core place(base_box=jaw_core, anchor=[0, 0.65, 0.05], align=[0, -0.25, 0]) {
+                                size: [2.5, 1.0, 4.0],
+                                material: mouth,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box l_tooth_l place(base_box=jaw_core, anchor=[-0.58, 0.88, 0.18], align=[0, -0.5, 0]) {
+                                size: [0.5, 0.5, 2.5],
+                                material: teeth,
+                                prism_group: "oral_cavity_pg"
+                            }
+                            box l_tooth_r place(base_box=jaw_core, anchor=[0.58, 0.88, 0.18], align=[0, -0.5, 0]) {
+                                size: [0.5, 0.5, 2.5],
+                                material: teeth,
+                                prism_group: "oral_cavity_pg"
+                            }
+                        }
+                    }
+                }
+
+                // Stout Coiled Forelimb + Articulated 3-Toed Blunt Hoof-Paw (wide clearance from chest_core across walk/charge!)
+                bone arm_l_upper joint(parent=chest_core, at=[-9.1, -3.6253, 2.2], align=[0, 0.72, 0]) mirror_x(arm_r_upper) {
+                    rest_euler: [30, 0, 0]
+                    bio_joint: ball_shoulder
+                    sculpt_group: "arm_l_sc"
+
+                    box arm_hum_core {
+                        size: [5.0, 8.0, 5.5],
+                        material: carapace,
+                        prism_group: "arm_u_pg",
+                        blend_with: [chest_core]
+                    }
+                    box arm_sh_plate place(base_box=arm_hum_core, anchor=[-0.65, 0.15, 0.05], align=[0.35, 0, 0]) {
+                        size: [2.5, 5.5, 4.5],
+                        rotate: [-8, 8, -14],
+                        material: carapace,
+                        prism_group: "arm_u_pg"
+                    }
+                    box arm_bicep_bulge place(base_box=arm_hum_core, anchor=[0, -0.25, -0.55], align=[0, 0, 0.35]) {
+                        size: [4.0, 5.0, 3.0],
+                        rotate: [-18, 0, 0],
+                        material: carapace,
+                        prism_group: "arm_u_pg"
+                    }
+
+                    bone arm_l_fore joint(parent=arm_hum_core, at=[0, -3.5, 0], align=[0, 0.78, 0]) {
+                        rest_euler: [-60, 0, 0]
+                        bio_joint: hinge_elbow
+                        sculpt_group: "arm_l_sc"
+
+                        box arm_fore_core {
+                            size: [4.5, 7.5, 4.5],
+                            material: hide,
+                            prism_group: "arm_f_pg",
+                            blend_with: [arm_hum_core]
+                        }
+                        box arm_elbow_cap place(base_box=arm_fore_core, anchor=[0, 0.65, -0.58], align=[0, 0, 0.35]) {
+                            size: [4.0, 3.5, 3.0],
+                            rotate: [24, 0, 0],
+                            material: carapace,
+                            prism_group: "arm_f_pg"
+                        }
+
+                        bone paw_l joint(parent=arm_fore_core, at=[0, -3.2, 0], align=[0, 1.0, -0.1]) {
+                            rest_euler: [30, 0, 0]
+                            bio_joint: wrist_ankle
+                            sculpt_group: "arm_l_sc"
+
+                            box paw_pad {
+                                size: [5.0, 2.5, 5.0],
+                                material: hide,
+                                prism_group: "paw_pg",
+                                blend_with: [arm_fore_core]
+                            }
+                            bone toe_fl_in joint(parent=paw_pad, at=[1.4, -0.5, 2.2], align=[0, 0, -0.75]) {
+                                rest_euler: [0, -14, 0]
+                                bio_joint: finger_flex
+                                sculpt_group: "arm_l_sc"
+                                box toe_fl_in_b { size: [1.5, 1.5, 2.0], material: hoof, prism_group: "paw_pg", blend_with: [paw_pad] }
+                            }
+                            bone toe_fl_mid joint(parent=paw_pad, at=[0.0, -0.5, 2.4], align=[0, 0, -0.75]) {
+                                rest_euler: [0, 0, 0]
+                                bio_joint: finger_flex
+                                sculpt_group: "arm_l_sc"
+                                box toe_fl_mid_b { size: [2.0, 1.5, 2.5], material: hoof, prism_group: "paw_pg", blend_with: [paw_pad] }
+                            }
+                            bone toe_fl_out joint(parent=paw_pad, at=[-1.5, -0.5, 2.1], align=[0, 0, -0.75]) {
+                                rest_euler: [0, 16, 0]
+                                bio_joint: finger_flex
+                                sculpt_group: "arm_l_sc"
+                                box toe_fl_out_b { size: [1.5, 1.5, 2.0], material: hoof, prism_group: "paw_pg", blend_with: [paw_pad] }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Stout Coiled Hindlimb + Huge Domed Thigh Shield + 3-Toed Blunt Hoof-Foot (wide clearance from waist & tail, contact=0!)
+        bone leg_l_thigh joint(parent=pelvis_core, at=[-8.35, -1.2000, -1.4], align=[0, 0.72, 0]) mirror_x(leg_r_thigh) {
+            rest_euler: [-30, 0, 0]
+            bio_joint: ball_hip
+            sculpt_group: "leg_l_sc"
+
+            box thigh_core {
+                size: [5.5, 9.0, 7.0],
+                material: carapace,
+                prism_group: "leg_t_pg",
+                blend_with: [pelvis_core]
+            }
+            box thigh_shell_dome place(base_box=thigh_core, anchor=[-0.68, 0.10, -0.05], align=[0.35, 0, 0]) {
+                size: [3.5, 7.5, 6.5],
+                rotate: [8, -8, -14],
+                material: carapace,
+                prism_group: "leg_t_pg"
+            }
+            box thigh_hamstring place(base_box=thigh_core, anchor=[0, -0.15, -0.65], align=[0, 0, 0.35]) {
+                size: [4.5, 6.5, 3.5],
+                rotate: [-16, 0, 0],
+                material: hide,
+                prism_group: "leg_t_pg"
+            }
+
+            bone leg_l_shin joint(parent=thigh_core, at=[0, -4.0, 0], align=[0, 0.78, 0]) {
+                rest_euler: [60, 0, 0]
+                bio_joint: hinge_knee
+                sculpt_group: "leg_l_sc"
+
+                box shin_core {
+                    size: [4.5, 8.0, 5.0],
+                    material: hide,
+                    prism_group: "leg_s_pg",
+                    blend_with: [thigh_core]
+                }
+                box knee_cap place(base_box=shin_core, anchor=[0, 0.65, 0.58], align=[0, 0, -0.35]) {
+                    size: [4.0, 3.5, 3.0],
+                    rotate: [-24, 0, 0],
+                    material: hide,
+                    prism_group: "leg_s_pg"
+                }
+
+                bone foot_l joint(parent=shin_core, at=[0, -3.5, 0], align=[0, 1.0, -0.1]) {
+                    rest_euler: [-30, 0, 0]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "leg_l_sc"
+
+                    box foot_pad {
+                        size: [5.5, 2.5, 5.5],
+                        material: hide,
+                        prism_group: "foot_pg",
+                        blend_with: [shin_core]
+                    }
+                    bone toe_hl_in joint(parent=foot_pad, at=[1.5, -0.5, 2.4], align=[0, 0, -0.75]) {
+                        rest_euler: [0, -14, 0]
+                        bio_joint: finger_flex
+                        sculpt_group: "leg_l_sc"
+                        box toe_hl_in_b { size: [1.5, 1.5, 2.0], material: hoof, prism_group: "foot_pg", blend_with: [foot_pad] }
+                    }
+                    bone toe_hl_mid joint(parent=foot_pad, at=[0.0, -0.5, 2.6], align=[0, 0, -0.75]) {
+                        rest_euler: [0, 0, 0]
+                        bio_joint: finger_flex
+                        sculpt_group: "leg_l_sc"
+                        box toe_hl_mid_b { size: [2.0, 1.5, 2.5], material: hoof, prism_group: "foot_pg", blend_with: [foot_pad] }
+                    }
+                    bone toe_hl_out joint(parent=foot_pad, at=[-1.6, -0.5, 2.3], align=[0, 0, -0.75]) {
+                        rest_euler: [0, 16, 0]
+                        bio_joint: finger_flex
+                        sculpt_group: "leg_l_sc"
+                        box toe_hl_out_b { size: [1.5, 1.5, 2.0], material: hoof, prism_group: "foot_pg", blend_with: [foot_pad] }
+                    }
+                }
+            }
+        }
+
+        // Thick Arched Armored Club Tail (staggered purple-slate scutes + spiky mace club!)
+        bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.22, -0.88], align=[0, 0, 1], seat=0.28) {
+            rest_euler: [4, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: "tail_sc"
+
+            box tail_1_core {
+                size: [8.5, 7.5, 7.5],
+                material: carapace,
+                prism_group: "t1_pg",
+                blend_with: [pelvis_core]
+            }
+            box tail_1_scute_top place(base_box=tail_1_core, anchor=[0, 0.85, 0.0], align=[0, -0.35, 0]) {
+                size: [5.5, 2.5, 5.5],
+                rotate: [-8, 0, 0],
+                material: carapace,
+                prism_group: "t1_pg"
+            }
+            box tail_1_scute_l place(base_box=tail_1_core, anchor=[-0.78, 0.25, 0.0], align=[0.35, 0, 0]) {
+                size: [2.5, 4.0, 5.5],
+                rotate: [0, -10, -22],
+                material: carapace,
+                prism_group: "t1_pg"
+            }
+            box tail_1_scute_r place(base_box=tail_1_core, anchor=[0.78, 0.25, 0.0], align=[-0.35, 0, 0]) {
+                size: [2.5, 4.0, 5.5],
+                rotate: [0, 10, 22],
+                material: carapace,
+                prism_group: "t1_pg"
+            }
+
+            bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.05, -0.84], align=[0, 0, 1], seat=0.25) {
+                rest_euler: [-10, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: "tail_sc"
+
+                box tail_2_core {
+                    size: [7.0, 6.5, 7.0],
+                    material: carapace,
+                    prism_group: "t2_pg",
+                    blend_with: [tail_1_core]
+                }
+                box tail_2_scute_top place(base_box=tail_2_core, anchor=[0, 0.85, 0.0], align=[0, -0.35, 0]) {
+                    size: [4.5, 2.5, 5.0],
+                    rotate: [-8, 0, 0],
+                    material: carapace,
+                    prism_group: "t2_pg"
+                }
+                box tail_2_scute_l place(base_box=tail_2_core, anchor=[-0.78, 0.20, 0.0], align=[0.35, 0, 0]) {
+                    size: [2.0, 3.5, 4.5],
+                    rotate: [0, -10, -20],
+                    material: carapace,
+                    prism_group: "t2_pg"
+                }
+                box tail_2_scute_r place(base_box=tail_2_core, anchor=[0.78, 0.20, 0.0], align=[-0.35, 0, 0]) {
+                    size: [2.0, 3.5, 4.5],
+                    rotate: [0, 10, 20],
+                    material: carapace,
+                    prism_group: "t2_pg"
+                }
+
+                bone tail_3 attach(parent_box=tail_2_core, anchor=[0, -0.05, -0.84], align=[0, 0, 1], seat=0.25) {
+                    rest_euler: [-20, 0, 0]
+                    bio_joint: tail_vertebra
+                    sculpt_group: "tail_sc"
+
+                    box tail_3_core {
+                        size: [5.5, 5.0, 6.5],
+                        material: carapace,
+                        prism_group: "t3_pg",
+                        blend_with: [tail_2_core]
+                    }
+                    box tail_3_scute_top place(base_box=tail_3_core, anchor=[0, 0.85, 0.0], align=[0, -0.35, 0]) {
+                        size: [3.5, 2.0, 4.5],
+                        rotate: [-8, 0, 0],
+                        material: carapace,
+                        prism_group: "t3_pg"
+                    }
+
+                    bone tail_club attach(parent_box=tail_3_core, anchor=[0, -0.05, -0.84], align=[0, 0, 1], seat=0.22) {
+                        rest_euler: [-14, 0, 0]
+                        bio_joint: tail_vertebra
+                        sculpt_group: "tail_sc"
+
+                        box tail_club_core {
+                            size: [7.5, 6.5, 7.5],
+                            material: carapace,
+                            prism_group: "tc_pg",
+                            blend_with: [tail_3_core]
+                        }
+                        box club_dome_top place(base_box=tail_club_core, anchor=[0, 0.72, -0.15], align=[0, -0.35, 0]) {
+                            size: [6.0, 3.0, 6.0],
+                            rotate: [-12, 0, 0],
+                            material: carapace,
+                            prism_group: "tc_pg"
+                        }
+                        box club_spike_l place(base_box=tail_club_core, anchor=[-0.88, 0.15, -0.15], align=[0.35, 0, 0]) {
+                            size: [3.0, 3.5, 3.5],
+                            rotate: [0, -24, -18],
+                            material: horn,
+                            prism_group: "tc_pg"
+                        }
+                        box club_spike_r place(base_box=tail_club_core, anchor=[0.88, 0.15, -0.15], align=[-0.35, 0, 0]) {
+                            size: [3.0, 3.5, 3.5],
+                            rotate: [0, 24, 18],
+                            material: horn,
+                            prism_group: "tc_pg"
+                        }
+                        box club_spike_aft place(base_box=tail_club_core, anchor=[0, 0.05, -0.92], align=[0, 0, 0.35]) {
+                            size: [4.5, 4.0, 3.0],
+                            rotate: [-14, 0, 0],
+                            material: horn,
+                            prism_group: "tc_pg"
+                        }
+                        box club_spike_bot place(base_box=tail_club_core, anchor=[0, -0.78, -0.15], align=[0, 0.35, 0]) {
+                            size: [4.5, 2.5, 5.0],
+                            rotate: [10, 0, 0],
+                            material: carapace,
+                            prism_group: "tc_pg"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle thorax_diaphragm {
+        origin_bone: waist,
+        insertion_bone: chest,
+        action_axis: x,
+        moment_arm_deg: 2.5,
+        belly_box: chest_sternum,
+        bulge_inflate: 0.04
+    }
+    muscle mandible_depressor {
+        origin_bone: head,
+        insertion_bone: jaw,
+        action_axis: x,
+        moment_arm_deg: 36.0
+    }
+}
+
+@kinematics {
+    look_chain rhino_gaze { bones: [neck_1, head], weight_decay: 0.85 }
+    spring tail_3 { stiffness: 30, damping: 8.0 }
+    spring tail_club { stiffness: 24, damping: 7.0 }
+}
+
+@behavior {
+    // 1. Alert Armored Breathing & Ear-Shield Radar Twitches
+    clip idle_breathe {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        com_balance: 0.25,
+        antagonist_bulge: 0.40,
+        muscle_drive thorax_diaphragm: activation(peak=0.45, freq_hz=0.4167, baseline=0.10)
+        key pelvis_root.position { 0.0: [0, 0.0, 0], 1.2: [0, -0.35, 0], 2.4: [0, 0.0, 0], catmullrom }
+        key chest.rotation { 0.0: [0, 0, 0], 1.2: [2.5, 0, 0], 2.4: [0, 0, 0], catmullrom }
+        key neck_1.rotation { 0.0: [0, 0, 0], 0.8: [-2, 3, 0], 1.7: [-2, -3, 0], 2.4: [0, 0, 0], catmullrom }
+        key head.rotation { 0.0: [0, 0, 0], 0.8: [2, 4, 0], 1.7: [2, -4, 0], 2.4: [0, 0, 0], catmullrom }
+        key ear_shield_l.rotation { 0.0: [0, 0, 0], 0.5: [0, 8, 4], 1.1: [0, 0, 0], 1.8: [0, 6, 3], 2.4: [0, 0, 0], catmullrom }
+        key ear_shield_r.rotation { 0.0: [0, 0, 0], 0.5: [0, -8, -4], 1.1: [0, 0, 0], 1.8: [0, -6, -3], 2.4: [0, 0, 0], catmullrom }
+        key tail_1.rotation { 0.0: [0, -5, 0], 1.2: [2, 5, 0], 2.4: [0, -5, 0], catmullrom }
+        key tail_2.rotation { 0.0: [0, -6, 0], 1.2: [2, 6, 0], 2.4: [0, -6, 0], catmullrom }
+        key tail_3.rotation { 0.0: [0, -7, 0], 1.2: [3, 7, 0], 2.4: [0, -7, 0], catmullrom }
+        key tail_club.rotation { 0.0: [0, -6, 0], 1.2: [3, 6, 0], 2.4: [0, -6, 0], catmullrom }
+    }
+
+    // 2. Heavy Armored Quadruped Walk Patrol (in_place: true, zero-slip lateral_sequence!)
+    clip walk_patrol {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        com_balance: 0.30,
+        antagonist_bulge: 0.45,
+        gait walk_core {
+            pattern: lateral_sequence,
+            froude: 0.14,
+            duty: 0.68,
+            lift_ratio: 0.11,
+            heave_ratio: 0.02,
+            pitch_deg: 1.6,
+            spine_wave_deg: 2.5,
+            tail_lag: 0.25,
+            head_stabilize: 0.55,
+            foot_roll: 0.78,
+            digit_articulation: 0.78,
+            com_balance: 0.30,
+            antagonist_bulge: 0.45,
+            in_place: true,
+            auto_bio_limits: true,
+            duration_s: 1.6
+        }
+        muscle_drive thorax_diaphragm: activation(peak=0.38, freq_hz=0.625, baseline=0.10)
+    }
+
+    // 3. Signature Rhenoplos Bulldozer Charge (head & nasal horn locked forward like a battering ram!)
+    clip bulldozer_charge {
+        duration_s: 0.90,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        com_balance: 0.35,
+        antagonist_bulge: 0.60,
+        gait charge_core {
+            pattern: rotary_gallop,
+            froude: 0.32,
+            duty: 0.58,
+            lift_ratio: 0.13,
+            heave_ratio: 0.028,
+            pitch_deg: 2.2,
+            spine_wave_deg: 3.0,
+            tail_lag: 0.22,
+            head_stabilize: 0.45,
+            foot_roll: 0.80,
+            digit_articulation: 0.80,
+            com_balance: 0.35,
+            antagonist_bulge: 0.60,
+            in_place: true,
+            auto_bio_limits: true,
+            duration_s: 0.90
+        }
+        key neck_1.rotation { 0.0: [6, 0, 0], 0.45: [8, 0, 0], 0.90: [6, 0, 0], catmullrom }
+        key head.rotation { 0.0: [4, 0, 0], 0.45: [6, 0, 0], 0.90: [4, 0, 0], catmullrom }
+        key tail_1.rotation { 0.0: [10, 0, 0], 0.45: [13, 0, 0], 0.90: [10, 0, 0], catmullrom }
+        key tail_2.rotation { 0.0: [8, 0, 0], 0.45: [10, 0, 0], 0.90: [8, 0, 0], catmullrom }
+        muscle_drive thorax_diaphragm: activation(peak=0.58, freq_hz=1.111, baseline=0.14)
+    }
+
+    // 4. Aggressive Dirt-Pawing Charge Windup (left foreleg lifts & paws earth twice, head tucked & snorting!)
+    clip dirt_paw_windup {
+        duration_s: 1.8,
+        loop: false,
+        in_place: true,
+        auto_rig: false,
+        auto_bio_limits: true,
+        muscle_drive thorax_diaphragm: activation(peak=0.60, freq_hz=1.111, baseline=0.14)
+        key pelvis_root.position { 0.0: [0, 0, 0], 0.35: [0, 0.0, 0], 1.45: [0, 0.0, 0], 1.8: [0, 0, 0], catmullrom }
+        key waist.rotation { 0.0: [0, 0, 0], 0.35: [-1, -2, 0], 1.45: [-1, -2, 0], 1.8: [0, 0, 0], catmullrom }
+        key neck_1.rotation { 0.0: [0, 0, 0], 0.35: [6, 0, 0], 0.90: [8, 0, 0], 1.45: [6, 0, 0], 1.8: [0, 0, 0], catmullrom }
+        key head.rotation { 0.0: [0, 0, 0], 0.35: [4, -2, 0], 0.90: [6, 2, 0], 1.45: [4, 0, 0], 1.8: [0, 0, 0], catmullrom }
+        key jaw.rotation { 0.0: [0, 0, 0], 0.45: [14, 0, 0], 0.95: [22, 0, 0], 1.50: [6, 0, 0], 1.8: [0, 0, 0], linear }
+        // Left foreleg folds & lifts cleanly outward/upward (zero floor dip & zero ear_base clipping!)
+        key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.35: [-30, 0, -14], 0.65: [0, 0, -4], 1.00: [-32, 0, -14], 1.32: [0, 0, -4], 1.8: [0, 0, 0], catmullrom }
+        key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.65: [0, 0, 0], 1.00: [-26, 0, 0], 1.32: [0, 0, 0], 1.8: [0, 0, 0], catmullrom }
+        key paw_l.rotation { 0.0: [0, 0, 0], 0.35: [22, 0, 0], 0.65: [0, 0, 0], 1.00: [24, 0, 0], 1.32: [0, 0, 0], 1.8: [0, 0, 0], catmullrom }
+        key tail_1.rotation { 0.0: [0, 0, 0], 0.45: [14, 8, 0], 1.10: [16, -8, 0], 1.8: [0, 0, 0], catmullrom }
+        key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [12, 10, 0], 1.10: [14, -10, 0], 1.8: [0, 0, 0], catmullrom }
+    }
+
+    // 5. Explosive Head-Butt Horn Toss (coiled crouch -> upward ramming horn toss + +34° snort gape!)
+    clip head_butt_toss {
+        duration_s: 1.5,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        com_balance: 0.25,
+        antagonist_bulge: 0.50,
+        key pelvis_root.position { 0.0: [0, 0, 0], 0.40: [0, -1.2, 0], 0.78: [0, 0.4, 0], 1.15: [0, -0.3, 0], 1.5: [0, 0, 0], catmullrom }
+        key waist.rotation { 0.0: [0, 0, 0], 0.40: [4, 0, 0], 0.78: [-5, 0, 0], 1.5: [0, 0, 0], catmullrom }
+        key chest.rotation { 0.0: [0, 0, 0], 0.40: [5, 0, 0], 0.78: [-6, 0, 0], 1.5: [0, 0, 0], catmullrom }
+        key neck_1.rotation { 0.0: [0, 0, 0], 0.40: [10, 0, 0], 0.78: [-8, 0, 0], 1.18: [-4, 0, 0], 1.5: [0, 0, 0], catmullrom }
+        key head.rotation { 0.0: [0, 0, 0], 0.40: [8, 0, 0], 0.78: [-10, 0, 0], 1.18: [-4, 0, 0], 1.5: [0, 0, 0], catmullrom }
+        key jaw.rotation { 0.0: [0, 0, 0], 0.40: [4, 0, 0], 0.78: [34, 0, 0], 1.15: [12, 0, 0], 1.5: [0, 0, 0], linear }
+        key tail_1.rotation { 0.0: [0, 0, 0], 0.40: [12, 0, 0], 0.78: [-5, 0, 0], 1.5: [0, 0, 0], catmullrom }
+        key tail_2.rotation { 0.0: [0, 0, 0], 0.40: [10, 0, 0], 0.78: [-4, 0, 0], 1.5: [0, 0, 0], catmullrom }
+    }
+
+    // 6. Heavy Ankylosaur Tail-Club Sweep (full-body counter-torque & mace swing!)
+    clip tail_club_sweep {
+        duration_s: 1.6,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        com_balance: 0.25,
+        antagonist_bulge: 0.45,
+        key pelvis_root.position { 0.0: [0, 0, 0], 0.45: [0, -0.7, 0], 0.90: [0, -0.4, 0], 1.6: [0, 0, 0], catmullrom }
+        key pelvis_root.rotation { 0.0: [0, 0, 0], 0.45: [0, -8, 0], 0.90: [0, 10, 0], 1.6: [0, 0, 0], catmullrom }
+        key waist.rotation { 0.0: [0, 0, 0], 0.45: [0, 6, 0], 0.90: [0, -8, 0], 1.6: [0, 0, 0], catmullrom }
+        key chest.rotation { 0.0: [0, 0, 0], 0.45: [0, 6, 0], 0.90: [0, -8, 0], 1.6: [0, 0, 0], catmullrom }
+        key head.rotation { 0.0: [0, 0, 0], 0.45: [2, -5, 0], 0.90: [2, 6, 0], 1.6: [0, 0, 0], catmullrom }
+        key tail_1.rotation { 0.0: [0, 0, 0], 0.42: [10, -14, 0], 0.88: [12, 16, 0], 1.6: [0, 0, 0], catmullrom }
+        key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [8, -22, 0], 0.92: [10, 24, 0], 1.6: [0, 0, 0], catmullrom }
+        key tail_3.rotation { 0.0: [0, 0, 0], 0.48: [8, -22, 0], 0.96: [10, 24, 0], 1.6: [0, 0, 0], catmullrom }
+        key tail_club.rotation { 0.0: [0, 0, 0], 0.50: [6, -18, 0], 1.00: [8, 20, 0], 1.6: [0, 0, 0], catmullrom }
+    }
+
+    // 7. Armored Hit-Flinch Recoil
+    clip hit_flinch {
+        duration_s: 0.9,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        com_balance: 0.25,
+        antagonist_bulge: 0.45,
+        key pelvis_root.position { 0.0: [0, 0, 0], 0.22: [0, -1.0, 0], 0.55: [0, -0.35, 0], 0.9: [0, 0, 0], catmullrom }
+        key waist.rotation { 0.0: [0, 0, 0], 0.22: [-4, 6, 0], 0.9: [0, 0, 0], catmullrom }
+        key chest.rotation { 0.0: [0, 0, 0], 0.22: [-5, 7, 0], 0.9: [0, 0, 0], catmullrom }
+        key neck_1.rotation { 0.0: [0, 0, 0], 0.22: [-6, 5, 0], 0.9: [0, 0, 0], catmullrom }
+        key head.rotation { 0.0: [0, 0, 0], 0.22: [-6, 6, -4], 0.9: [0, 0, 0], catmullrom }
+        key jaw.rotation { 0.0: [0, 0, 0], 0.22: [26, 0, 0], 0.58: [8, 0, 0], 0.9: [0, 0, 0], linear }
+        key tail_1.rotation { 0.0: [0, 0, 0], 0.26: [10, -10, 0], 0.9: [0, 0, 0], catmullrom }
+    }
+
+    // 8. Floor-Clamped Curled Armored Sleep (strictly y >= 0.0u across all 288 frames!)
+    clip sleep_curled_rest {
+        duration_s: 2.6,
+        loop: true,
+        in_place: true,
+        auto_rig: false,
+        auto_bio_limits: true,
+        muscle_drive thorax_diaphragm: activation(peak=0.25, freq_hz=0.3846, baseline=0.06)
+        key pelvis_root.position { 0.0: [0, -4.4, 0], 1.3: [0, -4.2, 0], 2.6: [0, -4.4, 0], catmullrom }
+        key pelvis_root.rotation { 0.0: [1, 0, 0], 1.3: [0.5, 0, 0], 2.6: [1, 0, 0], catmullrom }
+        // Fold stout forelimbs sharply tucked under armored shoulders (negative fore folds paw UP & forward!)
+        key arm_l_upper.rotation { 0.0: [38, 0, -22], 1.3: [37, 0, -22], 2.6: [38, 0, -22], catmullrom }
+        key arm_r_upper.rotation { 0.0: [38, 0, 22], 1.3: [37, 0, 22], 2.6: [38, 0, 22], catmullrom }
+        key arm_l_fore.rotation { 0.0: [-66, 0, 4], 1.3: [-65, 0, 4], 2.6: [-66, 0, 4], catmullrom }
+        key arm_r_upper__arm_l_fore.rotation { 0.0: [-66, 0, -4], 1.3: [-65, 0, -4], 2.6: [-66, 0, -4], catmullrom }
+        key paw_l.rotation { 0.0: [24, 0, 0], 1.3: [24, 0, 0], 2.6: [24, 0, 0], catmullrom }
+        key arm_r_upper__paw_l.rotation { 0.0: [24, 0, 0], 1.3: [24, 0, 0], 2.6: [24, 0, 0], catmullrom }
+        // Fold stout hindlimbs smoothly tucked cleanly outside waist_shell_l on ground!
+        key leg_l_thigh.rotation { 0.0: [-34, 0, -26], 1.3: [-33, 0, -26], 2.6: [-34, 0, -26], catmullrom }
+        key leg_r_thigh.rotation { 0.0: [-34, 0, 26], 1.3: [-33, 0, 26], 2.6: [-34, 0, 26], catmullrom }
+        key leg_l_shin.rotation { 0.0: [58, 0, 4], 1.3: [57, 0, 4], 2.6: [58, 0, 4], catmullrom }
+        key leg_r_thigh__leg_l_shin.rotation { 0.0: [58, 0, -4], 1.3: [57, 0, -4], 2.6: [58, 0, -4], catmullrom }
+        key foot_l.rotation { 0.0: [-20, 0, 0], 1.3: [-20, 0, 0], 2.6: [-20, 0, 0], catmullrom }
+        key leg_r_thigh__foot_l.rotation { 0.0: [-20, 0, 0], 1.3: [-20, 0, 0], 2.6: [-20, 0, 0], catmullrom }
+        // Head lowered peacefully & club tail curled flat around side above y = 0.0u
+        key neck_1.rotation { 0.0: [6, 3, 0], 1.3: [5, 3, 0], 2.6: [6, 3, 0], catmullrom }
+        key head.rotation { 0.0: [4, 4, 0], 1.3: [3, 4, 0], 2.6: [4, 4, 0], catmullrom }
+        key tail_1.rotation { 0.0: [10, -14, 0], 1.3: [11, -15, 0], 2.6: [10, -14, 0], catmullrom }
+        key tail_2.rotation { 0.0: [10, -18, 0], 1.3: [11, -19, 0], 2.6: [10, -18, 0], catmullrom }
+        key tail_3.rotation { 0.0: [10, -18, 0], 1.3: [11, -19, 0], 2.6: [10, -18, 0], catmullrom }
+        key tail_club.rotation { 0.0: [8, -14, 0], 1.3: [8, -15, 0], 2.6: [8, -14, 0], catmullrom }
+    }
+}
+

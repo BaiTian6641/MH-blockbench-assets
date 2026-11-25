@@ -1,0 +1,1504 @@
+// Altaroth (MHR: Sunbreak / MHGU / MHST2) — White-Model Sculpt W3B
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  dsl_version: "4.1",
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@layout {
+  budget max_boxes = 160,
+  envelope grounded = true
+}
+
+@palette {
+  chitin_olive:   ramp(base_lch=[0.54, 0.12, 112], steps=5, hue_shift=[-24, 22])
+  hood_bronze:    ramp(base_lch=[0.56, 0.13, 82],  steps=5, hue_shift=[-26, 22])
+  dome_ochre:     ramp(base_lch=[0.78, 0.16, 98],  steps=5, hue_shift=[-22, 20])
+  head_yellow:    ramp(base_lch=[0.74, 0.15, 102], steps=5, hue_shift=[-24, 18])
+  labrum_gold:    ramp(base_lch=[0.72, 0.18, 78],  steps=5, hue_shift=[-20, 16])
+  mandible_ivory: ramp(base_lch=[0.86, 0.04, 92],  steps=5, hue_shift=[-18, 12])
+  eye_amber:      ramp(base_lch=[0.28, 0.06, 62],  steps=5, hue_shift=[-15, 20])
+  stalk_bronze:   ramp(base_lch=[0.42, 0.07, 88],  steps=5, hue_shift=[-24, 18])
+  sac_nectar:     ramp(base_lch=[0.78, 0.19, 76],  steps=5, hue_shift=[-22, 22], emissive=true)
+  band_slate:     ramp(base_lch=[0.32, 0.03, 78],  steps=5, hue_shift=[-20, 18])
+  tarsus_dark:    ramp(base_lch=[0.28, 0.05, 56],  steps=5, hue_shift=[-18, 16])
+  stinger_tip:    ramp(base_lch=[0.76, 0.10, 88],  steps=5, hue_shift=[-18, 14])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0.00, 9.20, 3.00]
+    sculpt_group: [thorax_core_sg, hood_sg, neck_sg, meta_sg, leg1_sg]
+
+    box thorax_core {
+      size: [7.0, 5.5, 8.5],
+      material: chitin_olive,
+      sculpt_group: [thorax_core_sg, hood_sg, neck_sg, meta_sg, leg1_sg]
+    }
+    box thorax_keel place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, -0.30, 0], offset=[0, 0.4, 0.2]) {
+      size: [5.0, 3.0, 7.5],
+      material: chitin_olive,
+      rotate: [4, 0, 0],
+      sculpt_group: [thorax_core_sg, leg1_sg]
+    }
+    box thorax_saddle place(base_box=thorax_core, anchor=[0, 1, -0.1], align=[0, -0.45, 0], offset=[0, -0.1, -0.5]) {
+      size: [6.0, 3.0, 6.5],
+      material: hood_bronze,
+      rotate: [-8, 0, 0],
+      sculpt_group: [thorax_core_sg, hood_sg, meta_sg]
+    }
+    // Elevated, plump, rounded ochre-yellow dorsal egg-dome popping prominently behind the scalloped hood!
+    box pronotum_dome place(base_box=thorax_core, anchor=[0, 1, -0.18], align=[0, -0.60, 0], offset=[0, 0.85, -1.0]) {
+      size: [5.5, 4.0, 5.0],
+      material: dome_ochre,
+      rotate: [-8, 0, 0],
+      sculpt_group: [thorax_core_sg, hood_sg]
+    }
+    box pronotum_dome_cap place(base_box=pronotum_dome, anchor=[0, 1, 0], align=[0, -0.45, 0], offset=[0, -0.15, 0.0]) {
+      size: [4.0, 2.0, 3.5],
+      material: dome_ochre,
+      rotate: [-8, 0, 0],
+      sculpt_group: [thorax_core_sg, hood_sg]
+    }
+
+    // =========================================================================
+    // UNIFIED CAPCOM SCALLOPED PRONOTAL FAN HOOD (Continuous Sweeping Radial Crest!)
+    // Zero zig-zag gaps, zero stepped blocks, smooth concave-forward pleated ruff!
+    // =========================================================================
+    bone pronotum_hood attach(parent_box=thorax_core, anchor=[0.00, 0.87, 0.64], align=[0, 0, 0], offset=[0.00, 0.00, -0.00]) {
+      rest_euler: [-34, 0, 0]
+      bio_joint: ear_pinna
+      sculpt_group: [hood_sg, thorax_core_sg]
+
+      box hood_base place(anchor=[0, 0, 0], align=[0, -0.4, 0], offset=[0, -0.2, 0]) {
+        size: [6.5, 2.5, 2.5],
+        material: chitin_olive,
+        sculpt_group: [hood_sg, thorax_core_sg, neck_sg]
+      }
+      box hood_center_rib place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.2, -0.1]) {
+        size: [4.0, 7.5, 1.5],
+        material: hood_bronze,
+        rotate: [-4, 0, 0],
+        sculpt_group: [hood_sg]
+      }
+      // Smooth continuous rolled scallop lip aligned co-tangentially with the fan curve!
+      box hood_center_scallop place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 7.0, -0.65]) {
+        size: [3.5, 1.5, 1.5],
+        material: hood_bronze,
+        rotate: [-2, 0, 0],
+        sculpt_group: [hood_sg]
+      }
+
+      bone hood_lobe_l attach(parent_box=hood_base, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, 0.2, 0.0]) mirror_x(hood_lobe_r) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[0, 0], [0, 0], [0, 0]]
+        sculpt_group: [hood_sg]
+
+        box hood_fan_1 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-2.85, 0.35, 0.30]) {
+          size: [3.5, 7.5, 1.5],
+          material: hood_bronze,
+          rotate: [-3, -14, 16],
+          sculpt_group: [hood_sg]
+        }
+        box hood_scallop_1 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-4.7, 6.7, 0.05]) {
+          size: [3.0, 1.5, 1.5],
+          material: hood_bronze,
+          rotate: [-1, -14, 16],
+          sculpt_group: [hood_sg]
+        }
+        box hood_fan_2 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-3.85, -0.05, 0.90]) {
+          size: [3.5, 6.5, 1.5],
+          material: hood_bronze,
+          rotate: [-2, -28, 33],
+          sculpt_group: [hood_sg]
+        }
+        box hood_scallop_2 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-7.0, 4.7, 1.55]) {
+          size: [2.5, 1.5, 1.5],
+          material: hood_bronze,
+          rotate: [0, -28, 33],
+          sculpt_group: [hood_sg]
+        }
+        box hood_fan_3 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-4.15, -0.75, 1.45]) {
+          size: [2.5, 5.5, 1.5],
+          material: chitin_olive,
+          rotate: [1, -40, 50],
+          sculpt_group: [hood_sg, thorax_core_sg]
+        }
+      }
+    }
+
+    // =========================================================================
+    // NECK & HEAD CAPSULE (Golden-Olive Cranium, Flush 64x Eyes, Serrated Mandibles)
+    // =========================================================================
+    bone neck attach(parent_box=thorax_core, anchor=[0.00, -0.02, 0.96], align=[0, 0, 0], offset=[0.00, 0.00, 0.00]) {
+      rest_euler: [6, 0, 0]
+      bio_joint: neck_vertebra
+      sculpt_group: [neck_sg, thorax_core_sg, head_sg, hood_sg]
+
+      box neck_core place(anchor=[0, 0, 0], align=[0, 0, -0.5], offset=[0, 0, -0.3]) {
+        size: [4.5, 4.0, 3.5],
+        material: chitin_olive,
+        sculpt_group: [neck_sg, thorax_core_sg, head_sg, hood_sg]
+      }
+
+      bone head attach(parent_box=neck_core, anchor=[0, 0, 1], align=[0, 0, -0.5], seat=0.25) {
+        rest_euler: [14, 0, 0]
+        bio_joint: head_atlas
+        sculpt_group: [head_sg, neck_sg, mand_sg, ant_sg]
+
+        box cranium_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.2, 0.2]) {
+          size: [7.0, 5.5, 3.5],
+          material: chitin_olive,
+          sculpt_group: [head_sg, neck_sg, mand_sg]
+        }
+        box cranium_crown place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.5, 1.4]) {
+          size: [5.0, 2.0, 4.5],
+          material: head_yellow,
+          rotate: [10, 0, 0],
+          sculpt_group: [head_sg, ant_sg]
+        }
+        box clypeus_nose place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.1, 1.7]) {
+          size: [4.5, 4.0, 3.5],
+          material: head_yellow,
+          rotate: [10, 0, 0],
+          sculpt_group: [head_sg, mand_sg]
+        }
+        box clypeus_bridge place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 1.4, 2.3]) {
+          size: [3.5, 1.5, 3.0],
+          material: head_yellow,
+          rotate: [22, 0, 0],
+          sculpt_group: [head_sg]
+        }
+        box labrum_flap place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.3, 4.6]) {
+          size: [3.5, 1.5, 3.0],
+          material: labrum_gold,
+          rotate: [28, 0, 0],
+          sculpt_group: [head_sg, mand_sg]
+        }
+        box oral_chin place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -1.6, 1.5]) {
+          size: [4.5, 2.0, 3.5],
+          material: chitin_olive,
+          rotate: [-8, 0, 0],
+          sculpt_group: [head_sg, mand_sg]
+        }
+
+        bone head_orbit_l attach(parent_box=cranium_core, anchor=[0.00, -0.07, -0.11], align=[0, 0, 0], offset=[0.00, -0.00, 0.00]) mirror_x(head_orbit_r) {
+          rest_euler: [0, 0, 0]
+          joint_limits: [[0, 0], [0, 0], [0, 0]]
+          sculpt_group: [head_sg]
+
+          box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.58, 0.35, 3.25]) {
+            size: [1.5, 2.0, 3.0],
+            material: eye_amber,
+            rotate: [6, -10, 0],
+            uv_scale: 2,
+            sculpt_group: [head_sg]
+          }
+          box brow_ridge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.50, 1.80, 3.15]) {
+            size: [1.5, 1.0, 3.5],
+            material: head_yellow,
+            rotate: [10, -8, -14],
+            sculpt_group: [head_sg]
+          }
+          box cheek_cradle_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.55, -1.25, 3.05]) {
+            size: [1.5, 1.5, 3.5],
+            material: chitin_olive,
+            rotate: [-6, -10, 10],
+            sculpt_group: [head_sg, mand_sg]
+          }
+        }
+
+        bone mandible_l attach(parent_box=cranium_core, anchor=[-0.66, -0.36, 1.00], align=[0, 0, 0], offset=[-0.00, -0.00, 0.45]) mirror_x(mandible_r) {
+          rest_euler: [10, -14, 6]
+          joint_limits: [[-18, 26], [-34, 14], [-14, 16]]
+          sculpt_group: [mand_sg, head_sg]
+
+          box mand_base place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0.0, 0.0, -0.9]) {
+            size: [2.0, 2.5, 5.0],
+            material: mandible_ivory,
+            sculpt_group: [mand_sg, head_sg]
+          }
+          box mand_ridge place(base_box=mand_base, anchor=[-1, 0.2, 0], align=[-0.5, 0, 0], offset=[0.2, 0.2, 0.2]) {
+            size: [1.0, 2.0, 4.5],
+            material: mandible_ivory,
+            rotate: [0, 6, -12],
+            sculpt_group: [mand_sg]
+          }
+          box mand_tooth_1 place(base_box=mand_base, anchor=[1, 0, -0.22], align=[-0.4, 0, 0], offset=[-0.2, 0, 0]) {
+            size: [1.5, 1.5, 1.5],
+            material: tarsus_dark,
+            rotate: [0, 38, 0],
+            sculpt_group: [mand_sg]
+          }
+          box mand_tooth_2 place(base_box=mand_base, anchor=[1, 0, 0.45], align=[-0.4, 0, 0], offset=[-0.2, 0, 0]) {
+            size: [1.5, 1.5, 1.5],
+            material: tarsus_dark,
+            rotate: [0, 38, 0],
+            sculpt_group: [mand_sg]
+          }
+
+          bone mandible_l_tip attach(parent_box=mand_base, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+            rest_euler: [6, 32, -4]
+            joint_limits: [[-10, 14], [-12, 16], [-8, 8]]
+            sculpt_group: [mand_sg]
+
+            box mand_blade_tip {
+              size: [1.5, 2.0, 4.5],
+              material: mandible_ivory,
+              sculpt_group: [mand_sg]
+            }
+            box mand_tooth_3 place(base_box=mand_blade_tip, anchor=[1, 0, -0.15], align=[-0.4, 0, 0], offset=[-0.2, 0, 0]) {
+              size: [1.0, 1.0, 1.5],
+              material: tarsus_dark,
+              rotate: [0, 38, 0],
+              sculpt_group: [mand_sg]
+            }
+            box mand_fang_point place(base_box=mand_blade_tip, anchor=[0, 0, 1], align=[0, 0, -0.7], offset=[0.3, 0, -0.4]) {
+              size: [1.0, 1.5, 2.0],
+              material: tarsus_dark,
+              rotate: [4, 24, 0],
+              sculpt_group: [mand_sg]
+            }
+          }
+        }
+
+        bone antenna_l attach(parent_box=cranium_core, anchor=[-0.33, 0.64, 1.00], align=[0, 0, 0], offset=[0.00, -0.00, 0.20]) mirror_x(antenna_r) {
+          rest_euler: [-56, -26, 6]
+          joint_limits: [[-34, 34], [-26, 26], [-12, 12]]
+          bio_joint: ear_pinna
+          sculpt_group: [ant_sg, head_sg]
+
+          box ant_scapus place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+            size: [0.5, 0.5, 4.5],
+            material: tarsus_dark,
+            sculpt_group: [ant_sg, head_sg]
+          }
+
+          bone antenna_l_tip attach(parent_box=ant_scapus, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.20) {
+            rest_euler: [48, -20, 0]
+            bio_joint: ear_pinna
+            sculpt_group: [ant_sg]
+
+            box ant_flagellum {
+              size: [0.5, 0.5, 5.5],
+              material: tarsus_dark,
+              sculpt_group: [ant_sg]
+            }
+            box ant_club place(base_box=ant_flagellum, anchor=[0, 0, 1], align=[0, 0, -0.5], offset=[0, 0, -0.2]) {
+              size: [1.0, 0.5, 1.5],
+              material: tarsus_dark,
+              sculpt_group: [ant_sg]
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // LEG PAIR 1 (Forelegs)
+    // =========================================================================
+    bone leg_1_l attach(parent_box=thorax_core, anchor=[-0.94, -0.47, 0.31], align=[0, 0, 0], offset=[0.00, -0.00, -0.00]) mirror_x(leg_1_r) {
+      rest_euler: [-9.99, 41.59, -14.86]
+      bio_joint: arthropod_coxa
+      sculpt_group: [leg1_sg, thorax_core_sg]
+
+      box leg1_coxa place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.4, 0, 0]) {
+        size: [2.5, 2.5, 2.5],
+        material: chitin_olive,
+        sculpt_group: [leg1_sg, thorax_core_sg]
+      }
+      box leg1_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.0, 0, 0]) {
+        size: [7.0, 2.0, 2.0],
+        material: chitin_olive,
+        sculpt_group: [leg1_sg]
+      }
+      box leg1_knee_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.00, 0.15, 0]) {
+        size: [2.0, 2.5, 2.5],
+        material: hood_bronze,
+        sculpt_group: [leg1_sg]
+      }
+
+      bone leg_1_l_tibia attach(parent_box=leg1_femur, anchor=[-1, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [-12.79, -41.12, -7.00]
+        bio_joint: arthropod_hinge
+        sculpt_group: [leg1_sg]
+
+        box leg1_tibia_up place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) {
+          size: [1.5, 5.5, 1.5],
+          material: chitin_olive,
+          sculpt_group: [leg1_sg]
+        }
+        box leg1_tibia_lo place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -4.50, 0]) {
+          size: [1.0, 5.0, 1.0],
+          material: tarsus_dark,
+          sculpt_group: [leg1_sg]
+        }
+
+        bone leg_1_l_foot attach(parent_box=leg1_tibia_lo, anchor=[0, -1, 0], align=[0, 0, 0]) {
+          rest_euler: [28.47, -30.84, -0.71]
+          bio_joint: wrist_ankle
+          sculpt_group: [leg1_sg]
+
+          box leg1_tarsus_sole place(anchor=[0, 0, 0], align=[0, 0, -0.5], offset=[0, -0.11, -0.3]) {
+            size: [1.5, 1.5, 3.0],
+            material: tarsus_dark,
+            sculpt_group: [leg1_sg]
+          }
+          box leg1_claw_out place(base_box=leg1_tarsus_sole, anchor=[-0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+            size: [1.0, 1.0, 1.5],
+            material: tarsus_dark,
+            rotate: [0, -24, 0],
+            sculpt_group: [leg1_sg]
+          }
+          box leg1_claw_in place(base_box=leg1_tarsus_sole, anchor=[0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+            size: [1.0, 1.0, 1.5],
+            material: tarsus_dark,
+            rotate: [0, 24, 0],
+            sculpt_group: [leg1_sg]
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // METATHORAX, MID/HIND LEGS & SMOOTH CHAMFERED SIM(3) ORB ABDOMEN!
+    // =========================================================================
+    bone metathorax attach(parent_box=thorax_core, anchor=[0.00, 0.07, -0.92], align=[0, 0, 0], offset=[0.00, 0.00, -0.00]) {
+      rest_euler: [10, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: [meta_sg, thorax_core_sg, petiole_sg, leg2_sg, leg3_sg]
+
+      box meta_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.5]) {
+        size: [6.0, 5.0, 7.5],
+        material: chitin_olive,
+        sculpt_group: [meta_sg, thorax_core_sg, petiole_sg, leg2_sg, leg3_sg]
+      }
+      box meta_dorsal place(base_box=meta_core, anchor=[0, 1, 0], align=[0, -0.45, 0], offset=[0, -0.2, 0.2]) {
+        size: [5.0, 2.0, 6.5],
+        material: hood_bronze,
+        rotate: [6, 0, 0],
+        sculpt_group: [meta_sg]
+      }
+      box meta_ventral place(base_box=meta_core, anchor=[0, -1, 0], align=[0, 0.45, 0], offset=[0, 0.3, 0]) {
+        size: [4.5, 2.0, 6.5],
+        material: chitin_olive,
+        sculpt_group: [meta_sg, leg2_sg, leg3_sg]
+      }
+
+      // LEG PAIR 2 (Midlegs)
+      bone leg_2_l attach(parent_box=meta_core, anchor=[-0.97, -0.44, 0.53], align=[0, 0, 0], offset=[0.00, 0.00, 0.00]) mirror_x(leg_2_r) {
+        rest_euler: [-11.83, 7.03, -13.52]
+        bio_joint: arthropod_coxa
+        sculpt_group: [leg2_sg, meta_sg]
+
+        box leg2_coxa place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.4, 0, 0]) {
+          size: [2.5, 2.5, 2.5],
+          material: chitin_olive,
+          sculpt_group: [leg2_sg, meta_sg]
+        }
+        box leg2_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.0, 0, 0]) {
+          size: [6.5, 2.0, 2.0],
+          material: chitin_olive,
+          sculpt_group: [leg2_sg]
+        }
+        box leg2_femur_flange place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[-1.2, -0.6, 0]) {
+          size: [4.5, 1.5, 1.5],
+          material: hood_bronze,
+          rotate: [0, 0, 8],
+          sculpt_group: [leg2_sg]
+        }
+
+        bone leg_2_l_tibia attach(parent_box=leg2_femur, anchor=[-1, 0, 0], align=[0, 0, 0]) {
+          rest_euler: [-4.97, -8.63, -12.44]
+          bio_joint: arthropod_hinge
+          sculpt_group: [leg2_sg]
+
+          box leg2_tibia_up place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) {
+            size: [1.5, 6.0, 1.5],
+            material: chitin_olive,
+            sculpt_group: [leg2_sg]
+          }
+          box leg2_tibia_lo place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -5.00, 0]) {
+            size: [1.0, 5.0, 1.0],
+            material: tarsus_dark,
+            sculpt_group: [leg2_sg]
+          }
+
+          bone leg_2_l_foot attach(parent_box=leg2_tibia_lo, anchor=[0, -1, 0], align=[0, 0, 0]) {
+            rest_euler: [38.33, -76.89, -13.23]
+            bio_joint: wrist_ankle
+            sculpt_group: [leg2_sg]
+
+            box leg2_tarsus_sole place(anchor=[0, 0, 0], align=[0, 0, -0.5], offset=[0, 0.02, -0.3]) {
+              size: [1.5, 1.5, 3.0],
+              material: tarsus_dark,
+              sculpt_group: [leg2_sg]
+            }
+            box leg2_claw_out place(base_box=leg2_tarsus_sole, anchor=[-0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+              size: [1.0, 1.0, 1.5],
+              material: tarsus_dark,
+              rotate: [0, -24, 0],
+              sculpt_group: [leg2_sg]
+            }
+            box leg2_claw_in place(base_box=leg2_tarsus_sole, anchor=[0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+              size: [1.0, 1.0, 1.5],
+              material: tarsus_dark,
+              rotate: [0, 24, 0],
+              sculpt_group: [leg2_sg]
+            }
+          }
+        }
+      }
+
+      // LEG PAIR 3 (COLOSSAL SERRATED LEAF-BLADE HIND LEGS + 3-SEGMENT BEZIER GRASSHOPPER SABER ARCH!)
+      bone leg_3_l attach(parent_box=meta_core, anchor=[-0.97, -0.08, -0.56], align=[0, 0, 0], offset=[0.00, 0.00, 0.00]) mirror_x(leg_3_r) {
+        rest_euler: [-28.05, 19.89, 25.12]
+        bio_joint: arthropod_coxa
+        sculpt_group: [leg3_sg, meta_sg]
+
+        box leg3_coxa place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.4, 0]) {
+          size: [3.0, 3.0, 3.0],
+          material: chitin_olive,
+          sculpt_group: [leg3_sg, meta_sg]
+        }
+        box leg3_femur_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.0, 0]) {
+          size: [2.5, 14.0, 3.5],
+          material: chitin_olive,
+          sculpt_group: [leg3_sg]
+        }
+        box leg3_femur_blade place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0.0, 2.2, -1.5]) {
+          size: [1.5, 9.0, 4.0],
+          material: chitin_olive,
+          rotate: [-10, 0, 0],
+          sculpt_group: [leg3_sg]
+        }
+        box leg3_thorn_1 place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 3.8, -2.8]) {
+          size: [1.0, 1.5, 2.0],
+          material: tarsus_dark,
+          rotate: [-20, 0, 0],
+          sculpt_group: [leg3_sg]
+        }
+        box leg3_thorn_2 place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 6.8, -3.1]) {
+          size: [1.0, 1.5, 2.0],
+          material: tarsus_dark,
+          rotate: [-24, 0, 0],
+          sculpt_group: [leg3_sg]
+        }
+        box leg3_thorn_3 place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 9.8, -2.4]) {
+          size: [1.0, 1.5, 2.0],
+          material: tarsus_dark,
+          rotate: [-28, 0, 0],
+          sculpt_group: [leg3_sg]
+        }
+        box leg3_knee_crest place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 14.00, 0.2]) {
+          size: [3.0, 2.5, 3.0],
+          material: dome_ochre,
+          rotate: [-14, 0, 0],
+          sculpt_group: [leg3_sg]
+        }
+
+        bone leg_3_l_tibia attach(parent_box=leg3_femur_core, anchor=[0, 1, 0], align=[0, 0, 0]) {
+          rest_euler: [43.85, 3.16, -47.85]
+          bio_joint: arthropod_hinge
+          sculpt_group: [leg3_sg]
+
+          // Smooth 3-segment sweeping CONCAVE_DOWN curved grasshopper scythe arch (2.0u -> 1.5u -> 1.0u)!
+          box leg3_saber_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.51, -3.12, -2.14]) {
+            size: [2.0, 9.0, 2.0],
+            material: chitin_olive,
+            rotate: [31.66, -0.00, -25.76],
+            sculpt_group: [leg3_sg]
+          }
+          box leg3_saber_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.97, -10.15, -4.21]) {
+            size: [1.5, 8.5, 1.5],
+            material: hood_bronze,
+            rotate: [-0.95, 0.00, 0.68],
+            sculpt_group: [leg3_sg]
+          }
+          box leg3_saber_3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.46, -18.45, -2.07]) {
+            size: [1.0, 11.0, 1.0],
+            material: tarsus_dark,
+            rotate: [-24.15, 0.00, 18.42],
+            sculpt_group: [leg3_sg]
+          }
+
+          bone leg_3_l_foot attach(parent_box=leg3_saber_3, anchor=[0, -1, 0], align=[0, 0, 0]) {
+            rest_euler: [-150.55, -48.53, 176.14]
+            bio_joint: wrist_ankle
+            sculpt_group: [leg3_sg]
+
+            box leg3_tarsus_sole place(anchor=[0, 0, 0], align=[0, 0, -0.5], offset=[0, 0.43, -0.3]) {
+              size: [1.5, 1.5, 3.5],
+              material: tarsus_dark,
+              sculpt_group: [leg3_sg]
+            }
+            box leg3_claw_out place(base_box=leg3_tarsus_sole, anchor=[-0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+              size: [1.0, 1.0, 2.0],
+              material: tarsus_dark,
+              rotate: [0, -24, 0],
+              sculpt_group: [leg3_sg]
+            }
+            box leg3_claw_in place(base_box=leg3_tarsus_sole, anchor=[0.5, -0.2, 1], align=[0, 0, -0.7], offset=[0, 0.1, -0.2]) {
+              size: [1.0, 1.0, 2.0],
+              material: tarsus_dark,
+              rotate: [0, 24, 0],
+              sculpt_group: [leg3_sg]
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // ASCENDING PETIOLE -> CHAMFERED FLUTED CHALICE -> SMOOTH 3-AXIS CHAMFERED SIM(3) ORB!
+      // =======================================================================
+      bone petiole attach(parent_box=meta_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.30) {
+        rest_euler: [24, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: [petiole_sg, meta_sg, stalk_sg]
+
+        box petiole_node {
+          size: [3.5, 3.5, 3.5],
+          material: chitin_olive,
+          sculpt_group: [petiole_sg, meta_sg, stalk_sg]
+        }
+
+        bone abdomen_stalk attach(parent_box=petiole_node, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+          rest_euler: [26, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: [stalk_sg, petiole_sg, sac_sg]
+
+          box stalk_lower {
+            size: [4.0, 4.0, 3.5],
+            material: stalk_bronze,
+            sculpt_group: [stalk_sg, petiole_sg]
+          }
+          // Clean 3-axis chamfered fluted chalice (zero 45-deg spikes!)
+          box stalk_chalice place(base_box=stalk_lower, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+            size: [5.0, 5.0, 4.5],
+            material: stalk_bronze,
+            sculpt_group: [stalk_sg]
+          }
+          box stalk_chalice_x place(base_box=stalk_chalice, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [6.0, 3.5, 4.0],
+            material: stalk_bronze,
+            sculpt_group: [stalk_sg]
+          }
+          box stalk_chalice_y place(base_box=stalk_chalice, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [3.5, 6.0, 4.0],
+            material: stalk_bronze,
+            sculpt_group: [stalk_sg]
+          }
+          box stalk_neck_ring place(base_box=stalk_chalice, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.7]) {
+            size: [4.0, 4.0, 2.0],
+            material: band_slate,
+            sculpt_group: [stalk_sg, sac_sg]
+          }
+
+          // SMOOTH 3-AXIS CHAMFERED SIM(3) INFLATABLE NECTAR-SAC ORB (ZERO ninja-star spikes!)
+          bone abdomen_sac attach(parent_box=stalk_neck_ring, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.35) {
+            rest_euler: [18, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: [sac_sg, stalk_sg, tip_sg]
+
+            box sac_lower_cup place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.5]) {
+              size: [6.5, 6.5, 2.5],
+              material: sac_nectar,
+              sculpt_group: [sac_sg, stalk_sg]
+            }
+            box sac_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, -1.5]) {
+              size: [8.0, 8.0, 7.5],
+              material: sac_nectar,
+              sculpt_group: [sac_sg]
+            }
+            box sac_x_bulge place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, -2.25]) {
+              size: [9.5, 5.5, 6.0],
+              material: sac_nectar,
+              sculpt_group: [sac_sg]
+            }
+            box sac_y_bulge place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, -2.25]) {
+              size: [5.5, 9.5, 6.0],
+              material: sac_nectar,
+              inflate: 0.01,
+              sculpt_group: [sac_sg]
+            }
+            box sac_upper_dome place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, -8.5]) {
+              size: [6.5, 6.5, 2.5],
+              material: sac_nectar,
+              sculpt_group: [sac_sg, tip_sg]
+            }
+
+            locator bands_pivot { offset: [0.0, 0.0, -5.25] }
+
+            // 2 Smooth Continuous Proud Horizontal Charcoal Saddle Bands wrapping unbroken around chamfered orb (0 seams, 0 Z-fight, 0 contact_viol!)
+            bone abdomen_bands attach(parent_box=bands_pivot, anchor=[0, 0, 0], align=[0, 0, 0], detached=true) {
+              rest_euler: [0, 0, 0]
+              joint_limits: [[0, 0], [0, 0], [0, 0]]
+              sculpt_group: [sac_sg]
+
+              box band_lower_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.55]) {
+                size: [9.0, 9.0, 2.0],
+                material: band_slate,
+                sculpt_group: [sac_sg]
+              }
+              box band_lower_x place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.55]) {
+                size: [10.0, 6.0, 2.0],
+                material: band_slate,
+                inflate: 0.01,
+                sculpt_group: [sac_sg]
+              }
+              box band_lower_y place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.55]) {
+                size: [6.0, 10.0, 2.0],
+                material: band_slate,
+                inflate: 0.02,
+                sculpt_group: [sac_sg]
+              }
+              box band_upper_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.55]) {
+                size: [9.0, 9.0, 2.0],
+                material: band_slate,
+                sculpt_group: [sac_sg]
+              }
+              box band_upper_x place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.55]) {
+                size: [10.0, 6.0, 2.0],
+                material: band_slate,
+                inflate: 0.01,
+                sculpt_group: [sac_sg]
+              }
+              box band_upper_y place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.55]) {
+                size: [6.0, 10.0, 2.0],
+                material: band_slate,
+                inflate: 0.02,
+                sculpt_group: [sac_sg]
+              }
+            }
+
+            bone abdomen_tip attach(parent_box=sac_upper_dome, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.35) {
+              rest_euler: [0, 0, 0]
+              bio_joint: tail_vertebra
+              sculpt_group: [tip_sg, sac_sg]
+
+              box abdomen_cap {
+                size: [5.0, 5.0, 2.0],
+                material: band_slate,
+                sculpt_group: [tip_sg, sac_sg]
+              }
+              box abdomen_cap_cone place(base_box=abdomen_cap, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.5]) {
+                size: [3.0, 3.0, 2.0],
+                material: band_slate,
+                sculpt_group: [tip_sg]
+              }
+              box abdomen_stinger place(base_box=abdomen_cap_cone, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.5]) {
+                size: [1.0, 1.0, 3.5],
+                material: stinger_tip,
+                sculpt_group: [tip_sg]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle thorax_breath {
+    origin_bone: thorax_root,
+    insertion_bone: metathorax,
+    action_axis: x,
+    moment_arm_deg: 2.2,
+    scale_bulge: 0.024
+  }
+  muscle abdomen_pump {
+    origin_bone: abdomen_stalk,
+    insertion_bone: abdomen_sac,
+    action_axis: x,
+    moment_arm_deg: 3.0,
+    scale_bulge: 0.036
+  }
+}
+
+@kinematics {
+  ik_chain fore_l { bones: [leg_1_l, leg_1_l_tibia], effector: [0.0, -9.5, 0.0], hinge_axis: z, pole: [-12.0, 21.0, 9.7], plane: sprawled }
+  ik_chain fore_r { bones: [leg_1_r, leg_1_r__leg_1_l_tibia], effector: [0.0, -9.5, 0.0], hinge_axis: z, pole: [12.0, 21.0, 9.7], plane: sprawled }
+  ik_chain mid_l  { bones: [leg_2_l, leg_2_l_tibia], effector: [0.0, -10.0, 0.0], hinge_axis: z, pole: [-12.0, 21.5, -1.1], plane: sprawled }
+  ik_chain mid_r  { bones: [leg_2_r, leg_2_r__leg_2_l_tibia], effector: [0.0, -10.0, 0.0], hinge_axis: z, pole: [12.0, 21.5, -1.1], plane: sprawled }
+  ik_chain hind_l { bones: [leg_3_l, leg_3_l_tibia], effector: [0.126, -23.212, 0.18], hinge_axis: z, pole: [-12.0, 33.0, -8.5], plane: sprawled }
+  ik_chain hind_r { bones: [leg_3_r, leg_3_r__leg_3_l_tibia], effector: [-0.126, -23.212, 0.18], hinge_axis: z, pole: [12.0, 33.0, -8.5], plane: sprawled }
+  look_chain insect_gaze { bones: [neck, head], weight_decay: 0.72 }
+  spring antenna_l_tip { stiffness: 32, damping: 8.0 }
+  spring antenna_r__antenna_l_tip { stiffness: 32, damping: 8.0 }
+  spring abdomen_tip { stiffness: 28, damping: 7.5 }
+}
+
+@behavior {
+
+  // ===========================================================================
+  // 1. IDLE FORAGER SNIFF — Curious alert poise, staggered antennae, crisp clicks
+  // ===========================================================================
+  clip idle_forager_sniff {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.35
+
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 0.38, 0.0],
+      1.2: [0.0, -0.14, 0.0],
+      1.8: [0.0, 0.32, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      linear
+    }
+    key thorax_root.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.6: [-5.0, 2.0, 1.0],
+      1.2: [-1.0, 0.0, 0.0],
+      1.8: [-5.0, -2.0, -1.0],
+      2.4: [-2.0, 0.0, 0.0],
+      linear
+    }
+    key pronotum_hood.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.6: [-7.0, 0.0, 0.0],
+      1.2: [1.0, 0.0, 0.0],
+      1.8: [-6.0, 0.0, 0.0],
+      2.4: [-2.0, 0.0, 0.0],
+      linear
+    }
+    // Alert lifted neck & curious head scan (stays cleanly clear of leg1_coxa!)
+    key neck.rotation {
+      0.0: [-3.0, 0.0, 0.0],
+      0.6: [-7.0, 3.0, 0.0],
+      1.2: [-2.0, 0.0, 0.0],
+      1.8: [-7.0, -3.0, 0.0],
+      2.4: [-3.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-3.0, 0.0, 0.0],
+      0.6: [-8.0, 4.0, 3.0],
+      1.2: [-2.0, 0.0, 0.0],
+      1.8: [-8.0, -4.0, -3.0],
+      2.4: [-3.0, 0.0, 0.0],
+      linear
+    }
+    // Crisp foraging mandible clicks (stops at -2 deg -> +0.8u fang gap, 0 overlap!)
+    key mandible_l.rotation {
+      0.0: [0.0, -3.0, 0.0],
+      0.5: [2.0, -18.0, 0.0],
+      0.7: [0.0, -2.0, 0.0],
+      0.95: [2.0, -15.0, 0.0],
+      1.2: [0.0, -3.0, 0.0],
+      1.8: [1.0, -12.0, 0.0],
+      2.4: [0.0, -3.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 3.0, 0.0],
+      0.5: [2.0, 18.0, 0.0],
+      0.7: [0.0, 2.0, 0.0],
+      0.95: [2.0, 15.0, 0.0],
+      1.2: [0.0, 3.0, 0.0],
+      1.8: [1.0, 12.0, 0.0],
+      2.4: [0.0, 3.0, 0.0],
+      linear
+    }
+    // Expressive staggered insect radar antennae sweeps (one high, one low!)
+    key antenna_l.rotation {
+      0.0: [-6.0, -6.0, 0.0],
+      0.5: [-22.0, -14.0, 0.0],
+      1.1: [16.0, 6.0, 0.0],
+      1.7: [-18.0, -10.0, 0.0],
+      2.4: [-6.0, -6.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [12.0, 4.0, 0.0],
+      0.5: [20.0, -6.0, 0.0],
+      1.1: [-22.0, 14.0, 0.0],
+      1.7: [16.0, -4.0, 0.0],
+      2.4: [12.0, 4.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [2.0, 0.0, 0.0],
+      0.6: [5.0, -4.0, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [5.0, 4.0, 0.0],
+      2.4: [2.0, 0.0, 0.0],
+      linear
+    }
+    key abdomen_sac.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.6: [1.05, 1.05, 1.03],
+      1.2: [0.99, 0.99, 1.00],
+      1.8: [1.05, 1.05, 1.03],
+      2.4: [1.0, 1.0, 1.0],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.55, freq_hz=0.8333, baseline=0.12)
+    muscle_drive abdomen_pump: activation(peak=0.45, freq_hz=0.8333, phase_deg=40, baseline=0.10)
+  }
+
+  // ===========================================================================
+  // 2. WALK TRIPOD MARCH — Classic 6-leg alternating-tripod hexapod march
+  // ===========================================================================
+  clip walk_tripod_march {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.45, com_balance: 0.25, antagonist_bulge: 0.45
+
+    gait hexapod_walk {
+      pattern: hexapod_tripod,
+      froude: 0.08,
+      duty: 0.65,
+      lift_ratio: 0.26,
+      in_place: true
+    }
+    key neck.rotation {
+      0.0: [-6.0, -1.5, 0.0],
+      0.6: [-6.0, 1.5, 0.0],
+      1.2: [-6.0, -1.5, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-5.0, -2.0, 0.0],
+      0.3: [-4.0, 0.0, 0.0],
+      0.6: [-5.0, 2.0, 0.0],
+      0.9: [-4.0, 0.0, 0.0],
+      1.2: [-5.0, -2.0, 0.0],
+      linear
+    }
+    key mandible_l.rotation {
+      0.0: [0.0, -5.0, 0.0],
+      0.6: [2.0, -12.0, 0.0],
+      1.2: [0.0, -5.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 5.0, 0.0],
+      0.6: [2.0, 12.0, 0.0],
+      1.2: [0.0, 5.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [10.0, -6.0, 0.0],
+      0.3: [-6.0, 4.0, 0.0],
+      0.6: [10.0, -4.0, 0.0],
+      0.9: [-6.0, 6.0, 0.0],
+      1.2: [10.0, -6.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [-6.0, -4.0, 0.0],
+      0.3: [10.0, 6.0, 0.0],
+      0.6: [-6.0, -6.0, 0.0],
+      0.9: [10.0, 4.0, 0.0],
+      1.2: [-6.0, -4.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [2.0, 5.0, 0.0],
+      0.6: [2.0, -5.0, 0.0],
+      1.2: [2.0, 5.0, 0.0],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.50, freq_hz=1.6667, baseline=0.15)
+  }
+
+  // ===========================================================================
+  // 3. RUN NEST SCURRY — Low-slung aggressive alarmed sprint back to nest
+  // ===========================================================================
+  clip run_nest_scurry {
+    duration_s: 0.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.35, com_balance: 0.20, antagonist_bulge: 0.55
+
+    gait hexapod_scurry {
+      pattern: hexapod_tripod,
+      froude: 0.22,
+      duty: 0.55,
+      lift_ratio: 0.36,
+      in_place: true
+    }
+    // Aggressive forward-pitched sprint silhouette!
+    key thorax_root.rotation {
+      0.0: [5.0, -2.0, -2.0],
+      0.3: [7.0, 2.0, 2.0],
+      0.6: [5.0, -2.0, -2.0],
+      linear
+    }
+    key pronotum_hood.rotation {
+      0.0: [4.0, 0.0, 0.0],
+      0.3: [7.0, 0.0, 0.0],
+      0.6: [4.0, 0.0, 0.0],
+      linear
+    }
+    key neck.rotation {
+      0.0: [-6.0, -2.0, 0.0],
+      0.3: [-5.0, 2.0, 0.0],
+      0.6: [-6.0, -2.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-6.0, -2.0, 0.0],
+      0.3: [-5.0, 2.0, 0.0],
+      0.6: [-6.0, -2.0, 0.0],
+      linear
+    }
+    // Mandibles cocked wide, antennae swept sharply back in windstream!
+    key mandible_l.rotation {
+      0.0: [-3.0, -24.0, 0.0],
+      0.3: [1.0, -16.0, 0.0],
+      0.6: [-3.0, -24.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [-3.0, 24.0, 0.0],
+      0.3: [1.0, 16.0, 0.0],
+      0.6: [-3.0, 24.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [-28.0, -18.0, 0.0],
+      0.3: [-22.0, -12.0, 0.0],
+      0.6: [-28.0, -18.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [-22.0, 12.0, 0.0],
+      0.3: [-28.0, 18.0, 0.0],
+      0.6: [-22.0, 12.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [-10.0, 6.0, 0.0],
+      0.3: [-7.0, -6.0, 0.0],
+      0.6: [-10.0, 6.0, 0.0],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.72, freq_hz=3.3333, baseline=0.20)
+  }
+
+  // ===========================================================================
+  // 4. NECTAR HARVEST SWELL — Deep foraging dip + pulsed Sim(3) 1.75x Inflation!
+  // ===========================================================================
+  clip nectar_harvest_swell {
+    duration_s: 3.2, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.45
+
+    // Beat 1: Thorax plunges deep nose-down to forage; Beat 2-3: Rhythmic gulps; Beat 4: Proud bloated lift!
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -1.6, 0.2],
+      1.3: [0.0, -1.9, 0.3],
+      2.1: [0.0, -1.5, 0.2],
+      2.7: [0.0, 0.25, 0.0],
+      3.2: [0.0, 0.0, 0.0],
+      linear
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [13.0, 0.0, 0.0],
+      1.3: [15.0, 0.0, 0.0],
+      2.1: [12.0, 0.0, 0.0],
+      2.7: [-4.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0],
+      linear
+    }
+    key pronotum_hood.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [8.0, 0.0, 0.0],
+      1.3: [11.0, 0.0, 0.0],
+      2.1: [8.0, 0.0, 0.0],
+      2.7: [-4.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Keep neck/head neutral-to-slight-lift relative to dipped thorax -> jaws plunge to ground with 0 coxa rub!
+    key neck.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.6: [-3.0, 0.0, 0.0],
+      1.3: [-2.0, 0.0, 0.0],
+      2.1: [-3.0, 0.0, 0.0],
+      2.7: [-6.0, 0.0, 0.0],
+      3.2: [-2.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.6: [-1.0, 0.0, 0.0],
+      1.1: [0.0, 2.0, 0.0],
+      1.6: [-1.0, -2.0, 0.0],
+      2.1: [0.0, 0.0, 0.0],
+      2.7: [-7.0, 0.0, 0.0],
+      3.2: [-2.0, 0.0, 0.0],
+      linear
+    }
+    // Rhythmic foraging mandible clamping gulps!
+    key mandible_l.rotation {
+      0.0: [0.0, -2.0, 0.0],
+      0.5: [3.0, -28.0, 0.0],
+      0.85: [0.0, -3.0, 0.0],
+      1.2: [3.0, -26.0, 0.0],
+      1.55: [0.0, -3.0, 0.0],
+      1.95: [3.0, -24.0, 0.0],
+      2.35: [0.0, -2.0, 0.0],
+      3.2: [0.0, -2.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 2.0, 0.0],
+      0.5: [3.0, 28.0, 0.0],
+      0.85: [0.0, 3.0, 0.0],
+      1.2: [3.0, 26.0, 0.0],
+      1.55: [0.0, 3.0, 0.0],
+      1.95: [3.0, 24.0, 0.0],
+      2.35: [0.0, 2.0, 0.0],
+      3.2: [0.0, 2.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [28.0, -10.0, 0.0],
+      1.3: [22.0, 8.0, 0.0],
+      2.0: [26.0, -8.0, 0.0],
+      2.7: [-16.0, -12.0, 0.0],
+      3.2: [-6.0, -6.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [28.0, 10.0, 0.0],
+      1.3: [22.0, -8.0, 0.0],
+      2.0: [26.0, 8.0, 0.0],
+      2.7: [-16.0, 12.0, 0.0],
+      3.2: [-6.0, 6.0, 0.0],
+      linear
+    }
+    // Petiole tilts aft so the giant 1.75x orb blooms cleanly behind hind knees!
+    key petiole.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.8: [-5.0, 0.0, 0.0],
+      1.6: [-8.0, 0.0, 0.0],
+      2.4: [-7.0, 0.0, 0.0],
+      3.2: [-5.0, 0.0, 0.0],
+      linear
+    }
+    key abdomen_sac.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.0: [4.0, 0.0, 0.0],
+      2.4: [6.0, 0.0, 0.0],
+      3.2: [4.0, 0.0, 0.0],
+      linear
+    }
+    // SIGNATURE SIM(3) PULSED NECTAR BALLOON INFLATION (1.00x -> 1.32x -> 1.58x -> 1.78x -> 1.75x!)
+    key abdomen_sac.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.06, 1.06, 1.03],
+      1.0: [1.32, 1.32, 1.24],
+      1.25: [1.24, 1.24, 1.18],
+      1.7: [1.58, 1.58, 1.42],
+      1.95: [1.50, 1.50, 1.36],
+      2.5: [1.78, 1.78, 1.58],
+      3.2: [1.75, 1.75, 1.55],
+      linear
+    }
+    key abdomen_tip.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.0: [0.87, 0.87, 0.89],
+      1.7: [0.77, 0.77, 0.81],
+      2.5: [0.72, 0.72, 0.78],
+      3.2: [0.72, 0.72, 0.78],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.68, freq_hz=0.9375, baseline=0.14)
+  }
+
+  // ===========================================================================
+  // 5. BLOATED CARRY WADDLE — Heavy slow tripod waddle carrying 1.75x glowing orb!
+  // ===========================================================================
+  clip bloated_carry_waddle {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.45, com_balance: 0.20, antagonist_bulge: 0.45
+
+    gait hexapod_bloated {
+      pattern: hexapod_tripod,
+      froude: 0.075,
+      duty: 0.68,
+      lift_ratio: 0.18,
+      in_place: true
+    }
+    key thorax_root.rotation {
+      0.0: [2.0, -2.5, -4.5],
+      0.4: [4.0, 0.0, 0.0],
+      0.8: [2.0, 2.5, 4.5],
+      1.2: [4.0, 0.0, 0.0],
+      1.6: [2.0, -2.5, -4.5],
+      linear
+    }
+    key neck.rotation {
+      0.0: [-6.0, 2.0, 2.0],
+      0.8: [-6.0, -2.0, -2.0],
+      1.6: [-6.0, 2.0, 2.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-4.0, 2.0, 2.5],
+      0.8: [-4.0, -2.0, -2.5],
+      1.6: [-4.0, 2.0, 2.5],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [8.0, -6.0, 0.0],
+      0.8: [-6.0, 4.0, 0.0],
+      1.6: [8.0, -6.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [-6.0, -4.0, 0.0],
+      0.8: [8.0, 6.0, 0.0],
+      1.6: [-6.0, -4.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [-10.0, 3.5, 2.5],
+      0.8: [-10.0, -3.5, -2.5],
+      1.6: [-10.0, 3.5, 2.5],
+      linear
+    }
+    key abdomen_sac.rotation {
+      0.0: [4.0, 2.0, -2.0],
+      0.8: [4.0, -2.0, 2.0],
+      1.6: [4.0, 2.0, -2.0],
+      linear
+    }
+    key abdomen_sac.scale {
+      0.0: [1.75, 1.75, 1.55],
+      0.4: [1.77, 1.77, 1.52],
+      0.8: [1.75, 1.75, 1.55],
+      1.2: [1.73, 1.73, 1.58],
+      1.6: [1.75, 1.75, 1.55],
+      linear
+    }
+    key abdomen_tip.scale {
+      0.0: [0.72, 0.72, 0.78],
+      1.6: [0.72, 0.72, 0.78],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.60, freq_hz=1.25, baseline=0.18)
+  }
+
+  // ===========================================================================
+  // 6. MANDIBLE SNAP SPIT — Capcom Rearing Shield -> Snap Lunge -> Acid-Spit Recoil!
+  // ===========================================================================
+  clip mandible_snap_spit {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: [mid_l, mid_r, hind_l, hind_r], antagonist_bulge: 0.65
+
+    // Beat 1: Capcom rear-up; Beat 2: Snap lunge; Beat 3: Corrosive acid spit recoil!
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [0.0, 1.3, 0.0],
+      0.80: [0.0, -0.5, 0.5],
+      1.25: [0.0, 0.85, -0.1],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-15.0, 0.0, 0.0],
+      0.80: [7.0, 0.0, 0.0],
+      1.25: [-11.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Forelegs rear WIDE & HIGH defensively (-Ry on left, +Ry on right -> clear of cranium!)
+    key leg_1_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [12.0, -18.0, -28.0],
+      0.80: [2.0, -6.0, -12.0],
+      1.25: [10.0, -14.0, -22.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key leg_1_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [12.0, 18.0, 28.0],
+      0.80: [2.0, 6.0, 12.0],
+      1.25: [10.0, 14.0, 22.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key leg_1_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [0.0, 0.0, -24.0],
+      0.80: [0.0, 0.0, -10.0],
+      1.25: [0.0, 0.0, -18.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key leg_1_r__leg_1_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [0.0, 0.0, 24.0],
+      0.80: [0.0, 0.0, 10.0],
+      1.25: [0.0, 0.0, 18.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key pronotum_hood.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-14.0, 0.0, 0.0],
+      0.80: [6.0, 0.0, 0.0],
+      1.25: [-10.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key neck.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.45: [-12.0, 0.0, 0.0],
+      0.80: [-1.0, 0.0, 0.0],
+      1.25: [-10.0, 0.0, 0.0],
+      1.80: [-2.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-2.0, 0.0, 0.0],
+      0.45: [-14.0, 0.0, 0.0],
+      0.80: [-2.0, 0.0, 0.0],
+      1.25: [-14.0, 0.0, 0.0],
+      1.80: [-2.0, 0.0, 0.0],
+      linear
+    }
+    // Wide open threat pincers (-32) -> sharp snap shut (-1.5 -> 0 overlap!) -> acid-spit flare!
+    key mandible_l.rotation {
+      0.0: [0.0, -2.0, 0.0],
+      0.45: [-4.0, -32.0, 0.0],
+      0.78: [2.0, -1.5, 0.0],
+      1.18: [-4.0, -26.0, 0.0],
+      1.80: [0.0, -2.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 2.0, 0.0],
+      0.45: [-4.0, 32.0, 0.0],
+      0.78: [2.0, 1.5, 0.0],
+      1.18: [-4.0, 26.0, 0.0],
+      1.80: [0.0, 2.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-28.0, -20.0, 0.0],
+      0.80: [12.0, 6.0, 0.0],
+      1.25: [-24.0, -18.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-28.0, 20.0, 0.0],
+      0.80: [12.0, -6.0, 0.0],
+      1.25: [-24.0, 18.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Corrosive Defense-Down acid-pump squeeze & whip recoil!
+    key petiole.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-6.0, 0.0, 0.0],
+      0.80: [4.0, 0.0, 0.0],
+      1.18: [8.0, 0.0, 0.0],
+      1.45: [-6.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key abdomen_sac.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.45: [1.14, 1.14, 0.94],
+      0.80: [1.02, 1.02, 1.00],
+      1.15: [1.22, 1.22, 0.88],
+      1.35: [0.92, 0.92, 1.14],
+      1.80: [1.0, 1.0, 1.0],
+      linear
+    }
+  }
+
+  // ===========================================================================
+  // 7. POISON SHUDDER STUN — Iconic MH Poison Smoke Bomb drunken stagger & twitch
+  // ===========================================================================
+  clip poison_shudder_stun {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.35
+
+    key thorax_root.position {
+      0.0: [0.0, -1.1, 0.0],
+      0.4: [-0.55, -1.55, 0.0],
+      0.8: [0.0, -1.05, 0.0],
+      1.2: [0.55, -1.55, 0.0],
+      1.6: [0.0, -1.1, 0.0],
+      linear
+    }
+    key thorax_root.rotation {
+      0.0: [3.0, 0.0, 0.0],
+      0.2: [5.0, -5.0, -8.0],
+      0.4: [4.0, -8.0, -10.0],
+      0.6: [6.0, -3.0, -5.0],
+      0.8: [3.0, 0.0, 0.0],
+      1.0: [5.0, 5.0, 8.0],
+      1.2: [4.0, 8.0, 10.0],
+      1.4: [6.0, 3.0, 5.0],
+      1.6: [3.0, 0.0, 0.0],
+      linear
+    }
+    // Crooked dizzy neck & head roll/yaw without folding back into leg1_coxa!
+    key neck.rotation {
+      0.0: [-4.0, 0.0, 2.0],
+      0.4: [-3.0, -4.0, -6.0],
+      0.8: [-4.0, 0.0, -2.0],
+      1.2: [-3.0, 4.0, 6.0],
+      1.6: [-4.0, 0.0, 2.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-3.0, 0.0, 5.0],
+      0.2: [-1.0, 6.0, -10.0],
+      0.4: [-3.0, -6.0, 12.0],
+      0.6: [-1.0, 5.0, -8.0],
+      0.8: [-3.0, 0.0, 5.0],
+      1.0: [-1.0, -6.0, 10.0],
+      1.2: [-3.0, 6.0, -12.0],
+      1.4: [-1.0, -5.0, 8.0],
+      1.6: [-3.0, 0.0, 5.0],
+      linear
+    }
+    key mandible_l.rotation {
+      0.0: [0.0, -10.0, 0.0],
+      0.2: [4.0, -24.0, 0.0],
+      0.4: [0.0, -6.0, 0.0],
+      0.6: [4.0, -22.0, 0.0],
+      0.8: [0.0, -10.0, 0.0],
+      1.0: [4.0, -24.0, 0.0],
+      1.2: [0.0, -6.0, 0.0],
+      1.4: [4.0, -20.0, 0.0],
+      1.6: [0.0, -10.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 10.0, 0.0],
+      0.2: [4.0, 24.0, 0.0],
+      0.4: [0.0, 6.0, 0.0],
+      0.6: [4.0, 22.0, 0.0],
+      0.8: [0.0, 10.0, 0.0],
+      1.0: [4.0, 24.0, 0.0],
+      1.2: [0.0, 6.0, 0.0],
+      1.4: [4.0, 20.0, 0.0],
+      1.6: [0.0, 10.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [12.0, -12.0, 0.0],
+      0.2: [-22.0, 16.0, 0.0],
+      0.4: [20.0, -14.0, 0.0],
+      0.6: [-18.0, 12.0, 0.0],
+      0.8: [12.0, -12.0, 0.0],
+      1.0: [-22.0, 16.0, 0.0],
+      1.2: [20.0, -16.0, 0.0],
+      1.4: [-16.0, 10.0, 0.0],
+      1.6: [12.0, -12.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [-16.0, 12.0, 0.0],
+      0.2: [22.0, -14.0, 0.0],
+      0.4: [-20.0, 16.0, 0.0],
+      0.6: [18.0, -12.0, 0.0],
+      0.8: [-16.0, 12.0, 0.0],
+      1.0: [20.0, -16.0, 0.0],
+      1.2: [-22.0, 14.0, 0.0],
+      1.4: [16.0, -10.0, 0.0],
+      1.6: [-16.0, 12.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [-8.0, 0.0, 0.0],
+      0.4: [-10.0, 6.0, 6.0],
+      0.8: [-7.0, 0.0, 0.0],
+      1.2: [-10.0, -6.0, -6.0],
+      1.6: [-8.0, 0.0, 0.0],
+      linear
+    }
+    key abdomen_sac.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.4: [1.08, 1.08, 0.94],
+      0.8: [0.96, 0.96, 1.06],
+      1.2: [1.08, 1.08, 0.94],
+      1.6: [1.00, 1.00, 1.00],
+      linear
+    }
+  }
+
+  // ===========================================================================
+  // 8. SLEEP TUCKED REST — Deep cozy floor-flush tucked-leg slumber
+  // ===========================================================================
+  clip sleep_tucked_rest {
+    duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.25
+
+    key thorax_root.position {
+      0.0: [0.0, -3.5, 0.0],
+      1.5: [0.0, -3.1, 0.0],
+      3.0: [0.0, -3.5, 0.0],
+      linear
+    }
+    key thorax_root.rotation {
+      0.0: [8.0, 0.0, 0.0],
+      1.5: [6.0, 0.0, 0.0],
+      3.0: [8.0, 0.0, 0.0],
+      linear
+    }
+    key pronotum_hood.rotation {
+      0.0: [14.0, 0.0, 0.0],
+      1.5: [11.0, 0.0, 0.0],
+      3.0: [14.0, 0.0, 0.0],
+      linear
+    }
+    key neck.rotation {
+      0.0: [-1.0, 0.0, 0.0],
+      1.5: [-2.0, 0.0, 0.0],
+      3.0: [-1.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.0: [-1.0, 0.0, 0.0],
+      1.5: [-2.0, 0.0, 0.0],
+      3.0: [-1.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.0: [30.0, -16.0, 0.0],
+      1.5: [26.0, -14.0, 0.0],
+      3.0: [30.0, -16.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.0: [30.0, 16.0, 0.0],
+      1.5: [26.0, 14.0, 0.0],
+      3.0: [30.0, 16.0, 0.0],
+      linear
+    }
+    key petiole.rotation {
+      0.0: [-12.0, 0.0, 0.0],
+      1.5: [-9.0, 0.0, 0.0],
+      3.0: [-12.0, 0.0, 0.0],
+      linear
+    }
+    key abdomen_sac.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.5: [1.07, 1.07, 1.03],
+      3.0: [1.00, 1.00, 1.00],
+      linear
+    }
+    muscle_drive thorax_breath: activation(peak=0.28, freq_hz=0.3333, baseline=0.06)
+  }
+}

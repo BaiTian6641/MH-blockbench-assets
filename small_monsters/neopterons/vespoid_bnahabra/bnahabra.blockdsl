@@ -1,0 +1,968 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 260
+  budget max_bones = 80
+  envelope max_span = [116, 92, 90]
+  envelope grounded = false
+}
+
+@palette {
+  chitin_obsidian: ramp(base_lch=[0.22, 0.04, 250], steps=5, hue_shift=[-24, 24])
+  mantle_crimson: ramp(base_lch=[0.52, 0.18, 22], steps=5, hue_shift=[-24, 22])
+  mantle_sapphire: ramp(base_lch=[0.34, 0.16, 265], steps=5, hue_shift=[-22, 22])
+  head_jade: ramp(base_lch=[0.66, 0.08, 170], steps=5, hue_shift=[-20, 20])
+  proboscis_emerald: ramp(base_lch=[0.74, 0.17, 130], steps=5, hue_shift=[-20, 18])
+  eye_gold: ramp(base_lch=[0.78, 0.16, 86], steps=5, hue_shift=[-18, 20], emissive=true)
+  wing_lead: ramp(base_lch=[0.20, 0.04, 255], steps=5, hue_shift=[-20, 20])
+  wing_stained: ramp(base_lch=[0.64, 0.16, 232], steps=5, hue_shift=[-24, 24])
+  stinger_crimson: ramp(base_lch=[0.52, 0.20, 25], steps=5, hue_shift=[-18, 20])
+  cerci_gold: ramp(base_lch=[0.78, 0.15, 84], steps=5, hue_shift=[-18, 18])
+  leg_mosquito: ramp(base_lch=[0.58, 0.06, 92], steps=5, hue_shift=[-20, 20])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 35.0, 2.0]
+
+    // Sleek dark mosquito mesothorax (7 boxes <= 8 G1 limit)
+    box thorax_core {
+      size: [7.0, 6.5, 8.5],
+      material: chitin_obsidian,
+      sculpt_group: "thorax_body"
+    }
+    // Iconic raised crimson-gold domed dorsal medallion behind the wide front hood-mantle (MHRS / MHST2!)
+    box thorax_dorsal_crest place(base_box=thorax_core, anchor=[0, 1, 0.05], align=[0, -0.30, 0]) {
+      size: [5.5, 3.5, 6.0],
+      rotate: [-14, 0, 0],
+      material: mantle_crimson,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_sternum_keel place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+      size: [5.5, 2.5, 7.0],
+      rotate: [8, 0, 0],
+      material: chitin_obsidian,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_rib_slope_l place(base_box=thorax_core, anchor=[-1, 0.05, 0], align=[0.30, 0, 0]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [0, 8, -14],
+      material: chitin_obsidian,
+      sculpt_group: "thorax_body"
+    }
+    box thorax_rib_slope_r place(base_box=thorax_core, anchor=[1, 0.05, 0], align=[-0.30, 0, 0]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [0, -8, 14],
+      material: chitin_obsidian,
+      sculpt_group: "thorax_body"
+    }
+    // Dorsal tegula epaulet hoods sitting neatly ABOVE forewing_root_hub!
+    box wing_socket_fore_l place(base_box=thorax_core, anchor=[-0.90, 1, 0.20], align=[0.20, -0.35, 0]) {
+      size: [2.5, 2.0, 3.0],
+      rotate: [8, 6, -22],
+      material: mantle_crimson,
+      sculpt_group: "thorax_body"
+    }
+    box wing_socket_fore_r place(base_box=thorax_core, anchor=[0.90, 1, 0.20], align=[-0.20, -0.35, 0]) {
+      size: [2.5, 2.0, 3.0],
+      rotate: [8, -6, 22],
+      material: mantle_crimson,
+      sculpt_group: "thorax_body"
+    }
+
+    // ---- PRONOTUM: SLEEK ART-NOUVEAU FLARED SCALLOPED WING-COLLAR HOOD-MANTLE! ----
+    bone pronotum attach(parent_box=thorax_core, anchor=[0, 0.50, 1], align=[0, -0.05, -1], seat=0.26) {
+      rest_euler: [12, 0, 0]
+      bio_joint: neck_vertebra
+      // Central domed rose-crimson & gold eyespot shield overarching the tucked head
+      box pronotum_core {
+        size: [8.0, 3.5, 6.5],
+        material: mantle_crimson,
+        sculpt_group: "mantle_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest, thorax_rib_slope_l, thorax_rib_slope_r, wing_socket_fore_l, wing_socket_fore_r]
+      }
+      box mantle_brow_arch place(base_box=pronotum_core, anchor=[0, 0.20, 1], align=[0, 0.20, -0.35]) {
+        size: [7.0, 2.0, 3.5],
+        rotate: [28, 0, 0],
+        material: mantle_crimson,
+        sculpt_group: "mantle_grp"
+      }
+      // Graceful tapered sweeping flared crimson hood-wings -> sleek upturned royal-sapphire tips!
+      box mantle_wing_mid_l place(base_box=pronotum_core, anchor=[-1, 0.15, 0.05], align=[0.75, 0, 0]) {
+        size: [8.0, 1.5, 6.5],
+        rotate: [-8, -16, -12],
+        material: mantle_crimson,
+        sculpt_group: "mantle_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest, wing_socket_fore_l]
+      }
+      box mantle_wing_mid_r place(base_box=pronotum_core, anchor=[1, 0.15, 0.05], align=[-0.75, 0, 0]) {
+        size: [8.0, 1.5, 6.5],
+        rotate: [-8, 16, 12],
+        material: mantle_crimson,
+        sculpt_group: "mantle_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest, wing_socket_fore_r]
+      }
+      box mantle_wing_tip_l place(base_box=mantle_wing_mid_l, anchor=[-1, 0.25, -0.10], align=[0.75, -0.25, 0]) {
+        size: [5.5, 1.0, 4.5],
+        rotate: [-14, -22, -32],
+        material: mantle_sapphire,
+        sculpt_group: "mantle_grp"
+      }
+      box mantle_wing_tip_r place(base_box=mantle_wing_mid_r, anchor=[1, 0.25, -0.10], align=[-0.75, -0.25, 0]) {
+        size: [5.5, 1.0, 4.5],
+        rotate: [-14, 22, 32],
+        material: mantle_sapphire,
+        sculpt_group: "mantle_grp"
+      }
+      box mantle_tip_curl_l place(base_box=mantle_wing_tip_l, anchor=[-1, 0.35, -0.15], align=[0.70, -0.35, 0]) {
+        size: [3.0, 1.0, 2.5],
+        rotate: [-18, -28, -50],
+        material: mantle_sapphire,
+        sculpt_group: "mantle_grp"
+      }
+      box mantle_tip_curl_r place(base_box=mantle_wing_tip_r, anchor=[1, 0.35, -0.15], align=[-0.70, -0.35, 0]) {
+        size: [3.0, 1.0, 2.5],
+        rotate: [-18, 28, 50],
+        material: mantle_sapphire,
+        sculpt_group: "mantle_grp"
+      }
+
+      // ---- HEAD (Compact Jade-Teal Mosquito Head Tucked Gracefully UNDER the Hood-Mantle!) ----
+      bone head attach(parent_box=pronotum_core, anchor=[0, -0.80, 0.55], align=[0, 0.55, -0.55], seat=0.22) {
+        rest_euler: [18, 0, 0]
+        bio_joint: head_atlas
+        // Named cranium_core (half_w = 2.75u) + cranium_orbit (half_w = 1.75u) -> eye_vs_cranium = -0.35u!
+        box cranium_core {
+          size: [5.5, 4.5, 3.0],
+          material: head_jade,
+          sculpt_group: "head_grp",
+          blend_with: [pronotum_core, mantle_brow_arch, thorax_core, thorax_sternum_keel]
+        }
+        box cranium_orbit place(base_box=cranium_core, anchor=[0, -0.05, 1], align=[0, 0, -0.70]) {
+          size: [3.5, 4.0, 3.0],
+          material: head_jade,
+          sculpt_group: "head_grp"
+        }
+        box head_crown place(base_box=cranium_orbit, anchor=[0, 1, -0.1], align=[0, -0.35, 0]) {
+          size: [4.0, 1.5, 3.5],
+          rotate: [14, 0, 0],
+          material: chitin_obsidian,
+          sculpt_group: "head_grp",
+          blend_with: [pronotum_core, mantle_brow_arch]
+        }
+        box head_rostrum place(base_box=cranium_orbit, anchor=[0, -0.35, 1], align=[0, 0, -0.45]) {
+          size: [2.5, 2.0, 2.0],
+          rotate: [16, 0, 0],
+          material: head_jade,
+          sculpt_group: "head_grp"
+        }
+        // Flush 64x Golden-Amber Compound Mosquito Eyes (max_x = 2.40u <= 2.75u cranium_core -> G14 0 WARN!)
+        box eye_brow_l place(base_box=cranium_orbit, anchor=[-1, 0.65, 0.10], align=[0.30, -0.20, 0]) {
+          size: [1.0, 1.0, 2.5],
+          rotate: [12, -10, -12],
+          material: chitin_obsidian,
+          sculpt_group: "head_grp"
+        }
+        box eye_brow_r place(base_box=cranium_orbit, anchor=[1, 0.65, 0.10], align=[-0.30, -0.20, 0]) {
+          size: [1.0, 1.0, 2.5],
+          rotate: [12, 10, 12],
+          material: chitin_obsidian,
+          sculpt_group: "head_grp"
+        }
+        box eye_cheek_l place(base_box=cranium_orbit, anchor=[-1, -0.58, 0.10], align=[0.30, 0.20, 0]) {
+          size: [1.0, 1.0, 2.5],
+          rotate: [-8, -12, 10],
+          material: chitin_obsidian,
+          sculpt_group: "head_grp"
+        }
+        box eye_cheek_r place(base_box=cranium_orbit, anchor=[1, -0.58, 0.10], align=[-0.30, 0.20, 0]) {
+          size: [1.0, 1.0, 2.5],
+          rotate: [-8, 12, -10],
+          material: chitin_obsidian,
+          sculpt_group: "head_grp"
+        }
+        box eye_l place(base_box=cranium_orbit, anchor=[-1, 0.05, 0.10], align=[0.30, 0, 0]) {
+          size: [1.0, 1.5, 2.0],
+          material: eye_gold,
+          uv_scale: 2,
+          sculpt_group: "head_grp"
+        }
+        box eye_r place(base_box=cranium_orbit, anchor=[1, 0.05, 0.10], align=[-0.30, 0, 0]) {
+          size: [1.0, 1.5, 2.0],
+          material: eye_gold,
+          uv_scale: 2,
+          sculpt_group: "head_grp"
+        }
+
+        // ---- JAW / ELONGATED PIERCING ACID NEEDLE PROBOSCIS ----
+        bone jaw attach(parent_box=head_rostrum, anchor=[0, -0.35, 1], align=[0, 0.20, -1], seat=0.08) {
+          rest_euler: [16, 0, 0]
+          bio_joint: jaw_hinge
+          box proboscis_base {
+            size: [1.0, 1.0, 5.5],
+            material: proboscis_emerald,
+            sculpt_group: "prob_grp",
+            blend_with: [head_rostrum, cranium_orbit]
+          }
+          box proboscis_needle place(base_box=proboscis_base, anchor=[0, 0, 1], align=[0, 0, -0.70]) {
+            size: [0.5, 0.5, 5.5],
+            material: proboscis_emerald,
+            sculpt_group: "prob_grp"
+          }
+          box stylet_sheath place(base_box=proboscis_base, anchor=[0, -0.80, -0.35], align=[0, 0.5, 0]) {
+            size: [1.5, 1.0, 2.5],
+            rotate: [12, 0, 0],
+            material: chitin_obsidian,
+            sculpt_group: "prob_grp",
+            blend_with: [head_rostrum, cranium_orbit]
+          }
+        }
+
+        // ---- LONG DIVERGENT EMERALD-TO-GOLD CREST ANTENNAE / SENSORY PALPS (mirror_x, 1 comp!) ----
+        bone antenna_l attach(parent_box=cranium_orbit, anchor=[-0.80, 0.15, 1], align=[0, 0, -1], seat=0.10) mirror_x(antenna_r) {
+          rest_euler: [4, -38, 0]
+          bio_joint: tentacle_segment
+          box ant_prox {
+            size: [1.0, 1.0, 4.5],
+            material: proboscis_emerald,
+            sculpt_group: "ant_l_grp",
+            blend_with: [cranium_orbit, head_rostrum, proboscis_base, eye_cheek_l, eye_cheek_r]
+          }
+          bone antenna_tip_l attach(parent_box=ant_prox, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.10) {
+            rest_euler: [-6, -12, 0]
+            bio_joint: tentacle_segment
+            box ant_dist {
+              size: [0.5, 0.5, 4.5],
+              material: cerci_gold,
+              sculpt_group: "ant_l_grp",
+              blend_with: [ant_prox]
+            }
+          }
+        }
+      }
+    }
+
+    // ---- METATHORAX (Anatomical Host of Hindwing Sockets, Hindlegs & Sleek Sawtooth Abdomen!) ----
+    bone metathorax attach(parent_box=thorax_core, anchor=[0, -0.10, -1], align=[0, 0, 1], seat=0.26) {
+      rest_euler: [-6, 0, 0]
+      bio_joint: spine_vertebra
+      box meta_core {
+        size: [5.5, 5.0, 5.5],
+        material: chitin_obsidian,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r]
+      }
+      box meta_dorsal place(base_box=meta_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+        size: [4.5, 1.5, 5.0],
+        rotate: [-6, 0, 0],
+        material: chitin_obsidian,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest]
+      }
+      // Metathoracic hindwing dorsal epaulet hoods sitting neatly ABOVE hindwing_root_hub!
+      box wing_socket_hind_l place(base_box=meta_core, anchor=[-0.90, 1, 0.20], align=[0.20, -0.35, 0]) {
+        size: [2.5, 1.5, 2.5],
+        rotate: [10, -14, -20],
+        material: chitin_obsidian,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_rib_slope_l, wing_socket_fore_l]
+      }
+      box wing_socket_hind_r place(base_box=meta_core, anchor=[0.90, 1, 0.20], align=[-0.20, -0.35, 0]) {
+        size: [2.5, 1.5, 2.5],
+        rotate: [10, 14, 20],
+        material: chitin_obsidian,
+        sculpt_group: "meta_grp",
+        blend_with: [thorax_core, thorax_rib_slope_r, wing_socket_fore_r]
+      }
+
+      // ---- PAIR 1: BROAD ROUNDED STAINED-GLASS HINDWINGS (0.000u Root Gap, 0 Colls, Strong 3D Vault!) ----
+      bone hindwing_l attach(parent_box=meta_core, anchor=[-1, 0.40, 0.15], align=[0.65, 0, 0], seat=0.05) mirror_x(hindwing_r) {
+        rest_euler: [26, -28, -16]
+        bio_joint: wing_shoulder
+        box hindwing_root_hub place(anchor=[0, 0, 0], align=[0.55, 0, 0]) {
+          size: [3.5, 1.5, 2.0],
+          material: wing_lead,
+          sculpt_group: "hw_l_grp",
+          blend_with: [meta_core, meta_dorsal, wing_socket_hind_l, wing_socket_hind_r, thorax_core, thorax_rib_slope_l, thorax_rib_slope_r]
+        }
+        box hindwing_spar_prox place(base_box=hindwing_root_hub, anchor=[-1, 0, 0.25], align=[0.88, 0, 0.25]) {
+          size: [12.5, 1.0, 1.0],
+          material: wing_lead,
+          sculpt_group: "hw_l_grp",
+          blend_with: [hindwing_root_hub, wing_socket_hind_l, wing_socket_hind_r]
+        }
+        box hindwing_membrane_prox place(base_box=hindwing_spar_prox, anchor=[0, 0, -1], align=[0, 0, 0.85], offset=[-1.8, 0, 0]) {
+          size: [11.5, 0.5, 11.0],
+          rotate: [8, 0, 0],
+          material: wing_stained,
+          sculpt_group: "hw_l_grp",
+          blend_with: [hindwing_root_hub, wing_socket_hind_l, wing_socket_hind_r]
+        }
+
+        bone hindwing_dist_l attach(parent_box=hindwing_spar_prox, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.06) {
+          rest_euler: [6, -14, 12]
+          bio_joint: wing_elbow
+          box hindwing_spar_dist {
+            size: [10.0, 0.5, 1.0],
+            material: wing_lead,
+            sculpt_group: "hw_l_dist",
+            blend_with: [hindwing_spar_prox, hindwing_membrane_prox]
+          }
+          box hindwing_membrane_dist place(base_box=hindwing_spar_dist, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+            size: [10.0, 0.5, 8.5],
+            rotate: [6, 0, 0],
+            material: wing_stained,
+            sculpt_group: "hw_l_dist",
+            blend_with: [hindwing_spar_prox, hindwing_membrane_prox]
+          }
+        }
+      }
+
+      // ---- SLEEK HORIZONTAL-ARCHED SAWTOOTH-CRESTED ABDOMEN ----
+      bone tail_1 attach(parent_box=meta_core, anchor=[0, -0.10, -1], align=[0, 0, 1], seat=0.26) {
+        rest_euler: [-8, 0, 0]
+        bio_joint: tail_vertebra
+        box petiole_core {
+          size: [3.0, 3.0, 5.0],
+          material: chitin_obsidian,
+          sculpt_group: "abd_1",
+          blend_with: [meta_core, meta_dorsal]
+        }
+        box petiole_ridge place(base_box=petiole_core, anchor=[0, 1, -0.1], align=[0, -0.35, 0]) {
+          size: [2.0, 1.5, 4.0],
+          rotate: [18, 0, 0],
+          material: chitin_obsidian,
+          sculpt_group: "abd_1",
+          blend_with: [meta_dorsal]
+        }
+
+        bone tail_2 attach(parent_box=petiole_core, anchor=[0, 0.05, -1], align=[0, 0, 1], seat=0.26) {
+          rest_euler: [6, 0, 0]
+          bio_joint: tail_vertebra
+          box abd2_core {
+            size: [4.5, 4.5, 5.5],
+            material: chitin_obsidian,
+            sculpt_group: "abd_2",
+            blend_with: [petiole_core, petiole_ridge]
+          }
+          box abd2_sawtooth place(base_box=abd2_core, anchor=[0, 1, -0.15], align=[0, -0.35, 0]) {
+            size: [3.0, 2.5, 4.5],
+            rotate: [24, 0, 0],
+            material: chitin_obsidian,
+            sculpt_group: "abd_2",
+            blend_with: [petiole_ridge]
+          }
+          box abd2_sternite place(base_box=abd2_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+            size: [3.5, 1.5, 5.0],
+            material: leg_mosquito,
+            sculpt_group: "abd_2"
+          }
+
+          bone tail_3 attach(parent_box=abd2_core, anchor=[0, 0.05, -1], align=[0, 0, 1], seat=0.26) {
+            rest_euler: [8, 0, 0]
+            bio_joint: tail_vertebra
+            box abd3_core {
+              size: [5.5, 5.0, 5.5],
+              material: chitin_obsidian,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core, abd2_sawtooth, abd2_sternite]
+            }
+            box abd3_sawtooth place(base_box=abd3_core, anchor=[0, 1, -0.15], align=[0, -0.35, 0]) {
+              size: [3.5, 2.5, 4.5],
+              rotate: [26, 0, 0],
+              material: chitin_obsidian,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_sawtooth]
+            }
+            box abd3_sternite place(base_box=abd3_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+              size: [4.5, 1.5, 5.0],
+              material: leg_mosquito,
+              sculpt_group: "abd_3"
+            }
+            box abd3_flank_l place(base_box=abd3_core, anchor=[-1, 0, 0], align=[0.35, 0, 0]) {
+              size: [1.5, 3.5, 4.5],
+              rotate: [0, 8, -14],
+              material: chitin_obsidian,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core]
+            }
+            box abd3_flank_r place(base_box=abd3_core, anchor=[1, 0, 0], align=[-0.35, 0, 0]) {
+              size: [1.5, 3.5, 4.5],
+              rotate: [0, -8, 14],
+              material: chitin_obsidian,
+              sculpt_group: "abd_3",
+              blend_with: [abd2_core]
+            }
+
+            bone tail_4 attach(parent_box=abd3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+              rest_euler: [-6, 0, 0]
+              bio_joint: tail_vertebra
+              box abd4_core {
+                size: [4.5, 4.5, 5.0],
+                material: chitin_obsidian,
+                sculpt_group: "abd_4",
+                blend_with: [abd3_core, abd3_sawtooth, abd3_sternite, abd3_flank_l, abd3_flank_r]
+              }
+              box abd4_sawtooth place(base_box=abd4_core, anchor=[0, 1, -0.15], align=[0, -0.35, 0]) {
+                size: [3.0, 2.0, 4.0],
+                rotate: [24, 0, 0],
+                material: chitin_obsidian,
+                sculpt_group: "abd_4",
+                blend_with: [abd3_sawtooth]
+              }
+              box abd4_sternite place(base_box=abd4_core, anchor=[0, -1, 0], align=[0, 0.35, 0]) {
+                size: [3.5, 1.5, 4.5],
+                material: leg_mosquito,
+                sculpt_group: "abd_4"
+              }
+
+              bone tail_5 attach(parent_box=abd4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+                rest_euler: [-10, 0, 0]
+                bio_joint: tail_vertebra
+                box abd5_core {
+                  size: [3.5, 3.5, 4.5],
+                  material: chitin_obsidian,
+                  sculpt_group: "abd_5",
+                  blend_with: [abd4_core, abd4_sawtooth, abd4_sternite]
+                }
+                box cerci_l place(base_box=abd5_core, anchor=[-0.75, 0.45, -1], align=[0, 0, 0.70]) {
+                  size: [1.0, 1.0, 4.0],
+                  rotate: [22, 16, 0],
+                  material: cerci_gold,
+                  sculpt_group: "abd_5"
+                }
+                box cerci_r place(base_box=abd5_core, anchor=[0.75, 0.45, -1], align=[0, 0, 0.70]) {
+                  size: [1.0, 1.0, 4.0],
+                  rotate: [22, -16, 0],
+                  material: cerci_gold,
+                  sculpt_group: "abd_5"
+                }
+
+                // Sleek Crimson-Tipped Acid-Needle Stinger
+                bone tail_stinger attach(parent_box=abd5_core, anchor=[0, -0.20, -1], align=[0, 0, 1], seat=0.26) {
+                  rest_euler: [-18, 0, 0]
+                  bio_joint: tail_vertebra
+                  box stinger_base {
+                    size: [1.0, 1.0, 5.0],
+                    material: stinger_crimson,
+                    sculpt_group: "stinger_grp",
+                    blend_with: [abd5_core, cerci_l, cerci_r]
+                  }
+                  box stinger_needle place(base_box=stinger_base, anchor=[0, 0, -1], align=[0, 0, 0.75]) {
+                    size: [0.5, 0.5, 5.0],
+                    material: stinger_crimson,
+                    sculpt_group: "stinger_grp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ---- HINDLEGS (leg_3_l/r — Extra-Slender Aristocratic Mosquito Legs, 0 Z-Fight, 0.000u Coxa Gap!) ----
+      bone leg_3_l_femur attach(parent_box=meta_core, anchor=[-1, -0.70, -0.20], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_3_r_femur) {
+        rest_euler: [40, 12, -20]
+        bio_joint: arthropod_coxa
+        box l3_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+          size: [2.0, 2.5, 2.0],
+          material: leg_mosquito,
+          sculpt_group: "leg3_l_fem",
+          blend_with: [meta_core, thorax_core, thorax_sternum_keel]
+        }
+        box l3_femur_shaft place(base_box=l3_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+          size: [1.5, 13.0, 1.5],
+          material: leg_mosquito,
+          sculpt_group: "leg3_l_fem",
+          blend_with: [meta_core]
+        }
+        box l3_femur_cuff place(base_box=l3_femur_shaft, anchor=[0, -0.35, 0], align=[0, 0, 0]) {
+          size: [2.0, 3.0, 2.0],
+          material: chitin_obsidian,
+          sculpt_group: "leg3_l_fem"
+        }
+
+        bone leg_3_l_tibia attach(parent_box=l3_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.05) {
+          rest_euler: [-18, 0, 16]
+          bio_joint: arthropod_hinge
+          box l3_tibia_shaft {
+            size: [1.0, 14.5, 1.0],
+            material: leg_mosquito,
+            sculpt_group: "leg3_l_tib",
+            blend_with: [l3_femur_shaft, l3_femur_cuff]
+          }
+          box l3_ankle_jewel place(base_box=l3_tibia_shaft, anchor=[0, -0.45, 0], align=[0, 0, 0]) {
+            size: [1.5, 2.0, 1.5],
+            material: cerci_gold,
+            sculpt_group: "leg3_l_tib"
+          }
+
+          bone leg_3_l_tarsus attach(parent_box=l3_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.05) {
+            rest_euler: [-22, 0, 0]
+            bio_joint: arthropod_hinge
+            box l3_tarsus_seg {
+              size: [1.0, 3.5, 1.0],
+              material: chitin_obsidian,
+              sculpt_group: "leg3_l_tar",
+              blend_with: [l3_tibia_shaft, l3_ankle_jewel]
+            }
+            box l3_claw_hook place(base_box=l3_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+              size: [1.0, 1.0, 2.0],
+              rotate: [18, 0, 0],
+              material: chitin_obsidian,
+              sculpt_group: "leg3_l_tar"
+            }
+          }
+        }
+      }
+    }
+
+    // ---- FORELEG PAIR (leg_1_l/r — Delicate Forward-Tucked Mosquito Forelegs, 0.000u Coxa Gap & 1 Comp!) ----
+    bone leg_1_l_femur attach(parent_box=thorax_core, anchor=[-1, -0.78, 0.55], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_1_r_femur) {
+      rest_euler: [-44, -18, -24]
+      bio_joint: arthropod_coxa
+      box l1_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+        size: [2.0, 2.0, 2.0],
+        material: leg_mosquito,
+        sculpt_group: "leg1_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r]
+      }
+      box l1_femur_shaft place(base_box=l1_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+        size: [1.5, 8.5, 1.5],
+        material: leg_mosquito,
+        sculpt_group: "leg1_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel]
+      }
+      bone leg_1_l_tibia attach(parent_box=l1_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.03) {
+        rest_euler: [66, 0, 20]
+        bio_joint: arthropod_hinge
+        box l1_tibia_shaft {
+          size: [1.0, 8.5, 1.0],
+          material: chitin_obsidian,
+          sculpt_group: "leg1_l_tib",
+          blend_with: [l1_femur_shaft]
+        }
+        bone leg_1_l_tarsus attach(parent_box=l1_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+          rest_euler: [-20, 0, 0]
+          bio_joint: arthropod_hinge
+          box l1_tarsus_seg {
+            size: [1.0, 3.0, 1.0],
+            material: chitin_obsidian,
+            sculpt_group: "leg1_l_tar",
+            blend_with: [l1_tibia_shaft]
+          }
+          box l1_claw_hook place(base_box=l1_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+            size: [1.0, 1.0, 1.5],
+            rotate: [18, 0, 0],
+            material: chitin_obsidian,
+            sculpt_group: "leg1_l_tar"
+          }
+        }
+      }
+    }
+
+    // ---- MIDLEG PAIR (leg_2_l/r — Slender Poised Midlegs, 0.000u Coxa Gap & 1 Comp!) ----
+    bone leg_2_l_femur attach(parent_box=thorax_core, anchor=[-1, -0.78, -0.15], align=[0.55, 0.55, 0], seat=0.05) mirror_x(leg_2_r_femur) {
+      rest_euler: [-18, 6, -30]
+      bio_joint: arthropod_coxa
+      box l2_coxa_bulb place(anchor=[0, 0, 0], align=[0.45, 0.55, 0]) {
+        size: [2.0, 2.0, 2.0],
+        material: leg_mosquito,
+        sculpt_group: "leg2_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel, thorax_rib_slope_l, thorax_rib_slope_r]
+      }
+      box l2_femur_shaft place(base_box=l2_coxa_bulb, anchor=[0, -1, 0], align=[0, 0.85, 0]) {
+        size: [1.5, 10.5, 1.5],
+        material: leg_mosquito,
+        sculpt_group: "leg2_l_fem",
+        blend_with: [thorax_core, thorax_sternum_keel]
+      }
+      bone leg_2_l_tibia attach(parent_box=l2_femur_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.06) {
+        rest_euler: [42, 0, 24]
+        bio_joint: arthropod_hinge
+        box l2_tibia_shaft {
+          size: [1.0, 11.5, 1.0],
+          material: chitin_obsidian,
+          sculpt_group: "leg2_l_tib",
+          blend_with: [l2_femur_shaft]
+        }
+        bone leg_2_l_tarsus attach(parent_box=l2_tibia_shaft, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.06) {
+          rest_euler: [-20, 0, 0]
+          bio_joint: arthropod_hinge
+          box l2_tarsus_seg {
+            size: [1.0, 3.0, 1.0],
+            material: chitin_obsidian,
+            sculpt_group: "leg2_l_tar",
+            blend_with: [l2_tibia_shaft]
+          }
+          box l2_claw_hook place(base_box=l2_tarsus_seg, anchor=[0, -1, 0.3], align=[0, 0.4, -0.5]) {
+            size: [1.0, 1.0, 1.5],
+            rotate: [18, 0, 0],
+            material: chitin_obsidian,
+            sculpt_group: "leg2_l_tar"
+          }
+        }
+      }
+    }
+
+    // ---- PAIR 0: BROAD SCALLOPED STAINED-GLASS FOREWINGS + SWALLOWTAIL FINIAL TIPS (0.000u Root Gap, 0 Colls!) ----
+    bone forewing_l attach(parent_box=thorax_core, anchor=[-1, 0.55, 0.15], align=[0.65, 0, 0], seat=0.05) mirror_x(forewing_r) {
+      rest_euler: [18, 12, -48]
+      bio_joint: wing_shoulder
+      box forewing_root_hub place(anchor=[0, 0, 0], align=[0.55, 0, 0]) {
+        size: [4.0, 1.5, 2.5],
+        material: wing_lead,
+        sculpt_group: "fw_l_grp",
+        blend_with: [thorax_core, thorax_dorsal_crest, thorax_rib_slope_l, thorax_rib_slope_r, wing_socket_fore_l, wing_socket_fore_r, pronotum_core, mantle_wing_mid_l, mantle_wing_mid_r]
+      }
+      box forewing_spar_prox place(base_box=forewing_root_hub, anchor=[-1, 0, 0.25], align=[0.88, 0, 0.25]) {
+        size: [18.5, 1.0, 1.5],
+        material: wing_lead,
+        sculpt_group: "fw_l_grp",
+        blend_with: [forewing_root_hub, wing_socket_fore_l, wing_socket_fore_r]
+      }
+      box forewing_membrane_prox place(base_box=forewing_spar_prox, anchor=[0, 0, -1], align=[0, 0.35, 0.82], offset=[-0.5, 0, 0]) {
+        size: [18.0, 0.5, 15.5],
+        rotate: [4, 0, 0],
+        material: wing_stained,
+        sculpt_group: "fw_l_grp",
+        blend_with: [forewing_root_hub, wing_socket_fore_l, wing_socket_fore_r]
+      }
+
+      bone forewing_dist_l attach(parent_box=forewing_spar_prox, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.05) {
+        rest_euler: [8, -16, 14]
+        bio_joint: wing_elbow
+        box forewing_spar_dist {
+          size: [16.5, 0.5, 1.0],
+          material: wing_lead,
+          sculpt_group: "fw_l_dist",
+          blend_with: [forewing_spar_prox, forewing_membrane_prox]
+        }
+        box forewing_membrane_dist place(base_box=forewing_spar_dist, anchor=[0, 0, -1], align=[0, 0, 0.85]) {
+          size: [16.5, 0.5, 6.0],
+          rotate: [6, 0, 0],
+          material: wing_stained,
+          sculpt_group: "fw_l_dist",
+          blend_with: [forewing_spar_prox, forewing_membrane_prox]
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle thorax_flight_pump {
+    origin_bone: thorax_root,
+    insertion_bone: metathorax,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    scale_bulge: 0.030
+  }
+  muscle abdomen_breathe {
+    origin_bone: tail_1,
+    insertion_bone: tail_3,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    scale_bulge: 0.036
+  }
+  muscle proboscis_extensor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 18.0
+  }
+}
+
+@kinematics {
+  look_chain insect_gaze { bones: [pronotum, head], weight_decay: 0.72 }
+  spring antenna_tip_l { stiffness: 36, damping: 7.5 }
+  spring antenna_r__antenna_tip_l { stiffness: 36, damping: 7.5 }
+  spring tail_5 { stiffness: 30, damping: 7.0 }
+}
+
+@behavior {
+  // 1. IDLE HOVER BUZZ — Aristocratic stained-glass butterfly/mosquito hover with trailing sawtooth tail
+  clip idle_hover_buzz {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.84, antagonist_bulge: 0.50
+    flight aero_hover {
+      mode: hover,
+      flap_hz: 2.5,
+      stroke_deg: 24,
+      sweep_deg: 5,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 14,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 3,
+      head_stabilize: 0.84,
+      tail_counter_deg: 8,
+      limb_tuck: 0.0,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.70,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.60, freq_hz=2.5, phase_deg=15, baseline=0.14)
+    muscle_drive abdomen_breathe: activation(peak=0.46, freq_hz=0.8333, phase_deg=0, baseline=0.12)
+    key hindwing_l.rotation { 0.0: [0, 12, 0], 1.20: [0, 12, 0] }
+    key hindwing_r.rotation { 0.0: [0, -12, 0], 1.20: [0, -12, 0] }
+    track antenna_l: wave(axis=x, amp_deg=6, freq_hz=1.6667, phase_deg=0)
+    track antenna_r: wave(axis=x, amp_deg=6, freq_hz=1.6667, phase_deg=140)
+    track jaw: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=0, bias_deg=4)
+    track leg_1_l_tibia: wave(axis=x, amp_deg=6, freq_hz=1.6667, phase_deg=0)
+    track leg_1_r_femur__leg_1_l_tibia: wave(axis=x, amp_deg=6, freq_hz=1.6667, phase_deg=180)
+    track leg_2_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=90, bias_deg=-6)
+    track leg_2_r_femur__leg_2_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=270, bias_deg=-6)
+    track leg_3_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=180, bias_deg=4)
+    track leg_3_r_femur__leg_3_l_tibia: wave(axis=x, amp_deg=5, freq_hz=1.6667, phase_deg=0, bias_deg=4)
+  }
+
+  // 2. FLY PATROL CRUISE — Sleek horizontal stained-glass mosquito patrol cruise
+  clip fly_patrol_cruise {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.82, antagonist_bulge: 0.62
+    flight aero_cruise {
+      mode: cruise,
+      flap_hz: 2.5,
+      stroke_deg: 24,
+      sweep_deg: 5,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 14,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 10,
+      head_stabilize: 0.82,
+      tail_counter_deg: 8,
+      limb_tuck: 0.0,
+      pair_phase_deg: 50,
+      pectoral_bulge: 0.76,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.72, freq_hz=2.5, phase_deg=10, baseline=0.16)
+    key hindwing_l.rotation { 0.0: [0, 14, 0], 1.60: [0, 14, 0] }
+    key hindwing_r.rotation { 0.0: [0, -14, 0], 1.60: [0, -14, 0] }
+    key head.rotation { 0.0: [-6, 0, 0], 0.40: [-8, -14, -4], 0.80: [-6, 0, 0], 1.20: [-8, 14, 4], 1.60: [-6, 0, 0] }
+    track antenna_l: wave(axis=y, amp_deg=9, freq_hz=1.25, phase_deg=0)
+    track antenna_r: wave(axis=y, amp_deg=9, freq_hz=1.25, phase_deg=180)
+    key leg_2_l_femur.rotation { 0.0: [12, 0, -6], 0.80: [16, 0, -6], 1.60: [12, 0, -6] }
+    key leg_2_r_femur.rotation { 0.0: [12, 0, 6], 0.80: [16, 0, 6], 1.60: [12, 0, 6] }
+    key leg_3_l_femur.rotation { 0.0: [24, 0, -6], 0.80: [28, 0, -6], 1.60: [24, 0, -6] }
+    key leg_3_r_femur.rotation { 0.0: [24, 0, 6], 0.80: [28, 0, 6], 1.60: [24, 0, 6] }
+  }
+
+  // 3. FLY EVASIVE DART — Sharp zig-zag banking mosquito evade with agile tail rudder whip
+  clip fly_evasive_dart {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.35, antagonist_bulge: 0.68
+    flight aero_evade {
+      mode: cruise,
+      flap_hz: 3.125,
+      stroke_deg: 22,
+      sweep_deg: 5,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 12,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 8,
+      head_stabilize: 0.35,
+      tail_counter_deg: 8,
+      limb_tuck: 0.0,
+      pair_phase_deg: 55,
+      bank_deg: 18,
+      pectoral_bulge: 0.80,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.82, freq_hz=3.125, phase_deg=0, baseline=0.20)
+    key hindwing_l.rotation { 0.0: [0, 18, 0], 1.60: [0, 18, 0] }
+    key hindwing_r.rotation { 0.0: [0, -18, 0], 1.60: [0, -18, 0] }
+    key thorax_root.position { 0.0: [0, 0.8, 0], 0.40: [-3.4, 1.8, 0], 0.80: [0, 2.2, 0], 1.20: [3.4, 1.8, 0], 1.60: [0, 0.8, 0] }
+    key thorax_root.rotation { 0.0: [4, 0, 0], 0.40: [10, -16, -20], 0.80: [-4, 0, 0], 1.20: [10, 16, 20], 1.60: [4, 0, 0] }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.40: [-4, 5, 6], 0.80: [0, 0, 0], 1.20: [-4, -5, -6], 1.60: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.40: [-4, 5, 4], 0.80: [0, 0, 0], 1.20: [-4, -5, -4], 1.60: [0, 0, 0] }
+    key head.rotation { 0.0: [2, 0, 0], 0.40: [2, 10, 4], 0.80: [2, 0, 0], 1.20: [2, -10, -4], 1.60: [2, 0, 0] }
+    key leg_2_l_femur.rotation { 0.0: [10, 0, -10], 0.80: [14, 0, -10], 1.60: [10, 0, -10] }
+    key leg_2_r_femur.rotation { 0.0: [10, 0, 10], 0.80: [14, 0, 10], 1.60: [10, 0, 10] }
+    key leg_3_l_femur.rotation { 0.0: [24, 0, -10], 0.80: [28, 0, -10], 1.60: [24, 0, -10] }
+    key leg_3_r_femur.rotation { 0.0: [24, 0, 10], 0.80: [28, 0, 10], 1.60: [24, 0, 10] }
+  }
+
+  // 4. STING DIVE LUNGE — BNAHABRA SIGNATURE: Rear-up hood flare -> razor piercing emerald proboscis & needle dive-thrust!
+  clip sting_dive_lunge {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.78
+    flight aero_dive {
+      mode: hover,
+      flap_hz: 2.2222,
+      stroke_deg: 20,
+      sweep_deg: 5,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 12,
+      lift_recoil_u: 0.9,
+      body_pitch_deg: 0,
+      head_stabilize: 0.25,
+      tail_counter_deg: 0,
+      limb_tuck: 0.0,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.85,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive thorax_flight_pump: activation(peak=0.92, freq_hz=2.2222, phase_deg=0, baseline=0.24)
+    muscle_drive abdomen_breathe: activation(peak=0.82, freq_hz=1.1111, phase_deg=90, baseline=0.16)
+    key hindwing_l.rotation { 0.0: [0, 16, 0], 1.80: [0, 16, 0] }
+    key hindwing_r.rotation { 0.0: [0, -16, 0], 1.80: [0, -16, 0] }
+    // Beat 1: Aristocratic rear-up coil -> Beat 2: Horizontal razor lance dive -> Beat 3: Hold -> Beat 4: Recover
+    key thorax_root.position { 0.0: [0, 0.5, 0], 0.42: [0, 3.6, 0], 0.85: [0, 1.4, 0], 1.18: [0, 1.8, 0], 1.80: [0, 0.5, 0] }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.42: [-22, 0, 0], 0.85: [26, 0, 0], 1.18: [18, 0, 0], 1.80: [0, 0, 0] }
+    // Level pronotum & head (head_rx >= -6 deg clearing mantle_brow!) aiming emerald needle proboscis dead-ahead!
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.42: [-6, 0, 0], 0.85: [-14, 0, 0], 1.18: [-10, 0, 0], 1.80: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.42: [-4, 0, 0], 0.85: [-6, 0, 0], 1.18: [-4, 0, 0], 1.80: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.42: [16, 0, 0], 0.85: [0, 0, 0], 1.18: [4, 0, 0], 1.80: [0, 0, 0] }
+    // Spread divergent palps wide around the piercing proboscis lance!
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.42: [-12, 14, 0], 0.85: [-12, 24, -10], 1.18: [-8, 16, -6], 1.80: [0, 0, 0] }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.42: [-12, -14, 0], 0.85: [-12, -24, 10], 1.18: [-8, -16, 6], 1.80: [0, 0, 0] }
+    // Sawtooth obsidian abdomen trails straight & elevated like a dart arrow (dramatically contrasting Vespoid curl!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.42: [-10, 0, 0], 0.85: [10, 0, 0], 1.18: [6, 0, 0], 1.80: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.42: [-10, 0, 0], 0.85: [12, 0, 0], 1.18: [8, 0, 0], 1.80: [0, 0, 0] }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.42: [-8, 0, 0], 0.85: [10, 0, 0], 1.18: [6, 0, 0], 1.80: [0, 0, 0] }
+    key tail_stinger.rotation { 0.0: [0, 0, 0], 0.42: [-6, 0, 0], 0.85: [12, 0, 0], 1.18: [8, 0, 0], 1.80: [0, 0, 0] }
+    // Forelegs sweep forward-outward (+Ry clears l2_coxa by +0.17u!); leg_2 neutral wide; leg_3 streamlined aft!
+    key leg_1_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [-12, 10, -16], 0.85: [-16, 12, -16], 1.18: [-12, 8, -14], 1.80: [0, 0, 0] }
+    key leg_1_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [-12, -10, 16], 0.85: [-16, -12, 16], 1.18: [-12, -8, 14], 1.80: [0, 0, 0] }
+    key leg_1_l_tibia.rotation { 0.0: [0, 0, 0], 0.42: [-18, 0, 0], 0.85: [-28, 0, 0], 1.18: [-18, 0, 0], 1.80: [0, 0, 0] }
+    key leg_1_r_femur__leg_1_l_tibia.rotation { 0.0: [0, 0, 0], 0.42: [-18, 0, 0], 0.85: [-28, 0, 0], 1.18: [-18, 0, 0], 1.80: [0, 0, 0] }
+    key leg_2_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [4, 0, -14], 0.85: [8, 0, -18], 1.18: [6, 0, -14], 1.80: [0, 0, 0] }
+    key leg_2_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [4, 0, 14], 0.85: [8, 0, 18], 1.18: [6, 0, 14], 1.80: [0, 0, 0] }
+    key leg_3_l_femur.rotation { 0.0: [0, 0, 0], 0.42: [14, 0, -12], 0.85: [26, 0, -16], 1.18: [18, 0, -12], 1.80: [0, 0, 0] }
+    key leg_3_r_femur.rotation { 0.0: [0, 0, 0], 0.42: [14, 0, 12], 0.85: [26, 0, 16], 1.18: [18, 0, 12], 1.80: [0, 0, 0] }
+  }
+
+  // 5. ACID SPIT HOVER — Rear-back crimson hood inhale -> rapid forward corrosive fluid jet recoil
+  clip acid_spit_hover {
+    duration_s: 1.6, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.70
+    flight aero_spit {
+      mode: hover,
+      flap_hz: 2.5,
+      stroke_deg: 20,
+      sweep_deg: 5,
+      pronation_deg: 10,
+      elbow_fold_deg: 8,
+      wrist_lag_deg: 12,
+      lift_recoil_u: 1.0,
+      body_pitch_deg: 0,
+      head_stabilize: 0.20,
+      tail_counter_deg: 6,
+      limb_tuck: 0.0,
+      pair_phase_deg: 55,
+      pectoral_bulge: 0.78,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive abdomen_breathe: activation(peak=0.95, freq_hz=0.625, phase_deg=45, baseline=0.15)
+    key hindwing_l.rotation { 0.0: [0, 16, 0], 1.60: [0, 16, 0] }
+    key hindwing_r.rotation { 0.0: [0, -16, 0], 1.60: [0, -16, 0] }
+    key thorax_root.position { 0.0: [0, 0.4, 0], 0.45: [0, 2.8, 0], 0.76: [0, 1.4, 0], 1.12: [0, 2.4, 0], 1.60: [0, 0.4, 0] }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.45: [-24, 0, 0], 0.76: [20, 0, 0], 1.12: [-12, 0, 0], 1.60: [0, 0, 0] }
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.45: [-5, 0, 0], 0.76: [-10, 0, 0], 1.12: [-4, 0, 0], 1.60: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [-4, 0, 0], 0.76: [-5, 0, 0], 1.12: [4, 0, 0], 1.60: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.45: [20, 0, 0], 0.76: [0, 0, 0], 1.12: [8, 0, 0], 1.60: [0, 0, 0] }
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.45: [-12, 10, 0], 0.76: [-10, 22, -8], 1.12: [8, 10, 0], 1.60: [0, 0, 0] }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.45: [-12, -10, 0], 0.76: [-10, -22, 8], 1.12: [8, -10, 0], 1.60: [0, 0, 0] }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.45: [-10, 0, 0], 0.76: [10, 0, 0], 1.12: [6, 0, 0], 1.60: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [-10, 0, 0], 0.76: [12, 0, 0], 1.12: [6, 0, 0], 1.60: [0, 0, 0] }
+  }
+
+  // 6. THREAT WING FLARE — Aristocratic stained-glass butterfly wing display + hood eyespot presentation
+  clip threat_wing_flare {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.72
+    muscle_drive thorax_flight_pump: activation(peak=0.88, freq_hz=4.375, phase_deg=0, baseline=0.32)
+    key thorax_root.position { 0.0: [0, 2.2, 0], 0.40: [-1.2, 2.8, 0], 0.80: [0, 2.2, 0], 1.20: [1.2, 2.8, 0], 1.60: [0, 2.2, 0] }
+    key thorax_root.rotation { 0.0: [-18, 0, 0], 0.40: [-22, -14, -8], 0.80: [-18, 0, 0], 1.20: [-22, 14, 8], 1.60: [-18, 0, 0] }
+    // Tilt crimson-sapphire eyespot hood-mantle proudly toward threat!
+    key pronotum.rotation { 0.0: [8, 0, 0], 0.40: [10, -5, 0], 0.80: [8, 0, 0], 1.20: [10, 5, 0], 1.60: [8, 0, 0] }
+    key head.rotation { 0.0: [-4, 0, 0], 0.40: [-4, 8, 0], 0.80: [-4, 0, 0], 1.20: [-4, -8, 0], 1.60: [-4, 0, 0] }
+    key jaw.rotation { 0.0: [4, 0, 0], 0.80: [10, 0, 0], 1.60: [4, 0, 0] }
+    // Majestic stained-glass open butterfly fan flare (hindwings fanned forward +16/-16 deg clear of abdomen & midline!)
+    track forewing_l: flap(axis=z, amp_deg=10, freq_hz=4.375, phase_deg=0, bias_deg=-10)
+    track forewing_r: flap(axis=z, amp_deg=10, freq_hz=4.375, phase_deg=180, bias_deg=10)
+    track forewing_l: wave(axis=y, amp_deg=5, freq_hz=4.375, phase_deg=90, bias_deg=16)
+    track forewing_r: wave(axis=y, amp_deg=5, freq_hz=4.375, phase_deg=270, bias_deg=-16)
+    track hindwing_l: flap(axis=z, amp_deg=10, freq_hz=4.375, phase_deg=60, bias_deg=10)
+    track hindwing_r: flap(axis=z, amp_deg=10, freq_hz=4.375, phase_deg=240, bias_deg=-10)
+    track hindwing_l: wave(axis=y, amp_deg=4, freq_hz=4.375, phase_deg=0, bias_deg=16)
+    track hindwing_r: wave(axis=y, amp_deg=4, freq_hz=4.375, phase_deg=180, bias_deg=-16)
+    // Raised slender mosquito forelegs (+Ry sweeps coxa forward clear of l2_coxa!) + elevated sawtooth obsidian tail!
+    key leg_1_l_femur.rotation { 0.0: [-12, 10, -16], 0.40: [-16, 12, -16], 0.80: [-12, 10, -16], 1.20: [-16, 12, -16], 1.60: [-12, 10, -16] }
+    key leg_1_r_femur.rotation { 0.0: [-12, -10, 16], 0.40: [-16, -12, 16], 0.80: [-12, -10, 16], 1.20: [-16, -12, 16], 1.60: [-12, -10, 16] }
+    key leg_1_l_tibia.rotation { 0.0: [-26, 0, 0], 0.40: [-34, 0, 0], 0.80: [-26, 0, 0], 1.20: [-34, 0, 0], 1.60: [-26, 0, 0] }
+    key leg_1_r_femur__leg_1_l_tibia.rotation { 0.0: [-26, 0, 0], 0.40: [-34, 0, 0], 0.80: [-26, 0, 0], 1.20: [-34, 0, 0], 1.60: [-26, 0, 0] }
+    key tail_1.rotation { 0.0: [8, 0, 0], 0.80: [12, 0, 0], 1.60: [8, 0, 0] }
+    key tail_2.rotation { 0.0: [8, 0, 0], 0.80: [12, 0, 0], 1.60: [8, 0, 0] }
+    key tail_3.rotation { 0.0: [6, 0, 0], 0.80: [10, 0, 0], 1.60: [6, 0, 0] }
+    track antenna_l: wave(axis=x, amp_deg=10, freq_hz=3.125, phase_deg=0, bias_deg=-10)
+    track antenna_r: wave(axis=x, amp_deg=10, freq_hz=3.125, phase_deg=180, bias_deg=-10)
+  }
+
+  // 7. POISON SHUDDER STUN — Iconic MH Poison Smoke Bomb dizzy listing wobble, erratic flutter & twitching mosquito legs!
+  clip poison_shudder_stun {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.38
+    muscle_drive thorax_flight_pump: activation(peak=0.68, freq_hz=3.5, phase_deg=0, baseline=0.10)
+    key thorax_root.position { 0.0: [0, 0.0, 0], 0.50: [-2.2, -1.2, 0], 1.00: [0.4, 1.0, 0], 1.50: [2.2, -1.0, 0], 2.00: [0, 0.0, 0] }
+    key thorax_root.rotation { 0.0: [8, 0, -6], 0.50: [16, -14, -24], 1.00: [-4, 4, 8], 1.50: [14, 14, 24], 2.00: [8, 0, -6] }
+    key head.rotation { 0.0: [4, -6, 8], 0.50: [6, 10, 14], 1.00: [2, -10, -12], 1.50: [6, -8, -14], 2.00: [4, -6, 8] }
+    key jaw.rotation { 0.0: [10, 0, 0], 0.50: [22, 0, 0], 1.00: [4, 0, 0], 1.50: [20, 0, 0], 2.00: [10, 0, 0] }
+    // Erratic uneven shuddering stained-glass wings cleanly clearing upturned sapphire hood curls!
+    track forewing_l: flap(axis=z, amp_deg=16, freq_hz=3.5, phase_deg=0, bias_deg=-4)
+    track forewing_r: flap(axis=z, amp_deg=16, freq_hz=4.5, phase_deg=110, bias_deg=4)
+    track hindwing_l: flap(axis=z, amp_deg=14, freq_hz=4.0, phase_deg=80, bias_deg=6)
+    track hindwing_r: flap(axis=z, amp_deg=16, freq_hz=3.0, phase_deg=210, bias_deg=-6)
+    key hindwing_l.rotation { 0.0: [0, 12, 0], 2.00: [0, 12, 0] }
+    key hindwing_r.rotation { 0.0: [0, -12, 0], 2.00: [0, -12, 0] }
+    track tail_1: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=8, freq_hz=2.0, phase_deg=45, bias_deg=-8)
+    track tail_3: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=90)
+    track antenna_l: wave(axis=x, amp_deg=10, freq_hz=2.5, phase_deg=0, bias_deg=10)
+    track antenna_r: wave(axis=x, amp_deg=10, freq_hz=2.5, phase_deg=130, bias_deg=10)
+    // Leg 1 forward-twitching, leg 2 forward-curling (never pinching l2_femur!), leg 3 aft-twitching -> 0 colls!
+    track leg_1_l_femur: wave(axis=x, amp_deg=5, freq_hz=3.5, phase_deg=0, bias_deg=-8)
+    track leg_1_r_femur: wave(axis=x, amp_deg=5, freq_hz=3.5, phase_deg=140, bias_deg=-8)
+    track leg_1_l_tibia: wave(axis=x, amp_deg=10, freq_hz=4.0, phase_deg=30, bias_deg=-10)
+    track leg_1_r_femur__leg_1_l_tibia: wave(axis=x, amp_deg=10, freq_hz=4.0, phase_deg=210, bias_deg=-10)
+    track leg_2_l_tibia: wave(axis=x, amp_deg=4, freq_hz=4.0, phase_deg=60, bias_deg=-6)
+    track leg_2_r_femur__leg_2_l_tibia: wave(axis=x, amp_deg=4, freq_hz=4.0, phase_deg=240, bias_deg=-6)
+    track leg_3_l_tibia: wave(axis=x, amp_deg=8, freq_hz=3.0, phase_deg=110, bias_deg=6)
+    track leg_3_r_femur__leg_3_l_tibia: wave(axis=x, amp_deg=8, freq_hz=3.0, phase_deg=290, bias_deg=6)
+  }
+
+  // 8. SLEEP ROOST TUCK — Calm low roosting hover with folded stained-glass moth-cloak wings, tucked proboscis & slow breath
+  clip sleep_roost_tuck {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.22
+    muscle_drive abdomen_breathe: activation(peak=0.52, freq_hz=0.4167, phase_deg=0, baseline=0.10)
+    key thorax_root.position { 0.0: [0, -1.6, 0], 1.20: [0, -2.1, 0], 2.40: [0, -1.6, 0] }
+    key thorax_root.rotation { 0.0: [10, 0, 0], 1.20: [14, 0, 0], 2.40: [10, 0, 0] }
+    key head.rotation { 0.0: [6, 0, 0], 1.20: [8, 0, 0], 2.40: [6, 0, 0] }
+    key jaw.rotation { 0.0: [16, 0, 0], 1.20: [20, 0, 0], 2.40: [16, 0, 0] }
+    key antenna_l.rotation { 0.0: [20, 6, 0], 1.20: [24, 8, 0], 2.40: [20, 6, 0] }
+    key antenna_r.rotation { 0.0: [20, -6, 0], 1.20: [24, -8, 0], 2.40: [20, -6, 0] }
+    // Draped-down stained-glass moth-cloak wings (verified 0 collisions, unmistakable sleeping roost!)
+    key forewing_l.rotation { 0.0: [4, -10, 44], 1.20: [4, -10, 48], 2.40: [4, -10, 44] }
+    key forewing_r.rotation { 0.0: [4, 10, -44], 1.20: [4, 10, -48], 2.40: [4, 10, -44] }
+    key hindwing_l.rotation { 0.0: [2, 4, 24], 1.20: [2, 4, 28], 2.40: [2, 4, 24] }
+    key hindwing_r.rotation { 0.0: [2, -4, -24], 1.20: [2, -4, -28], 2.40: [2, -4, -24] }
+    key tail_1.rotation { 0.0: [-10, 0, 0], 1.20: [-14, 0, 0], 2.40: [-10, 0, 0] }
+    key tail_2.rotation { 0.0: [-8, 0, 0], 1.20: [-12, 0, 0], 2.40: [-8, 0, 0] }
+    key leg_1_l_tibia.rotation { 0.0: [-14, 0, 0], 1.20: [-18, 0, 0], 2.40: [-14, 0, 0] }
+    key leg_1_r_femur__leg_1_l_tibia.rotation { 0.0: [-14, 0, 0], 1.20: [-18, 0, 0], 2.40: [-14, 0, 0] }
+    key leg_2_l_tibia.rotation { 0.0: [-10, 0, 0], 1.20: [-14, 0, 0], 2.40: [-10, 0, 0] }
+    key leg_2_r_femur__leg_2_l_tibia.rotation { 0.0: [-10, 0, 0], 1.20: [-14, 0, 0], 2.40: [-10, 0, 0] }
+    key leg_3_l_tibia.rotation { 0.0: [6, 0, 0], 1.20: [10, 0, 0], 2.40: [6, 0, 0] }
+    key leg_3_r_femur__leg_3_l_tibia.rotation { 0.0: [6, 0, 0], 1.20: [10, 0, 0], 2.40: [6, 0, 0] }
+  }
+}

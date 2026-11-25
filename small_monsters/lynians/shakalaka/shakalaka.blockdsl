@@ -1,0 +1,1756 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: "sculpted"
+}
+
+@palette {
+  gourd_orange: ramp(base_lch=[0.62, 0.14, 58], steps=5, hue_shift=[-24, 22])
+  gourd_warm:   ramp(base_lch=[0.68, 0.14, 64], steps=5, hue_shift=[-22, 20])
+  gourd_dark:   ramp(base_lch=[0.50, 0.12, 52], steps=5, hue_shift=[-22, 20])
+  gourd_rim:    ramp(base_lch=[0.88, 0.03, 82], steps=4, hue_shift=[-14, 14])
+  gourd_stem:   ramp(base_lch=[0.48, 0.09, 64], steps=4, hue_shift=[-18, 16])
+  cavity_dark:  ramp(base_lch=[0.12, 0.02, 40], steps=4, hue_shift=[-10, 10])
+  eye_gold:     ramp(base_lch=[0.84, 0.17, 86], steps=5, hue_shift=[-18, 16])
+  horn_red:     ramp(base_lch=[0.48, 0.17, 28], steps=5, hue_shift=[-22, 20])
+  horn_white:   ramp(base_lch=[0.90, 0.02, 84], steps=4, hue_shift=[-12, 12])
+  skin_tan:     ramp(base_lch=[0.62, 0.07, 86], steps=5, hue_shift=[-20, 18])
+  fur_cream:    ramp(base_lch=[0.85, 0.04, 88], steps=4, hue_shift=[-16, 14])
+  leaf_green:   ramp(base_lch=[0.48, 0.11, 134], steps=5, hue_shift=[-22, 20])
+  leaf_dark:    ramp(base_lch=[0.36, 0.09, 136], steps=4, hue_shift=[-20, 18])
+  acorn_cap:    ramp(base_lch=[0.54, 0.08, 78], steps=5, hue_shift=[-18, 16])
+  acorn_nut:    ramp(base_lch=[0.48, 0.13, 40], steps=5, hue_shift=[-20, 18])
+  claw_dark:    ramp(base_lch=[0.26, 0.04, 52], steps=4, hue_shift=[-14, 14])
+  steel_dark:   ramp(base_lch=[0.36, 0.03, 250], steps=5, hue_shift=[-16, 16])
+  steel_edge:   ramp(base_lch=[0.82, 0.02, 240], steps=4, hue_shift=[-12, 12])
+  guard_pewter: ramp(base_lch=[0.50, 0.03, 84], steps=4, hue_shift=[-14, 14])
+  grip_wrap:    ramp(base_lch=[0.60, 0.05, 76], steps=4, hue_shift=[-16, 14])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 11.1519, 0]
+
+    // Lean agile pelvis wrapped cleanly by forest-green leaf waist-belt (stepped Y=1.5 vs 1.0 -> ZERO coplanar!)
+    box pelvis_core {
+      size: [5.0, 2.5, 3.5],
+      material: skin_tan,
+      sculpt_group: torso_sc
+    }
+    box leaf_belt_front place(base_box=pelvis_core, anchor=[0, 0.35, 1], align=[0, 0, -0.45], offset=[0, 0.0, -0.1]) {
+      size: [5.5, 1.5, 1.0],
+      material: leaf_green,
+      sculpt_group: torso_sc
+    }
+    box leaf_belt_back place(base_box=pelvis_core, anchor=[0, 0.35, -1], align=[0, 0, 0.45], offset=[0, 0.0, 0.1]) {
+      size: [5.5, 1.5, 1.0],
+      material: leaf_green,
+      sculpt_group: torso_sc
+    }
+    box leaf_belt_side_l place(base_box=pelvis_core, anchor=[-1, 0.35, 0], align=[0.45, 0, 0], offset=[0.1, 0.0, 0]) {
+      size: [1.0, 1.0, 4.0],
+      material: leaf_green,
+      sculpt_group: torso_sc
+    }
+    box leaf_belt_side_r place(base_box=pelvis_core, anchor=[1, 0.35, 0], align=[-0.45, 0, 0], offset=[-0.1, 0.0, 0]) {
+      size: [1.0, 1.0, 4.0],
+      material: leaf_green,
+      sculpt_group: torso_sc
+    }
+
+    // Sculpted pointed veined forest-green leaf loincloth front flap (articulated!)
+    bone leaf_flap_front attach(parent_box=leaf_belt_front, anchor=[0, -0.55, 1.0], align=[0, 0.85, -0.55], offset=[0, 0.05, -0.10]) {
+      rest_euler: [-24, 0, 0]
+      joint_limits: [[-28, 22], [-12, 12], [-14, 14]]
+      box leaf_front_upper {
+        size: [3.5, 2.5, 1.0],
+        material: leaf_green,
+        sculpt_group: leaf_sc,
+        blend_with: [pelvis_core, leaf_belt_front]
+      }
+      box leaf_front_tip place(base_box=leaf_front_upper, anchor=[0, -1, 0], align=[0, 0.65, 0], offset=[0, 0.25, 0.05]) {
+        size: [2.0, 2.0, 0.5],
+        material: leaf_dark,
+        rotate: [-10, 0, 0],
+        sculpt_group: leaf_sc
+      }
+    }
+
+    // Centered X=0 Sculpted Back-Carried Woody Acorn (verbatim Capcom MH2/MHST2 lore & renders!)
+    bone back_acorn attach(parent_box=leaf_belt_back, anchor=[0, 0.0, -1], align=[0, 0.45, 0.7], offset=[0, 0.0, 0.25]) {
+      rest_euler: [20, 0, 0]
+      joint_limits: [[-18, 18], [-12, 12], [-15, 15]]
+      box acorn_cap_core {
+        size: [4.0, 2.0, 3.5],
+        material: acorn_cap,
+        sculpt_group: acorn_sc,
+        blend_with: [pelvis_core, leaf_belt_back, waist_core]
+      }
+      box acorn_cap_brim place(base_box=acorn_cap_core, anchor=[0, -0.35, 0], align=[0, 0, 0], offset=[0, -0.1, -0.1]) {
+        size: [4.5, 1.0, 4.0],
+        material: acorn_cap,
+        sculpt_group: acorn_sc,
+        blend_with: [pelvis_core, leaf_belt_back]
+      }
+      box acorn_tie_stem place(base_box=acorn_cap_core, anchor=[0, 1, 0.15], align=[0, -0.65, 0], offset=[0, -0.25, 0.1]) {
+        size: [1.5, 1.5, 1.5],
+        material: leaf_dark,
+        rotate: [-18, 0, 0],
+        sculpt_group: acorn_sc,
+        blend_with: [waist_core, leaf_belt_back]
+      }
+      box acorn_nut_core place(base_box=acorn_cap_core, anchor=[0, -1, 0], align=[0, 0.65, 0], offset=[0, 0.35, 0]) {
+        size: [3.5, 3.5, 3.0],
+        material: acorn_nut,
+        sculpt_group: acorn_sc,
+        blend_with: [pelvis_core, leaf_belt_back]
+      }
+      box acorn_nut_tip place(base_box=acorn_nut_core, anchor=[0, -1, 0], align=[0, 0.6, 0], offset=[0, 0.3, 0]) {
+        size: [2.0, 1.5, 2.0],
+        material: acorn_nut,
+        sculpt_group: acorn_sc
+      }
+    }
+
+    // Agile forward-crouched lean Lynian spine
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 1, 0], align=[0, -0.75, 0], offset=[0, -0.3, 0]) {
+      rest_euler: [12, 0, 0]
+      joint_limits: [[-24, 34], [-28, 28], [-22, 22]]
+      box waist_core {
+        size: [4.0, 3.0, 3.0],
+        material: skin_tan,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_core, leaf_belt_front, leaf_belt_back, leaf_belt_side_l, leaf_belt_side_r, acorn_cap_core, acorn_tie_stem]
+      }
+
+      bone chest attach(parent_box=waist_core, anchor=[0, 1, 0], align=[0, -0.75, 0], offset=[0, -0.35, 0.1]) {
+        rest_euler: [8, 0, 0]
+        joint_limits: [[-26, 36], [-30, 30], [-24, 24]]
+        box chest_core {
+          size: [5.5, 4.0, 3.5],
+          material: skin_tan,
+          sculpt_group: torso_sc,
+          blend_with: [waist_core, neck_core]
+        }
+        box chest_rib_slope place(base_box=chest_core, anchor=[0, 0.1, 1], align=[0, 0, -0.55], offset=[0, 0, -0.2]) {
+          size: [4.5, 3.0, 1.5],
+          material: skin_tan,
+          rotate: [-12, 0, 0],
+          sculpt_group: torso_sc
+        }
+        box trapezius_gusset_l place(base_box=chest_core, anchor=[-0.72, 0.55, -0.2], align=[0.25, -0.45, 0], offset=[0.05, -0.2, -0.3]) {
+          size: [2.5, 1.5, 2.5],
+          material: skin_tan,
+          rotate: [0, 0, 22],
+          sculpt_group: torso_sc,
+          blend_with: [neck_core]
+        }
+        box trapezius_gusset_r place(base_box=chest_core, anchor=[0.72, 0.55, -0.2], align=[-0.25, -0.45, 0], offset=[-0.05, -0.2, -0.3]) {
+          size: [2.5, 1.5, 2.5],
+          material: skin_tan,
+          rotate: [0, 0, -22],
+          sculpt_group: torso_sc,
+          blend_with: [neck_core]
+        }
+
+        // Compact Lynian neck — seats wide hourglass split gourd mask snugly right over shoulders (ZERO giraffe neck!)
+        bone neck attach(parent_box=chest_core, anchor=[0, 1, -0.15], align=[0, -0.82, 0], offset=[0, -0.25, -0.05]) {
+          rest_euler: [-14, 0, 0]
+          joint_limits: [[-24, 28], [-32, 32], [-22, 22]]
+          box neck_core {
+            size: [2.5, 7.5, 2.5],
+            material: skin_tan,
+            sculpt_group: neck_sc,
+            blend_with: [chest_core, trapezius_gusset_l, trapezius_gusset_r, cranium_core, jaw_core, jaw_collar_back, jaw_chin_dome, jaw_cavern_floor]
+          }
+
+          // ICONIC CAPCOM WIDE BULBOUS HOURGLASS SPLIT GOURD MASK (head_W/H ~0.96-1.02!)
+          // Upper Gourd Dome (`head`, 14 boxes <= 14 G1 cap!) — upward-peaked triangular recessed eye arches!
+          bone head attach(parent_box=neck_core, anchor=[0, 1, 0], align=[0, -0.85, -0.62], offset=[0, 0.20, 0.45]) {
+            rest_euler: [4, 0, 0]
+            joint_limits: [[-28, 38], [-42, 42], [-28, 28]]
+
+            // Wide bulbous central upper gourd dome (recessed behind front orbital cavity!)
+            box cranium_core {
+              size: [10.5, 6.0, 8.0],
+              material: gourd_orange,
+              sculpt_group: mask_upper_sc,
+              blend_with: [neck_core, jaw_core, jaw_collar_back, jaw_cavern_floor]
+            }
+            // Plump bulbous lateral gourd cheek lobes (widest at equator ~14.2u, curving smoothly INWARD into crown!)
+            box gourd_lobe_l place(base_box=cranium_core, anchor=[-1, -0.12, 0.05], align=[0.35, 0, 0], offset=[0.1, 0, 0]) {
+              size: [3.0, 5.0, 6.5],
+              material: gourd_warm,
+              rotate: [0, -12, -16],
+              sculpt_group: mask_upper_sc
+            }
+            box gourd_lobe_r place(base_box=cranium_core, anchor=[1, -0.12, 0.05], align=[-0.35, 0, 0], offset=[-0.1, 0, 0]) {
+              size: [3.0, 5.0, 6.5],
+              material: gourd_warm,
+              rotate: [0, 12, 16],
+              sculpt_group: mask_upper_sc
+            }
+            // Rounded rear occipital gourd dome (smooth curved pumpkin back in Profile & Top-Down!)
+            box gourd_rear_dome place(base_box=cranium_core, anchor=[0, 0.05, -1], align=[0, 0, 0.55], offset=[0, 0, 0.2]) {
+              size: [9.0, 5.0, 2.5],
+              material: gourd_orange,
+              rotate: [-12, 0, 0],
+              sculpt_group: mask_upper_sc
+            }
+            // Smooth stepped pumpkin crown dome + chunky woody top stem
+            box gourd_crown_dome place(base_box=cranium_core, anchor=[0, 1, -0.05], align=[0, -0.7, 0], offset=[0, -0.25, 0]) {
+              size: [9.0, 2.0, 7.0],
+              material: gourd_warm,
+              sculpt_group: mask_upper_sc
+            }
+            box gourd_crown_top place(base_box=gourd_crown_dome, anchor=[0, 1, 0], align=[0, -0.7, 0], offset=[0, -0.2, 0]) {
+              size: [6.0, 1.0, 5.0],
+              material: gourd_warm,
+              sculpt_group: mask_upper_sc
+            }
+            box mask_stem place(base_box=gourd_crown_top, anchor=[0, 1, 0], align=[0, -0.72, 0], offset=[0, -0.15, 0]) {
+              size: [2.0, 1.5, 2.0],
+              material: gourd_stem,
+              sculpt_group: mask_upper_sc
+            }
+            // Sharp central downward beak-nose bridge dividing the 2 recessed triangular eye hollows
+            box mask_nose place(base_box=cranium_core, anchor=[0, -0.25, 1], align=[0, 0.25, -0.5], offset=[0, -0.2, -0.15]) {
+              size: [2.0, 5.5, 2.0],
+              material: gourd_warm,
+              rotate: [-14, 0, 0],
+              sculpt_group: mask_upper_sc,
+              blend_with: [jaw_core, jaw_cavern_floor]
+            }
+            // Capcom upward-peaked triangular gourd brow arches & cheek bevels framing recessed 64x eyes!
+            box brow_upper_l place(base_box=cranium_core, anchor=[-0.52, 0.54, 1], align=[0, 0, -0.4], offset=[0.15, -0.05, -0.1]) {
+              size: [5.0, 1.5, 2.0],
+              material: gourd_orange,
+              rotate: [10, -18, 28],
+              sculpt_group: mask_upper_sc
+            }
+            box brow_upper_r place(base_box=cranium_core, anchor=[0.52, 0.54, 1], align=[0, 0, -0.4], offset=[-0.15, -0.05, -0.1]) {
+              size: [5.0, 1.5, 2.0],
+              material: gourd_orange,
+              rotate: [10, 18, -28],
+              sculpt_group: mask_upper_sc
+            }
+            box zygoma_cheek_l place(base_box=cranium_core, anchor=[-0.52, -0.62, 1], align=[0, 0, -0.4], offset=[0.15, 0.15, -0.1]) {
+              size: [5.0, 1.5, 2.0],
+              material: gourd_orange,
+              rotate: [-10, -18, 8],
+              sculpt_group: mask_upper_sc,
+              blend_with: [jaw_core, jaw_cavern_floor]
+            }
+            box zygoma_cheek_r place(base_box=cranium_core, anchor=[0.52, -0.62, 1], align=[0, 0, -0.4], offset=[-0.15, 0.15, -0.1]) {
+              size: [5.0, 1.5, 2.0],
+              material: gourd_orange,
+              rotate: [-10, 18, -8],
+              sculpt_group: mask_upper_sc,
+              blend_with: [jaw_core, jaw_cavern_floor]
+            }
+            // Deeply recessed single-face 64x focal eye panes inside dark triangular eye hollows (0 extrude!)
+            box eye_l place(base_box=cranium_core, anchor=[-0.48, -0.04, 1], align=[0, 0, -0.72], offset=[0.15, 0.0, -0.1]) {
+              size: [2.5, 2.5, 1.0],
+              material: eye_gold,
+              uv_scale: 2,
+              sculpt_group: mask_upper_sc
+            }
+            box eye_r place(base_box=cranium_core, anchor=[0.48, -0.04, 1], align=[0, 0, -0.72], offset=[-0.15, 0.0, -0.1]) {
+              size: [2.5, 2.5, 1.0],
+              material: eye_gold,
+              uv_scale: 2,
+              sculpt_group: mask_upper_sc
+            }
+
+            // 2 Upper-Crown 3-Step Sharp Tapered Diagonal Tribal Horns (amber -> red band -> crisp white tip!)
+            bone horn_top_l attach(parent_box=gourd_crown_dome, anchor=[-0.88, 0.5, 0.15], align=[0.35, -0.74, 0], offset=[0.2, -0.25, 0]) mirror_x(horn_top_r) {
+              rest_euler: [12, -14, 34]
+              joint_limits: [[-8, 8], [-8, 8], [-8, 8]]
+              box horn_top_base_l {
+                size: [2.0, 2.0, 2.0],
+                material: gourd_orange,
+                sculpt_group: horn_t_sc,
+                blend_with: [cranium_core, gourd_crown_dome, gourd_crown_top, gourd_lobe_l]
+              }
+              box horn_top_mid_l place(base_box=horn_top_base_l, anchor=[0, 1, 0], align=[0, -0.72, 0], offset=[0, -0.2, 0]) {
+                size: [1.5, 2.0, 1.5],
+                material: horn_red,
+                sculpt_group: horn_t_sc
+              }
+              box horn_top_tip_l place(base_box=horn_top_mid_l, anchor=[0, 1, 0], align=[0, -0.72, 0], offset=[0, -0.2, 0]) {
+                size: [1.0, 2.0, 1.0],
+                material: horn_white,
+                sculpt_group: horn_t_sc
+              }
+            }
+
+            // Articulated Lower Gourd Jaw-Cup (8 boxes <= 8!) — HINGED AT REAR SPLIT SEAM so +34 deg reveals dark hollow cavern!
+            bone jaw attach(parent_box=cranium_core, anchor=[0, -1, -0.62], align=[0, 0.96, -0.95], offset=[0, 0.12, 0.45]) {
+              rest_euler: [0, 0, 0]
+              joint_limits: [[0, 42], [-8, 8], [-6, 6]]
+              box jaw_core {
+                size: [9.0, 5.0, 6.0],
+                material: gourd_orange,
+                uv_scale: 2,
+                sculpt_group: mask_lower_sc,
+                blend_with: [cranium_core, neck_core, mask_nose, zygoma_cheek_l, zygoma_cheek_r, gourd_rear_dome]
+              }
+              // Recessed dark hollow-gourd interior floor — tucked cleanly behind lip (ZERO .S/.U coplanar!) & reveals pitch-dark cavern at +34 deg!
+              box jaw_cavern_floor place(base_box=jaw_core, anchor=[0, 1.0, 0.0], align=[0, 0.35, 0], offset=[0, 0.12, -0.2]) {
+                size: [7.5, 1.0, 4.5],
+                material: cavity_dark,
+                sculpt_group: mask_lower_sc,
+                blend_with: [cranium_core, neck_core, mask_nose, zygoma_cheek_l, zygoma_cheek_r]
+              }
+              // Plump bulbous lower gourd cheek flares (~12.8u wide around pinched mouth seam!)
+              box jaw_lobe_l place(base_box=jaw_core, anchor=[-1, -0.15, 0.05], align=[0.35, 0, 0], offset=[0.1, 0, 0]) {
+                size: [2.5, 4.5, 5.0],
+                material: gourd_warm,
+                rotate: [0, -10, -14],
+                sculpt_group: mask_lower_sc,
+                blend_with: [cranium_core, gourd_lobe_l]
+              }
+              box jaw_lobe_r place(base_box=jaw_core, anchor=[1, -0.15, 0.05], align=[-0.35, 0, 0], offset=[-0.1, 0, 0]) {
+                size: [2.5, 4.5, 5.0],
+                material: gourd_warm,
+                rotate: [0, 10, 14],
+                sculpt_group: mask_lower_sc,
+                blend_with: [cranium_core, gourd_lobe_r]
+              }
+              // Sculpted curving rolled lower-gourd collar rim hugging cleanly behind neck (size_x=10.0 != 9.0 -> ZERO coplanar!)
+              box jaw_collar_back place(base_box=jaw_core, anchor=[0, 0.0, -1], align=[0, 0.1, 0.9], offset=[0, -0.15, -0.48]) {
+                size: [10.0, 4.5, 2.5],
+                material: gourd_dark,
+                rotate: [8, 0, 0],
+                sculpt_group: mask_lower_sc,
+                blend_with: [cranium_core, gourd_rear_dome, neck_core]
+              }
+              // Tapered rounded gourd chin bowl
+              box jaw_chin_dome place(base_box=jaw_core, anchor=[0, -1, 0], align=[0, 0.65, 0], offset=[0, 0.2, 0]) {
+                size: [7.0, 1.0, 4.5],
+                material: gourd_dark,
+                sculpt_group: mask_lower_sc,
+                blend_with: [neck_core]
+              }
+              // Central forward-pointing 2-step white-ringed wooden chin horn/peg (X=0)
+              box chin_peg_base place(base_box=jaw_core, anchor=[0, -0.7, 1], align=[0, 0, -0.68], offset=[0, 0.0, -0.2]) {
+                size: [1.5, 1.5, 2.5],
+                material: gourd_warm,
+                rotate: [20, 0, 0],
+                sculpt_group: mask_lower_sc
+              }
+              box chin_peg_tip place(base_box=chin_peg_base, anchor=[0, 0, 1], align=[0, 0, -0.7], offset=[0, 0, -0.2]) {
+                size: [1.0, 1.0, 2.0],
+                material: horn_white,
+                sculpt_group: mask_lower_sc
+              }
+
+              // 2 Boldly Flared Lower-Cheek 3-Step Sharp Tapered Diagonal Tribal Horns (MHST2 wide X-silhouette!)
+              bone horn_low_l attach(parent_box=jaw_core, anchor=[-1, -0.62, 0.35], align=[-0.55, 0.72, 0], offset=[-0.5, -0.05, 0.15]) mirror_x(horn_low_r) {
+                rest_euler: [26, -20, -58]
+                joint_limits: [[-8, 8], [-8, 8], [-8, 8]]
+                box horn_low_base_l {
+                  size: [2.0, 2.5, 2.0],
+                  material: gourd_orange,
+                  sculpt_group: horn_b_sc,
+                  blend_with: [jaw_core, jaw_lobe_l, jaw_lobe_r, jaw_chin_dome]
+                }
+                box horn_low_mid_l place(base_box=horn_low_base_l, anchor=[0, -1, 0], align=[0, 0.72, 0], offset=[0, 0.2, 0]) {
+                  size: [1.5, 2.5, 1.5],
+                  material: horn_red,
+                  sculpt_group: horn_b_sc
+                }
+                box horn_low_tip_l place(base_box=horn_low_mid_l, anchor=[0, -1, 0], align=[0, 0.72, 0], offset=[0, 0.2, 0]) {
+                  size: [1.0, 2.0, 1.0],
+                  material: horn_white,
+                  sculpt_group: horn_b_sc
+                }
+              }
+            }
+          }
+        }
+
+        // Long Nimble Jungle-Imp Arms — Elevated Agile Guard + Jagged Cream Deltoid Fur Cuffs + 4-Digit Hands + Classic Broad Iron Cleavers!
+        bone arm_l_upper attach(parent_box=chest_core, anchor=[-1, 0.08, 0.0], align=[0.42, 0.76, 0], offset=[0.05, 0.0, 0.0]) mirror_x(arm_r_upper) {
+          rest_euler: [-6, -16, -50]
+          joint_limits: [[-115, 95], [-55, 55], [-85, 30]]
+          box arm_l_hum_core {
+            size: [2.0, 6.0, 2.0],
+            material: skin_tan,
+            sculpt_group: arm_u_sc,
+            blend_with: [chest_core, trapezius_gusset_l, trapezius_gusset_r]
+          }
+          // Multi-facet jagged pale-cream shoulder fur ruff (Capcom MHST2 verbatim!)
+          box deltoid_fur_l place(base_box=arm_l_hum_core, anchor=[0, 0.42, 0], align=[0, 0, 0], offset=[-0.22, -0.05, 0]) {
+            size: [3.0, 2.5, 3.0],
+            material: fur_cream,
+            rotate: [0, 0, 10],
+            sculpt_group: arm_u_sc,
+            blend_with: [chest_core, trapezius_gusset_l, trapezius_gusset_r]
+          }
+          box deltoid_tuft_l place(base_box=deltoid_fur_l, anchor=[-0.55, -0.7, 0.15], align=[0.2, 0.45, 0], offset=[0.1, 0.2, 0]) {
+            size: [2.0, 1.5, 2.0],
+            material: fur_cream,
+            rotate: [6, 0, -14],
+            sculpt_group: arm_u_sc
+          }
+
+          bone arm_l_fore attach(parent_box=arm_l_hum_core, anchor=[0, -1, 0], align=[0, 0.85, 0], offset=[0, 0.18, 0]) {
+            rest_euler: [-54, 0, 20]
+            joint_limits: [[-115, 25], [-45, 45], [-30, 35]]
+            box arm_l_fore_core {
+              size: [2.0, 6.0, 2.0],
+              material: skin_tan,
+              sculpt_group: arm_f_sc,
+              blend_with: [arm_l_hum_core]
+            }
+            box arm_l_fore_muscle place(base_box=arm_l_fore_core, anchor=[0, 0.3, -0.35], align=[0, 0, 0], offset=[0, 0, 0]) {
+              size: [2.5, 3.0, 2.0],
+              material: skin_tan,
+              rotate: [-6, 0, 0],
+              sculpt_group: arm_f_sc,
+              blend_with: [arm_l_hum_core]
+            }
+            // Half-angle elbow bevel cap (stepped size_x=1.5 != 2.0 -> ZERO coplanar with arm_l_fore_core!)
+            box arm_l_elbow_cap place(base_box=arm_l_fore_core, anchor=[0, 0.85, -0.65], align=[0, 0, 0.3], offset=[0, 0.05, 0.1]) {
+              size: [1.5, 2.0, 1.5],
+              material: skin_tan,
+              rotate: [22, 0, 0],
+              sculpt_group: arm_f_sc,
+              blend_with: [arm_l_hum_core]
+            }
+
+            bone hand_l attach(parent_box=arm_l_fore_core, anchor=[0, -1, 0], align=[0, 0.82, 0], offset=[0, 0.22, 0]) {
+              rest_euler: [4, 0, 10]
+              joint_limits: [[-55, 55], [-35, 35], [-35, 35]]
+              box palm_l {
+                size: [2.0, 2.5, 2.0],
+                material: skin_tan,
+                sculpt_group: hand_sc,
+                blend_with: [arm_l_fore_core]
+              }
+              // 4 articulated dark-clawed Lynian digits (G9 hero clean!)
+              bone thumb_l attach(parent_box=palm_l, anchor=[0.45, -0.35, 1.0], align=[0.2, 0.72, -0.55], offset=[-0.15, 0.05, -0.25]) {
+                rest_euler: [8, 32, -16]
+                joint_limits: [[-35, 35], [-20, 20], [-20, 20]]
+                box thumb_l_box {
+                  size: [1.0, 1.5, 1.0],
+                  material: claw_dark,
+                  sculpt_group: hand_sc,
+                  blend_with: [palm_l, cleaver_grip_l]
+                }
+              }
+              bone finger_in_l attach(parent_box=palm_l, anchor=[0.45, -1, 0.5], align=[0, 0.72, 0], offset=[0, 0.18, 0]) {
+                rest_euler: [12, 16, 12]
+                joint_limits: [[-45, 25], [-12, 12], [-12, 12]]
+                box finger_in_l_box {
+                  size: [1.0, 2.0, 1.0],
+                  material: claw_dark,
+                  sculpt_group: hand_sc,
+                  blend_with: [palm_l, cleaver_grip_l]
+                }
+              }
+              bone finger_mid_l attach(parent_box=palm_l, anchor=[0.0, -1, 0.25], align=[0, 0.72, 0], offset=[0, 0.18, 0]) {
+                rest_euler: [14, 0, 0]
+                joint_limits: [[-45, 25], [-12, 12], [-12, 12]]
+                box finger_mid_l_box {
+                  size: [1.0, 2.5, 1.0],
+                  material: claw_dark,
+                  sculpt_group: hand_sc,
+                  blend_with: [palm_l, cleaver_grip_l]
+                }
+              }
+              bone finger_out_l attach(parent_box=palm_l, anchor=[-0.5, -1, -0.15], align=[0, 0.72, 0], offset=[0, 0.18, 0]) {
+                rest_euler: [12, -14, -12]
+                joint_limits: [[-45, 25], [-12, 12], [-12, 12]]
+                box finger_out_l_box {
+                  size: [1.0, 2.0, 1.0],
+                  material: claw_dark,
+                  sculpt_group: hand_sc,
+                  blend_with: [palm_l, cleaver_grip_l]
+                }
+              }
+
+              // Classic Wild Shakalaka Broad Forged-Iron Cleaver (stepped Z/Y/X planes -> ZERO coplanar Z-fighting!)
+              bone weapon_l attach(parent_box=palm_l, anchor=[0.95, -0.35, 0.0], align=[-0.6, 0.0, 0.15], offset=[0.2, 0.0, 0.45]) {
+                rest_euler: [-18, -16, -12]
+                joint_limits: [[-40, 40], [-30, 30], [-30, 30]]
+                box cleaver_grip_l {
+                  size: [1.5, 1.5, 4.5],
+                  material: grip_wrap,
+                  sculpt_group: weap_sc,
+                  blend_with: [palm_l, thumb_l_box, finger_in_l_box, finger_mid_l_box, finger_out_l_box]
+                }
+                box cleaver_pommel_l place(base_box=cleaver_grip_l, anchor=[0, 0, -1], align=[0, 0, 0.72], offset=[0, 0, 0.15]) {
+                  size: [2.0, 2.0, 1.0],
+                  material: guard_pewter,
+                  sculpt_group: weap_sc
+                }
+                box cleaver_guard_l place(base_box=cleaver_grip_l, anchor=[0, 0, 1], align=[0, 0, -0.7], offset=[0, 0, -0.2]) {
+                  size: [2.0, 4.5, 1.5],
+                  material: guard_pewter,
+                  sculpt_group: weap_sc
+                }
+                // Raised oval metallic guard boss (size_y=2.0 != 1.5 grip & != 4.5 guard -> ZERO coplanar!)
+                box cleaver_boss_l place(base_box=cleaver_guard_l, anchor=[-1, 0, 0], align=[0.6, 0, 0], offset=[0.2, 0, 0]) {
+                  size: [1.0, 2.0, 1.0],
+                  material: steel_dark,
+                  sculpt_group: weap_sc
+                }
+                box cleaver_fuller_l place(base_box=cleaver_guard_l, anchor=[0, 0.15, 1], align=[0, 0, -0.82], offset=[0, 0, -0.25]) {
+                  size: [1.0, 3.0, 7.0],
+                  material: steel_dark,
+                  sculpt_group: weap_sc
+                }
+                // Beveled bright cutting edge & spine stepped shorter in Z (6.0 < 7.0 -> ZERO coplanar with fuller OR tip!)
+                box cleaver_edge_l place(base_box=cleaver_fuller_l, anchor=[0, -1, -0.05], align=[0, 0.7, 0], offset=[0, 0.2, 0]) {
+                  size: [0.5, 1.0, 6.0],
+                  material: steel_edge,
+                  sculpt_group: weap_sc
+                }
+                box cleaver_spine_l place(base_box=cleaver_fuller_l, anchor=[0, 1, -0.05], align=[0, -0.7, 0], offset=[0, -0.2, 0]) {
+                  size: [0.5, 1.0, 6.0],
+                  material: steel_edge,
+                  sculpt_group: weap_sc
+                }
+                // Beveled squared tip cap (clears edge/spine in Z by 0.25u & differs from fuller in X/Y -> ZERO coplanar!)
+                box cleaver_tip_l place(base_box=cleaver_fuller_l, anchor=[0, 0, 1], align=[0, 0, -0.72], offset=[0, 0, -0.15]) {
+                  size: [0.5, 3.5, 1.0],
+                  material: steel_edge,
+                  sculpt_group: weap_sc
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Nimble Crouched Agile Jungle Legs + Multi-Facet Cream Calf Fur Cuffs + Sloped Instep + Grounded 3-Toe Jungle Feet
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.86, -0.90, 0.0], align=[0.36, 0.84, 0], offset=[0.16, 0.08, 0]) mirror_x(leg_r_thigh) {
+      rest_euler: [-34, 0, -10]
+      joint_limits: [[-75, 65], [-25, 25], [-35, 20]]
+      box thigh_l_core {
+        size: [2.5, 5.5, 2.5],
+        material: skin_tan,
+        sculpt_group: leg_u_sc,
+        blend_with: [pelvis_core, leaf_belt_side_l, leaf_belt_side_r, leaf_belt_front, leaf_belt_back]
+      }
+      box thigh_l_meat place(base_box=thigh_l_core, anchor=[0, 0.35, -0.45], align=[0, 0, 0], offset=[-0.15, 0, 0]) {
+        size: [2.5, 3.5, 2.0],
+        material: skin_tan,
+        rotate: [-16, 0, 8],
+        sculpt_group: leg_u_sc,
+        blend_with: [pelvis_core, leaf_belt_side_l, leaf_belt_side_r, leaf_belt_back]
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_l_core, anchor=[0, -1, 0], align=[0, 0.84, 0], offset=[0, 0.22, 0]) {
+        rest_euler: [58, 0, 10]
+        joint_limits: [[-35, 95], [-18, 18], [-15, 15]]
+        box shin_l_core {
+          size: [2.0, 5.5, 2.0],
+          material: skin_tan,
+          sculpt_group: leg_s_sc,
+          blend_with: [thigh_l_core]
+        }
+        // Half-angle knee cap bevel (stepped size_x=1.5 != 2.0 -> ZERO coplanar with shin_l_core!)
+        box knee_cap_l place(base_box=shin_l_core, anchor=[0, 0.82, 0.65], align=[0, 0, -0.35], offset=[0, 0.05, -0.1]) {
+          size: [1.5, 2.0, 1.5],
+          material: skin_tan,
+          rotate: [-24, 0, 0],
+          sculpt_group: leg_s_sc,
+          blend_with: [thigh_l_core]
+        }
+        // Jagged pale-cream calf fur cuff (size_x=3.5 != 3.0 foot -> ZERO coplanar Z-fighting!)
+        box calf_fur_l place(base_box=shin_l_core, anchor=[0, -0.14, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+          size: [3.5, 2.5, 3.0],
+          material: fur_cream,
+          sculpt_group: leg_s_sc
+        }
+        box calf_tuft_l place(base_box=calf_fur_l, anchor=[0, 0.75, 0.35], align=[0, -0.45, 0], offset=[0, -0.15, 0.1]) {
+          size: [2.5, 1.5, 2.0],
+          material: fur_cream,
+          rotate: [14, 0, 0],
+          sculpt_group: leg_s_sc
+        }
+
+        bone foot_l attach(parent_box=shin_l_core, anchor=[0, -1, 0], align=[0, 0.8, -0.25], offset=[0, 0.3, 0.1]) {
+          rest_euler: [-24, 0, 0]
+          joint_limits: [[-45, 55], [-20, 20], [-20, 20]]
+          // Widened 3.0u arched jungle foot so 3 splayed toe roots separate with ZERO inter-toe coplanar overlap!
+          box foot_l_core {
+            size: [3.0, 2.0, 3.5],
+            material: claw_dark,
+            sculpt_group: foot_sc,
+            blend_with: [shin_l_core, calf_fur_l]
+          }
+          // Sloped instep bridge (stepped size_x=1.5 != 2.0 shin & != 3.0 foot -> ZERO coplanar!)
+          box foot_l_instep place(base_box=foot_l_core, anchor=[0, 0.48, 0.65], align=[0, -0.2, 0], offset=[0, -0.12, 0.28]) {
+            size: [1.5, 1.5, 2.5],
+            material: claw_dark,
+            rotate: [34, 0, 0],
+            sculpt_group: foot_sc,
+            blend_with: [shin_l_core, calf_fur_l]
+          }
+          // 3 cleanly separated splayed grounded dark-clawed jungle toes (G9 hero clean, ZERO inter-toe overlap!)
+          bone toe_in_l attach(parent_box=foot_l_core, anchor=[0.8, -0.5, 1], align=[0, -0.5, -0.78], offset=[0.1, 0, -0.05]) {
+            rest_euler: [0, 20, 0]
+            joint_limits: [[-25, 30], [-10, 10], [-10, 10]]
+            box toe_in_l_box {
+              size: [1.0, 1.0, 2.0],
+              material: claw_dark,
+              sculpt_group: foot_sc,
+              blend_with: [foot_l_core]
+            }
+          }
+          bone toe_mid_l attach(parent_box=foot_l_core, anchor=[0.0, -0.5, 1], align=[0, -0.5, -0.78], offset=[0, 0, -0.05]) {
+            rest_euler: [0, 0, 0]
+            joint_limits: [[-25, 30], [-10, 10], [-10, 10]]
+            box toe_mid_l_box {
+              size: [1.0, 1.0, 2.5],
+              material: claw_dark,
+              sculpt_group: foot_sc,
+              blend_with: [foot_l_core]
+            }
+          }
+          bone toe_out_l attach(parent_box=foot_l_core, anchor=[-0.8, -0.5, 1], align=[0, -0.5, -0.78], offset=[-0.1, 0, -0.05]) {
+            rest_euler: [0, -20, 0]
+            joint_limits: [[-25, 30], [-10, 10], [-10, 10]]
+            box toe_out_l_box {
+              size: [1.0, 1.0, 2.0],
+              material: claw_dark,
+              sculpt_group: foot_sc,
+              blend_with: [foot_l_core]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle chest_breath { origin_bone: waist, insertion_bone: chest, action_axis: x, moment_arm_deg: 8, belly_box: chest_core, scale_bulge: 0.045 }
+  muscle thigh_l_quad { origin_bone: pelvis_root, insertion_bone: leg_l_thigh, action_axis: x, moment_arm_deg: 24, belly_box: thigh_l_core, scale_bulge: 0.050 }
+  muscle thigh_r_quad { origin_bone: pelvis_root, insertion_bone: leg_r_thigh, action_axis: x, moment_arm_deg: 24, belly_box: leg_r_thigh__thigh_l_core, scale_bulge: 0.050 }
+  muscle arm_l_bicep  { origin_bone: arm_l_upper, insertion_bone: arm_l_fore, action_axis: x, moment_arm_deg: 22, belly_box: arm_l_hum_core, scale_bulge: 0.045 }
+  muscle arm_r_bicep  { origin_bone: arm_r_upper, insertion_bone: arm_r_upper__arm_l_fore, action_axis: x, moment_arm_deg: 22, belly_box: arm_r_upper__arm_l_hum_core, scale_bulge: 0.045 }
+}
+
+@kinematics {
+  // 2-bone + foot bipedal jungle-imp hindleg IK chains (foot_l pivot_y = 1.8647u -> sole_offset = -1.865u!)
+  ik_chain hind_l {
+    bones: [leg_l_thigh, leg_l_shin, foot_l],
+    effector: [0, -1.865, 0],
+    hinge_axis: x,
+    pole: [-0.25, 0.25, 1.0],
+    plane: sagittal
+  }
+  ik_chain hind_r {
+    bones: [leg_r_thigh, leg_r_thigh__leg_l_shin, leg_r_thigh__foot_l],
+    effector: [0, -1.865, 0],
+    hinge_axis: x,
+    pole: [0.25, 0.25, 1.0],
+    plane: sagittal
+  }
+  look_chain gaze { bones: [neck, head], weight_decay: 0.45 }
+  spring back_acorn      { stiffness: 120, damping: 14 }
+  spring leaf_flap_front { stiffness: 145, damping: 16 }
+}
+
+@behavior {
+  // 1. Mischievous Crouched Jungle Bounce Idle (ground_pin_limbs, mask peeks L/R, subtle split-jaw click!)
+  clip idle_jungle_bounce {
+    duration_s: 2.2
+    loop: true
+    in_place: true
+    ground_pin_limbs: [hind_l, hind_r]
+    auto_bio_limits: true
+
+    key pelvis_root.position {
+      0.00: [0, 0.00, 0],
+      0.55: [0, -0.48, 0],
+      1.10: [0, 0.06, 0],
+      1.65: [0, -0.48, 0],
+      2.20: [0, 0.00, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [0, -5, -3],
+      0.55: [3, 0, 0],
+      1.10: [0, 5, 3],
+      1.65: [3, 0, 0],
+      2.20: [0, -5, -3],
+      catmullrom
+    }
+    track waist: wave(axis=x, amp_deg=2.5, freq_hz=0.9091, phase_deg=20, bias_deg=2.0)
+    track chest: wave(axis=x, amp_deg=3.0, freq_hz=0.9091, phase_deg=45, bias_deg=2.0)
+    track chest: wave(axis=y, amp_deg=6.0, freq_hz=0.4545, phase_deg=0)
+    // Put curious alert scanning yaw on neck + counter-tilt head UP slightly during split-jaw rattle click!
+    track neck:  wave(axis=y, amp_deg=14.0, freq_hz=0.4545, phase_deg=25)
+    track neck:  wave(axis=z, amp_deg=5.0, freq_hz=0.4545, phase_deg=90)
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, 0, 0],
+      0.72: [-7, 0, 0],
+      0.95: [0, 0, 0],
+      1.55: [0, 0, 0],
+      1.80: [-6, 0, 0],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, 0, 0],
+      0.72: [8, 0, 0],
+      0.95: [0, 0, 0],
+      1.55: [0, 0, 0],
+      1.80: [7, 0, 0],
+      2.20: [0, 0, 0],
+      linear
+    }
+    // Agile low-ready cleaver guard bob (hand_l extended +10 deg so cleaver_guard never grazes forearm!)
+    track arm_l_upper: wave(axis=x, amp_deg=5.0, freq_hz=0.9091, phase_deg=40, bias_deg=2.0)
+    track arm_l_upper: wave(axis=y, amp_deg=3.0, freq_hz=0.4545, phase_deg=0, bias_deg=-6.0)
+    track arm_l_upper: wave(axis=z, amp_deg=2.0, freq_hz=0.4545, phase_deg=0, bias_deg=4.0)
+    track arm_r_upper: wave(axis=x, amp_deg=5.0, freq_hz=0.9091, phase_deg=220, bias_deg=2.0)
+    track arm_r_upper: wave(axis=y, amp_deg=3.0, freq_hz=0.4545, phase_deg=180, bias_deg=6.0)
+    track arm_r_upper: wave(axis=z, amp_deg=2.0, freq_hz=0.4545, phase_deg=180, bias_deg=-4.0)
+    track arm_l_fore:  wave(axis=x, amp_deg=6.0, freq_hz=0.9091, phase_deg=80, bias_deg=14.0)
+    track arm_r_upper__arm_l_fore: wave(axis=x, amp_deg=6.0, freq_hz=0.9091, phase_deg=260, bias_deg=14.0)
+    track hand_l:      wave(axis=x, amp_deg=4.0, freq_hz=0.9091, phase_deg=120, bias_deg=12.0)
+    track arm_r_upper__hand_l: wave(axis=x, amp_deg=4.0, freq_hz=0.9091, phase_deg=300, bias_deg=12.0)
+    track back_acorn:      wave(axis=x, amp_deg=5.0, freq_hz=0.9091, phase_deg=110)
+    track leaf_flap_front: wave(axis=x, amp_deg=4.0, freq_hz=0.9091, phase_deg=130, bias_deg=-4.0)
+    muscle_drive chest_breath: activation(peak=0.48, freq_hz=0.4545, baseline=0.10)
+  }
+
+  // 2. Sneaky Hunched Jungle Stalk Creep (closed-loop SE(3) biped_alternate, in_place: true, GAIT=True, 0.0000u slip!)
+  clip walk_stalk {
+    duration_s: 1.2
+    loop: true
+    in_place: true
+    auto_bio_limits: true
+
+    gait stalk_cycle {
+      pattern: biped_alternate,
+      froude: 0.14,
+      duty: 0.62,
+      lift_ratio: 0.14,
+      heave_ratio: 0.035,
+      pitch_deg: 5.0,
+      spine_wave_deg: 5.0,
+      tail_lag: 0.25,
+      foot_roll: 0.24,
+      digit_articulation: 0.55,
+      head_stabilize: 0.0,
+      com_balance: 0.0,
+      antagonist_bulge: 0.35,
+      auto_bio_limits: true,
+      in_place: true,
+      duration_s: 1.2,
+      loop: true
+    }
+    // Hunched sneaky jungle predator posture + wide outward cleaver guard!
+    track chest: wave(axis=x, amp_deg=2.0, freq_hz=1.6667, phase_deg=25, bias_deg=8.0)
+    track neck:  wave(axis=x, amp_deg=1.5, freq_hz=1.6667, phase_deg=45, bias_deg=-5.0)
+    track neck:  wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=0)
+    track arm_l_upper: wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=0, bias_deg=-6.0)
+    track arm_l_upper: wave(axis=z, amp_deg=2.0, freq_hz=0.8333, phase_deg=0, bias_deg=8.0)
+    track arm_r_upper: wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=180, bias_deg=6.0)
+    track arm_r_upper: wave(axis=z, amp_deg=2.0, freq_hz=0.8333, phase_deg=180, bias_deg=-8.0)
+    track arm_l_fore:  wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=45, bias_deg=18.0)
+    track arm_r_upper__arm_l_fore: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=225, bias_deg=18.0)
+    track hand_l: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=90, bias_deg=12.0)
+    track arm_r_upper__hand_l: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=270, bias_deg=12.0)
+    track back_acorn:      wave(axis=z, amp_deg=4.5, freq_hz=0.8333, phase_deg=45)
+    track leaf_flap_front: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, phase_deg=30, bias_deg=-10.0)
+    muscle_drive chest_breath: activation(peak=0.40, freq_hz=0.8333, baseline=0.10)
+  }
+
+  // 3. Frantic Wide-Armed Shakalaka Blitz Dash (2x Froude biped_alternate, wide-flung cleavers, GAIT=True, 0.0000u slip!)
+  clip run_dash {
+    duration_s: 0.72
+    loop: true
+    in_place: true
+    auto_bio_limits: true
+
+    gait dash_cycle {
+      pattern: biped_alternate,
+      froude: 0.28,
+      duty: 0.52,
+      lift_ratio: 0.15,
+      heave_ratio: 0.04,
+      pitch_deg: 7.5,
+      spine_wave_deg: 0.0,
+      tail_lag: 0.28,
+      foot_roll: 0.24,
+      digit_articulation: 0.60,
+      head_stabilize: 0.0,
+      com_balance: 0.0,
+      antagonist_bulge: 0.40,
+      auto_bio_limits: true,
+      in_place: true,
+      duration_s: 0.72,
+      loop: true
+    }
+    // Iconic frantic leaning Shakalaka blitz with wide flared arms & phase-matched chattering split gourd jaw!
+    track chest: wave(axis=x, amp_deg=2.0, freq_hz=2.7778, phase_deg=25, bias_deg=8.0)
+    track neck:  wave(axis=x, amp_deg=1.5, freq_hz=2.7778, phase_deg=45, bias_deg=-4.0)
+    // Exact anti-phase upper gourd lift (-20 +/-3) vs wide-open blitz shriek jaw (+24 +/-3) -> 0 neck pinch!
+    track head:  wave(axis=x, amp_deg=3.0, freq_hz=2.7778, phase_deg=240, bias_deg=-20.0)
+    track jaw:   wave(axis=x, amp_deg=3.0, freq_hz=2.7778, phase_deg=60, bias_deg=24.0)
+    track arm_l_upper: wave(axis=y, amp_deg=2.0, freq_hz=1.3889, phase_deg=0, bias_deg=-6.5)
+    track arm_l_upper: wave(axis=z, amp_deg=1.0, freq_hz=1.3889, phase_deg=0, bias_deg=9.8)
+    track arm_r_upper: wave(axis=y, amp_deg=2.0, freq_hz=1.3889, phase_deg=180, bias_deg=6.5)
+    track arm_r_upper: wave(axis=z, amp_deg=1.0, freq_hz=1.3889, phase_deg=180, bias_deg=-9.8)
+    track arm_l_fore:  wave(axis=x, amp_deg=3.0, freq_hz=1.3889, phase_deg=45, bias_deg=20.0)
+    track arm_r_upper__arm_l_fore: wave(axis=x, amp_deg=3.0, freq_hz=1.3889, phase_deg=225, bias_deg=20.0)
+    track hand_l: wave(axis=x, amp_deg=4.0, freq_hz=1.3889, phase_deg=90, bias_deg=20.0)
+    track arm_r_upper__hand_l: wave(axis=x, amp_deg=4.0, freq_hz=1.3889, phase_deg=270, bias_deg=20.0)
+    track back_acorn:      wave(axis=z, amp_deg=7.5, freq_hz=1.3889, phase_deg=45)
+    track leaf_flap_front: wave(axis=x, amp_deg=5.0, freq_hz=2.7778, phase_deg=30, bias_deg=-12.0)
+    muscle_drive chest_breath: activation(peak=0.55, freq_hz=1.3889, baseline=0.14)
+  }
+
+  // 4. Iconic MH Tribal Shakalaka Dance (hip-shake, alternating high knee-kick bounce, overhead cleaver cheer & chattering mask!)
+  clip shakalaka_dance {
+    duration_s: 1.6
+    loop: true
+    in_place: true
+    auto_bio_limits: true
+
+    // Rhythmic tribal bounce: squat prep -> spirited L knee-kick hop -> center stomp -> spirited R knee-kick hop!
+    key pelvis_root.position {
+      0.00: [0, -0.14, 0],
+      0.40: [0, 0.78, 0],
+      0.80: [0, -0.14, 0],
+      1.20: [0, 0.78, 0],
+      1.60: [0, -0.14, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [2, 0, 0],
+      0.40: [-10, -14, -6],
+      0.80: [2, 0, 0],
+      1.20: [-10, 14, 6],
+      1.60: [2, 0, 0],
+      catmullrom
+    }
+    // Lean torso slightly AWAY from lifted knee (authentic bipedal counter-balance -> 0 thigh-waist pinch!)
+    key waist.rotation {
+      0.00: [-2, 0, 0],
+      0.40: [-10, 12, -8],
+      0.80: [-2, 0, 0],
+      1.20: [-10, -12, 8],
+      1.60: [-2, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.00: [6, 0, 0],
+      0.40: [-6, 12, -3],
+      0.80: [6, 0, 0],
+      1.20: [-6, -12, 3],
+      1.60: [6, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-6, -14, -6],
+      0.80: [0, 0, 0],
+      1.20: [-6, 14, 6],
+      1.60: [0, 0, 0],
+      catmullrom
+    }
+    // Counter-tilt upper gourd dome UP -22 deg while jaw drops +26 deg -> wide chattering open wooden cavern!
+    key head.rotation {
+      0.00: [-3, 0, 0],
+      0.40: [-22, 0, 0],
+      0.80: [-3, 0, 0],
+      1.20: [-22, 0, 0],
+      1.60: [-3, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.00: [4, 0, 0],
+      0.40: [26, 0, 0],
+      0.80: [4, 0, 0],
+      1.20: [26, 0, 0],
+      1.60: [4, 0, 0],
+      linear
+    }
+    // High alternating triumphant cleaver fist-pumps (outward external arc -> 0 mask/horn/waist collisions!)
+    key arm_l_upper.rotation {
+      0.00: [4, -10, 2],
+      0.40: [-56, -24, 4],
+      0.80: [4, -10, 2],
+      1.20: [-6, -12, 0],
+      1.60: [4, -10, 2],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.00: [12, 0, 0],
+      0.40: [18, 0, 0],
+      0.80: [12, 0, 0],
+      1.20: [14, 0, 0],
+      1.60: [12, 0, 0],
+      catmullrom
+    }
+    key hand_l.rotation {
+      0.00: [6, 0, 0],
+      0.40: [18, -18, 12],
+      0.80: [6, 0, 0],
+      1.20: [12, -10, 6],
+      1.60: [6, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.00: [4, 10, -2],
+      0.40: [-6, 12, 0],
+      0.80: [4, 10, -2],
+      1.20: [-56, 24, -4],
+      1.60: [4, 10, -2],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.00: [12, 0, 0],
+      0.40: [14, 0, 0],
+      0.80: [12, 0, 0],
+      1.20: [18, 0, 0],
+      1.60: [12, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__hand_l.rotation {
+      0.00: [6, 0, 0],
+      0.40: [12, 10, -6],
+      0.80: [6, 0, 0],
+      1.20: [18, 18, -12],
+      1.60: [6, 0, 0],
+      catmullrom
+    }
+    // Alternating spirited tribal knee-kick & grounded bounce (feet strictly >= 0.00u!)
+    key leg_l_thigh.rotation {
+      0.00: [-12, -4, -6],
+      0.40: [-26, -12, -14],
+      0.80: [-12, -4, -6],
+      1.20: [10, 0, -4],
+      1.60: [-12, -4, -6],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.00: [20, 0, 0],
+      0.40: [32, 0, 0],
+      0.80: [20, 0, 0],
+      1.20: [-14, 0, 0],
+      1.60: [20, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.00: [-10, 0, 0],
+      0.40: [18, 0, 0],
+      0.80: [-10, 0, 0],
+      1.20: [8, 0, 0],
+      1.60: [-10, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [-12, 4, 6],
+      0.40: [10, 0, 4],
+      0.80: [-12, 4, 6],
+      1.20: [-26, 12, 14],
+      1.60: [-12, 4, 6],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.00: [20, 0, 0],
+      0.40: [-14, 0, 0],
+      0.80: [20, 0, 0],
+      1.20: [32, 0, 0],
+      1.60: [20, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.00: [-10, 0, 0],
+      0.40: [8, 0, 0],
+      0.80: [-10, 0, 0],
+      1.20: [18, 0, 0],
+      1.60: [-10, 0, 0],
+      catmullrom
+    }
+    key back_acorn.rotation {
+      0.00: [5, 0, 0],
+      0.40: [-7, 0, -10],
+      0.80: [5, 0, 0],
+      1.20: [-7, 0, 10],
+      1.60: [5, 0, 0],
+      catmullrom
+    }
+    key leaf_flap_front.rotation {
+      0.00: [-6, 0, 0],
+      0.40: [-18, 0, 8],
+      0.80: [-6, 0, 0],
+      1.20: [-18, 0, -8],
+      1.60: [-6, 0, 0],
+      catmullrom
+    }
+    muscle_drive chest_breath: activation(peak=0.65, freq_hz=1.25, baseline=0.14)
+  }
+
+  // 5. Leaping Furious Criss-Cross Double-Arm Jungle Cleaver Slash (coiled squat -> airborne X-chop + open-mask shriek -> land!)
+  clip dagger_frenzy_slash {
+    duration_s: 1.4
+    loop: false
+    in_place: true
+    auto_bio_limits: true
+
+    key pelvis_root.position {
+      0.00: [0, 0.00, 0],
+      0.26: [0, -0.58, 0],
+      0.56: [0, 4.10, 0],
+      0.88: [0, 2.95, 0],
+      1.16: [0, -0.42, 0],
+      1.40: [0, 0.00, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [0, 0, 0],
+      0.26: [10, -18, -4],
+      0.56: [-8, 24, 6],
+      0.88: [8, -22, -6],
+      1.16: [8, 4, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.00: [0, 0, 0],
+      0.26: [6, -12, 0],
+      0.56: [4, 16, 0],
+      0.88: [6, -16, 0],
+      1.16: [5, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.00: [0, 0, 0],
+      0.26: [10, -14, 0],
+      0.56: [6, 18, 0],
+      0.88: [8, -18, 0],
+      1.16: [6, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-6, 16, 0],
+      0.56: [-10, -18, 0],
+      0.88: [-8, 18, 0],
+      1.16: [-4, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    // Wide-open split gourd mask battle cry (head tilts UP -24 deg while jaw drops +34 deg -> 0 chest/neck hit!)
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-10, 0, 0],
+      0.56: [-24, 0, 0],
+      0.88: [-22, 0, 0],
+      1.16: [-6, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.00: [0, 0, 0],
+      0.24: [12, 0, 0],
+      0.56: [34, 0, 0],
+      0.88: [30, 0, 0],
+      1.16: [8, 0, 0],
+      1.40: [0, 0, 0],
+      linear
+    }
+    // Ferocious wide-sweeping alternating criss-cross iron cleaver slashes (wide external arcs -> 0 SAT!)
+    key arm_l_upper.rotation {
+      0.00: [0, 0, 0],
+      0.26: [16, -12, -10],
+      0.56: [-50, -24, 10],
+      0.88: [14, -12, -10],
+      1.16: [8, -8, -4],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.00: [0, 0, 0],
+      0.26: [16, 0, 0],
+      0.56: [18, 0, 0],
+      0.88: [16, 0, 0],
+      1.16: [8, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key hand_l.rotation {
+      0.00: [0, 0, 0],
+      0.26: [14, -12, 8],
+      0.56: [22, -18, 12],
+      0.88: [16, -12, 8],
+      1.16: [4, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-46, 22, -10],
+      0.56: [16, 12, 10],
+      0.88: [-50, 24, -10],
+      1.16: [8, 8, 4],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.00: [0, 0, 0],
+      0.26: [18, 0, 0],
+      0.56: [16, 0, 0],
+      0.88: [18, 0, 0],
+      1.16: [8, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__hand_l.rotation {
+      0.00: [0, 0, 0],
+      0.26: [20, 16, -10],
+      0.56: [16, 12, -8],
+      0.88: [22, 18, -12],
+      1.16: [4, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    // Coiled crouch -> dynamic mid-air tucked predator legs -> cushioned grounded landing!
+    key leg_l_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-18, -6, -10],
+      0.56: [-30, -12, -14],
+      0.88: [-8, -8, -10],
+      1.16: [-14, -4, -6],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.00: [0, 0, 0],
+      0.26: [28, 0, 0],
+      0.56: [42, 0, 0],
+      0.88: [24, 0, 0],
+      1.16: [22, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-14, 0, 0],
+      0.56: [22, 0, 0],
+      0.88: [16, 0, 0],
+      1.16: [-12, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-18, 6, 10],
+      0.56: [-8, 8, 10],
+      0.88: [-30, 12, 14],
+      1.16: [-14, 4, 6],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.00: [0, 0, 0],
+      0.26: [28, 0, 0],
+      0.56: [24, 0, 0],
+      0.88: [42, 0, 0],
+      1.16: [22, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-14, 0, 0],
+      0.56: [16, 0, 0],
+      0.88: [22, 0, 0],
+      1.16: [-12, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key back_acorn.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-6, 0, -6],
+      0.56: [10, 0, 10],
+      0.88: [10, 0, -10],
+      1.16: [-6, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    key leaf_flap_front.rotation {
+      0.00: [0, 0, 0],
+      0.26: [-12, 0, 0],
+      0.56: [-18, 0, 8],
+      0.88: [-18, 0, -8],
+      1.16: [-6, 0, 0],
+      1.40: [0, 0, 0],
+      catmullrom
+    }
+    muscle_drive chest_breath: activation(peak=0.80, freq_hz=0.7143, baseline=0.15)
+  }
+
+  // 6. Classic Furious Shakalaka Tantrum (heavy alternating foot stomps, trembling mask, chattering jaw & steaming chest!)
+  clip rage_mask_steam {
+    duration_s: 1.5
+    loop: true
+    in_place: true
+    auto_bio_limits: true
+
+    key pelvis_root.position {
+      0.00: [0, -0.32, 0],
+      0.19: [0, 0.28, 0],
+      0.38: [0, -0.45, 0],
+      0.56: [0, 0.28, 0],
+      0.75: [0, -0.45, 0],
+      0.94: [0, 0.28, 0],
+      1.13: [0, -0.45, 0],
+      1.31: [0, 0.18, 0],
+      1.50: [0, -0.32, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [3, 0, 0],
+      0.38: [6, -8, -5],
+      0.75: [6, 8, 5],
+      1.13: [6, -8, -5],
+      1.50: [3, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.00: [4, 0, 0],
+      0.38: [6, 8, 5],
+      0.75: [6, -8, -5],
+      1.13: [-4, 6, 4],
+      1.50: [4, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.00: [6, 0, 0],
+      0.38: [8, -10, -5],
+      0.75: [8, 10, 5],
+      1.13: [-6, -6, -4],
+      1.50: [6, 0, 0],
+      catmullrom
+    }
+    // Rapid furious boiling-mad mask shudder on neck (yaw +/-20 deg, roll +/-5 deg) + head pitched UP clearing jaw!
+    key neck.rotation {
+      0.00: [-6, 0, 0],
+      0.19: [-8, -20, -5],
+      0.38: [-6, 20, 5],
+      0.56: [-8, -20, -5],
+      0.75: [-6, 20, 5],
+      0.94: [-8, -20, -5],
+      1.13: [-10, 20, 4],
+      1.31: [-10, -8, -4],
+      1.50: [-6, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [-12, 0, 0],
+      0.19: [-24, 0, 0],
+      0.38: [-14, 0, 0],
+      0.56: [-24, 0, 0],
+      0.75: [-14, 0, 0],
+      0.94: [-26, 0, 0],
+      1.13: [-26, 0, 0],
+      1.31: [-18, 0, 0],
+      1.50: [-12, 0, 0],
+      catmullrom
+    }
+    // Furious chattering split lower gourd jaw clacking open/shut (+12 -> +36 -> +12 -> +38 deg)!
+    key jaw.rotation {
+      0.00: [12, 0, 0],
+      0.19: [36, 0, 0],
+      0.38: [12, 0, 0],
+      0.56: [36, 0, 0],
+      0.75: [12, 0, 0],
+      0.94: [38, 0, 0],
+      1.13: [38, 0, 0],
+      1.31: [20, 0, 0],
+      1.50: [12, 0, 0],
+      linear
+    }
+    // Furious trembling fists/cleavers pumping in boiling-mad tantrum (wide external arc -> 0 SAT!)
+    key arm_l_upper.rotation {
+      0.00: [8, -10, 4],
+      0.38: [16, -12, -8],
+      0.75: [-38, -22, 12],
+      1.13: [16, -12, -8],
+      1.50: [8, -10, 4],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.00: [12, 0, 0],
+      0.38: [16, 0, 0],
+      0.75: [18, 0, 0],
+      1.13: [16, 0, 0],
+      1.50: [12, 0, 0],
+      catmullrom
+    }
+    key hand_l.rotation {
+      0.00: [8, -10, 6],
+      0.38: [16, -12, 8],
+      0.75: [18, -16, 12],
+      1.13: [16, -12, 8],
+      1.50: [8, -10, 6],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.00: [8, 10, -4],
+      0.38: [-38, 22, -12],
+      0.75: [16, 12, 8],
+      1.13: [-38, 22, -12],
+      1.50: [8, 10, -4],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.00: [12, 0, 0],
+      0.38: [18, 0, 0],
+      0.75: [16, 0, 0],
+      1.13: [18, 0, 0],
+      1.50: [12, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__hand_l.rotation {
+      0.00: [8, 10, -6],
+      0.38: [18, 16, -12],
+      0.75: [16, 12, -8],
+      1.13: [18, 16, -12],
+      1.50: [8, 10, -6],
+      catmullrom
+    }
+    // Heavy alternating tantrum foot stomps (soles strictly >= 0.00u!)
+    key leg_l_thigh.rotation {
+      0.00: [-8, -4, -6],
+      0.19: [-28, -8, -12],
+      0.38: [-10, -4, -6],
+      0.56: [-6, -4, -6],
+      0.75: [-10, -4, -6],
+      0.94: [-28, -8, -12],
+      1.13: [-10, -4, -6],
+      1.50: [-8, -4, -6],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.00: [14, 0, 0],
+      0.19: [32, 0, 0],
+      0.38: [18, 0, 0],
+      0.56: [10, 0, 0],
+      0.75: [18, 0, 0],
+      0.94: [32, 0, 0],
+      1.13: [18, 0, 0],
+      1.50: [14, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.00: [-6, 0, 0],
+      0.19: [12, 0, 0],
+      0.38: [-10, 0, 0],
+      0.56: [-4, 0, 0],
+      0.75: [-10, 0, 0],
+      0.94: [12, 0, 0],
+      1.13: [-10, 0, 0],
+      1.50: [-6, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [-8, 4, 6],
+      0.19: [-6, 4, 6],
+      0.38: [-10, 4, 6],
+      0.56: [-28, 8, 12],
+      0.75: [-10, 4, 6],
+      0.94: [-6, 4, 6],
+      1.13: [-10, 4, 6],
+      1.50: [-8, 4, 6],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.00: [14, 0, 0],
+      0.19: [10, 0, 0],
+      0.38: [18, 0, 0],
+      0.56: [32, 0, 0],
+      0.75: [18, 0, 0],
+      0.94: [10, 0, 0],
+      1.13: [18, 0, 0],
+      1.50: [14, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.00: [-6, 0, 0],
+      0.19: [-4, 0, 0],
+      0.38: [-10, 0, 0],
+      0.56: [12, 0, 0],
+      0.75: [-10, 0, 0],
+      0.94: [-4, 0, 0],
+      1.13: [-10, 0, 0],
+      1.50: [-6, 0, 0],
+      catmullrom
+    }
+    key back_acorn.rotation {
+      0.00: [0, 0, 0],
+      0.38: [6, 0, -9],
+      0.75: [6, 0, 9],
+      1.13: [-8, 0, -7],
+      1.50: [0, 0, 0],
+      catmullrom
+    }
+    key leaf_flap_front.rotation {
+      0.00: [-6, 0, 0],
+      0.38: [-14, 0, 6],
+      0.75: [-14, 0, -6],
+      1.13: [-14, 0, 6],
+      1.50: [-6, 0, 0],
+      catmullrom
+    }
+    muscle_drive chest_breath: activation(peak=0.90, freq_hz=2.0, baseline=0.22)
+  }
+
+  // 7. Signature Shakalaka Mushroom/Gourd-Disguise Ground Crouch Tuck & Surprise Spring-Up Ambush!
+  clip burrow_hide_pop {
+    duration_s: 1.8
+    loop: false
+    in_place: true
+    auto_bio_limits: true
+
+    // Deep floor-flush gourd-disguise squat (ALL_min >= 0.00u!) -> explosive surprise ambush leap (+4.3u) -> agile land!
+    key pelvis_root.position {
+      0.00: [0, 0.00, 0],
+      0.38: [0, -1.16, 0],
+      0.80: [0, -1.20, 0],
+      1.12: [0, 4.30, 0],
+      1.54: [0, -0.45, 0],
+      1.80: [0, 0.00, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [0, 0, 0],
+      0.38: [12, 0, 0],
+      0.80: [14, 0, 0],
+      1.12: [-12, 0, 0],
+      1.54: [8, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.00: [0, 0, 0],
+      0.38: [12, 0, 0],
+      0.80: [12, 0, 0],
+      1.12: [-10, 0, 0],
+      1.54: [6, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.00: [0, 0, 0],
+      0.38: [22, 0, 0],
+      0.80: [24, 0, 0],
+      1.12: [-12, 0, 0],
+      1.54: [8, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [0, 0, 0],
+      0.38: [6, 0, 0],
+      0.80: [6, 0, 0],
+      1.12: [-10, 0, 0],
+      1.54: [-4, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    // Giant gourd mask pitches forward ~52 deg in disguise, then pops upright + jaw +34 deg in surprise shriek!
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.38: [0, 0, 0],
+      0.80: [0, 0, 0],
+      1.12: [-24, 0, 0],
+      1.54: [-4, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.00: [0, 0, 0],
+      0.38: [0, 0, 0],
+      0.80: [0, 0, 0],
+      1.12: [34, 0, 0],
+      1.54: [8, 0, 0],
+      1.80: [0, 0, 0],
+      linear
+    }
+    // Arms & cleavers tucked wide-back clear of floor during disguise, then BURST WIDE HIGH overhead on ambush pop!
+    key arm_l_upper.rotation {
+      0.00: [0, 0, 0],
+      0.38: [16, -12, -16],
+      0.80: [18, -12, -16],
+      1.12: [-54, -24, 8],
+      1.54: [6, -8, -8],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.00: [0, 0, 0],
+      0.38: [16, 0, 0],
+      0.80: [18, 0, 0],
+      1.12: [18, 0, 0],
+      1.54: [8, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key hand_l.rotation {
+      0.00: [0, 0, 0],
+      0.38: [18, -12, 10],
+      0.80: [18, -12, 10],
+      1.12: [20, -18, 12],
+      1.54: [4, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.00: [0, 0, 0],
+      0.38: [16, 12, 16],
+      0.80: [18, 12, 16],
+      1.12: [-54, 24, -8],
+      1.54: [6, 8, 8],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.00: [0, 0, 0],
+      0.38: [16, 0, 0],
+      0.80: [18, 0, 0],
+      1.12: [18, 0, 0],
+      1.54: [8, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__hand_l.rotation {
+      0.00: [0, 0, 0],
+      0.38: [18, 12, -10],
+      0.80: [18, 12, -10],
+      1.12: [20, 18, -12],
+      1.54: [4, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    // Deep compact disguise squat (feet strictly >= 0.00u, foot_l >= -14 deg!) -> mid-air splayed pop -> landing!
+    key leg_l_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.38: [-22, -12, -12],
+      0.80: [-24, -12, -12],
+      1.12: [-12, -10, -14],
+      1.54: [-16, -4, -6],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.00: [0, 0, 0],
+      0.38: [40, 0, 0],
+      0.80: [42, 0, 0],
+      1.12: [18, 0, 0],
+      1.54: [24, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.00: [0, 0, 0],
+      0.38: [-14, 0, 0],
+      0.80: [-14, 0, 0],
+      1.12: [20, 0, 0],
+      1.54: [-12, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.38: [-22, 12, 12],
+      0.80: [-24, 12, 12],
+      1.12: [-12, 10, 14],
+      1.54: [-16, 4, 6],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.00: [0, 0, 0],
+      0.38: [40, 0, 0],
+      0.80: [42, 0, 0],
+      1.12: [18, 0, 0],
+      1.54: [24, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.00: [0, 0, 0],
+      0.38: [-14, 0, 0],
+      0.80: [-14, 0, 0],
+      1.12: [20, 0, 0],
+      1.54: [-12, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key back_acorn.rotation {
+      0.00: [0, 0, 0],
+      0.38: [-12, 0, 0],
+      0.80: [-12, 0, 0],
+      1.12: [12, 0, 0],
+      1.54: [-6, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key leaf_flap_front.rotation {
+      0.00: [0, 0, 0],
+      0.38: [16, 0, 0],
+      0.80: [16, 0, 0],
+      1.12: [-14, 0, 0],
+      1.54: [-4, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    muscle_drive chest_breath: activation(peak=0.72, freq_hz=0.5556, baseline=0.10)
+  }
+
+  // 8. Floor-Flush Seated Jungle Huddle & Fallen-Gourd/Acorn Nap (ZERO floor plunge, mask tilted forward hiding body!)
+  clip sleep_acorn_nap {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+    auto_bio_limits: true
+
+    // Floor-flush seated height tuned so splayed feet & relaxed cleavers rest strictly >= 0.00u!
+    key pelvis_root.position {
+      0.00: [0, -1.86, 0],
+      1.60: [0, -1.78, 0],
+      3.20: [0, -1.86, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.00: [-14, 0, 0],
+      1.60: [-13, 0, 0],
+      3.20: [-14, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.00: [12, 0, 0],
+      1.60: [10, 0, 0],
+      3.20: [12, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.00: [30, 0, 0],
+      1.60: [27, 0, 0],
+      3.20: [30, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [10, 4, 0],
+      1.60: [8, 4, 0],
+      3.20: [10, 4, 0],
+      catmullrom
+    }
+    // Giant gourd mask nods forward over the huddled knees like a fallen forest gourd/acorn (jaw closed flush 0 deg!)
+    key head.rotation {
+      0.00: [4, 0, 0],
+      1.60: [1, 0, 0],
+      3.20: [4, 0, 0],
+      catmullrom
+    }
+    // Relaxed cozy sleeping arms resting peacefully downward-forward beside folded knees (distinct from burrow_hide_pop!)
+    key arm_l_upper.rotation {
+      0.00: [4, -14, 6],
+      1.60: [2, -14, 6],
+      3.20: [4, -14, 6],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.00: [12, 0, 0],
+      1.60: [10, 0, 0],
+      3.20: [12, 0, 0],
+      catmullrom
+    }
+    key hand_l.rotation {
+      0.00: [12, -10, 6],
+      1.60: [10, -10, 6],
+      3.20: [12, -10, 6],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.00: [4, 14, -6],
+      1.60: [2, 14, -6],
+      3.20: [4, 14, -6],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.00: [14, 0, 0],
+      1.60: [12, 0, 0],
+      3.20: [14, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__hand_l.rotation {
+      0.00: [14, 12, -8],
+      1.60: [12, 12, -8],
+      3.20: [14, 12, -8],
+      catmullrom
+    }
+    // Splayed seated jungle huddle legs resting flush on floor (y >= 0.00u, 0 thigh-waist collision!)
+    key leg_l_thigh.rotation {
+      0.00: [-18, -16, -12],
+      1.60: [-17, -16, -12],
+      3.20: [-18, -16, -12],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.00: [-12, 0, 0],
+      1.60: [-12, 0, 0],
+      3.20: [-12, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.00: [24, 0, 0],
+      1.60: [24, 0, 0],
+      3.20: [24, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [-18, 16, 12],
+      1.60: [-17, 16, 12],
+      3.20: [-18, 16, 12],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.00: [-12, 0, 0],
+      1.60: [-12, 0, 0],
+      3.20: [-12, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.00: [24, 0, 0],
+      1.60: [24, 0, 0],
+      3.20: [24, 0, 0],
+      catmullrom
+    }
+    key back_acorn.rotation {
+      0.00: [-12, 0, 0],
+      1.60: [-10, 0, 0],
+      3.20: [-12, 0, 0],
+      catmullrom
+    }
+    key leaf_flap_front.rotation {
+      0.00: [12, 0, 0],
+      1.60: [12, 0, 0],
+      3.20: [12, 0, 0],
+      catmullrom
+    }
+    muscle_drive chest_breath: activation(peak=0.38, freq_hz=0.3125, baseline=0.08)
+  }
+}

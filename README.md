@@ -20,6 +20,8 @@ Every entity folder contains:
 | **[Endemic Life](#endemic-life)** (`endemic_life/`) | 88 | **159** | 88 | 264 |
 | **Total** | **145** | **`248`** | **`168`** | **`465`** |
 
+> 📋 **Full Multi-Era Coverage (`MHGU` → `MHW: Iceborne` → `MHR: Sunbreak` → `MH Wilds: Ascendance`):** See **[`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)** for the complete species-by-species checklist of all Small Monsters and Endemic Life (marking built vs. remaining species across all four eras).
+
 ---
 
 ## Large Monsters & Elder Dragons
@@ -275,6 +277,7 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 
 All assets in this repository were authored and verified using:
 - **SyncCraft (`v20`) & `blockbench-sculpted-style` (`v39.4`)**: [https://github.com/BaiTian6641/SyncCraft](https://github.com/BaiTian6641/SyncCraft)
+- **Complete MHGU → MH Wilds: Ascendance Checklist (Built vs. Remaining)**: [`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)
 - Full machine-readable index: [`CATALOG.json`](CATALOG.json)
 
 ## Licensing & Fan-Art Notice

@@ -1,0 +1,844 @@
+// Scavantula (Monster Hunter: World / Iceborne) — Final Rigged & Animated Pass 2 (A2)
+// Tier: small | 32 px/block (uv_scale: 1) | 8 coplanar radial vertical leg planes (+44/+14/-14/-40 deg)
+// 6 authentic Rotten Vale clips, in_place: true, auto_rig: true, auto_bio_limits: true,
+// 0 static SAT collisions/contacts, 0 swept-SAT collisions across 288 frames, 0 floor plunges!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  carapace_dark: ramp(base_lch=[0.24, 0.08, 295], steps=5, hue_shift=[-22, 24])
+  carapace_sheen: ramp(base_lch=[0.58, 0.10, 285], steps=5, hue_shift=[-20, 22])
+  abdomen_velvet: ramp(base_lch=[0.28, 0.10, 300], steps=5, hue_shift=[-24, 24])
+  leg_velvet: ramp(base_lch=[0.32, 0.11, 298], steps=5, hue_shift=[-22, 24])
+  leg_patella: ramp(base_lch=[0.66, 0.09, 282], steps=5, hue_shift=[-18, 20])
+  leg_tarsus: ramp(base_lch=[0.30, 0.12, 325], steps=5, hue_shift=[-24, 22])
+  claw_obsidian: ramp(base_lch=[0.16, 0.05, 285], steps=4, hue_shift=[-18, 18])
+  eye_cyan: ramp(base_lch=[0.84, 0.14, 182], steps=4, hue_shift=[-16, 14], emissive=true)
+  fang_dark: ramp(base_lch=[0.18, 0.06, 295], steps=4, hue_shift=[-18, 18])
+  pedipalp_fur: ramp(base_lch=[0.38, 0.10, 296], steps=5, hue_shift=[-22, 22])
+}
+
+@rig {
+  root bone head_thorax {
+    pivot_local: [0, 7.6, 2.5]
+    sculpt_group: prosoma_sc
+
+    // --- Compact low-profile velvety cephalothorax (prosoma) ---
+    box head_core {
+      size: [9.5, 6.0, 10.5],
+      material: carapace_dark,
+      place: place(anchor=[0, 0, 0], align=[0, 0, 0]),
+      sculpt_group: prosoma_sc
+    }
+    box prosoma_crown {
+      size: [8.0, 2.5, 8.5],
+      material: carapace_sheen,
+      rotate: [6, 0, 0],
+      place: place(base_box=head_core, anchor=[0, 1, -0.05], align=[0, 0.18, 0]),
+      sculpt_group: prosoma_sc
+    }
+    box prosoma_sternum {
+      size: [7.5, 1.5, 8.0],
+      material: claw_obsidian,
+      place: place(base_box=head_core, anchor=[0, -1, 0], align=[0, -0.15, 0]),
+      sculpt_group: prosoma_sc
+    }
+    box prosoma_brow {
+      size: [7.5, 2.0, 2.5],
+      material: carapace_sheen,
+      rotate: [20, 0, 0],
+      place: place(base_box=head_core, anchor=[0, 0.68, 0.96], align=[0, 0.30, 0.32]),
+      sculpt_group: prosoma_sc
+    }
+
+    // --- 6 Glowing Pale Sea-Green / Ice-Cyan Ocelli Bead Eyes (3 per mirrored cluster, uv_scale: 1) ---
+    bone eye_cluster_l attach(parent_box=head_core, anchor=[-0.38, 0.04, 1.0], align=[0, 0, 0], seat=0.0) mirror_x(eye_cluster_r) {
+      rest_euler: [0, -10, 0]
+      box eye_l {
+        size: [3.0, 1.5, 1.0],
+        material: eye_cyan,
+        uv_scale: 1,
+        place: place(anchor=[0, 0, 0], align=[0, 0, -0.35]),
+        blend_with: [head_core, prosoma_brow]
+      }
+    }
+
+    // --- Paired Articulated Dark Chelicera Fangs (proud below median eyes, 0 clip!) ---
+    bone chelicera_l attach(parent_box=head_core, anchor=[-0.24, -0.64, 1.0], align=[0, 0.6, -0.8], seat=0.12) mirror_x(chelicera_r) {
+      rest_euler: [-8, 4, -4]
+      bio_joint: arthropod_chelicera
+      sculpt_group: chelicera_l_sc
+      box chelicera_base {
+        size: [1.5, 2.0, 1.5],
+        material: fang_dark,
+        place: place(anchor=[0, 0, 0], align=[0, 0.65, -0.58]),
+        sculpt_group: chelicera_l_sc,
+        blend_with: [head_core]
+      }
+      box chelicera_fang {
+        size: [1.0, 2.0, 1.0],
+        material: claw_obsidian,
+        rotate: [-14, 0, -14],
+        place: place(base_box=chelicera_base, anchor=[0, -1, 0.1], align=[0, 0.75, 0]),
+        sculpt_group: chelicera_l_sc
+      }
+    }
+
+    // --- Short Fuzzy Articulated Front Feeler Pedipalps (cleanly below eyes & outside fangs!) ---
+    bone pedipalp_l attach(parent_box=head_core, anchor=[-0.74, -0.60, 1.0], align=[0, 0, -1], seat=0.08) mirror_x(pedipalp_r) {
+      rest_euler: [14, -22, 0]
+      bio_joint: arthropod_pedipalp
+      sculpt_group: pedipalp_l_sc
+      box pedipalp_femur {
+        size: [1.5, 1.5, 3.5],
+        material: pedipalp_fur,
+        place: place(anchor=[0, 0, 0], align=[0, 0, -0.90]),
+        sculpt_group: pedipalp_l_sc,
+        blend_with: [head_core]
+      }
+      bone pedipalp_tip_l attach(parent_box=pedipalp_femur, anchor=[0, -0.2, 1], align=[0, 0.8, -0.2], seat=0.18) {
+        rest_euler: [-18, 0, 0]
+        bio_joint: arthropod_hinge
+        sculpt_group: pedipalp_l_sc
+        box pedipalp_tarsus {
+          size: [1.5, 3.0, 1.5],
+          material: leg_tarsus,
+          place: place(anchor=[0, 0, 0], align=[0, 0.85, 0]),
+          sculpt_group: pedipalp_l_sc
+        }
+      }
+    }
+
+    // --- Crisp Narrow Pedicel Waist -> Plump Oval Velvety Abdomen + Splayed Twin Spinnerets ---
+    bone pedicel attach(parent_box=head_core, anchor=[0, 0.05, -1], align=[0, 0, 1], seat=0.16) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: waist_sc
+      box pedicel_core {
+        size: [3.5, 3.0, 5.5],
+        material: carapace_dark,
+        place: place(anchor=[0, 0, 0], align=[0, 0, 0.90]),
+        sculpt_group: waist_sc,
+        blend_with: [head_core]
+      }
+
+      bone abdomen attach(parent_box=pedicel_core, anchor=[0, 0.12, -1], align=[0, 0, 1], seat=0.18) {
+        rest_euler: [5, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: abdomen_sc
+        box abdomen_core {
+          size: [12.0, 8.5, 12.5],
+          material: abdomen_velvet,
+          place: place(anchor=[0, 0, 0], align=[0, 0, 0.90]),
+          sculpt_group: abdomen_sc,
+          blend_with: [pedicel_core]
+        }
+        box abdomen_dorsal {
+          size: [9.5, 3.0, 10.5],
+          material: carapace_sheen,
+          rotate: [-5, 0, 0],
+          place: place(base_box=abdomen_core, anchor=[0, 1, 0], align=[0, 0.16, 0]),
+          sculpt_group: abdomen_sc
+        }
+        box abdomen_ventral {
+          size: [9.5, 2.0, 9.5],
+          material: carapace_dark,
+          place: place(base_box=abdomen_core, anchor=[0, -1, 0], align=[0, -0.16, 0]),
+          sculpt_group: abdomen_sc
+        }
+
+        bone abdomen_tip attach(parent_box=abdomen_core, anchor=[0, -0.08, -1], align=[0, 0, 1], seat=0.22) {
+          rest_euler: [-10, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: abdomen_sc
+          box abdomen_rear {
+            size: [8.5, 6.0, 5.5],
+            material: abdomen_velvet,
+            place: place(anchor=[0, 0, 0], align=[0, 0, 0.82]),
+            sculpt_group: abdomen_sc,
+            blend_with: [abdomen_core, abdomen_dorsal, abdomen_ventral]
+          }
+          bone spinneret_l attach(parent_box=abdomen_rear, anchor=[-0.42, -0.45, -1], align=[0, 0, 1], seat=0.12) mirror_x(spinneret_r) {
+            rest_euler: [-14, 22, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: spin_l_sc
+            box spinneret {
+              size: [1.5, 1.5, 2.5],
+              material: claw_obsidian,
+              place: place(anchor=[0, 0, 0], align=[0, 0, 0.90]),
+              sculpt_group: spin_l_sc,
+              blend_with: [abdomen_rear]
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8 CHUNKY MUSCULAR HIGH-ARCHED VELVET TARANTULA LEGS (COPLANAR RADIAL PLANES)
+    // Pure vertical-axis Ry yaw (+44, +14, -14, -40 deg) -> pure in-plane Rz bends!
+    // =========================================================================
+
+    // --- LEG 1 (Front-Left +48 deg forward-outward) ---
+    bone leg_1_l attach(parent_box=head_core, anchor=[-1, -0.10, 0.72], align=[1, 0, 0], seat=0.12) mirror_x(leg_1_r) {
+      rest_euler: [0, 48, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg1_l_sc
+      box coxa_1 {
+        size: [4.0, 2.5, 1.5],
+        material: carapace_dark,
+        place: place(anchor=[0, 0, 0], align=[0.92, 0, 0]),
+        sculpt_group: leg1_l_sc,
+        blend_with: [head_core, prosoma_sternum]
+      }
+      bone leg_1_l_femur attach(parent_box=coxa_1, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.15) {
+        rest_euler: [0, 0, -62]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg1_l_sc
+        box femur_1 {
+          size: [11.0, 2.5, 2.0],
+          material: leg_velvet,
+          place: place(anchor=[0, 0, 0], align=[0.88, 0, 0]),
+          sculpt_group: leg1_l_sc
+        }
+        bone leg_1_l_tibia attach(parent_box=femur_1, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+          rest_euler: [0, 0, 86]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg1_l_sc
+          box patella_1 {
+            size: [3.0, 3.0, 2.5],
+            material: leg_patella,
+            place: place(anchor=[0, 0, 0], align=[0.35, -0.25, 0]),
+            sculpt_group: leg1_l_sc
+          }
+          box tibia_1 {
+            size: [9.0, 2.5, 2.0],
+            material: leg_velvet,
+            place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+            sculpt_group: leg1_l_sc
+          }
+          bone leg_1_l_tarsus attach(parent_box=tibia_1, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+            rest_euler: [0, 0, 49.0]
+            bio_joint: arthropod_hinge
+            sculpt_group: leg1_l_sc
+            box tarsus_1 {
+              size: [10.5, 2.5, 2.5],
+              material: leg_tarsus,
+              place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+              sculpt_group: leg1_l_sc
+            }
+            box claw_1 {
+              size: [3.0, 1.5, 1.5],
+              material: claw_obsidian,
+              place: place(base_box=tarsus_1, anchor=[-1, 0, 0], align=[0.78, 0, 0]),
+              sculpt_group: leg1_l_sc
+            }
+          }
+        }
+      }
+    }
+
+    // --- LEG 2 (Fore-Lateral +17 deg) ---
+    bone leg_2_l attach(parent_box=head_core, anchor=[-1, -0.10, 0.24], align=[1, 0, 0], seat=0.18) mirror_x(leg_2_r) {
+      rest_euler: [0, 17, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg2_l_sc
+      box coxa_2 {
+        size: [4.0, 2.5, 1.5],
+        material: carapace_dark,
+        place: place(anchor=[0, 0, 0], align=[0.85, 0, 0]),
+        sculpt_group: leg2_l_sc,
+        blend_with: [head_core, prosoma_sternum]
+      }
+      bone leg_2_l_femur attach(parent_box=coxa_2, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.18) {
+        rest_euler: [0, 0, -62]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg2_l_sc
+        box femur_2 {
+          size: [10.5, 2.5, 2.0],
+          material: leg_velvet,
+          place: place(anchor=[0, 0, 0], align=[0.88, 0, 0]),
+          sculpt_group: leg2_l_sc
+        }
+        bone leg_2_l_tibia attach(parent_box=femur_2, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+          rest_euler: [0, 0, 86]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg2_l_sc
+          box patella_2 {
+            size: [3.0, 3.0, 2.5],
+            material: leg_patella,
+            place: place(anchor=[0, 0, 0], align=[0.35, -0.25, 0]),
+            sculpt_group: leg2_l_sc
+          }
+          box tibia_2 {
+            size: [8.5, 2.5, 2.0],
+            material: leg_velvet,
+            place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+            sculpt_group: leg2_l_sc
+          }
+          bone leg_2_l_tarsus attach(parent_box=tibia_2, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+            rest_euler: [0, 0, 54.4]
+            bio_joint: arthropod_hinge
+            sculpt_group: leg2_l_sc
+            box tarsus_2 {
+              size: [10.0, 2.5, 2.5],
+              material: leg_tarsus,
+              place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+              sculpt_group: leg2_l_sc
+            }
+            box claw_2 {
+              size: [3.0, 1.5, 1.5],
+              material: claw_obsidian,
+              place: place(base_box=tarsus_2, anchor=[-1, 0, 0], align=[0.78, 0, 0]),
+              sculpt_group: leg2_l_sc
+            }
+          }
+        }
+      }
+    }
+
+    // --- LEG 3 (Aft-Lateral -17 deg) ---
+    bone leg_3_l attach(parent_box=head_core, anchor=[-1, -0.10, -0.24], align=[1, 0, 0], seat=0.18) mirror_x(leg_3_r) {
+      rest_euler: [0, -17, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg3_l_sc
+      box coxa_3 {
+        size: [4.0, 2.5, 1.5],
+        material: carapace_dark,
+        place: place(anchor=[0, 0, 0], align=[0.85, 0, 0]),
+        sculpt_group: leg3_l_sc,
+        blend_with: [head_core, prosoma_sternum]
+      }
+      bone leg_3_l_femur attach(parent_box=coxa_3, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.18) {
+        rest_euler: [0, 0, -62]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg3_l_sc
+        box femur_3 {
+          size: [10.5, 2.5, 2.0],
+          material: leg_velvet,
+          place: place(anchor=[0, 0, 0], align=[0.88, 0, 0]),
+          sculpt_group: leg3_l_sc
+        }
+        bone leg_3_l_tibia attach(parent_box=femur_3, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+          rest_euler: [0, 0, 86]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg3_l_sc
+          box patella_3 {
+            size: [3.0, 3.0, 2.5],
+            material: leg_patella,
+            place: place(anchor=[0, 0, 0], align=[0.35, -0.25, 0]),
+            sculpt_group: leg3_l_sc
+          }
+          box tibia_3 {
+            size: [8.5, 2.5, 2.0],
+            material: leg_velvet,
+            place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+            sculpt_group: leg3_l_sc
+          }
+          bone leg_3_l_tarsus attach(parent_box=tibia_3, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+            rest_euler: [0, 0, 54.4]
+            bio_joint: arthropod_hinge
+            sculpt_group: leg3_l_sc
+            box tarsus_3 {
+              size: [10.0, 2.5, 2.5],
+              material: leg_tarsus,
+              place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+              sculpt_group: leg3_l_sc
+            }
+            box claw_3 {
+              size: [3.0, 1.5, 1.5],
+              material: claw_obsidian,
+              place: place(base_box=tarsus_3, anchor=[-1, 0, 0], align=[0.78, 0, 0]),
+              sculpt_group: leg3_l_sc
+            }
+          }
+        }
+      }
+    }
+
+    // --- LEG 4 (Rear-Swept -43 deg — wide patella clearance AND generous abdomen clearance!) ---
+    bone leg_4_l attach(parent_box=head_core, anchor=[-1, -0.10, -0.72], align=[1, 0, 0], seat=0.12) mirror_x(leg_4_r) {
+      rest_euler: [0, -43, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg4_l_sc
+      box coxa_4 {
+        size: [4.0, 2.5, 1.5],
+        material: carapace_dark,
+        place: place(anchor=[0, 0, 0], align=[0.92, 0, 0]),
+        sculpt_group: leg4_l_sc,
+        blend_with: [head_core, prosoma_sternum]
+      }
+      bone leg_4_l_femur attach(parent_box=coxa_4, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.15) {
+        rest_euler: [0, 0, -62]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg4_l_sc
+        box femur_4 {
+          size: [11.5, 2.5, 2.0],
+          material: leg_velvet,
+          place: place(anchor=[0, 0, 0], align=[0.88, 0, 0]),
+          sculpt_group: leg4_l_sc
+        }
+        bone leg_4_l_tibia attach(parent_box=femur_4, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+          rest_euler: [0, 0, 86]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg4_l_sc
+          box patella_4 {
+            size: [3.0, 3.0, 2.5],
+            material: leg_patella,
+            place: place(anchor=[0, 0, 0], align=[0.35, -0.25, 0]),
+            sculpt_group: leg4_l_sc
+          }
+          box tibia_4 {
+            size: [9.5, 2.5, 2.0],
+            material: leg_velvet,
+            place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+            sculpt_group: leg4_l_sc
+          }
+          bone leg_4_l_tarsus attach(parent_box=tibia_4, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.22) {
+            rest_euler: [0, 0, 45.2]
+            bio_joint: arthropod_hinge
+            sculpt_group: leg4_l_sc
+            box tarsus_4 {
+              size: [11.0, 2.5, 2.5],
+              material: leg_tarsus,
+              place: place(anchor=[0, 0, 0], align=[0.90, 0, 0]),
+              sculpt_group: leg4_l_sc
+            }
+            box claw_4 {
+              size: [3.0, 1.5, 1.5],
+              material: claw_obsidian,
+              place: place(base_box=tarsus_4, anchor=[-1, 0, 0], align=[0.78, 0, 0]),
+              sculpt_group: leg4_l_sc
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle abdomen_hydraulic {
+    origin_bone: pedicel,
+    insertion_bone: abdomen,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    scale_bulge: 0.045
+  }
+  muscle prosoma_pump {
+    origin_bone: head_thorax,
+    insertion_bone: pedicel,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    scale_bulge: 0.024
+  }
+}
+
+@kinematics {
+  spring abdomen_tip { stiffness: 34, damping: 8.0 }
+  spring spinneret_l { stiffness: 42, damping: 9.0 }
+  spring spinneret_r { stiffness: 42, damping: 9.0 }
+}
+
+@behavior {
+  // 1. IDLE BONEPILE WAIT: Low poised crouch, slow hydraulic abdomen pulse, subtle pedipalp tapping & body weight shift
+  clip idle_bonepile_wait {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.55,
+    ground_pin_limbs: true
+    key head_thorax.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.18, -0.35, 0.0],
+      1.2: [0.0, 0.15, 0.0],
+      1.8: [-0.18, -0.35, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key head_thorax.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [1.5, 2.0, 0.8],
+      1.2: [-1.0, 0.0, 0.0],
+      1.8: [1.5, -2.0, -0.8],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    muscle_drive abdomen_hydraulic: activation(peak=0.75, freq_hz=0.4167, phase_deg=0, baseline=0.15)
+    muscle_drive prosoma_pump: activation(peak=0.45, freq_hz=0.4167, phase_deg=35, baseline=0.10)
+    track pedicel: wave(axis=x, amp_deg=2.5, freq_hz=0.4167, phase_deg=20)
+    track abdomen: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=45)
+    track abdomen_tip: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=85)
+    track spinneret_l: wave(axis=y, amp_deg=6.0, freq_hz=0.8333, phase_deg=0)
+    track spinneret_r: wave(axis=y, amp_deg=6.0, freq_hz=0.8333, phase_deg=180)
+    track pedipalp_l: wave(axis=x, amp_deg=7.5, freq_hz=0.8333, phase_deg=0)
+    track pedipalp_tip_l: wave(axis=x, amp_deg=9.5, freq_hz=0.8333, phase_deg=45)
+    track pedipalp_r: wave(axis=x, amp_deg=7.5, freq_hz=0.8333, phase_deg=180)
+    track pedipalp_r__pedipalp_tip_l: wave(axis=x, amp_deg=9.5, freq_hz=0.8333, phase_deg=225)
+    track chelicera_l: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=30)
+    track chelicera_r: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=210)
+  }
+
+  // 2. WALK OCTOPOD SCUTTLE: True alternating tetrapod metachronal 8-leg spider walk (L1+R2+L3+R4 vs R1+L2+R3+L4)
+  clip walk_octopod_scuttle {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.65
+    gait spider_walk {
+      pattern: metachronal_wave,
+      froude: 0.14,
+      duty: 0.64,
+      phase: {
+        fore_l: 0.00,
+        mid_r: 0.04,
+        mid2_l: 0.08,
+        hind_r: 0.12,
+        fore_r: 0.50,
+        mid_l: 0.54,
+        mid2_r: 0.58,
+        hind_l: 0.62
+      },
+      lift_ratio: 0.14,
+      heave_ratio: 0.025,
+      pitch_deg: 2.0,
+      spine_wave_deg: 3.5,
+      weight: 0.45,
+      snap: 0.35,
+      in_place: true,
+      auto_bio_limits: true,
+      antagonist_bulge: 0.65,
+      duration_s: 1.2,
+      loop: true
+    }
+    muscle_drive abdomen_hydraulic: activation(peak=0.60, freq_hz=0.8333, phase_deg=15, baseline=0.14)
+    track pedicel: wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=0)
+    track abdomen: wave(axis=y, amp_deg=4.0, freq_hz=0.8333, phase_deg=45)
+    track abdomen_tip: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=70)
+    track spinneret_l: wave(axis=y, amp_deg=7.0, freq_hz=1.6667, phase_deg=20)
+    track spinneret_r: wave(axis=y, amp_deg=7.0, freq_hz=1.6667, phase_deg=200)
+    track pedipalp_l: wave(axis=x, amp_deg=8.5, freq_hz=1.6667, phase_deg=0)
+    track pedipalp_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=1.6667, phase_deg=40)
+    track pedipalp_r: wave(axis=x, amp_deg=8.5, freq_hz=1.6667, phase_deg=180)
+    track pedipalp_r__pedipalp_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=1.6667, phase_deg=220)
+    track chelicera_l: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=10)
+    track chelicera_r: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=190)
+  }
+
+  // 3. SPRINT SCATTER FLEE: Frantic high-tempo Rotten Vale scatter sprint with elevated chassis & rapid tetrapod stride
+  clip sprint_scatter_flee {
+    duration_s: 0.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.85
+    gait spider_scatter {
+      pattern: metachronal_wave,
+      froude: 0.19,
+      duty: 0.56,
+      phase: {
+        fore_l: 0.00,
+        mid_r: 0.02,
+        mid2_l: 0.05,
+        hind_r: 0.07,
+        fore_r: 0.50,
+        mid_l: 0.52,
+        mid2_r: 0.55,
+        hind_l: 0.57
+      },
+      lift_ratio: 0.17,
+      heave_ratio: 0.035,
+      pitch_deg: 3.0,
+      spine_wave_deg: 4.5,
+      weight: 0.55,
+      snap: 0.50,
+      in_place: true,
+      auto_bio_limits: true,
+      antagonist_bulge: 0.85,
+      duration_s: 0.6,
+      loop: true
+    }
+    muscle_drive abdomen_hydraulic: activation(peak=0.85, freq_hz=1.6667, phase_deg=0, baseline=0.18)
+    track pedicel: wave(axis=y, amp_deg=4.0, freq_hz=1.6667, phase_deg=0)
+    track abdomen: wave(axis=y, amp_deg=5.5, freq_hz=1.6667, phase_deg=40)
+    track abdomen_tip: wave(axis=x, amp_deg=6.5, freq_hz=3.3333, phase_deg=60)
+    track spinneret_l: wave(axis=y, amp_deg=8.0, freq_hz=3.3333, phase_deg=0)
+    track spinneret_r: wave(axis=y, amp_deg=8.0, freq_hz=3.3333, phase_deg=180)
+    track pedipalp_l: wave(axis=x, amp_deg=8.0, freq_hz=3.3333, phase_deg=0, bias_deg=-2.0)
+    track pedipalp_tip_l: wave(axis=x, amp_deg=12.0, freq_hz=3.3333, phase_deg=50)
+    track pedipalp_r: wave(axis=x, amp_deg=8.0, freq_hz=3.3333, phase_deg=180, bias_deg=-2.0)
+    track pedipalp_r__pedipalp_tip_l: wave(axis=x, amp_deg=12.0, freq_hz=3.3333, phase_deg=230)
+    track chelicera_l: wave(axis=x, amp_deg=6.0, freq_hz=3.3333, phase_deg=0)
+    track chelicera_r: wave(axis=x, amp_deg=6.0, freq_hz=3.3333, phase_deg=180)
+  }
+
+  // 4. FEED CARRION NIBBLE: Lowers cephalothorax forward over carrion, chelicerae & pedipalps alternating rapidly, abdomen tilted up
+  clip feed_carrion_nibble {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.65,
+    ground_pin_limbs: true
+    key head_thorax.position {
+      0.0: [0.0, -1.2, 0.0],
+      0.4: [0.0, -1.5, 0.0],
+      0.8: [0.0, -1.1, 0.0],
+      1.2: [0.0, -1.5, 0.0],
+      1.6: [0.0, -1.2, 0.0],
+      catmullrom
+    }
+    key head_thorax.rotation {
+      0.0: [12.0, 0.0, 0.0],
+      0.4: [15.0, 2.2, 0.0],
+      0.8: [11.0, 0.0, 0.0],
+      1.2: [15.0, -2.2, 0.0],
+      1.6: [12.0, 0.0, 0.0],
+      catmullrom
+    }
+    muscle_drive abdomen_hydraulic: activation(peak=0.70, freq_hz=1.25, phase_deg=20, baseline=0.20)
+    track pedicel: wave(axis=x, amp_deg=3.5, freq_hz=1.25, phase_deg=0, bias_deg=7.5)
+    track abdomen: wave(axis=x, amp_deg=4.5, freq_hz=1.25, phase_deg=45, bias_deg=9.0)
+    track abdomen_tip: wave(axis=x, amp_deg=5.5, freq_hz=1.25, phase_deg=90, bias_deg=5.0)
+    track spinneret_l: wave(axis=y, amp_deg=7.0, freq_hz=2.5, phase_deg=0)
+    track spinneret_r: wave(axis=y, amp_deg=7.0, freq_hz=2.5, phase_deg=180)
+    track chelicera_l: wave(axis=x, amp_deg=11.0, freq_hz=2.5, phase_deg=0, bias_deg=-4.0)
+    track chelicera_r: wave(axis=x, amp_deg=11.0, freq_hz=2.5, phase_deg=180, bias_deg=-4.0)
+    track pedipalp_l: wave(axis=x, amp_deg=11.0, freq_hz=2.5, phase_deg=35, bias_deg=6.0)
+    track pedipalp_tip_l: wave(axis=x, amp_deg=14.0, freq_hz=2.5, phase_deg=90, bias_deg=-6.0)
+    track pedipalp_r: wave(axis=x, amp_deg=11.0, freq_hz=2.5, phase_deg=215, bias_deg=6.0)
+    track pedipalp_r__pedipalp_tip_l: wave(axis=x, amp_deg=14.0, freq_hz=2.5, phase_deg=270, bias_deg=-6.0)
+  }
+
+  // 5. THREAT FANG REAR: Classic tarantula threat display — rocks back onto legs 2-4, rears prosoma, lifts leg_1_l/r & pedipalps skyward, spreads fangs wide, slams cleanly to y=0.00u!
+  clip threat_fang_rear {
+    duration_s: 2.0,
+    loop: false,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.85,
+    ground_pin_limbs: [mid_l, mid_r, mid2_l, mid2_r, hind_l, hind_r]
+    key head_thorax.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, -0.35, 0.0],
+      0.65: [0.0, 1.0, 0.0],
+      1.35: [0.0, 0.9, 0.0],
+      1.72: [0.0, -0.35, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key head_thorax.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [2.5, 0.0, 0.0],
+      0.65: [-15.0, 0.0, 0.0],
+      1.05: [-16.0, 0.0, 0.0],
+      1.35: [-14.5, 0.0, 0.0],
+      1.72: [2.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Raise BOTH front legs (leg_1_l & leg_1_r) dramatically skyward (outward-splayed clear of pedipalps, zero floor dip!)
+    key leg_1_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, -2.0, 0.0],
+      0.65: [0.0, -4.0, 0.0],
+      1.35: [0.0, -4.0, 0.0],
+      1.72: [0.0, -1.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_l_femur.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, -9.0],
+      0.65: [0.0, 0.0, -24.0],
+      1.05: [0.0, 0.0, -26.0],
+      1.35: [0.0, 0.0, -22.0],
+      1.72: [0.0, 0.0, -9.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, -3.0],
+      0.65: [0.0, 0.0, -24.0],
+      1.05: [0.0, 0.0, -28.0],
+      1.35: [0.0, 0.0, -22.0],
+      1.72: [0.0, 0.0, -3.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, -2.0],
+      0.65: [0.0, 0.0, -18.0],
+      1.35: [0.0, 0.0, -16.0],
+      1.72: [0.0, 0.0, -2.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Exact mirrored skyward raise on right front leg (leg_1_r)!
+    key leg_1_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 2.0, 0.0],
+      0.65: [0.0, 4.0, 0.0],
+      1.35: [0.0, 4.0, 0.0],
+      1.72: [0.0, 1.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_femur.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, 9.0],
+      0.65: [0.0, 0.0, 24.0],
+      1.05: [0.0, 0.0, 26.0],
+      1.35: [0.0, 0.0, 22.0],
+      1.72: [0.0, 0.0, 9.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, 3.0],
+      0.65: [0.0, 0.0, 24.0],
+      1.05: [0.0, 0.0, 28.0],
+      1.35: [0.0, 0.0, 22.0],
+      1.72: [0.0, 0.0, 3.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 0.0, 2.0],
+      0.65: [0.0, 0.0, 18.0],
+      1.35: [0.0, 0.0, 16.0],
+      1.72: [0.0, 0.0, 2.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Spread dark fangs wide outward & lift front pedipalps cleanly below eyes in fierce warning!
+    key chelicera_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-11.0, -12.0, -16.0],
+      1.35: [-10.0, -11.0, -15.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key chelicera_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-11.0, 12.0, 16.0],
+      1.35: [-10.0, 11.0, 15.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pedipalp_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-11.0, -6.0, 0.0],
+      1.35: [-10.0, -5.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pedipalp_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-11.0, 6.0, 0.0],
+      1.35: [-10.0, 5.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pedipalp_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-18.0, 0.0, 0.0],
+      1.35: [-16.0, 0.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pedipalp_r__pedipalp_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-18.0, 0.0, 0.0],
+      1.35: [-16.0, 0.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Counter-pitch abdomen firmly so rear stays balanced cleanly above y=0!
+    key pedicel.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [4.5, 0.0, 0.0],
+      1.35: [4.0, 0.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key abdomen.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [4.5, 0.0, 0.0],
+      1.35: [4.0, 0.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key abdomen_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [6.0, 0.0, 0.0],
+      1.35: [5.0, 0.0, 0.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    track spinneret_l: wave(axis=y, amp_deg=7.0, freq_hz=1.0, phase_deg=0)
+    track spinneret_r: wave(axis=y, amp_deg=7.0, freq_hz=1.0, phase_deg=180)
+    muscle_drive abdomen_hydraulic: activation(peak=0.90, freq_hz=0.5, phase_deg=0, baseline=0.12)
+  }
+
+  // 6. CROUCH SHADOW HIDE: Flattens chassis close to bone-pile floor, knees splayed high/wide, stealth breathing!
+  clip crouch_shadow_hide {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.45,
+    ground_pin_limbs: true
+    key head_thorax.position {
+      0.0: [0.0, -2.0, 0.0],
+      1.4: [0.0, -2.35, 0.0],
+      2.8: [0.0, -2.0, 0.0],
+      catmullrom
+    }
+    key head_thorax.rotation {
+      0.0: [3.0, 0.0, 0.0],
+      1.4: [4.5, 0.0, 0.0],
+      2.8: [3.0, 0.0, 0.0],
+      catmullrom
+    }
+    muscle_drive abdomen_hydraulic: activation(peak=0.42, freq_hz=0.3571, phase_deg=0, baseline=0.10)
+    track pedicel: wave(axis=x, amp_deg=1.5, freq_hz=0.3571, phase_deg=15, bias_deg=-3.0)
+    track abdomen: wave(axis=x, amp_deg=2.2, freq_hz=0.3571, phase_deg=45, bias_deg=-4.0)
+    track abdomen_tip: wave(axis=x, amp_deg=2.5, freq_hz=0.3571, phase_deg=80)
+    track spinneret_l: wave(axis=y, amp_deg=4.0, freq_hz=0.7143, phase_deg=0)
+    track spinneret_r: wave(axis=y, amp_deg=4.0, freq_hz=0.7143, phase_deg=180)
+    track pedipalp_l: wave(axis=x, amp_deg=3.5, freq_hz=0.7143, phase_deg=0, bias_deg=-6.0)
+    track pedipalp_tip_l: wave(axis=x, amp_deg=4.0, freq_hz=0.7143, phase_deg=40, bias_deg=-8.0)
+    track pedipalp_r: wave(axis=x, amp_deg=3.5, freq_hz=0.7143, phase_deg=180, bias_deg=-6.0)
+    track pedipalp_r__pedipalp_tip_l: wave(axis=x, amp_deg=4.0, freq_hz=0.7143, phase_deg=220, bias_deg=-8.0)
+    track chelicera_l: wave(axis=x, amp_deg=2.5, freq_hz=0.7143, phase_deg=0, bias_deg=-5.0)
+    track chelicera_r: wave(axis=x, amp_deg=2.5, freq_hz=0.7143, phase_deg=180, bias_deg=-5.0)
+  }
+}

@@ -1,0 +1,1339 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  leaf_green: ramp(base_lch=[0.60, 0.14, 130], steps=5, hue_shift=[-20, 24])
+  royal_gold: ramp(base_lch=[0.74, 0.15, 82], steps=5, hue_shift=[-24, 22])
+  ermine_white: ramp(base_lch=[0.90, 0.02, 85], steps=5, hue_shift=[-18, 16])
+  copper_wing: ramp(base_lch=[0.42, 0.10, 42], steps=5, hue_shift=[-24, 26])
+  amber_belly: ramp(base_lch=[0.66, 0.13, 72], steps=5, hue_shift=[-22, 24])
+  crimson_spur: ramp(base_lch=[0.48, 0.17, 28], steps=5, hue_shift=[-22, 24])
+  eye_amber: ramp(base_lch=[0.30, 0.11, 38], steps=5, hue_shift=[-18, 22])
+  gossamer_gold: ramp(base_lch=[0.76, 0.11, 86], steps=5, hue_shift=[-20, 22])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 7.5, 0]
+    sculpt_group: body_sc
+
+    box thorax_core {
+      size: [5, 5, 7.5],
+      material: copper_wing,
+      sculpt_group: body_sc
+    }
+
+    box thorax_belly place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) {
+      size: [4, 1.5, 6.5],
+      material: amber_belly,
+      sculpt_group: body_sc
+    }
+
+    // Plush snowy-white ermine collar seated flush behind green pronotum (wrapping upper thorax cleanly above leg_1 & thorax_belly!)
+    bone ermine_collar attach(parent_box=thorax_core, anchor=[0, 1, 0.78], align=[0, -0.65, 0], offset=[0, -0.15, 0.0]) {
+      rest_euler: [-14, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: collar_sc
+
+      box collar_dorsal {
+        size: [6.5, 2.5, 3],
+        material: ermine_white,
+        sculpt_group: collar_sc,
+        blend_with: [thorax_core, pronotum_core, pronotum_ridge]
+      }
+
+      bone collar_side_l attach(parent_box=collar_dorsal, anchor=[-1, -0.20, 0], align=[0.45, 0.70, 0], offset=[0.35, 0.30, 0.1]) mirror_x(collar_side_r) {
+        rest_euler: [0, 6, 8]
+        sculpt_group: collar_sc
+        box collar_flank_l {
+          size: [1.5, 3, 2.5],
+          material: ermine_white,
+          sculpt_group: collar_sc,
+          blend_with: [thorax_core, pronotum_core, collar_dorsal]
+        }
+      }
+    }
+
+    // Smooth glossy leaf-green pronotum saddle dome in front of ermine collar
+    bone pronotum attach(parent_box=thorax_core, anchor=[0, 0.15, 1], align=[0, 0, -1], seat=0.22) {
+      rest_euler: [-4, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: body_sc
+
+      box pronotum_core {
+        size: [5.5, 5.5, 4.5],
+        material: leaf_green,
+        sculpt_group: body_sc,
+        blend_with: [thorax_core, collar_dorsal, collar_flank_l, collar_side_r__collar_flank_l]
+      }
+
+      box pronotum_ridge place(base_box=pronotum_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.2, 0]) {
+        size: [3, 1, 4.5],
+        material: leaf_green,
+        sculpt_group: body_sc,
+        blend_with: [collar_dorsal]
+      }
+
+      // Angled orthopteran head + native 32x compound eyes + cohesive 5-pronged V-shaped golden crown
+      bone head attach(parent_box=pronotum_core, anchor=[0, -0.1, 1], align=[0, 0, -1], seat=0.30) {
+        rest_euler: [10, 0, 0]
+        bio_joint: head_atlas
+        sculpt_group: head_sc
+
+        box cranium_core {
+          size: [5, 5.5, 3],
+          material: leaf_green,
+          sculpt_group: head_sc,
+          blend_with: [pronotum_core, pronotum_ridge]
+        }
+
+        box head_face place(base_box=cranium_core, anchor=[0, -0.15, 1], align=[0, 0, -1], offset=[0, 0, -0.75]) {
+          size: [4, 4.5, 2.5],
+          material: leaf_green,
+          rotate: [-10, 0, 0],
+          sculpt_group: head_sc
+        }
+
+        box head_chin place(base_box=head_face, anchor=[0, -1, -0.1], align=[0, 1, 0], offset=[0, 0.5, -0.2]) {
+          size: [3, 1.5, 2],
+          material: leaf_green,
+          sculpt_group: head_sc
+        }
+
+        // Native 32x (uv_scale: 1) glossy compound eye recessed cleanly inside cranium width (-0.05u) & proud of head_face
+        bone eye_socket_l attach(parent_box=head_face, anchor=[-1, 0.28, 0.18], align=[-1, 0, 0], offset=[-0.45, 0, 0]) mirror_x(eye_socket_r) {
+          sculpt_group: head_sc
+          box eye_l {
+            size: [1, 1.5, 1.5],
+            material: eye_amber,
+            uv_scale: 1,
+            sculpt_group: head_sc,
+            blend_with: [head_face, cranium_core]
+          }
+        }
+
+        // COHESIVE V-SHAPED 5-PRONGED ROYAL CROWN (Zero self-cross at X=0, zero rear clip into pronotum!)
+        bone crown_crest attach(parent_box=head_face, anchor=[0, 1, 0.92], align=[0, -0.55, -0.25], offset=[0, -0.3, -0.1]) {
+          rest_euler: [22, 0, 0]
+          sculpt_group: crown_sc
+
+          box crown_prow_base {
+            size: [1, 4.5, 2.5],
+            material: royal_gold,
+            sculpt_group: crown_sc,
+            blend_with: [head_face, cranium_core]
+          }
+
+          box crown_prow_tip place(base_box=crown_prow_base, anchor=[0, 1, 0.2], align=[0, -0.75, 0], offset=[0, -0.2, 0.15]) {
+            size: [0.5, 2, 1],
+            material: royal_gold,
+            sculpt_group: crown_sc
+          }
+        }
+
+        // Continuous V-Shaped Left/Right Royal Crown Walls (seated cleanly on sides of crown_prow_base, clear of eye & pronotum!)
+        bone crown_crest_l attach(parent_box=head_face, anchor=[-0.34, 1, 0.96], align=[0, -0.60, 1], offset=[0, 0.05, 0.35]) mirror_x(crown_crest_r) {
+          rest_euler: [12, 24, 20]
+          sculpt_group: crown_sc
+
+          box crown_wall_l {
+            size: [0.5, 4, 3.5],
+            material: royal_gold,
+            sculpt_group: crown_sc,
+            blend_with: [head_face, cranium_core, crown_prow_base, crown_prow_tip]
+          }
+
+          // Prongs 2 & 3: Sharp tapered mid-lateral crown spikes
+          box crown_mid_spire_l place(base_box=crown_wall_l, anchor=[0, 1, 0.18], align=[0, -0.75, 0], offset=[0, -0.2, 0]) {
+            size: [0.5, 2, 1],
+            material: royal_gold,
+            rotate: [6, 0, 0],
+            sculpt_group: crown_sc
+          }
+
+          // Prongs 4 & 5: Sharp tapered rear-lateral crown spikes
+          box crown_rear_spire_l place(base_box=crown_wall_l, anchor=[0, 1, -0.60], align=[0, -0.75, 0], offset=[0, -0.2, 0]) {
+            size: [0.5, 1.5, 1],
+            material: royal_gold,
+            rotate: [-10, 0, 0],
+            sculpt_group: crown_sc
+          }
+        }
+
+        // Sweeping golden antennae emerging cleanly inboard/above eyes (zero eye clip during sweeps!)
+        bone antenna_l attach(parent_box=head_face, anchor=[-0.35, 0.72, 1], align=[0, 0, -1], offset=[0.0, 0.05, -0.1]) mirror_x(antenna_r) {
+          rest_euler: [-14, -42, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: ant_sc
+
+          box antenna_base_l {
+            size: [0.5, 0.5, 5],
+            material: royal_gold,
+            sculpt_group: ant_sc,
+            blend_with: [head_face, crown_prow_base, crown_wall_l, crown_crest_r__crown_wall_l]
+          }
+
+          bone antenna_l_tip attach(parent_box=antenna_base_l, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.10) {
+            rest_euler: [-6, -12, 0]
+            bio_joint: tentacle_segment
+            sculpt_group: ant_sc
+
+            box antenna_tip_l {
+              size: [0.5, 0.5, 4.5],
+              material: royal_gold,
+              sculpt_group: ant_sc
+            }
+          }
+        }
+      }
+    }
+
+    // Streamlined segmented golden-amber locust abdomen
+    bone abdomen_1 attach(parent_box=thorax_core, anchor=[0, -0.25, -1], align=[0, 0, 1], seat=0.25) {
+      rest_euler: [-2, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: body_sc
+
+      box abdomen_1_core {
+        size: [4.5, 4, 4],
+        material: amber_belly,
+        sculpt_group: body_sc,
+        blend_with: [thorax_core, thorax_belly]
+      }
+
+      bone abdomen_2 attach(parent_box=abdomen_1_core, anchor=[0, -0.05, -1], align=[0, 0, 1], seat=0.25) {
+        rest_euler: [-2, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: body_sc
+
+        box abdomen_2_core {
+          size: [3.5, 3.5, 3.5],
+          material: amber_belly,
+          sculpt_group: body_sc
+        }
+
+        bone abdomen_3 attach(parent_box=abdomen_2_core, anchor=[0, -0.05, -1], align=[0, 0, 1], seat=0.25) {
+          rest_euler: [3, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: body_sc
+
+          box abdomen_3_core {
+            size: [2.5, 2.5, 3],
+            material: amber_belly,
+            sculpt_group: body_sc
+          }
+
+          box abdomen_tip place(base_box=abdomen_3_core, anchor=[0, -0.1, -1], align=[0, 0, 1], offset=[0, 0, 0.5]) {
+            size: [1.5, 1.5, 1.5],
+            material: royal_gold,
+            sculpt_group: body_sc
+          }
+        }
+      }
+    }
+
+    // Mesothoracic (T2) broad zero-blink 0.5u copper forewing cloak (align=[-1,0,1] -> unfolds 2.48x!)
+    bone forewing_l attach(parent_box=thorax_core, anchor=[-1, 1, 0.22], align=[-1, 0, 1], offset=[-0.05, 0.50, 0.05]) mirror_x(forewing_r) {
+      rest_euler: [0, 0.0, -68]
+      bio_joint: wing_shoulder
+      joint_limits: [[-65, 65], [-95, 95], [-95, 95]]
+      sculpt_group: wing_l_sc
+
+      box wing_l_blade {
+        size: [3.5, 0.5, 24.5],
+        material: copper_wing,
+        sculpt_group: wing_l_sc,
+        blend_with: [thorax_core, collar_dorsal, collar_flank_l, collar_side_r__collar_flank_l, abdomen_1_core, abdomen_2_core, abdomen_3_core]
+      }
+    }
+
+    // Metathoracic (T3) translucent-edged golden hindwing fan mounted anatomically BEHIND T2 forewing root (Z=-2.92 -> ZERO wing-on-wing clip!)
+    bone wing_l_fan attach(parent_box=thorax_core, anchor=[-0.72, 1, -0.78], align=[-1, 0, 1], offset=[0.0, 0.18, 0.0]) mirror_x(wing_r_fan) {
+      rest_euler: [0, 0.0, -68]
+      bio_joint: wing_shoulder
+      joint_limits: [[-55, 55], [-85, 85], [-95, 95]]
+      sculpt_group: hindwing_l_sc
+
+      box wing_l_inner_fan {
+        size: [2.5, 0.5, 17.5],
+        material: gossamer_gold,
+        sculpt_group: hindwing_l_sc,
+        blend_with: [thorax_core, abdomen_1_core, abdomen_2_core, abdomen_3_core]
+      }
+    }
+
+    // ==================== 6 SALTATORIAL HEXAPOD LEGS (ALL 6 GROUNDED AT EXACT y = 0.000u & 100% CLEAR OF WINGS!) ====================
+
+    // Pair 1: Foreleg
+    bone leg_1_l attach(parent_box=thorax_core, anchor=[-1, -0.80, 0.46], align=[0, -1, 0], offset=[-0.30, 0, 0]) mirror_x(leg_1_r) {
+      rest_euler: [34.0, 0.0, 58.0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg1_sc
+
+      box leg_1_l_femur {
+        size: [1, 5.0, 1],
+        material: amber_belly,
+        sculpt_group: leg1_sc,
+        blend_with: [thorax_core, thorax_belly]
+      }
+
+      box leg_1_l_spur place(base_box=leg_1_l_femur, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.2, 0]) {
+        size: [0.5, 1, 0.5],
+        material: crimson_spur,
+        sculpt_group: leg1_sc
+      }
+
+      bone leg_1_l_tibia attach(parent_box=leg_1_l_femur, anchor=[0, 1, 0], align=[0, 1, 0], offset=[0, -0.25, 0]) {
+        rest_euler: [-38.26, -33.44, -78.26]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg1_sc
+
+        box leg_1_l_shin {
+          size: [1, 9.0, 1],
+          material: amber_belly,
+          sculpt_group: leg1_sc
+        }
+
+        bone leg_1_l_tarsus attach(parent_box=leg_1_l_shin, anchor=[0, -1, 0], align=[0, 1, -0.5]) {
+          rest_euler: [34.96, -31.85, 5.4]
+          bio_joint: wrist_ankle
+          sculpt_group: leg1_sc
+
+          box leg_1_l_foot {
+            size: [0.5, 0.5, 2.5],
+            material: crimson_spur,
+            sculpt_group: leg1_sc
+          }
+        }
+      }
+    }
+
+    // Pair 2: Midleg
+    bone leg_2_l attach(parent_box=thorax_core, anchor=[-1, -0.78, 0.08], align=[0, -1, 0], offset=[-0.35, 0, 0]) mirror_x(leg_2_r) {
+      rest_euler: [14.0, 0.0, 58.0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg2_sc
+
+      box leg_2_l_femur {
+        size: [1, 6.0, 1.5],
+        material: leaf_green,
+        sculpt_group: leg2_sc,
+        blend_with: [thorax_core, thorax_belly]
+      }
+
+      box leg_2_l_spur place(base_box=leg_2_l_femur, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.2, 0]) {
+        size: [0.5, 1.5, 0.5],
+        material: crimson_spur,
+        sculpt_group: leg2_sc
+      }
+
+      bone leg_2_l_tibia attach(parent_box=leg_2_l_femur, anchor=[0, 1, 0], align=[0, 1, 0], offset=[0, -0.25, 0]) {
+        rest_euler: [-12.28, -13.92, -96.44]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg2_sc
+
+        box leg_2_l_shin {
+          size: [1, 10.5, 1],
+          material: amber_belly,
+          sculpt_group: leg2_sc
+        }
+
+        bone leg_2_l_tarsus attach(parent_box=leg_2_l_shin, anchor=[0, -1, 0], align=[0, 1, -0.5]) {
+          rest_euler: [21.32, -58.9, 20.59]
+          bio_joint: wrist_ankle
+          sculpt_group: leg2_sc
+
+          box leg_2_l_foot {
+            size: [0.5, 0.5, 2.5],
+            material: crimson_spur,
+            sculpt_group: leg2_sc
+          }
+        }
+      }
+    }
+
+    // Pair 3: Colossal Z-Folded Hind Jumping Leg (splayed cleanly outside sleek dorsal wing cloak!)
+    bone leg_3_l attach(parent_box=thorax_core, anchor=[-1, -0.68, -0.68], align=[0, -1, 0], offset=[-0.50, -0.15, 0]) mirror_x(leg_3_r) {
+      rest_euler: [-38.0, 0.0, 24.0]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-55, 85], [-45, 45], [-45, 45]]
+      sculpt_group: leg3_sc
+
+      box leg_3_l_femur {
+        size: [1.5, 16.5, 2],
+        material: leaf_green,
+        sculpt_group: leg3_sc,
+        blend_with: [thorax_core, thorax_belly, abdomen_1_core]
+      }
+
+      // Sleek tapered muscular proximal thigh sheath bulging OUTWARD (-X) clear of wing cloak!
+      box leg_3_l_thigh_meat place(base_box=leg_3_l_femur, anchor=[-1, -0.42, 0], align=[0.55, 0, 0], offset=[0.0, 0, 0.1]) {
+        size: [2, 9.5, 2.5],
+        material: leaf_green,
+        rotate: [-4, 0, 0],
+        sculpt_group: leg3_sc,
+        blend_with: [thorax_core, thorax_belly, abdomen_1_core]
+      }
+
+      // Iconic tall razor-sharp crimson knee spike at peak of hind femur
+      box leg_3_l_spur place(base_box=leg_3_l_femur, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+        size: [0.5, 2.5, 1],
+        material: crimson_spur,
+        sculpt_group: leg3_sc
+      }
+
+      bone leg_3_l_tibia attach(parent_box=leg_3_l_femur, anchor=[0, 1, 0], align=[0, 1, 0], offset=[0, -0.5, 0]) {
+        rest_euler: [61.57, 22.83, -32.61]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-125, 115], [-25, 25], [-95, 95]]
+        sculpt_group: leg3_sc
+
+        box leg_3_l_shin {
+          size: [1, 20.0, 1],
+          material: amber_belly,
+          sculpt_group: leg3_sc
+        }
+
+        bone leg_3_l_tarsus attach(parent_box=leg_3_l_shin, anchor=[0, -1, 0], align=[0, 1, -0.5]) {
+          rest_euler: [-29.51, -8.15, 21.92]
+          bio_joint: wrist_ankle
+          sculpt_group: leg3_sc
+
+          box leg_3_l_foot {
+            size: [0.5, 0.5, 2.5],
+            material: crimson_spur,
+            sculpt_group: leg3_sc
+          }
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle hind_extensor_l {
+    origin_bone: pelvis_root,
+    insertion_bone: leg_3_l,
+    action_axis: x,
+    moment_arm_deg: 28,
+    belly_box: leg_3_l_thigh_meat,
+    scale_bulge: 0.14
+  }
+  muscle hind_extensor_r {
+    origin_bone: pelvis_root,
+    insertion_bone: leg_3_r,
+    action_axis: x,
+    moment_arm_deg: 28,
+    belly_box: leg_3_r__leg_3_l_thigh_meat,
+    scale_bulge: 0.14
+  }
+  muscle collar_puff {
+    origin_bone: pelvis_root,
+    insertion_bone: ermine_collar,
+    action_axis: x,
+    moment_arm_deg: 10,
+    belly_box: collar_dorsal,
+    scale_bulge: 0.12
+  }
+}
+
+@kinematics {
+  spring antenna_l_tip { stiffness: 36, damping: 6.5 }
+  spring antenna_r__antenna_l_tip { stiffness: 36, damping: 6.5 }
+  spring abdomen_2 { stiffness: 42, damping: 7.5 }
+  spring abdomen_3 { stiffness: 38, damping: 6.8 }
+  spring ermine_collar { stiffness: 52, damping: 8.5 }
+}
+
+@behavior {
+  // 1. IDLE REGAL PERCH — Proud upright stance on all 6 pinned legs, breathing abdomen, imperious antenna sweeps
+  clip idle_regal_perch {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.40
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 0.35, 0],
+      1.2: [0, 0.05, 0],
+      1.8: [0, 0.30, 0],
+      2.4: [0, 0.0, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-2.0, 1.5, 0],
+      1.2: [0.5, 0, 0],
+      1.8: [-1.8, -1.5, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key pronotum.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-3.0, 3.0, 0],
+      1.2: [1.0, 0, 0],
+      1.8: [-2.8, -3.0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.5: [-4.0, 9.0, 2.0],
+      1.1: [2.0, 2.0, 0],
+      1.7: [-4.0, -9.0, -2.0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_l.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-14, 10, 0],
+      1.15: [6, -12, 0],
+      1.8: [-12, 6, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_r.rotation {
+      0.0: [0, 0, 0],
+      0.55: [6, 12, 0],
+      1.25: [-14, -10, 0],
+      1.9: [4, 8, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_l_tip.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-16, 12, 0],
+      1.3: [10, -14, 0],
+      2.0: [-14, 8, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_r__antenna_l_tip.rotation {
+      0.0: [0, 0, 0],
+      0.7: [10, 14, 0],
+      1.4: [-16, -12, 0],
+      2.05: [8, 10, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-4.5, 0, 0],
+      1.2: [2.5, 0, 0],
+      1.8: [-4.5, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-6.5, 0, 0],
+      1.35: [3.5, 0, 0],
+      1.95: [-6.5, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.0: [0, 0, 0],
+      0.9: [-8.5, 0, 0],
+      1.5: [4.5, 0, 0],
+      2.1: [-8.5, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key forewing_l.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-1.5, 2.0, 3.0],
+      1.2: [0, 0, 0],
+      1.8: [-1.5, 2.0, 3.0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key forewing_r.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-1.5, -2.0, -3.0],
+      1.2: [0, 0, 0],
+      1.8: [-1.5, -2.0, -3.0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 2. WALK GRASS STALK — Native SyncCraft hexapod_tripod gait (in_place: true, slip=0.00000u!)
+  gait walk_grass_stalk {
+    pattern: hexapod_tripod,
+    froude: 0.05,
+    duty: 0.68,
+    lift_ratio: 0.13,
+    heave_ratio: 0.035,
+    pitch_deg: 1.8,
+    spine_wave_deg: 3.2,
+    tail_lag: 0.25,
+    in_place: true,
+    head_stabilize: 0.75,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.45,
+    duration_s: 1.4,
+    loop: true
+  }
+
+  // 3. SPRING HIGH LEAP — Deep spring-coil -> explosive +8.6u vault (hind legs straight aft + 2.48x 4-wing canopy flared!) -> cushioned landing
+  clip spring_high_leap {
+    duration_s: 1.6,
+    loop: false,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.65
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.24: [0, -0.45, 0],
+      0.46: [0, 6.2, 0],
+      0.74: [0, 8.8, 0],
+      1.04: [0, 5.8, 0],
+      1.36: [0, -0.35, 0],
+      1.6: [0, 0.0, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.24: [5, 0, 0],
+      0.48: [-10, 0, 0],
+      0.74: [-8, 0, 0],
+      1.06: [4, 0, 0],
+      1.36: [3, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key pronotum.rotation {
+      0.0: [0, 0, 0],
+      0.26: [4, 0, 0],
+      0.56: [-8, 0, 0],
+      1.08: [4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.26: [-8, 0, 0],
+      0.56: [10, 0, 0],
+      1.08: [-6, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_l.rotation {
+      0.0: [0, 0, 0],
+      0.26: [12, 10, 0],
+      0.66: [-16, -24, 0],
+      1.2: [6, -6, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_r.rotation {
+      0.0: [0, 0, 0],
+      0.26: [12, -10, 0],
+      0.66: [-16, 24, 0],
+      1.2: [6, 6, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.0: [0, 0, 0],
+      0.26: [-6, 0, 0],
+      0.68: [-10, 0, 0],
+      1.12: [-4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.0: [0, 0, 0],
+      0.34: [-8, 0, 0],
+      0.76: [-12, 0, 0],
+      1.18: [-5, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.0: [0, 0, 0],
+      0.40: [-10, 0, 0],
+      0.84: [-14, 0, 0],
+      1.24: [-6, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    // Broad 2.48x copper forewings: controlled linear yaw-first (ry -> 74° at rz=0, THEN roll flat -> 0 collisions!)
+    key forewing_l.rotation {
+      0.0: [0, 0, 0],
+      0.24: [0, 30, 0],
+      0.38: [0, 74, 0],
+      0.56: [0, 78, 46],
+      0.86: [0, 76, 52],
+      1.04: [0, 74, 0],
+      1.26: [0, 28, 0],
+      1.6: [0, 0, 0],
+      linear
+    }
+    key forewing_r.rotation {
+      0.0: [0, 0, 0],
+      0.24: [0, -30, 0],
+      0.38: [0, -74, 0],
+      0.56: [0, -78, -46],
+      0.86: [0, -76, -52],
+      1.04: [0, -74, 0],
+      1.26: [0, -28, 0],
+      1.6: [0, 0, 0],
+      linear
+    }
+    // Golden gossamer metathoracic hindwing fans: controlled linear yaw-first behind forewings!
+    key wing_l_fan.rotation {
+      0.0: [0, 0, 0],
+      0.28: [0, 12, 0],
+      0.46: [0, 52, 0],
+      0.62: [0, 56, 56],
+      0.88: [0, 54, 62],
+      1.02: [0, 50, 0],
+      1.24: [0, 10, 0],
+      1.6: [0, 0, 0],
+      linear
+    }
+    key wing_r_fan.rotation {
+      0.0: [0, 0, 0],
+      0.28: [0, -12, 0],
+      0.46: [0, -52, 0],
+      0.62: [0, -56, -56],
+      0.88: [0, -54, -62],
+      1.02: [0, -50, 0],
+      1.24: [0, -10, 0],
+      1.6: [0, 0, 0],
+      linear
+    }
+    // Colossal hind jumping legs: crisp crouch -> straight-aft aerial kick (+86° tibia, ZERO floor plunge!) -> landing
+    key leg_3_l.rotation {
+      0.0: [0, 0, 0],
+      0.24: [8, 0, 6],
+      0.52: [-24, 12, 16],
+      0.86: [-22, 12, 14],
+      1.18: [6, 0, 6],
+      1.36: [4, 0, 4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r.rotation {
+      0.0: [0, 0, 0],
+      0.24: [8, 0, -6],
+      0.52: [-24, -12, -16],
+      0.86: [-22, -12, -14],
+      1.18: [6, 0, -6],
+      1.36: [4, 0, -4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [6, 0, 0],
+      0.54: [86, 0, 0],
+      0.86: [84, 0, 0],
+      1.18: [12, 0, 0],
+      1.36: [4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [6, 0, 0],
+      0.54: [86, 0, 0],
+      0.86: [84, 0, 0],
+      1.18: [12, 0, 0],
+      1.36: [4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    // Fore & mid legs tuck cleanly downward/aft mid-air (ZERO floor plunge on crouch!)
+    key leg_1_l.rotation {
+      0.0: [0, 0, 0],
+      0.24: [-6, 0, -4],
+      0.64: [-16, -6, -16],
+      1.24: [-6, 0, -4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_1_r.rotation {
+      0.0: [0, 0, 0],
+      0.24: [-6, 0, 4],
+      0.64: [-16, 6, 16],
+      1.24: [-6, 0, 4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_1_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [8, 0, 0],
+      0.64: [22, 0, 0],
+      1.24: [6, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [8, 0, 0],
+      0.64: [22, 0, 0],
+      1.24: [6, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_l.rotation {
+      0.0: [0, 0, 0],
+      0.24: [2, 0, -6],
+      0.64: [-12, -4, -18],
+      1.24: [2, 0, -4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_r.rotation {
+      0.0: [0, 0, 0],
+      0.24: [2, 0, 6],
+      0.64: [-12, 4, 18],
+      1.24: [2, 0, 4],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [6, 0, 0],
+      0.64: [20, 0, 0],
+      1.24: [4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_r__leg_2_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.24: [6, 0, 0],
+      0.64: [20, 0, 0],
+      1.24: [4, 0, 0],
+      1.6: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 4. WING GLIDE FLUTTER — Unfolded 2.48x broad hovering/gliding wings with crisp asymmetric flutter & streamlined trailing legs!
+  clip wing_glide_flutter {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.50
+
+    key pelvis_root.position {
+      0.0: [0, 4.8, 0],
+      0.3: [0, 5.7, 0],
+      0.6: [0, 4.7, 0],
+      0.9: [0, 5.6, 0],
+      1.2: [0, 4.8, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [-5, 0, 0],
+      0.3: [-7, 0, 0],
+      0.6: [-4, 0, 0],
+      0.9: [-7, 0, 0],
+      1.2: [-5, 0, 0],
+      catmullrom
+    }
+    key pronotum.rotation {
+      0.0: [3, 0, 0],
+      0.3: [5, 0, 0],
+      0.6: [2, 0, 0],
+      0.9: [5, 0, 0],
+      1.2: [3, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [5, 0, 0],
+      0.3: [7, 2, 0],
+      0.6: [4, 0, 0],
+      0.9: [7, -2, 0],
+      1.2: [5, 0, 0],
+      catmullrom
+    }
+    key antenna_l.rotation {
+      0.0: [-10, -24, 0],
+      0.6: [-16, -28, 0],
+      1.2: [-10, -24, 0],
+      catmullrom
+    }
+    key antenna_r.rotation {
+      0.0: [-10, 24, 0],
+      0.6: [-16, 28, 0],
+      1.2: [-10, 24, 0],
+      catmullrom
+    }
+    // Rapid broad 2.48x copper forewing flutter (STRICTLY ABOVE inner fans & legs: +Rx UP, net rz=-30° upstroke <-> -12° downstroke!)
+    key forewing_l.rotation {
+      0.0: [10, 76, 38],
+      0.16: [6, 78, 56],
+      0.32: [10, 76, 36],
+      0.48: [6, 78, 56],
+      0.64: [10, 76, 38],
+      0.80: [6, 78, 56],
+      0.96: [10, 76, 36],
+      1.10: [8, 77, 52],
+      1.2: [10, 76, 38],
+      catmullrom
+    }
+    key forewing_r.rotation {
+      0.0: [10, -76, -38],
+      0.16: [6, -78, -56],
+      0.32: [10, -76, -36],
+      0.48: [6, -78, -56],
+      0.64: [10, -76, -38],
+      0.80: [6, -78, -56],
+      0.96: [10, -76, -36],
+      1.10: [8, -77, -52],
+      1.2: [10, -76, -38],
+      catmullrom
+    }
+    // Phase-lagged golden gossamer inner wing fans buzzing cleanly BELOW forewings & ABOVE hind femora (net rz=-14..-8°, ry=+54..56°!)
+    key wing_l_fan.rotation {
+      0.0: [0, 54, 58],
+      0.16: [2, 56, 54],
+      0.32: [0, 54, 60],
+      0.48: [2, 56, 54],
+      0.64: [0, 54, 58],
+      0.80: [2, 56, 54],
+      0.96: [0, 54, 60],
+      1.10: [1, 55, 56],
+      1.2: [0, 54, 58],
+      catmullrom
+    }
+    key wing_r_fan.rotation {
+      0.0: [0, -54, -58],
+      0.16: [2, -56, -54],
+      0.32: [0, -54, -60],
+      0.48: [2, -56, -54],
+      0.64: [0, -54, -58],
+      0.80: [2, -56, -54],
+      0.96: [0, -54, -60],
+      1.10: [1, -55, -56],
+      1.2: [0, -54, -58],
+      catmullrom
+    }
+    // Streamlined trailing hind legs (+86° tibia, -28° femur -> strictly y >= +2.0u above ground AND cleanly below inner wing fans!)
+    key leg_3_l.rotation {
+      0.0: [-28, 12, 18],
+      0.6: [-32, 12, 20],
+      1.2: [-28, 12, 18],
+      catmullrom
+    }
+    key leg_3_r.rotation {
+      0.0: [-28, -12, -18],
+      0.6: [-32, -12, -20],
+      1.2: [-28, -12, -18],
+      catmullrom
+    }
+    key leg_3_l_tibia.rotation {
+      0.0: [84, 0, 0],
+      0.6: [88, 0, 0],
+      1.2: [84, 0, 0],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_tibia.rotation {
+      0.0: [84, 0, 0],
+      0.6: [88, 0, 0],
+      1.2: [84, 0, 0],
+      catmullrom
+    }
+    key leg_1_l.rotation {
+      0.0: [-14, -6, -14],
+      0.6: [-18, -8, -16],
+      1.2: [-14, -6, -14],
+      catmullrom
+    }
+    key leg_1_r.rotation {
+      0.0: [-14, 6, 14],
+      0.6: [-18, 8, 16],
+      1.2: [-14, 6, 14],
+      catmullrom
+    }
+    key leg_2_l.rotation {
+      0.0: [-10, -4, -18],
+      0.6: [-14, -4, -20],
+      1.2: [-10, -4, -18],
+      catmullrom
+    }
+    key leg_2_r.rotation {
+      0.0: [-10, 4, 18],
+      0.6: [-14, 4, 20],
+      1.2: [-10, 4, 18],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.0: [-4, 0, 0],
+      0.3: [4, 0, 0],
+      0.6: [-4, 0, 0],
+      0.9: [4, 0, 0],
+      1.2: [-4, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.0: [-6, 0, 0],
+      0.4: [6, 0, 0],
+      0.7: [-6, 0, 0],
+      1.0: [6, 0, 0],
+      1.2: [-6, 0, 0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.0: [-8, 0, 0],
+      0.5: [8, 0, 0],
+      0.8: [-8, 0, 0],
+      1.1: [8, 0, 0],
+      1.2: [-8, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 5. CROWN STRUT DISPLAY — Royal stridulation, puffed ermine collar, regal wing-cloak shimmer & dramatic V-crown tilt!
+  clip crown_strut_display {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: [fore_l, fore_r, mid_l, mid_r],
+    antagonist_bulge: 0.70
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.45: [0, 1.1, 0],
+      1.1: [0, 1.4, 0],
+      1.75: [0, 1.0, 0],
+      2.2: [0, 0.0, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-3, 8, 3],
+      1.1: [-4, 0, 0],
+      1.65: [-3, -8, -3],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key ermine_collar.rotation {
+      0.0: [0, 0, 0],
+      0.55: [6, 0, 0],
+      1.1: [9, 0, 0],
+      1.65: [6, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key pronotum.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-6, 10, 4],
+      1.1: [-6, 0, 0],
+      1.65: [-6, -10, -4],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    // Imperious V-crown presentation: royal bow & side-to-side crown flourish!
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.48: [18, 24, 10],
+      1.1: [24, 0, 0],
+      1.72: [18, -24, -10],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_l.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-18, 12, 0],
+      1.1: [-22, -8, 0],
+      1.65: [-14, 14, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_r.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-14, -14, 0],
+      1.1: [-22, 8, 0],
+      1.65: [-18, -12, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    // Rhythmic grasshopper hind-leg stridulation cleanly ABOVE floor (positive +26° tibia lifts hind foot off ground!)
+    key leg_3_l.rotation {
+      0.0: [0, 0, 0],
+      0.28: [6, 4, 14],
+      0.55: [18, 4, 14],
+      0.82: [4, 4, 14],
+      1.1: [20, 4, 14],
+      1.38: [4, 4, 14],
+      1.65: [18, 4, 14],
+      1.92: [6, 4, 10],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r.rotation {
+      0.0: [0, 0, 0],
+      0.28: [6, -4, -14],
+      0.55: [18, -4, -14],
+      0.82: [4, -4, -14],
+      1.1: [20, -4, -14],
+      1.38: [4, -4, -14],
+      1.65: [18, -4, -14],
+      1.92: [6, -4, -10],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.55: [24, 0, 0],
+      1.1: [30, 0, 0],
+      1.65: [24, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.55: [24, 0, 0],
+      1.1: [30, 0, 0],
+      1.65: [24, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    // Regal copper wing-cloak elevated shimmer: Ry(+24°) at rz=-68° lifts wing +9u UP & -4u OUT strictly away from wing_l_fan & forewing_r!
+    key forewing_l.rotation {
+      0.0: [0, 0, 0],
+      0.35: [0, 22, 0],
+      0.7: [0, 14, 0],
+      1.1: [0, 26, 0],
+      1.5: [0, 14, 0],
+      1.85: [0, 22, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key forewing_r.rotation {
+      0.0: [0, 0, 0],
+      0.35: [0, -22, 0],
+      0.7: [0, -14, 0],
+      1.1: [0, -26, 0],
+      1.5: [0, -14, 0],
+      1.85: [0, -22, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, 0, 0],
+      1.1: [-6, 0, 0],
+      1.65: [-4, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.0: [0, 0, 0],
+      0.65: [-5, 0, 0],
+      1.2: [-8, 0, 0],
+      1.75: [-5, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-6, 0, 0],
+      1.3: [-10, 0, 0],
+      1.85: [-6, 0, 0],
+      2.2: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 6. STARTLED COIL HOP — Hair-trigger crouch -> defensive +5.2u pop-hop + rapid golden wing-flash + sharp antenna tuck!
+  clip startled_coil_hop {
+    duration_s: 1.3,
+    loop: false,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.65
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.16: [0, -0.4, 0],
+      0.46: [0, 5.8, 0],
+      0.86: [0, -0.35, 0],
+      1.06: [0, 0.25, 0],
+      1.3: [0, 0.0, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.16: [4, 0, 0],
+      0.46: [-8, 0, 0],
+      0.86: [3, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.16: [12, 0, 0],
+      0.46: [-10, 10, 0],
+      0.92: [5, -10, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_l.rotation {
+      0.0: [0, 0, 0],
+      0.16: [18, -22, 0],
+      0.48: [-20, -28, 0],
+      0.95: [8, 10, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key antenna_r.rotation {
+      0.0: [0, 0, 0],
+      0.16: [18, 22, 0],
+      0.48: [-20, 28, 0],
+      0.95: [8, -10, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    // Rapid defensive high wing-flash mid-hop (controlled linear yaw-first -> 0 collisions!)
+    key forewing_l.rotation {
+      0.0: [0, 0, 0],
+      0.16: [0, 32, 0],
+      0.30: [0, 74, 0],
+      0.48: [0, 78, 48],
+      0.70: [0, 74, 0],
+      0.92: [0, 26, 0],
+      1.3: [0, 0, 0],
+      linear
+    }
+    key forewing_r.rotation {
+      0.0: [0, 0, 0],
+      0.16: [0, -32, 0],
+      0.30: [0, -74, 0],
+      0.48: [0, -78, -48],
+      0.70: [0, -74, 0],
+      0.92: [0, -26, 0],
+      1.3: [0, 0, 0],
+      linear
+    }
+    key wing_l_fan.rotation {
+      0.0: [0, 0, 0],
+      0.20: [0, 12, 0],
+      0.36: [0, 52, 0],
+      0.50: [0, 56, 56],
+      0.66: [0, 50, 0],
+      0.90: [0, 10, 0],
+      1.3: [0, 0, 0],
+      linear
+    }
+    key wing_r_fan.rotation {
+      0.0: [0, 0, 0],
+      0.20: [0, -12, 0],
+      0.36: [0, -52, 0],
+      0.50: [0, -56, -56],
+      0.66: [0, -50, 0],
+      0.90: [0, -10, 0],
+      1.3: [0, 0, 0],
+      linear
+    }
+    key leg_3_l.rotation {
+      0.0: [0, 0, 0],
+      0.16: [8, 0, 6],
+      0.46: [-18, 10, 14],
+      0.86: [4, 0, 4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r.rotation {
+      0.0: [0, 0, 0],
+      0.16: [8, 0, -6],
+      0.46: [-18, -10, -14],
+      0.86: [4, 0, -4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.16: [6, 0, 0],
+      0.46: [74, 0, 0],
+      0.86: [6, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_tibia.rotation {
+      0.0: [0, 0, 0],
+      0.16: [6, 0, 0],
+      0.46: [74, 0, 0],
+      0.86: [6, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_1_l.rotation {
+      0.0: [0, 0, 0],
+      0.16: [-6, 0, -4],
+      0.46: [-14, -6, -14],
+      0.86: [-4, 0, -4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_1_r.rotation {
+      0.0: [0, 0, 0],
+      0.16: [-6, 0, 4],
+      0.46: [-14, 6, 14],
+      0.86: [-4, 0, 4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_l.rotation {
+      0.0: [0, 0, 0],
+      0.16: [2, 0, -6],
+      0.46: [-10, -4, -16],
+      0.86: [2, 0, -4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_r.rotation {
+      0.0: [0, 0, 0],
+      0.16: [2, 0, 6],
+      0.46: [-10, 4, 16],
+      0.86: [2, 0, 4],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.0: [0, 0, 0],
+      0.16: [-6, 0, 0],
+      0.46: [-10, 0, 0],
+      0.90: [-4, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.0: [0, 0, 0],
+      0.22: [-8, 0, 0],
+      0.54: [-12, 0, 0],
+      0.98: [-5, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.0: [0, 0, 0],
+      0.28: [-10, 0, 0],
+      0.62: [-14, 0, 0],
+      1.05: [-6, 0, 0],
+      1.3: [0, 0, 0],
+      catmullrom
+    }
+  }
+}

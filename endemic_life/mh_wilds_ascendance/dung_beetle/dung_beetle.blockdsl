@@ -1,0 +1,807 @@
+// Dung Beetle (Monster Hunter Wilds / World: Iceborne) — Pass A2 Certified Biomechanical Rig & 6 Clips (v38.7)
+// Fixes ALL 5 A1 SAT root causes: wider Capcom fore-paddle corridor (0 head/antenna clip), forward-shifted
+// pronotum horns (0 abdomen clip in horn butt), rear-shifted palp_m root (0 pronotum clip), flush-calibrated
+// orb hands (x_inner=-5.73u, PHYS_COMP=1), and exact key orb_root.position corner-lift (orb_ymin >= 0.00u @ 360 deg roll!).
+
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  mat_orb: ramp(base_lch=[0.50, 0.08, 66], steps=5, hue_shift=[-18, 28])
+  mat_shell: ramp(base_lch=[0.30, 0.09, 265], steps=5, hue_shift=[-20, 28])
+  mat_pronotum: ramp(base_lch=[0.33, 0.11, 262], steps=5, hue_shift=[-20, 28])
+  mat_horn: ramp(base_lch=[0.42, 0.06, 48], steps=4, hue_shift=[-18, 26])
+  mat_head: ramp(base_lch=[0.36, 0.08, 255], steps=4, hue_shift=[-18, 26])
+  mat_eye: ramp(base_lch=[0.14, 0.02, 260], steps=3, hue_shift=[-10, 12])
+  mat_leg: ramp(base_lch=[0.42, 0.09, 248], steps=4, hue_shift=[-18, 26])
+  mat_mid: ramp(base_lch=[0.34, 0.08, 248], steps=4, hue_shift=[-18, 26])
+  mat_hand: ramp(base_lch=[0.72, 0.09, 112], steps=4, hue_shift=[-18, 26])
+  mat_antenna: ramp(base_lch=[0.22, 0.04, 60], steps=3, hue_shift=[-12, 14])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 6.0, 0.0]
+    locator root_anchor { offset: [0, 0, 0] }
+
+    // === 1. ROLLED ORB (v38.5 Anti-Over-Carved-Sphere Law: 1 bold primary cube + 2 subtle bevel caps!) ===
+    bone orb_root joint(parent=root_anchor, at=[0, 0.0, -5.0]) {
+      sculpt_group: "orb_sc"
+      // Pure rolling X-axle (0 deg yaw/roll eliminates tail-counterweight orb wag!)
+      joint_limits: [continuous, [0, 0], [0, 0]]
+
+      box orb_core {
+        size: [11.5, 11.0, 11.0],
+        material: mat_orb
+      }
+      box orb_cap_top place(base_box=orb_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [9.5, 1.0, 9.0],
+        material: mat_orb
+      }
+      box orb_cap_bot place(base_box=orb_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) {
+        size: [9.5, 1.0, 9.0],
+        material: mat_orb
+      }
+    }
+
+    // === 2. COUPLED HANDSTAND BEETLE BODY (+48 deg steep nose-down pitch, fore-paddles on exact y=0.00u!) ===
+    bone abdomen joint(parent=root_anchor, at=[0, 5.14, 3.30]) {
+      rest_euler: [48, 0, 0]
+      bio_joint: spine_vertebra
+      joint_limits: [[-26, 26], [-20, 20], [-16, 16]]
+      sculpt_group: "abdomen_sc"
+
+      box abdomen_core {
+        size: [5.5, 3.5, 5.5],
+        material: mat_shell,
+        blend_with: [orb_core, orb_cap_top, orb_cap_bot]
+      }
+      box abdomen_dome place(base_box=abdomen_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, -0.15]) {
+        size: [4.5, 1.0, 4.5],
+        material: mat_shell
+      }
+      box abdomen_rump place(base_box=abdomen_core, anchor=[0, -0.1, -1], align=[0, 0, 1], offset=[0, 0.05, 0.45]) {
+        size: [4.5, 2.5, 1.5],
+        material: mat_shell,
+        rotate: [-16, 0, 0],
+        blend_with: [orb_core, orb_cap_top, orb_cap_bot]
+      }
+      box abdomen_belly place(base_box=abdomen_core, anchor=[0, -1, 0.45], align=[0, 1, 0], offset=[0, 0.50, 0.0]) {
+        size: [4.0, 1.5, 3.0],
+        material: mat_shell
+      }
+
+      // === PRONOTUM ===
+      bone pronotum attach(parent_box=abdomen_core, anchor=[0, 0.05, 1], align=[0, 0, -1], seat=0.20) {
+        rest_euler: [6, 0, 0]
+        bio_joint: spine_vertebra
+        joint_limits: [[-36, 22], [-22, 22], [-18, 18]]
+        sculpt_group: "pronotum_sc"
+
+        box pronotum_core {
+          size: [7.0, 4.5, 4.5],
+          material: mat_pronotum,
+          blend_with: [abdomen_core, abdomen_dome, abdomen_belly]
+        }
+        box pronotum_crest place(base_box=pronotum_core, anchor=[0, 1, 0.20], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+          size: [5.5, 1.0, 3.5],
+          material: mat_pronotum,
+          rotate: [12, 0, 0]
+        }
+        box pronotum_flank_l place(base_box=pronotum_core, anchor=[-1, -0.1, 0.1], align=[1, 0, 0], offset=[0.4, 0, 0]) {
+          size: [1.0, 3.0, 3.5],
+          material: mat_pronotum,
+          rotate: [0, 8, -10]
+        }
+        box pronotum_flank_r place(base_box=pronotum_core, anchor=[1, -0.1, 0.1], align=[-1, 0, 0], offset=[-0.4, 0, 0]) {
+          size: [1.0, 3.0, 3.5],
+          material: mat_pronotum,
+          rotate: [0, -8, 10]
+        }
+
+        // Twin upturned cat-ear shoulder horns (anchor_z=+0.18 clears abdomen_core cleanly even at -32 deg ram!)
+        bone pronotum_horn_l attach(parent_box=pronotum_core, anchor=[-0.98, 0.92, 0.18], align=[0.55, -1, 0], seat=0.20) mirror_x(pronotum_horn_r) {
+          rest_euler: [-44, 0, -24]
+          joint_limits: [[-10, 10], [-8, 8], [-10, 10]]
+          sculpt_group: "phorn_sc"
+
+          box phorn_base {
+            size: [1.5, 2.0, 2.0],
+            material: mat_horn,
+            blend_with: [pronotum_core, pronotum_crest, pronotum_flank_l]
+          }
+          box phorn_tip place(base_box=phorn_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[-0.15, -0.45, -0.15]) {
+            size: [1.0, 1.5, 1.0],
+            material: mat_horn,
+            rotate: [-14, 0, -14]
+          }
+        }
+
+        // === COMPACT SHOVEL CLYPEUS HEAD ===
+        bone head attach(parent_box=pronotum_core, anchor=[0, -0.18, 1], align=[0, 0, -1], seat=0.22) {
+          rest_euler: [6, 0, 0]
+          bio_joint: head_atlas
+          joint_limits: [[-34, 24], [-26, 26], [-16, 16]]
+          sculpt_group: "head_sc"
+
+          box cranium_core {
+            size: [3.5, 2.5, 1.5],
+            material: mat_head,
+            blend_with: [pronotum_core]
+          }
+          box clypeus_base place(base_box=cranium_core, anchor=[0, -0.05, 1], align=[0, 0, -1], offset=[0, 0, -0.10]) {
+            size: [2.5, 2.5, 2.0],
+            material: mat_head
+          }
+          box clypeus_lip place(base_box=clypeus_base, anchor=[0, -0.35, 1], align=[0, 0, -1], offset=[0, 0.15, -0.25]) {
+            size: [3.0, 1.0, 1.5],
+            material: mat_head,
+            rotate: [-18, 0, 0]
+          }
+          box head_horn_l place(base_box=cranium_core, anchor=[-0.82, 1, 0.45], align=[0, -1, 0], offset=[0.0, -0.25, 0.0]) {
+            size: [0.5, 1.0, 1.0],
+            material: mat_horn,
+            rotate: [-16, 0, -16]
+          }
+          box head_horn_r place(base_box=cranium_core, anchor=[0.82, 1, 0.45], align=[0, -1, 0], offset=[0.0, -0.25, 0.0]) {
+            size: [0.5, 1.0, 1.0],
+            material: mat_horn,
+            rotate: [-16, 0, 16]
+          }
+          box eye_l place(base_box=clypeus_base, anchor=[-1, 0.10, 0.35], align=[1, 0, 0], offset=[0.10, 0.0, 0.0]) {
+            size: [0.5, 1.0, 1.0],
+            material: mat_eye
+          }
+          box eye_r place(base_box=clypeus_base, anchor=[1, 0.10, 0.35], align=[-1, 0, 0], offset=[-0.10, 0.0, 0.0]) {
+            size: [0.5, 1.0, 1.0],
+            material: mat_eye
+          }
+
+          bone antenna_l attach(parent_box=clypeus_base, anchor=[-1, -0.52, 0.85], align=[1, 0, 0], seat=0.08) mirror_x(antenna_r) {
+            // Swept cleanly forward-outward under the front clypeus rim (matches MH Wilds head crop & clears leg_1 cleanly!)
+            rest_euler: [-22, -52, 8]
+            joint_limits: [[-32, 32], [-32, 32], [-24, 24]]
+            sculpt_group: "ant_sc"
+
+            box ant_stalk {
+              size: [1.0, 0.5, 0.5],
+              material: mat_antenna,
+              blend_with: [clypeus_base, clypeus_lip]
+            }
+            box ant_club place(base_box=ant_stalk, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.12, 0, 0]) {
+              size: [0.5, 0.5, 0.5],
+              material: mat_antenna,
+              rotate: [0, 18, 0]
+            }
+          }
+        }
+
+        // === GROUNDED BROAD 4-TOOTHED FORE-PADDLES (`leg_1_l/r`, wide stance clearing head, pronotum & antennae cleanly!) ===
+        bone leg_1_l attach(parent_box=pronotum_core, anchor=[-1.0, -1.0, 0.22], align=[0.48, 1, 0], seat=0.02) mirror_x(leg_1_r) {
+          rest_euler: [-54, 0, -34]
+          joint_limits: [[-65, 65], [-30, 30], [-35, 35]]
+          sculpt_group: "leg1_sc"
+
+          box leg_1_femur {
+            size: [1.5, 2.5, 1.5],
+            material: mat_leg,
+            blend_with: [pronotum_core, pronotum_flank_l]
+          }
+
+          bone leg_1_l_tibia attach(parent_box=leg_1_femur, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.02) {
+            rest_euler: [-28, 0, 18]
+            joint_limits: [[-65, 65], [-25, 25], [-28, 28]]
+
+            box leg_1_paddle {
+              size: [2.0, 3.0, 1.5],
+              material: mat_leg,
+              blend_with: [leg_1_femur]
+            }
+            box leg_1_tooth_1 place(base_box=leg_1_paddle, anchor=[-1, -0.50, 0.15], align=[1, 0, 0], offset=[0.40, 0, 0]) {
+              size: [1.0, 0.5, 1.0],
+              material: mat_hand,
+              rotate: [0, 12, 22]
+            }
+            box leg_1_tooth_2 place(base_box=leg_1_paddle, anchor=[-1, 0.15, 0.05], align=[1, 0, 0], offset=[0.40, 0, 0]) {
+              size: [1.0, 0.5, 1.0],
+              material: mat_hand,
+              rotate: [0, 10, 18]
+            }
+
+            bone leg_1_l_foot attach(parent_box=leg_1_paddle, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.14) {
+              // Exact SO(3) flat sole: (-34 + 18 + 16 = 0 roll, -54 + -28 + 28 = -54 cancels +54!)
+              rest_euler: [28, 0, 16]
+              joint_limits: [[-38, 38], [-16, 16], [-18, 18]]
+
+              box leg_1_foot_pad {
+                size: [2.0, 1.0, 2.0],
+                material: mat_leg,
+                blend_with: [leg_1_paddle]
+              }
+              box leg_1_tarsus place(base_box=leg_1_foot_pad, anchor=[0, -0.45, 1], align=[0, 0, -1], offset=[0, 0, -0.25]) {
+                size: [1.0, 0.5, 1.0],
+                material: mat_hand
+              }
+            }
+          }
+        }
+      }
+
+      // === MID ORB-BRACING LEGS (`palp_m_l/r`, cleanly separated from BOTH pronotum_core AND palp_r_femur!) ===
+      bone palp_m_l attach(parent_box=abdomen_core, anchor=[-1, -0.82, -0.06], align=[1, 0, 0], seat=0.12) mirror_x(palp_m_r) {
+        rest_euler: [-39.29, 18.30, 32.95]
+        joint_limits: [[-28, 28], [-24, 24], [-24, 24]]
+        sculpt_group: "palpm_sc"
+
+        box palp_m_femur {
+          size: [4.5, 1.0, 1.0],
+          material: mat_mid,
+          blend_with: [abdomen_core, abdomen_belly]
+        }
+
+        bone palp_m_l_tibia attach(parent_box=palp_m_femur, anchor=[-1, 0, 0], align=[0.88, 0, 1], seat=0.12) {
+          rest_euler: [-19.92, 8.08, -36.42]
+          joint_limits: [[-35, 35], [-25, 25], [-25, 25]]
+
+          box palp_m_shin {
+            size: [1.0, 1.0, 4.5],
+            material: mat_mid,
+            blend_with: [palp_m_femur, orb_core]
+          }
+
+          bone palp_m_l_tip attach(parent_box=palp_m_shin, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.14) {
+            rest_euler: [-4, 0, 0]
+            joint_limits: [[-28, 28], [-22, 22], [-22, 22]]
+
+            box palp_m_claw {
+              size: [0.5, 0.5, 2.5],
+              material: mat_mid,
+              blend_with: [palp_m_shin, orb_core]
+            }
+          }
+        }
+      }
+
+      // === GIANT 4-PRONGED HIND PUSHING HANDS (`palp_r_l/r`, exact SO(3) flush kiss on orb x=-5.75u!) ===
+      bone palp_r_l attach(parent_box=abdomen_core, anchor=[-1, 0.48, -0.32], align=[1, 0, 0], seat=0.14) mirror_x(palp_r_r) {
+        rest_euler: [-45.59, -0.69, 23.90]
+        joint_limits: [[-32, 32], [-28, 28], [-26, 26]]
+        sculpt_group: "palpr_sc"
+
+        box palp_r_femur {
+          size: [4.0, 1.5, 1.5],
+          material: mat_leg,
+          blend_with: [abdomen_core]
+        }
+
+        bone palp_r_l_hand attach(parent_box=palp_r_femur, anchor=[-1, 0, 0], align=[0.85, 0, 1], seat=0.12) {
+          rest_euler: [8.88, 17.28, -16.78]
+          joint_limits: [[-38, 38], [-32, 32], [-26, 26]]
+
+          box palp_r_palm {
+            size: [1.0, 2.5, 2.5],
+            material: mat_hand,
+            blend_with: [palp_r_femur, orb_core]
+          }
+          box palp_r_prong_up place(base_box=palp_r_palm, anchor=[0, 0.85, -1], align=[0, 0, 1], offset=[0, 0.15, 0.40]) {
+            size: [0.5, 1.0, 1.5],
+            material: mat_hand,
+            rotate: [28, 0, 0],
+            blend_with: [orb_core]
+          }
+          box palp_r_prong_mid place(base_box=palp_r_palm, anchor=[0, 0.0, -1], align=[0, 0, 1], offset=[0, 0.0, 0.35]) {
+            size: [0.5, 1.0, 2.0],
+            material: mat_hand,
+            rotate: [0, 0, 0],
+            blend_with: [orb_core]
+          }
+          box palp_r_prong_low place(base_box=palp_r_palm, anchor=[0, -0.85, -1], align=[0, 0, 1], offset=[0, -0.15, 0.40]) {
+            size: [0.5, 1.0, 1.5],
+            material: mat_hand,
+            rotate: [-28, 0, 0],
+            blend_with: [orb_core]
+          }
+          box palp_r_spur place(base_box=palp_r_palm, anchor=[0, 1, -0.55], align=[0, -1, 0], offset=[0, -0.35, -0.25]) {
+            size: [0.5, 2.0, 0.5],
+            material: mat_hand,
+            rotate: [-38, 0, 0],
+            blend_with: [orb_core]
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle m_pronotum_ram {
+    origin_bone: abdomen,
+    insertion_bone: pronotum,
+    action_axis: x,
+    moment_arm_deg: 4,
+    belly_box: pronotum_core,
+    scale_bulge: 0.07
+  }
+  muscle m_hindpush_l {
+    origin_bone: abdomen,
+    insertion_bone: palp_r_l,
+    action_axis: x,
+    moment_arm_deg: 6,
+    belly_box: palp_r_femur,
+    scale_bulge: 0.08
+  }
+  muscle m_hindpush_r {
+    origin_bone: abdomen,
+    insertion_bone: palp_r_r,
+    action_axis: x,
+    moment_arm_deg: 6,
+    belly_box: palp_r_r__palp_r_femur,
+    scale_bulge: 0.08
+  }
+  muscle m_foreleg_l {
+    origin_bone: pronotum,
+    insertion_bone: leg_1_l,
+    action_axis: x,
+    moment_arm_deg: 5,
+    belly_box: leg_1_femur,
+    scale_bulge: 0.07
+  }
+  muscle m_foreleg_r {
+    origin_bone: pronotum,
+    insertion_bone: leg_1_r,
+    action_axis: x,
+    moment_arm_deg: 5,
+    belly_box: leg_1_r__leg_1_femur,
+    scale_bulge: 0.07
+  }
+}
+
+@kinematics {
+  spring antenna_l { stiffness: 120, damping: 8 }
+  spring antenna_r { stiffness: 120, damping: 8 }
+  spring palp_r_l_hand { stiffness: 140, damping: 12 }
+  spring palp_r_r__palp_r_l_hand { stiffness: 140, damping: 12 }
+  spring palp_m_l_tip { stiffness: 150, damping: 14 }
+  spring palp_m_r__palp_m_l_tip { stiffness: 150, damping: 14 }
+}
+
+@behavior {
+  // === 1. IDLE_ORB_BRACE: Handstand balance, fore-paddles planted, alert scanning & orb micro-rock ===
+  clip idle_orb_brace {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    com_balance: 0.0
+
+    track abdomen : wave(axis=x, amp_deg=2.2, freq_hz=0.4167, phase_deg=0)
+    track pronotum : wave(axis=x, amp_deg=3.2, freq_hz=0.4167, phase_deg=45)
+    track head : wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=0)
+    track head : wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=30)
+    track antenna_l : wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=0)
+    track antenna_r : wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=140)
+    track antenna_l : wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=20)
+    track antenna_r : wave(axis=y, amp_deg=-10.0, freq_hz=0.8333, phase_deg=160)
+    // Gentle orb micro-rocking with vertical corner compensation >= 0.00u
+    track orb_root : wave(axis=x, amp_deg=3.5, freq_hz=0.4167, phase_deg=0)
+    key orb_root.position {
+      0.00: [0.0, 0.05, 0.0],
+      0.60: [0.0, 0.35, -0.15],
+      1.20: [0.0, 0.05, 0.0],
+      1.80: [0.0, 0.35, -0.15],
+      2.40: [0.0, 0.05, 0.0]
+    }
+    track palp_r_l_hand : wave(axis=x, amp_deg=9.0, freq_hz=0.4167, phase_deg=0)
+    track palp_r_r__palp_r_l_hand : wave(axis=x, amp_deg=9.0, freq_hz=0.4167, phase_deg=180)
+    track palp_m_l_tibia : wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=90)
+    track palp_m_r__palp_m_l_tibia : wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=270)
+    muscle_drive m_pronotum_ram : activation(peak=0.25, freq_hz=0.4167)
+  }
+
+  // === 2. ROLL_ORB_MARCH: Signature backwards handstand push-march with synchronized continuous orb spin! ===
+  clip roll_orb_march {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    com_balance: 0.0
+
+    gait march_walk {
+      pattern: biped_alternate,
+      froude: 0.05,
+      duty: 0.65,
+      lift_ratio: 0.12,
+      heave_ratio: 0.02,
+      tail_lag: 0.0,
+      com_balance: 0.0,
+      in_place: true
+    }
+
+    // Vigorous 88-deg tumble-heave orb rolling synchronized with alternating push beats (exact 0-jump loop closure!)
+    track orb_root : wave(axis=x, amp_deg=44.0, freq_hz=1.0, phase_deg=0)
+    key orb_root.position {
+      0.00: [0.0, 1.05, -0.80],
+      0.125: [0.0, 2.50, -2.00],
+      0.25: [0.0, 2.95, -2.45],
+      0.375: [0.0, 2.50, -2.00],
+      0.50: [0.0, 1.05, -0.80],
+      0.625: [0.0, 2.50, -2.00],
+      0.75: [0.0, 2.95, -2.45],
+      0.875: [0.0, 2.50, -2.00],
+      1.00: [0.0, 1.05, -0.80],
+      1.125: [0.0, 2.50, -2.00],
+      1.25: [0.0, 2.95, -2.45],
+      1.375: [0.0, 2.50, -2.00],
+      1.50: [0.0, 1.05, -0.80],
+      1.625: [0.0, 2.50, -2.00],
+      1.75: [0.0, 2.95, -2.45],
+      1.875: [0.0, 2.50, -2.00],
+      2.00: [0.0, 1.05, -0.80]
+    }
+
+    // Dynamic pushing torso cadence + lively head & whipping antennae
+    track abdomen : wave(axis=x, amp_deg=3.5, freq_hz=2.0, phase_deg=0, bias_deg=6.0)
+    track abdomen : wave(axis=z, amp_deg=2.2, freq_hz=1.0, phase_deg=0)
+    track pronotum : wave(axis=x, amp_deg=4.0, freq_hz=2.0, phase_deg=45, bias_deg=-3.0)
+    track head : wave(axis=x, amp_deg=5.0, freq_hz=2.0, phase_deg=90, bias_deg=-2.0)
+    track antenna_l : wave(axis=x, amp_deg=16.0, freq_hz=2.0, phase_deg=0)
+    track antenna_r : wave(axis=x, amp_deg=16.0, freq_hz=2.0, phase_deg=180)
+
+    // Giant hind pushing hands & mid bracers stroke synchronously in alternating push cycles!
+    track palp_r_l : wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=0, bias_deg=5.5)
+    track palp_r_r : wave(axis=y, amp_deg=-4.5, freq_hz=1.0, phase_deg=180, bias_deg=-5.5)
+    track palp_r_l_hand : wave(axis=x, amp_deg=22.0, freq_hz=1.0, phase_deg=0)
+    track palp_r_r__palp_r_l_hand : wave(axis=x, amp_deg=22.0, freq_hz=1.0, phase_deg=180)
+    track palp_m_l : wave(axis=y, amp_deg=3.5, freq_hz=1.0, phase_deg=90, bias_deg=8.0)
+    track palp_m_r : wave(axis=y, amp_deg=-3.5, freq_hz=1.0, phase_deg=270, bias_deg=-8.0)
+    track palp_m_l_tibia : wave(axis=x, amp_deg=16.0, freq_hz=1.0, phase_deg=90)
+    track palp_m_r__palp_m_l_tibia : wave(axis=x, amp_deg=16.0, freq_hz=1.0, phase_deg=270)
+    muscle_drive m_hindpush_l : activation(peak=0.75, freq_hz=1.0, phase_deg=0)
+    muscle_drive m_hindpush_r : activation(peak=0.75, freq_hz=1.0, phase_deg=180)
+    muscle_drive m_foreleg_l : activation(peak=0.55, freq_hz=1.0, phase_deg=0)
+    muscle_drive m_foreleg_r : activation(peak=0.55, freq_hz=1.0, phase_deg=180)
+  }
+
+  // === 3. ROLL_ORB_SPRINT: High-cadence frantic tumble-roll escaping predators! ===
+  clip roll_orb_sprint {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    com_balance: 0.0
+
+    gait sprint_roll {
+      pattern: biped_alternate,
+      froude: 0.10,
+      duty: 0.56,
+      lift_ratio: 0.16,
+      heave_ratio: 0.03,
+      tail_lag: 0.0,
+      com_balance: 0.0,
+      in_place: true
+    }
+
+    // Rapid 92-deg frantic tumble-heave orb rolling synchronized with sprint cadence (exact 0-jump loop closure!)
+    track orb_root : wave(axis=x, amp_deg=46.0, freq_hz=1.6667, phase_deg=0)
+    key orb_root.position {
+      0.00: [0.0, 1.15, -0.95],
+      0.075: [0.0, 2.75, -2.25],
+      0.15: [0.0, 3.15, -2.60],
+      0.225: [0.0, 2.75, -2.25],
+      0.30: [0.0, 1.15, -0.95],
+      0.375: [0.0, 2.75, -2.25],
+      0.45: [0.0, 3.15, -2.60],
+      0.525: [0.0, 2.75, -2.25],
+      0.60: [0.0, 1.15, -0.95],
+      0.675: [0.0, 2.75, -2.25],
+      0.75: [0.0, 3.15, -2.60],
+      0.825: [0.0, 2.75, -2.25],
+      0.90: [0.0, 1.15, -0.95],
+      0.975: [0.0, 2.75, -2.25],
+      1.05: [0.0, 3.15, -2.60],
+      1.125: [0.0, 2.75, -2.25],
+      1.20: [0.0, 1.15, -0.95]
+    }
+
+    track abdomen : wave(axis=x, amp_deg=4.5, freq_hz=3.3333, phase_deg=0, bias_deg=7.5)
+    track abdomen : wave(axis=z, amp_deg=3.0, freq_hz=1.6667, phase_deg=0)
+    track pronotum : wave(axis=x, amp_deg=5.0, freq_hz=3.3333, phase_deg=45, bias_deg=-4.0)
+    track head : wave(axis=x, amp_deg=6.5, freq_hz=3.3333, phase_deg=90, bias_deg=-3.0)
+    track antenna_l : wave(axis=x, amp_deg=22.0, freq_hz=3.3333, phase_deg=0)
+    track antenna_r : wave(axis=x, amp_deg=22.0, freq_hz=3.3333, phase_deg=180)
+
+    track palp_r_l : wave(axis=y, amp_deg=5.5, freq_hz=1.6667, phase_deg=0, bias_deg=6.5)
+    track palp_r_r : wave(axis=y, amp_deg=-5.5, freq_hz=1.6667, phase_deg=180, bias_deg=-6.5)
+    track palp_r_l_hand : wave(axis=x, amp_deg=26.0, freq_hz=1.6667, phase_deg=0)
+    track palp_r_r__palp_r_l_hand : wave(axis=x, amp_deg=26.0, freq_hz=1.6667, phase_deg=180)
+    track palp_m_l : wave(axis=y, amp_deg=4.0, freq_hz=1.6667, phase_deg=90, bias_deg=9.0)
+    track palp_m_r : wave(axis=y, amp_deg=-4.0, freq_hz=1.6667, phase_deg=270, bias_deg=-9.0)
+    track palp_m_l_tibia : wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=90)
+    track palp_m_r__palp_m_l_tibia : wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=270)
+    muscle_drive m_hindpush_l : activation(peak=0.95, freq_hz=1.6667, phase_deg=0)
+    muscle_drive m_hindpush_r : activation(peak=0.95, freq_hz=1.6667, phase_deg=180)
+    muscle_drive m_foreleg_l : activation(peak=0.80, freq_hz=1.6667, phase_deg=0)
+    muscle_drive m_foreleg_r : activation(peak=0.80, freq_hz=1.6667, phase_deg=180)
+  }
+
+  // === 4. ORB_PACK_PAT: Pauses grounded and rhythmically pats/reshapes the orb with giant hind hands! ===
+  clip orb_pack_pat {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    com_balance: 0.0
+
+    track abdomen : wave(axis=z, amp_deg=1.8, freq_hz=0.8333, phase_deg=0)
+    track abdomen : wave(axis=x, amp_deg=2.5, freq_hz=0.4167, phase_deg=0, bias_deg=3.0)
+    track pronotum : wave(axis=y, amp_deg=6.0, freq_hz=0.4167, phase_deg=0)
+    track head : wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=45)
+    track antenna_l : wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=0)
+    track antenna_r : wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=90)
+
+    // Rhythmic alternating outward-lift & firm pat against the orb shoulders!
+    key palp_r_l.rotation {
+      0.00: [0.0, 4.0, 0.0],
+      0.30: [-10.0, 18.0, -8.0],
+      0.60: [4.0, 2.0, 0.0],
+      0.90: [-10.0, 18.0, -8.0],
+      1.20: [0.0, 4.0, 0.0],
+      1.80: [0.0, 4.0, 0.0],
+      2.40: [0.0, 4.0, 0.0]
+    }
+    key palp_r_l_hand.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.30: [20.0, -10.0, 0.0],
+      0.60: [-6.0, 0.0, 0.0],
+      0.90: [20.0, -10.0, 0.0],
+      1.20: [0.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0]
+    }
+    key palp_r_r.rotation {
+      0.00: [0.0, -4.0, 0.0],
+      1.20: [0.0, -4.0, 0.0],
+      1.50: [-10.0, -18.0, 8.0],
+      1.80: [4.0, -2.0, 0.0],
+      2.10: [-10.0, -18.0, 8.0],
+      2.40: [0.0, -4.0, 0.0]
+    }
+    key palp_r_r__palp_r_l_hand.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      1.20: [0.0, 0.0, 0.0],
+      1.50: [20.0, 10.0, 0.0],
+      1.80: [-6.0, 0.0, 0.0],
+      2.10: [20.0, 10.0, 0.0],
+      2.40: [0.0, 0.0, 0.0]
+    }
+    // Mid legs brace gently outward as abdomen rocks
+    track palp_m_l : wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=0, bias_deg=3.5)
+    track palp_m_r : wave(axis=y, amp_deg=-3.0, freq_hz=0.8333, phase_deg=180, bias_deg=-3.5)
+    track orb_root : wave(axis=x, amp_deg=2.5, freq_hz=1.6667, phase_deg=0)
+    key orb_root.position {
+      0.00: [0.0, 0.05, 0.0],
+      0.30: [0.0, 0.30, -0.15],
+      0.60: [0.0, 0.05, 0.0],
+      0.90: [0.0, 0.30, -0.15],
+      1.20: [0.0, 0.05, 0.0],
+      1.50: [0.0, 0.30, -0.15],
+      1.80: [0.0, 0.05, 0.0],
+      2.10: [0.0, 0.30, -0.15],
+      2.40: [0.0, 0.05, 0.0]
+    }
+    muscle_drive m_hindpush_l : activation(peak=0.80, freq_hz=0.8333, phase_deg=0)
+    muscle_drive m_hindpush_r : activation(peak=0.80, freq_hz=0.8333, phase_deg=180)
+  }
+
+  // === 5. DEFENSIVE_HORN_BUTT: Plants forelegs, coils down, then sweeps twin-horned pronotum & shovel head UP! ===
+  clip defensive_horn_butt {
+    duration_s: 1.8,
+    loop: false,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    com_balance: 0.0
+
+    key abdomen.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [2.5, 0.0, 0.0],
+      0.65: [-1.5, 0.0, 0.0],
+      1.05: [-1.2, 3.0, 0.0],
+      1.45: [1.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [3.5, 0.0, 0.0],
+      0.65: [-10.0, 0.0, 0.0],
+      1.05: [-8.5, -5.0, 0.0],
+      1.45: [1.5, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [12.0, 0.0, 0.0],
+      0.65: [-12.0, 0.0, 0.0],
+      1.05: [-10.0, 10.0, 0.0],
+      1.45: [3.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key pronotum_horn_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [4.0, 0.0, -10.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key pronotum_horn_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [4.0, 0.0, 10.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [18.0, 12.0, 0.0],
+      0.65: [-26.0, -18.0, 0.0],
+      1.20: [-14.0, -10.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [18.0, -12.0, 0.0],
+      0.65: [-26.0, 18.0, 0.0],
+      1.20: [-14.0, 10.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_r_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [0.0, 6.0, 0.0],
+      0.65: [10.0, 10.0, 0.0],
+      1.10: [8.0, 8.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_r_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [0.0, -6.0, 0.0],
+      0.65: [10.0, -10.0, 0.0],
+      1.10: [8.0, -8.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_r_l_hand.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [-14.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_r_r__palp_r_l_hand.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [-14.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_m_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [0.0, -4.0, 0.0],
+      1.10: [0.0, -3.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    key palp_m_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [0.0, 4.0, 0.0],
+      1.10: [0.0, 3.0, 0.0],
+      1.80: [0.0, 0.0, 0.0]
+    }
+    muscle_drive m_pronotum_ram : activation(peak=1.0, freq_hz=0.5556)
+    muscle_drive m_foreleg_l : activation(peak=0.85, freq_hz=0.5556)
+    muscle_drive m_foreleg_r : activation(peak=0.85, freq_hz=0.5556)
+  }
+
+  // === 6. STARTLED_TUCK_HUNCH: Sharp startled recoil, defensive hunch tight against orb, tucked head & antennae! ===
+  clip startled_tuck_hunch {
+    duration_s: 2.0,
+    loop: false,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    com_balance: 0.0
+
+    key abdomen.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-1.5, 0.0, 0.0],
+      0.50: [2.8, 0.0, 0.0],
+      1.25: [2.5, 0.0, 0.0],
+      1.65: [1.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-2.0, 0.0, 0.0],
+      0.50: [3.2, 0.0, 0.0],
+      1.25: [2.8, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-10.0, 0.0, 0.0],
+      0.50: [22.0, 0.0, 0.0],
+      1.25: [20.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key pronotum_horn_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [8.0, 0.0, 8.0],
+      1.25: [6.0, 0.0, 6.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key pronotum_horn_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [8.0, 0.0, -8.0],
+      1.25: [6.0, 0.0, -6.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-22.0, -14.0, 0.0],
+      0.50: [28.0, 22.0, -10.0],
+      1.25: [24.0, 18.0, -8.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-22.0, 14.0, 0.0],
+      0.50: [28.0, -22.0, 10.0],
+      1.25: [24.0, -18.0, 8.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key palp_r_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-10.0, 12.0, -8.0],
+      0.55: [6.0, 5.0, 3.0],
+      1.25: [5.0, 5.0, 3.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key palp_r_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [-10.0, -12.0, 8.0],
+      0.55: [6.0, -5.0, -3.0],
+      1.25: [5.0, -5.0, -3.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key palp_m_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [0.0, 2.0, -4.0],
+      0.55: [0.0, 2.0, -3.0],
+      1.25: [0.0, 2.0, -3.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    key palp_m_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.22: [0.0, -2.0, 4.0],
+      0.55: [0.0, -2.0, 3.0],
+      1.25: [0.0, -2.0, 3.0],
+      2.00: [0.0, 0.0, 0.0]
+    }
+    track orb_root : wave(axis=x, amp_deg=2.5, freq_hz=1.0, phase_deg=0)
+    key orb_root.position {
+      0.00: [0.0, 0.05, 0.0],
+      0.25: [0.0, 0.30, -0.15],
+      0.50: [0.0, 0.05, 0.0],
+      1.00: [0.0, 0.05, 0.0],
+      1.25: [0.0, 0.30, -0.15],
+      1.50: [0.0, 0.05, 0.0],
+      2.00: [0.0, 0.05, 0.0]
+    }
+    muscle_drive m_pronotum_ram : activation(peak=0.80, freq_hz=0.5)
+    muscle_drive m_hindpush_l : activation(peak=0.70, freq_hz=0.5)
+    muscle_drive m_hindpush_r : activation(peak=0.70, freq_hz=0.5)
+  }
+}

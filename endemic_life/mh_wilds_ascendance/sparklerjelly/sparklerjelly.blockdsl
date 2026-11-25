@@ -1,0 +1,667 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  dsl_version: "4.1",
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@layout {
+  budget max_boxes = 48
+  envelope grounded = false
+}
+
+@palette {
+  bell_glass:   ramp(base_lch=[0.50, 0.08, 72.0], steps=6, hue_shift=[-24.0, 18.0])
+  floral_core:  ramp(base_lch=[0.78, 0.14, 82.0], steps=6, hue_shift=[-22.0, 18.0])
+  rim_bead:     ramp(base_lch=[0.44, 0.12, 54.0], steps=6, hue_shift=[-20.0, 18.0])
+  ribbon_dark:  ramp(base_lch=[0.26, 0.07, 68.0], steps=6, hue_shift=[-22.0, 20.0])
+  oral_ribbon:  ramp(base_lch=[0.58, 0.13, 76.0], steps=6, hue_shift=[-22.0, 18.0])
+}
+
+@rig {
+  root bone bell_root {
+    pivot_local: [0, 19.5, 0]
+    sculpt_group: "bell_sc"
+
+    // === v39.0 CRISP 8-SIDED REGULAR OCTAGONAL UMBRELLA BELL (D=11.0u, side=4.5u, 0/45/90/135 prism_group!) ===
+    box bell_rim {
+      size: [4.5, 2.5, 11.0],
+      material: bell_glass,
+      prism_group: "rim_oct",
+      rotate: [0, 0, 0],
+      inflate: 0.00
+    }
+    box bell_rim_45 place(base_box=bell_rim, anchor=[0, 0, 0], align=[0, 0, 0]) {
+      size: [4.5, 2.5, 11.0],
+      material: bell_glass,
+      prism_group: "rim_oct",
+      rotate: [0, 45, 0],
+      inflate: 0.02
+    }
+    box bell_rim_90 place(base_box=bell_rim, anchor=[0, 0, 0], align=[0, 0, 0]) {
+      size: [11.0, 2.5, 4.5],
+      material: bell_glass,
+      prism_group: "rim_oct",
+      rotate: [0, 0, 0],
+      inflate: 0.04
+    }
+    box bell_rim_135 place(base_box=bell_rim, anchor=[0, 0, 0], align=[0, 0, 0]) {
+      size: [4.5, 2.5, 11.0],
+      material: bell_glass,
+      prism_group: "rim_oct",
+      rotate: [0, 135, 0],
+      inflate: 0.06
+    }
+
+    // === INSET ROUNDED OCTAGONAL TOP CROWN DOME (D=8.5u, side=3.5u, smooth lantern/firework cupola!) ===
+    bone bell_crown_cap attach(parent_box=bell_rim, anchor=[0, 1, 0], align=[0, -0.78, 0], seat=0.10) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: "bell_sc"
+
+      box bell_crown {
+        size: [3.5, 2.0, 8.5],
+        material: bell_glass,
+        prism_group: "crown_oct",
+        rotate: [0, 0, 0],
+        inflate: 0.00,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135]
+      }
+      box bell_crown_45 place(base_box=bell_crown, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [3.5, 2.0, 8.5],
+        material: bell_glass,
+        prism_group: "crown_oct",
+        rotate: [0, 45, 0],
+        inflate: 0.02,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135]
+      }
+      box bell_crown_90 place(base_box=bell_crown, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [8.5, 2.0, 3.5],
+        material: bell_glass,
+        prism_group: "crown_oct",
+        rotate: [0, 0, 0],
+        inflate: 0.04,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135]
+      }
+      box bell_crown_135 place(base_box=bell_crown, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [3.5, 2.0, 8.5],
+        material: bell_glass,
+        prism_group: "crown_oct",
+        rotate: [0, 135, 0],
+        inflate: 0.06,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135]
+      }
+    }
+
+    box core_burst place(base_box=bell_rim, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.50, 0]) {
+      size: [7.5, 1.5, 7.5],
+      material: floral_core,
+      sculpt_group: "bell_sc"
+    }
+
+    // 8 radial ribbon tentacles seated on a TRUE CIRCULAR ring (r=4.95u) inside the octagonal rim!
+    bone tentacle_1_base joint(parent=bell_rim, at=[0, -0.95, 4.95], align=[0, 1, 0]) {
+      rest_euler: [-10, 0, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+      sculpt_group: "t1_sc"
+
+      box t1_bead {
+        size: [1.0, 2.5, 1.0],
+        material: rim_bead,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135, core_burst]
+      }
+      box t1_ribbon_u place(base_box=t1_bead, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.35]) {
+        size: [2.0, 5.5, 0.5],
+        material: ribbon_dark,
+        sculpt_group: "t1_sc"
+      }
+
+      bone tentacle_1_tip attach(parent_box=t1_ribbon_u, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [12, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+        sculpt_group: "t1_sc"
+
+        box t1_ribbon_d {
+          size: [1.5, 6.0, 0.5],
+          material: ribbon_dark,
+          blend_with: [t1_ribbon_u]
+        }
+      }
+    }
+
+    bone tentacle_5_base joint(parent=bell_rim, at=[0, -0.95, -4.95], align=[0, 1, 0]) {
+      rest_euler: [-10, 180, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+      sculpt_group: "t5_sc"
+
+      box t5_bead {
+        size: [1.0, 2.5, 1.0],
+        material: rim_bead,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135, core_burst]
+      }
+      box t5_ribbon_u place(base_box=t5_bead, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.35]) {
+        size: [2.0, 5.5, 0.5],
+        material: ribbon_dark,
+        sculpt_group: "t5_sc"
+      }
+
+      bone tentacle_5_tip attach(parent_box=t5_ribbon_u, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [12, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+        sculpt_group: "t5_sc"
+
+        box t5_ribbon_d {
+          size: [1.5, 6.0, 0.5],
+          material: ribbon_dark,
+          blend_with: [t5_ribbon_u]
+        }
+      }
+    }
+
+    bone tentacle_2_l_base joint(parent=core_burst, at=[-3.65, 0.25, 3.65], align=[0, 1, 0]) mirror_x(tentacle_2_r_base) {
+      rest_euler: [-10, -45, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+      sculpt_group: "t2_sc"
+
+      box t2_bead {
+        size: [1.0, 2.5, 1.0],
+        material: rim_bead,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135, core_burst]
+      }
+      box t2_ribbon_u place(base_box=t2_bead, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.35]) {
+        size: [2.0, 5.5, 0.5],
+        material: ribbon_dark,
+        sculpt_group: "t2_sc"
+      }
+
+      bone tentacle_2_l_tip attach(parent_box=t2_ribbon_u, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [12, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+        sculpt_group: "t2_sc"
+
+        box t2_ribbon_d {
+          size: [1.5, 6.0, 0.5],
+          material: ribbon_dark,
+          blend_with: [t2_ribbon_u]
+        }
+      }
+    }
+
+    bone tentacle_3_l_base joint(parent=bell_rim_90, at=[-5.05, -0.95, 0.0], align=[0, 1, 0]) mirror_x(tentacle_3_r_base) {
+      rest_euler: [-10, -90, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+      sculpt_group: "t3_sc"
+
+      box t3_bead {
+        size: [1.0, 2.5, 1.0],
+        material: rim_bead,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135, core_burst]
+      }
+      box t3_ribbon_u place(base_box=t3_bead, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.35]) {
+        size: [2.0, 5.5, 0.5],
+        material: ribbon_dark,
+        sculpt_group: "t3_sc"
+      }
+
+      bone tentacle_3_l_tip attach(parent_box=t3_ribbon_u, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [12, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+        sculpt_group: "t3_sc"
+
+        box t3_ribbon_d {
+          size: [1.5, 6.0, 0.5],
+          material: ribbon_dark,
+          blend_with: [t3_ribbon_u]
+        }
+      }
+    }
+
+    bone tentacle_4_l_base joint(parent=core_burst, at=[-3.65, 0.25, -3.65], align=[0, 1, 0]) mirror_x(tentacle_4_r_base) {
+      rest_euler: [-10, -135, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+      sculpt_group: "t4_sc"
+
+      box t4_bead {
+        size: [1.0, 2.5, 1.0],
+        material: rim_bead,
+        blend_with: [bell_rim, bell_rim_45, bell_rim_90, bell_rim_135, core_burst]
+      }
+      box t4_ribbon_u place(base_box=t4_bead, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.35]) {
+        size: [2.0, 5.5, 0.5],
+        material: ribbon_dark,
+        sculpt_group: "t4_sc"
+      }
+
+      bone tentacle_4_l_tip attach(parent_box=t4_ribbon_u, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [12, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-58, 58], [-45, 45], [-58, 58]]
+        sculpt_group: "t4_sc"
+
+        box t4_ribbon_d {
+          size: [1.5, 6.0, 0.5],
+          material: ribbon_dark,
+          blend_with: [t4_ribbon_u]
+        }
+      }
+    }
+
+    bone oral_arm_f_l joint(parent=core_burst, at=[-1.5, -0.35, 1.5], align=[0, 1, 0]) mirror_x(oral_arm_f_r) {
+      rest_euler: [-4, -45, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-48, 48], [-35, 35], [-48, 48]]
+      sculpt_group: "oaf_sc"
+
+      box oral_f_ribbon {
+        size: [1.5, 7.5, 0.5],
+        material: oral_ribbon,
+        blend_with: [core_burst]
+      }
+    }
+
+    bone oral_arm_a_l joint(parent=core_burst, at=[-1.5, -0.35, -1.5], align=[0, 1, 0]) mirror_x(oral_arm_a_r) {
+      rest_euler: [-4, -135, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-48, 48], [-35, 35], [-48, 48]]
+      sculpt_group: "oaa_sc"
+
+      box oral_a_ribbon {
+        size: [1.5, 7.5, 0.5],
+        material: oral_ribbon,
+        blend_with: [core_burst]
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle bell_pulse_ring {
+    origin_bone: bell_root,
+    insertion_bone: tentacle_1_base,
+    action_axis: x,
+    moment_arm_deg: -6.0,
+    belly_box: bell_rim,
+    scale_bulge: 0.045
+  }
+}
+
+@kinematics {
+  spring tentacle_1_tip { stiffness: 32, damping: 6.5 }
+  spring tentacle_5_tip { stiffness: 32, damping: 6.5 }
+  spring tentacle_2_l_tip { stiffness: 32, damping: 6.5 }
+  spring tentacle_3_l_tip { stiffness: 32, damping: 6.5 }
+  spring tentacle_4_l_tip { stiffness: 32, damping: 6.5 }
+}
+
+@behavior {
+  clip idle_basin_drift {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim drift_pulse {
+      mode: medusa_pulse,
+      freq_hz: 0.4167,
+      wave_amp_deg: 5.0,
+      buoyancy_y: 0.5,
+      heave_amp_u: 1.0,
+      body_pitch_deg: 2.0,
+      roll_bank_deg: 2.5,
+      myomere_bulge: 0.45,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    key bell_root.scale {
+      0.0: [1.04, 0.94, 1.04],
+      1.2: [0.96, 1.06, 0.96],
+      2.4: [1.04, 0.94, 1.04],
+      catmullrom
+    }
+    track tentacle_1_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=0, bias_deg=-3)
+    track tentacle_5_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=20, bias_deg=-3)
+    track tentacle_2_l_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=10, bias_deg=-3)
+    track tentacle_2_r_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=10, bias_deg=-3)
+    track tentacle_3_l_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=30, bias_deg=-3)
+    track tentacle_3_r_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=30, bias_deg=-3)
+    track tentacle_4_l_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=45, bias_deg=-3)
+    track tentacle_4_r_base: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=45, bias_deg=-3)
+
+    track tentacle_1_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-65)
+    track tentacle_5_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-45)
+    track tentacle_2_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-55)
+    track tentacle_2_r_base__tentacle_2_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-55)
+    track tentacle_3_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-35)
+    track tentacle_3_r_base__tentacle_3_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-35)
+    track tentacle_4_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-20)
+    track tentacle_4_r_base__tentacle_4_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.4167, phase_deg=-20)
+
+    track oral_arm_f_l: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=-40, bias_deg=-2)
+    track oral_arm_f_r: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=-40, bias_deg=-2)
+    track oral_arm_a_l: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=-60, bias_deg=-2)
+    track oral_arm_a_r: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=-60, bias_deg=-2)
+    muscle_drive bell_pulse_ring: activation(peak=0.45, freq_hz=0.4167, phase_deg=0, baseline=0.10)
+  }
+
+  clip swim_medusa_pulse {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim active_medusa {
+      mode: medusa_pulse,
+      freq_hz: 0.5,
+      wave_amp_deg: 7.5,
+      buoyancy_y: 1.0,
+      heave_amp_u: 1.8,
+      body_pitch_deg: 4.0,
+      roll_bank_deg: 2.0,
+      myomere_bulge: 0.85,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Authentic radial jellyfish bell contraction & wide open recovery!
+    key bell_root.scale {
+      0.0: [1.14, 0.86, 1.14],
+      0.8: [0.88, 1.16, 0.88],
+      1.4: [1.06, 0.94, 1.06],
+      2.0: [1.14, 0.86, 1.14],
+      catmullrom
+    }
+    track tentacle_1_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_5_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_2_l_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_2_r_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_3_l_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_3_r_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_4_l_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+    track tentacle_4_r_base: wave(axis=x, amp_deg=18, freq_hz=0.5, phase_deg=0, bias_deg=-10)
+
+    track tentacle_1_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_5_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_2_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_2_r_base__tentacle_2_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_3_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_3_r_base__tentacle_3_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_4_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+    track tentacle_4_r_base__tentacle_4_l_tip: wave(axis=x, amp_deg=26, freq_hz=0.5, phase_deg=-80, bias_deg=-6)
+
+    track oral_arm_f_l: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=-55, bias_deg=-6)
+    track oral_arm_f_r: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=-55, bias_deg=-6)
+    track oral_arm_a_l: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=-55, bias_deg=-6)
+    track oral_arm_a_r: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=-55, bias_deg=-6)
+    muscle_drive bell_pulse_ring: activation(peak=0.90, freq_hz=0.5, phase_deg=0, baseline=0.15)
+  }
+
+  clip jet_updraft_rise {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim jet_rise {
+      mode: medusa_pulse,
+      freq_hz: 0.625,
+      wave_amp_deg: 4.0,
+      buoyancy_y: 1.5,
+      heave_amp_u: 0.8,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 1.0,
+      myomere_bulge: 0.65,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Explosive upward Oilwell thermal surge with umbrella pinched sleek & comet-trailing tentacles!
+    key bell_root.position {
+      0.0: [0, 0.0, 0],
+      0.3: [0, -0.8, 0],
+      0.8: [0, 4.0, 0],
+      1.2: [0, 2.2, 0],
+      1.6: [0, 0.0, 0],
+      catmullrom
+    }
+    key bell_root.scale {
+      0.0: [1.05, 0.94, 1.05],
+      0.3: [1.14, 0.86, 1.14],
+      0.8: [0.86, 1.20, 0.86],
+      1.3: [0.94, 1.08, 0.94],
+      1.6: [1.05, 0.94, 1.05],
+      catmullrom
+    }
+    track tentacle_1_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_5_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_2_l_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_2_r_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_3_l_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_3_r_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_4_l_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+    track tentacle_4_r_base: wave(axis=x, amp_deg=7, freq_hz=0.625, phase_deg=90, bias_deg=5)
+
+    track tentacle_1_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_5_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_2_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_2_r_base__tentacle_2_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_3_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_3_r_base__tentacle_3_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_4_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+    track tentacle_4_r_base__tentacle_4_l_tip: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=20, bias_deg=-9)
+
+    track oral_arm_f_l: wave(axis=x, amp_deg=6, freq_hz=0.625, phase_deg=45, bias_deg=2)
+    track oral_arm_f_r: wave(axis=x, amp_deg=6, freq_hz=0.625, phase_deg=45, bias_deg=2)
+    track oral_arm_a_l: wave(axis=x, amp_deg=6, freq_hz=0.625, phase_deg=45, bias_deg=2)
+    track oral_arm_a_r: wave(axis=x, amp_deg=6, freq_hz=0.625, phase_deg=45, bias_deg=2)
+    muscle_drive bell_pulse_ring: activation(peak=0.80, freq_hz=0.625, phase_deg=30, baseline=0.15)
+  }
+
+  clip firework_peony_bloom {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim peony_bloom {
+      mode: medusa_pulse,
+      freq_hz: 0.4167,
+      wave_amp_deg: 3.5,
+      buoyancy_y: 2.2,
+      heave_amp_u: 0.5,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 0.0,
+      myomere_bulge: 0.50,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Iconic Capcom firework-burst display: pitches crown toward viewer, swells bell 1.32x, fans all 8 tentacles into radial flower!
+    key bell_root.rotation {
+      0.0: [0, 0, 0],
+      0.55: [16, 0, 0],
+      1.20: [52, 0, 0],
+      1.80: [30, 0, 0],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key bell_root.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.55: [0.92, 1.12, 0.92],
+      1.20: [1.34, 0.74, 1.34],
+      1.85: [1.18, 0.86, 1.18],
+      2.40: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+    key tentacle_1_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_5_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_2_l_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_2_r_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_3_l_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_3_r_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_4_l_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_4_r_base.rotation { 0.0: [0,0,0], 0.5: [6,0,0], 1.2: [-44,0,0], 1.85: [-26,0,0], 2.4: [0,0,0], catmullrom }
+
+    key tentacle_1_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_5_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_2_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_2_r_base__tentacle_2_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_3_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_3_r_base__tentacle_3_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_4_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+    key tentacle_4_r_base__tentacle_4_l_tip.rotation { 0.0: [0,0,0], 0.55: [8,0,0], 1.25: [-26,0,0], 1.9: [-14,0,0], 2.4: [0,0,0], catmullrom }
+
+    key oral_arm_f_l.rotation { 0.0: [0,0,0], 0.5: [4,0,0], 1.2: [-34,0,0], 2.4: [0,0,0], catmullrom }
+    key oral_arm_f_r.rotation { 0.0: [0,0,0], 0.5: [4,0,0], 1.2: [-34,0,0], 2.4: [0,0,0], catmullrom }
+    key oral_arm_a_l.rotation { 0.0: [0,0,0], 0.5: [4,0,0], 1.2: [-34,0,0], 2.4: [0,0,0], catmullrom }
+    key oral_arm_a_r.rotation { 0.0: [0,0,0], 0.5: [4,0,0], 1.2: [-34,0,0], 2.4: [0,0,0], catmullrom }
+    muscle_drive bell_pulse_ring: activation(peak=1.0, freq_hz=0.4167, phase_deg=0, baseline=0.20)
+  }
+
+  clip spiral_current_twirl {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim spiral_twirl {
+      mode: medusa_pulse,
+      freq_hz: 0.4167,
+      wave_amp_deg: 5.0,
+      buoyancy_y: 1.2,
+      heave_amp_u: 1.2,
+      body_pitch_deg: 10.0,
+      roll_bank_deg: 8.0,
+      myomere_bulge: 0.55,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Smooth continuous helical twirl with all 8 tentacles flared outward and trailing in a coherent spiral vortex!
+    key bell_root.rotation {
+      0.0: [0, 0, 0],
+      0.6: [5, 90, 5],
+      1.2: [0, 180, -5],
+      1.8: [-5, 270, 5],
+      2.4: [0, 360, 0],
+      linear
+    }
+    track tentacle_1_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_5_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_2_l_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_2_r_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_3_l_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_3_r_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_4_l_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+    track tentacle_4_r_base: wave(axis=x, amp_deg=4, freq_hz=0.4167, phase_deg=0, bias_deg=-12)
+
+    track tentacle_1_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_5_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_2_l_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_2_r_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_3_l_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_3_r_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_4_l_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+    track tentacle_4_r_base: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=18)
+
+    track tentacle_1_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_5_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_2_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_2_r_base__tentacle_2_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_3_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_3_r_base__tentacle_3_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_4_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+    track tentacle_4_r_base__tentacle_4_l_tip: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=-60, bias_deg=18)
+
+    track oral_arm_f_l: wave(axis=z, amp_deg=4, freq_hz=0.4167, phase_deg=-40, bias_deg=12)
+    track oral_arm_f_r: wave(axis=z, amp_deg=4, freq_hz=0.4167, phase_deg=-40, bias_deg=12)
+    track oral_arm_a_l: wave(axis=z, amp_deg=4, freq_hz=0.4167, phase_deg=-40, bias_deg=12)
+    track oral_arm_a_r: wave(axis=z, amp_deg=4, freq_hz=0.4167, phase_deg=-40, bias_deg=12)
+    muscle_drive bell_pulse_ring: activation(peak=0.65, freq_hz=0.4167, phase_deg=0, baseline=0.15)
+  }
+
+  clip startled_spark_pop {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim spark_pop {
+      mode: medusa_pulse,
+      freq_hz: 1.25,
+      wave_amp_deg: 6.5,
+      buoyancy_y: 1.5,
+      heave_amp_u: 1.0,
+      body_pitch_deg: -6.0,
+      roll_bank_deg: 3.0,
+      myomere_bulge: 0.90,
+      limb_mode: none,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // 4-Beat Startled Spark Pop: anticipation pinch -> explosive +4.2u upward pop & radial flare -> frantic recoil!
+    key bell_root.position {
+      0.0: [0, 0.0, 0],
+      0.22: [0, -1.0, 0],
+      0.56: [0, 4.2, 0],
+      1.05: [0, 2.0, 0],
+      1.60: [0, 0.0, 0],
+      catmullrom
+    }
+    key bell_root.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.22: [0.86, 1.20, 0.86],
+      0.56: [1.26, 0.80, 1.26],
+      1.05: [0.94, 1.08, 0.94],
+      1.60: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+    key tentacle_1_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_5_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_2_l_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_2_r_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_3_l_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_3_r_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_4_l_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+    key tentacle_4_r_base.rotation { 0.0: [0,0,0], 0.22: [8,0,0], 0.56: [-38,0,0], 1.05: [-10,0,0], 1.6: [0,0,0], catmullrom }
+
+    track tentacle_1_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_5_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_2_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_2_r_base__tentacle_2_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_3_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_3_r_base__tentacle_3_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_4_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+    track tentacle_4_r_base__tentacle_4_l_tip: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=-60, bias_deg=-10)
+
+    key oral_arm_f_l.rotation { 0.0: [0,0,0], 0.22: [5,0,0], 0.56: [-26,0,0], 1.05: [-6,0,0], 1.6: [0,0,0], catmullrom }
+    key oral_arm_f_r.rotation { 0.0: [0,0,0], 0.22: [5,0,0], 0.56: [-26,0,0], 1.05: [-6,0,0], 1.6: [0,0,0], catmullrom }
+    key oral_arm_a_l.rotation { 0.0: [0,0,0], 0.22: [5,0,0], 0.56: [-26,0,0], 1.05: [-6,0,0], 1.6: [0,0,0], catmullrom }
+    key oral_arm_a_r.rotation { 0.0: [0,0,0], 0.22: [5,0,0], 0.56: [-26,0,0], 1.05: [-6,0,0], 1.6: [0,0,0], catmullrom }
+    muscle_drive bell_pulse_ring: activation(peak=1.0, freq_hz=1.25, phase_deg=0, baseline=0.20)
+  }
+}

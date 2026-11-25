@@ -1,0 +1,719 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    dsl_version: "4.1",
+    audit_profile: sculpted,
+    size_step: 0.5,
+    units_per_block: 16
+}
+
+@layout {
+    budget max_boxes = 80
+    envelope grounded = false
+}
+
+@palette {
+    pollen_belly: ramp(base_lch=[0.78, 0.22, 138], steps=5, hue_shift=[-18, 14])
+    cerulean_plumage: ramp(base_lch=[0.66, 0.16, 232], steps=5, hue_shift=[-16, 16])
+    indigo_throat: ramp(base_lch=[0.28, 0.12, 268], steps=5, hue_shift=[-12, 14])
+    crest_flame: ramp(base_lch=[0.76, 0.19, 162], steps=5, hue_shift=[-20, 18])
+    wing_covert: ramp(base_lch=[0.56, 0.11, 238], steps=5, hue_shift=[-14, 14])
+    wing_feather: ramp(base_lch=[0.84, 0.04, 224], steps=5, hue_shift=[-10, 12])
+    beak_obsidian: ramp(base_lch=[0.24, 0.04, 258], steps=5, hue_shift=[-8, 10])
+    eye_ring: ramp(base_lch=[0.96, 0.01, 220], steps=5, hue_shift=[-6, 6])
+    eye_sapphire: ramp(base_lch=[0.52, 0.22, 260], steps=5, hue_shift=[-14, 14])
+    tail_dark: ramp(base_lch=[0.28, 0.07, 256], steps=5, hue_shift=[-10, 12])
+    tail_plume: ramp(base_lch=[0.78, 0.20, 152], steps=5, hue_shift=[-18, 16])
+    foot_dark: ramp(base_lch=[0.22, 0.04, 258], steps=5, hue_shift=[-8, 8])
+}
+
+@rig {
+    root bone body_root {
+        pivot_local: [0, 10.5, 0]
+
+        // v38.5 ON-LEVEL CUBOID ABSTRACTION: 2 Bold Proud Clean Blockbench Cuboids for Plump Glowing Pollen Belly!
+        // (Zero over-carved 8-box faceted sphere — authentic iconic Minecraft/Blockbench look + soft 32x painterly roundness!)
+        box belly_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 0]) {
+            size: [8.5, 7.5, 8.5], material: pollen_belly,
+            sculpt_group: "belly_sc"
+        }
+        box belly_bottom_cup place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, -3.10, 0]) {
+            size: [7.0, 2.0, 7.0], material: pollen_belly,
+            sculpt_group: "belly_sc"
+        }
+
+        // Upper cerulean breast, indigo throat transition & rounded shoulder mantle
+        bone chest attach(parent_box=belly_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, 0.15, 0.10]) {
+            rest_euler: [0, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "torso_sc"
+
+            box chest_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.8, 0.0]) {
+                size: [7.5, 3.5, 6.5], material: cerulean_plumage,
+                sculpt_group: "torso_sc",
+                blend_with: [belly_core]
+            }
+            box chest_breast_front place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.82, 1.95]) {
+                size: [6.0, 3.5, 3.5], material: indigo_throat, rotate: [20, 0, 0],
+                sculpt_group: "torso_sc",
+                blend_with: [belly_core]
+            }
+            box chest_mantle_back place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, -2.0]) {
+                size: [6.5, 3.5, 3.5], material: cerulean_plumage, rotate: [-24, 0, 0],
+                sculpt_group: "torso_sc",
+                blend_with: [belly_core]
+            }
+
+            // Tier 3 Rear Spirit-Flame Mantle Tuft (clean dynamic ripple clearance behind crest_mid!)
+            bone crest_rear attach(parent_box=chest_mantle_back, anchor=[0, 1, -0.55], align=[0, -1, 0], offset=[0, -0.25, -0.45]) {
+                rest_euler: [-15, 0, 0]
+                joint_limits: [[-38, 32], [-32, 32], [-24, 24]]
+
+                box crest_r_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.4, 0]) {
+                    size: [2.0, 4.5, 2.0], material: crest_flame,
+                    sculpt_group: "crest_r_sc", blend_with: [chest_mantle_back, chest_core]
+                }
+                box crest_r_tip place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 3.4, -0.25]) {
+                    size: [0.5, 4.5, 2.5], material: crest_flame, rotate: [-5, 0, 0], inflate: 0.01,
+                    sculpt_group: "crest_r_sc"
+                }
+            }
+
+            // Compact Songbird Head: rounded curved cheeks (6.0u) tapering into narrow lore bridge (3.5u) + flush-recessed dainty eye bays!
+            bone head attach(parent_box=chest_core, anchor=[0, 1, 0.25], align=[0, -1, 0], offset=[0, -0.25, 0.15]) {
+                rest_euler: [0, 0, 0]
+                bio_joint: head_atlas
+
+                // Rounded plump cyan cheeks & temples (W=6.0u -> |x|=3.00u wraps smoothly outside eye bays!)
+                box cranium_base place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.4, -0.75]) {
+                    size: [6.0, 3.5, 3.5], material: cerulean_plumage,
+                    sculpt_group: "head_sc", blend_with: [chest_core, chest_breast_front, chest_mantle_back]
+                }
+                // Narrow tapered anterior forehead & velvet lore bridge (W=3.5u -> |x|=1.75u opens diagonal orbital pocket!)
+                box cranium_front place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.2, 1.40]) {
+                    size: [3.5, 3.5, 3.0], material: cerulean_plumage,
+                    sculpt_group: "head_sc", blend_with: [chest_core, chest_breast_front]
+                }
+                // Rounded cerulean crown dome
+                box cranium_crown place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 2.5, -0.15]) {
+                    size: [4.5, 2.0, 4.0], material: cerulean_plumage, rotate: [-12, 0, 0],
+                    sculpt_group: "head_sc"
+                }
+                // Rounded midnight-indigo throat & chin curving smoothly into chest (size_x=3.0 -> zero coplanar Z-fighting with 3.5u cranium_front & 0% eye overlap!)
+                box throat_mask place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.75, 1.80]) {
+                    size: [3.0, 2.0, 2.5], material: indigo_throat, rotate: [12, 0, 0],
+                    sculpt_group: "head_sc", blend_with: [chest_breast_front, chest_core]
+                }
+                // Slender tapered obsidian hummingbird needle beak emerging seamlessly from midnight-indigo lore!
+                box beak_upper_base place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 1.75, 2.60]) {
+                    size: [1.5, 1.0, 2.0], material: beak_obsidian, rotate: [0, 0, 0],
+                    sculpt_group: "head_sc"
+                }
+                box beak_upper_tip place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 1.80, 4.20]) {
+                    size: [0.5, 0.5, 2.5], material: beak_obsidian, rotate: [-2, 0, 0],
+                    sculpt_group: "head_sc"
+                }
+
+                // Flush closed lower beak (opens cleanly during chirp_joyful_bob & pollen_buff_burst!)
+                bone beak_lower attach(parent_box=throat_mask, anchor=[0, 0.90, 1], align=[0, 0, -1], offset=[0, 0.16, -0.30]) {
+                    rest_euler: [-1, 0, 0]
+                    bio_joint: jaw_hinge
+
+                    box beak_lower_blade place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.0, -0.15]) {
+                        size: [1.0, 0.5, 2.5], material: beak_obsidian,
+                        sculpt_group: "beak_l_sc", blend_with: [throat_mask, cranium_front, beak_upper_base]
+                    }
+                }
+
+                // CLEAN UNCLUTTERED v38.4 NATIVE 32x (uv_scale: 1) RECESSED SONGBIRD EYE!
+                // Zero micro-eyelid clutter, ZERO mixels, 0% overlap with throat_mask/cranium_front/cranium_base,
+                // eye_h/head_h = 0.20, eye_vs_cranium = -0.83u <= 0.00u, eye_above_crown = -0.83u <= 0.00u!
+                bone eye_socket_l attach(parent_box=cranium_front, anchor=[-1, 0.24, 0.12], align=[1, 0, 0], offset=[0.06, 0.0, 0.0]) mirror_x(eye_socket_r) {
+                    rest_euler: [0, 22, 0]
+                    bio_joint: wing_anchor_locked
+
+                    box eye_l place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.0, 0.0, 0.0]) {
+                        size: [0.5, 1.0, 1.0], material: eye_sapphire, uv_scale: 1,
+                        sculpt_group: "head_sc", blend_with: [cranium_front, cranium_base]
+                    }
+                }
+
+                // Tier 1: Towering Main S-Curve Spirit-Flame Crest (4 articulated bones -> ref_02 S_INFLECTION!)
+                bone crest_main_1 attach(parent_box=cranium_crown, anchor=[0, 1, 0.42], align=[0, -1, 0], offset=[0, -0.3, 0.25]) {
+                    rest_euler: [2, 0, 0]
+                    joint_limits: [[-36, 36], [-32, 32], [-24, 24]]
+
+                    box crest_m1_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.4, 0]) {
+                        size: [2.0, 4.5, 2.0], material: cerulean_plumage,
+                        sculpt_group: "crest_m_sc", blend_with: [cranium_crown, cranium_base]
+                    }
+                    box crest_m1_vane place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0.15]) {
+                        size: [0.5, 5.0, 3.0], material: crest_flame, inflate: 0.02,
+                        sculpt_group: "crest_m_sc", blend_with: [cranium_crown, cranium_base]
+                    }
+
+                    bone crest_main_2 attach(parent_box=crest_m1_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                        rest_euler: [11, 0, 0]
+                        joint_limits: [[-38, 38], [-34, 34], [-26, 26]]
+
+                        box crest_m2_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.3, 0]) {
+                            size: [1.5, 4.5, 2.0], material: crest_flame,
+                            sculpt_group: "crest_m_sc", blend_with: [crest_m1_core, crest_m1_vane]
+                        }
+                        box crest_m2_vane place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0.05]) {
+                            size: [0.5, 5.0, 3.0], material: crest_flame, inflate: 0.03,
+                            sculpt_group: "crest_m_sc", blend_with: [crest_m1_core, crest_m1_vane]
+                        }
+
+                        bone crest_main_3 attach(parent_box=crest_m2_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                            rest_euler: [-14, 0, 0]
+                            joint_limits: [[-40, 40], [-36, 36], [-28, 28]]
+
+                            box crest_m3_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.3, 0]) {
+                                size: [1.0, 4.5, 1.5], material: crest_flame,
+                                sculpt_group: "crest_m_sc", blend_with: [crest_m2_core, crest_m2_vane]
+                            }
+                            box crest_m3_vane place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0]) {
+                                size: [0.5, 5.0, 2.5], material: crest_flame, inflate: 0.04,
+                                sculpt_group: "crest_m_sc", blend_with: [crest_m2_core, crest_m2_vane]
+                            }
+
+                            bone crest_main_tip attach(parent_box=crest_m3_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.3, 0]) {
+                                rest_euler: [-14, 0, 0]
+                                joint_limits: [[-42, 42], [-38, 38], [-30, 30]]
+
+                                box crest_mtip_blade place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.2, 0]) {
+                                    size: [0.5, 4.5, 2.5], material: crest_flame, inflate: 0.0,
+                                    sculpt_group: "crest_m_sc", blend_with: [crest_m3_core, crest_m3_vane]
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tier 2: Middle Sweeping Spirit-Flame Blade (~60% height behind crest_main, clean dynamic clearance!)
+                bone crest_mid_1 attach(parent_box=cranium_base, anchor=[0, 0.95, -1], align=[0, -1, 0], offset=[0, -0.1, -0.05]) {
+                    rest_euler: [-8, 0, 0]
+                    joint_limits: [[-36, 36], [-32, 32], [-24, 24]]
+
+                    box crest_d1_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.4, 0]) {
+                        size: [1.5, 5.0, 2.0], material: cerulean_plumage,
+                        sculpt_group: "crest_d_sc", blend_with: [cranium_base, cranium_crown, chest_mantle_back]
+                    }
+                    box crest_d1_vane place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, -0.10]) {
+                        size: [0.5, 5.5, 2.5], material: crest_flame, inflate: 0.02,
+                        sculpt_group: "crest_d_sc", blend_with: [cranium_base, cranium_crown]
+                    }
+
+                    bone crest_mid_2 attach(parent_box=crest_d1_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.3, 0]) {
+                        rest_euler: [-6, 0, 0]
+                        joint_limits: [[-40, 40], [-36, 36], [-28, 28]]
+
+                        box crest_d2_tip place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.2, 0]) {
+                            size: [0.5, 5.5, 2.5], material: crest_flame, inflate: 0.04,
+                            sculpt_group: "crest_d_sc", blend_with: [crest_d1_core, crest_d1_vane]
+                        }
+                    }
+                }
+            }
+
+            // Fluttering Sculpted Hummingbird Wings (0.5u dual-sided solid feather slabs, clean clearance from 6.0u cheek dome & belly!)
+            bone wing_l_upper attach(parent_box=chest_core, anchor=[-1, 0.42, -0.38], align=[1, 0, 0], offset=[-0.45, 0.28, -0.18]) mirror_x(wing_r_upper) {
+                rest_euler: [-8, -10, -18]
+                bio_joint: wing_shoulder
+
+                box wing_l_humerus place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.18, 0.0, 0.0]) {
+                    size: [4.5, 1.5, 2.0], material: wing_covert,
+                    sculpt_group: "wing_l_sc", blend_with: [chest_core, chest_mantle_back]
+                }
+                box wing_l_covert place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[-0.20, 0.28, -0.60]) {
+                    size: [3.5, 1.0, 2.5], material: cerulean_plumage, rotate: [-8, 0, 0],
+                    sculpt_group: "wing_l_sc", blend_with: [chest_core, chest_mantle_back]
+                }
+                box wing_l_sec_sail place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[-0.05, -0.25, 0.8]) {
+                    size: [5.0, 0.5, 4.5], material: wing_feather, inflate: 0.0,
+                    sculpt_group: "wing_l_sc", blend_with: [chest_core, chest_mantle_back]
+                }
+
+                bone wing_l_fore attach(parent_box=wing_l_humerus, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.25, 0, 0]) {
+                    rest_euler: [8, 6, -4]
+                    bio_joint: wing_elbow
+
+                    box wing_l_forearm place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.35, 0, 0]) {
+                        size: [4.5, 1.0, 1.5], material: wing_covert,
+                        sculpt_group: "wing_l_sc", blend_with: [wing_l_humerus, wing_l_sec_sail]
+                    }
+                    box wing_l_mid_sail place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[0.45, 0.30, 0.7]) {
+                        size: [5.0, 0.5, 5.0], material: wing_feather, inflate: 0.02,
+                        sculpt_group: "wing_l_sc", blend_with: [wing_l_humerus, wing_l_sec_sail]
+                    }
+
+                    bone wing_l_tip attach(parent_box=wing_l_forearm, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.25, 0, 0]) {
+                        rest_euler: [4, -12, 4]
+                        bio_joint: wing_wrist
+
+                        box wing_l_hand place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.3, 0, 0]) {
+                            size: [4.0, 1.0, 1.0], material: tail_dark,
+                            sculpt_group: "wing_l_sc", blend_with: [wing_l_forearm, wing_l_mid_sail]
+                        }
+                        box wing_l_pri_sail place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[0.5, -0.25, 0.5]) {
+                            size: [5.5, 0.5, 4.0], material: wing_feather, inflate: 0.04,
+                            sculpt_group: "wing_l_sc", blend_with: [wing_l_forearm, wing_l_mid_sail]
+                        }
+                    }
+                }
+            }
+        }
+
+        // Graceful Forked Songbird Tail + Curving Luminous Ribbon Tail-Plume
+        bone tail_1 attach(parent_box=belly_core, anchor=[0, -0.32, -1], align=[0, 0, 1], offset=[0, 0, 0.25]) {
+            rest_euler: [14, 0, 0]
+            bio_joint: tail_vertebra
+
+            box tail_base_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.45]) {
+                size: [3.0, 2.0, 3.0], material: tail_dark,
+                sculpt_group: "tail_sc",
+                blend_with: [belly_core, belly_bottom_cup]
+            }
+            box tail_plume_base place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0.85, 0.25]) {
+                size: [1.5, 0.5, 3.0], material: tail_plume, rotate: [12, 0, 0],
+                sculpt_group: "tail_sc", blend_with: [belly_core]
+            }
+
+            bone tail_fork_l attach(parent_box=tail_base_core, anchor=[-0.85, -0.20, -1], align=[0, 0, 1], offset=[-0.15, -0.10, 0.15]) mirror_x(tail_fork_r) {
+                rest_euler: [2, 24, -6]
+                joint_limits: [[-28, 28], [-28, 28], [-20, 20]]
+
+                box tail_fork_l_sail place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.35]) {
+                    size: [1.5, 0.5, 4.5], material: tail_dark, inflate: 0.01,
+                    sculpt_group: "tail_fork_l_sc", blend_with: [tail_base_core]
+                }
+            }
+
+            bone tail_2 attach(parent_box=tail_plume_base, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.05, 0.25]) {
+                rest_euler: [14, 0, 0]
+                bio_joint: tail_vertebra
+
+                box tail_plume_mid_sail place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.35]) {
+                    size: [2.0, 0.5, 4.0], material: tail_plume, inflate: 0.02,
+                    sculpt_group: "tail_p_sc", blend_with: [tail_plume_base, tail_base_core]
+                }
+
+                bone tail_tip attach(parent_box=tail_plume_mid_sail, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.25]) {
+                    rest_euler: [15, 0, 0]
+                    bio_joint: tail_vertebra
+
+                    box tail_plume_tip_sail place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.35]) {
+                        size: [2.0, 0.5, 4.5], material: tail_plume, inflate: 0.03,
+                        sculpt_group: "tail_p_sc", blend_with: [tail_plume_mid_sail]
+                    }
+                }
+            }
+        }
+
+        // Tiny Tucked Dark Obsidian Perching Feet (hovering cleanly at y_min >= 2.6u, zero buried-volume clash!)
+        bone foot_l attach(parent_box=belly_bottom_cup, anchor=[-0.40, -1, -0.22], align=[0, 1, 0], offset=[0, 0.15, 0.0]) mirror_x(foot_r) {
+            rest_euler: [26, 6, 0]
+            bio_joint: wrist_ankle
+
+            box foot_l_tarsus place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.15, 0]) {
+                size: [1.0, 1.5, 1.0], material: foot_dark,
+                sculpt_group: "foot_l_sc",
+                blend_with: [belly_bottom_cup, belly_core]
+            }
+            box foot_l_toes place(anchor=[0, 0, 0], align=[0, 1, -0.5], offset=[0, -1.05, 0.45]) {
+                size: [1.5, 1.0, 2.0], material: foot_dark, rotate: [16, 0, 0],
+                sculpt_group: "foot_l_sc"
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle pollen_belly_swell {
+        origin_bone: body_root,
+        insertion_bone: chest,
+        action_axis: x,
+        moment_arm_deg: 4.0,
+        belly_box: belly_core,
+        scale_bulge: 0.085
+    }
+    muscle beak_chirp {
+        origin_bone: head,
+        insertion_bone: beak_lower,
+        action_axis: x,
+        moment_arm_deg: 16.0,
+        belly_box: throat_mask,
+        scale_bulge: 0.035
+    }
+}
+
+@kinematics {
+    look_chain avian_gaze { bones: [chest, head], weight_decay: 0.72 }
+    spring crest_main_2 { stiffness: 32, damping: 5.2 }
+    spring crest_main_3 { stiffness: 26, damping: 4.6 }
+    spring crest_main_tip { stiffness: 20, damping: 4.0 }
+    spring crest_mid_2 { stiffness: 24, damping: 4.6 }
+    spring crest_rear { stiffness: 28, damping: 5.0 }
+    spring tail_2 { stiffness: 24, damping: 4.6 }
+    spring tail_tip { stiffness: 18, damping: 4.0 }
+}
+
+@behavior {
+    // 1. IDLE BUOYANT HOVER — native flight{mode:hover} + Sim(3) pollen breath + lively crest/tail/foot dynamics!
+    clip idle_buoyant_hover {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.78, antagonist_bulge: 0.65
+        flight hover_buoyant {
+            mode: hover,
+            flap_hz: 1.5,
+            stroke_deg: 21,
+            sweep_deg: 12,
+            pronation_deg: 12,
+            elbow_fold_deg: 14,
+            wrist_lag_deg: 20,
+            lift_recoil_u: 1.25,
+            body_pitch_deg: 4,
+            head_stabilize: 0.78,
+            tail_counter_deg: 10,
+            limb_tuck: 0.0,
+            pectoral_bulge: 0.65,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive pollen_belly_swell: activation(peak=0.68, freq_hz=0.5, phase_deg=0, baseline=0.14)
+        // Coherent progressive phase-lagged spirit-flame crest ripple (Rx + Ry, zero inter-tier clash!)
+        track crest_main_1: wave(axis=x, amp_deg=5, freq_hz=1.5, phase_deg=25, bias_deg=3)
+        track crest_main_1: wave(axis=y, amp_deg=5, freq_hz=0.5, phase_deg=0)
+        track crest_main_2: wave(axis=x, amp_deg=8, freq_hz=1.5, phase_deg=60, bias_deg=2)
+        track crest_main_2: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=35)
+        track crest_main_3: wave(axis=x, amp_deg=11, freq_hz=1.5, phase_deg=95)
+        track crest_main_3: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=70)
+        track crest_main_tip: wave(axis=x, amp_deg=15, freq_hz=1.5, phase_deg=130)
+        track crest_main_tip: wave(axis=y, amp_deg=14, freq_hz=0.5, phase_deg=105)
+        track crest_mid_1: wave(axis=x, amp_deg=6, freq_hz=1.5, phase_deg=40, bias_deg=-2)
+        track crest_mid_1: wave(axis=y, amp_deg=7, freq_hz=0.5, phase_deg=20)
+        track crest_mid_2: wave(axis=x, amp_deg=11, freq_hz=1.5, phase_deg=80, bias_deg=-2)
+        track crest_mid_2: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=55)
+        track crest_rear: wave(axis=x, amp_deg=9, freq_hz=1.5, phase_deg=55, bias_deg=-6)
+        track crest_rear: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=35)
+        // Lively counter-phase tail plume & forked rectrix flutter
+        track tail_1: wave(axis=x, amp_deg=6, freq_hz=1.5, phase_deg=180)
+        track tail_1: wave(axis=y, amp_deg=6, freq_hz=0.5, phase_deg=20)
+        track tail_2: wave(axis=x, amp_deg=11, freq_hz=1.5, phase_deg=215, bias_deg=4)
+        track tail_2: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=55)
+        track tail_tip: wave(axis=x, amp_deg=16, freq_hz=1.5, phase_deg=250, bias_deg=4)
+        track tail_tip: wave(axis=y, amp_deg=15, freq_hz=0.5, phase_deg=90)
+        track tail_fork_l: wave(axis=x, amp_deg=8, freq_hz=1.5, phase_deg=200, bias_deg=-4)
+        track tail_fork_r: wave(axis=x, amp_deg=8, freq_hz=1.5, phase_deg=200, bias_deg=-4)
+        track tail_fork_l: wave(axis=y, amp_deg=7, freq_hz=0.5, phase_deg=0)
+        track tail_fork_r: wave(axis=y, amp_deg=7, freq_hz=0.5, phase_deg=180)
+        track foot_l: wave(axis=x, amp_deg=12, freq_hz=1.5, phase_deg=110)
+        track foot_r: wave(axis=x, amp_deg=12, freq_hz=1.5, phase_deg=110)
+    }
+
+    // 2. FLUTTER POLLEN ORBIT — playful in-place figure-8 banking hover & shimmering wing flutter!
+    clip flutter_pollen_orbit {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.50, antagonist_bulge: 0.72
+        key body_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.3: [-1.4, 0.9, 0.0],
+            0.6: [-2.0, 0.0, 0.0],
+            0.9: [-1.2, -0.7, 0.0],
+            1.2: [0.0, 0.1, 0.0],
+            1.5: [1.4, 0.9, 0.0],
+            1.8: [2.0, 0.0, 0.0],
+            2.1: [1.2, -0.7, 0.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+        key body_root.rotation {
+            0.0: [2.0, 0.0, 0.0],
+            0.3: [6.0, -10.0, -10.0],
+            0.6: [4.0, -14.0, -12.0],
+            0.9: [-2.0, -8.0, -6.0],
+            1.2: [2.0, 0.0, 0.0],
+            1.5: [6.0, 10.0, 10.0],
+            1.8: [4.0, 14.0, 12.0],
+            2.1: [-2.0, 8.0, 6.0],
+            2.4: [2.0, 0.0, 0.0]
+        }
+        muscle_drive pollen_belly_swell: activation(peak=0.82, freq_hz=0.8333, phase_deg=20, baseline=0.18)
+        track chest: wave(axis=z, amp_deg=5, freq_hz=0.4167, phase_deg=25)
+        track head: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=15)
+        // High-energy fluttering wings with clean belly clearance (bias_deg=-4 on L / +4 on R)
+        track wing_l_upper: flap(axis=z, amp_deg=20, freq_hz=2.5, phase_deg=0, bias_deg=-4)
+        track wing_r_upper: flap(axis=z, amp_deg=20, freq_hz=2.5, phase_deg=180, bias_deg=4)
+        track wing_l_upper: wave(axis=y, amp_deg=10, freq_hz=2.5, phase_deg=70)
+        track wing_r_upper: wave(axis=y, amp_deg=10, freq_hz=2.5, phase_deg=250)
+        track wing_l_fore: wave(axis=z, amp_deg=14, freq_hz=2.5, phase_deg=45)
+        track wing_r_upper__wing_l_fore: wave(axis=z, amp_deg=14, freq_hz=2.5, phase_deg=225)
+        track wing_l_tip: wave(axis=z, amp_deg=18, freq_hz=2.5, phase_deg=85)
+        track wing_r_upper__wing_l_tip: wave(axis=z, amp_deg=18, freq_hz=2.5, phase_deg=265)
+        // Inertial banking crest whip (Rx + Ry phase-lagged, coherent tier cascade!)
+        track crest_main_1: wave(axis=x, amp_deg=6, freq_hz=0.8333, phase_deg=25, bias_deg=3)
+        track crest_main_1: wave(axis=y, amp_deg=9, freq_hz=0.4167, phase_deg=40)
+        track crest_main_2: wave(axis=x, amp_deg=9, freq_hz=0.8333, phase_deg=60, bias_deg=2)
+        track crest_main_2: wave(axis=y, amp_deg=13, freq_hz=0.4167, phase_deg=75)
+        track crest_main_3: wave(axis=x, amp_deg=13, freq_hz=0.8333, phase_deg=95)
+        track crest_main_3: wave(axis=y, amp_deg=16, freq_hz=0.4167, phase_deg=110)
+        track crest_main_tip: wave(axis=x, amp_deg=17, freq_hz=0.8333, phase_deg=130)
+        track crest_main_tip: wave(axis=y, amp_deg=20, freq_hz=0.4167, phase_deg=145)
+        track crest_mid_1: wave(axis=x, amp_deg=7, freq_hz=0.8333, phase_deg=35, bias_deg=-2)
+        track crest_mid_1: wave(axis=y, amp_deg=10, freq_hz=0.4167, phase_deg=55)
+        track crest_mid_2: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=75, bias_deg=-2)
+        track crest_mid_2: wave(axis=y, amp_deg=15, freq_hz=0.4167, phase_deg=95)
+        track crest_rear: wave(axis=x, amp_deg=10, freq_hz=0.8333, phase_deg=45, bias_deg=-7)
+        track crest_rear: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=70)
+        // Sweeping figure-8 tail rudder & elevated ribbon plume wave
+        track tail_1: wave(axis=x, amp_deg=8, freq_hz=0.8333, phase_deg=170)
+        track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.4167, phase_deg=50)
+        track tail_2: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=205, bias_deg=6)
+        track tail_2: wave(axis=y, amp_deg=15, freq_hz=0.4167, phase_deg=90)
+        track tail_tip: wave(axis=x, amp_deg=17, freq_hz=0.8333, phase_deg=245, bias_deg=6)
+        track tail_tip: wave(axis=y, amp_deg=20, freq_hz=0.4167, phase_deg=130)
+        track tail_fork_l: wave(axis=x, amp_deg=9, freq_hz=0.8333, phase_deg=185, bias_deg=-5)
+        track tail_fork_r: wave(axis=x, amp_deg=9, freq_hz=0.8333, phase_deg=185, bias_deg=-5)
+        track tail_fork_l: wave(axis=y, amp_deg=9, freq_hz=0.4167, phase_deg=40)
+        track tail_fork_r: wave(axis=y, amp_deg=9, freq_hz=0.4167, phase_deg=220)
+        track foot_l: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=120)
+        track foot_r: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=120)
+    }
+
+    // 3. SWOOP BREEZE GLIDE — native flight{mode:glide}, streamlined horizontal slipstream + wind-rippling crest/tail!
+    clip swoop_breeze_glide {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.75, antagonist_bulge: 0.50
+        flight breeze_glide {
+            mode: glide,
+            flap_hz: 0.5,
+            stroke_deg: 15,
+            sweep_deg: 10,
+            pronation_deg: 10,
+            elbow_fold_deg: 12,
+            wrist_lag_deg: 16,
+            lift_recoil_u: 1.0,
+            body_pitch_deg: 16,
+            head_stabilize: 0.75,
+            tail_counter_deg: 10,
+            limb_tuck: 0.0,
+            pectoral_bulge: 0.45,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive pollen_belly_swell: activation(peak=0.52, freq_hz=0.5, phase_deg=45, baseline=0.10)
+        track crest_main_1: wave(axis=x, amp_deg=6, freq_hz=1.0, phase_deg=20, bias_deg=-4)
+        track crest_main_1: wave(axis=y, amp_deg=6, freq_hz=0.5, phase_deg=0)
+        track crest_main_2: wave(axis=x, amp_deg=9, freq_hz=1.0, phase_deg=55, bias_deg=-6)
+        track crest_main_2: wave(axis=y, amp_deg=9, freq_hz=0.5, phase_deg=35)
+        track crest_main_3: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=90, bias_deg=-7)
+        track crest_main_3: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=70)
+        track crest_main_tip: wave(axis=x, amp_deg=16, freq_hz=1.0, phase_deg=125, bias_deg=-8)
+        track crest_main_tip: wave(axis=y, amp_deg=15, freq_hz=0.5, phase_deg=105)
+        track crest_mid_1: wave(axis=x, amp_deg=7, freq_hz=1.0, phase_deg=35, bias_deg=-8)
+        track crest_mid_1: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=20)
+        track crest_mid_2: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=75, bias_deg=-8)
+        track crest_mid_2: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=60)
+        track crest_rear: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=50, bias_deg=-11)
+        track crest_rear: wave(axis=y, amp_deg=9, freq_hz=0.5, phase_deg=40)
+        track tail_1: wave(axis=x, amp_deg=7, freq_hz=1.0, phase_deg=160, bias_deg=-4)
+        track tail_1: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=15)
+        track tail_2: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=200, bias_deg=4)
+        track tail_2: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=55)
+        track tail_tip: wave(axis=x, amp_deg=16, freq_hz=1.0, phase_deg=240, bias_deg=4)
+        track tail_tip: wave(axis=y, amp_deg=17, freq_hz=0.5, phase_deg=95)
+        track tail_fork_l: wave(axis=x, amp_deg=8, freq_hz=1.0, phase_deg=180, bias_deg=-6)
+        track tail_fork_r: wave(axis=x, amp_deg=8, freq_hz=1.0, phase_deg=180, bias_deg=-6)
+        track tail_fork_l: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=0)
+        track tail_fork_r: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=180)
+        track foot_l: wave(axis=x, amp_deg=11, freq_hz=1.0, phase_deg=90, bias_deg=10)
+        track foot_r: wave(axis=x, amp_deg=11, freq_hz=1.0, phase_deg=90, bias_deg=10)
+    }
+
+    // 4. CHIRP JOYFUL BOB — rhythmic mid-air bounce, cheerful beak chirp, puffed chest & happy wing trills!
+    clip chirp_joyful_bob {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.25, antagonist_bulge: 0.78
+        key body_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [0.0, -0.8, 0.0],
+            0.50: [0.0, 1.3, 0.0],
+            0.75: [0.0, -0.4, 0.0],
+            1.00: [0.0, 0.1, 0.0],
+            1.25: [0.0, -0.8, 0.0],
+            1.50: [0.0, 1.4, 0.0],
+            1.75: [0.0, -0.4, 0.0],
+            2.00: [0.0, 0.0, 0.0]
+        }
+        key body_root.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [6.0, -4.0, -3.0],
+            0.50: [-8.0, -6.0, -4.0],
+            0.75: [2.0, 0.0, 0.0],
+            1.00: [0.0, 0.0, 0.0],
+            1.25: [6.0, 4.0, 3.0],
+            1.50: [-8.0, 6.0, 4.0],
+            1.75: [2.0, 0.0, 0.0],
+            2.00: [0.0, 0.0, 0.0]
+        }
+        muscle_drive pollen_belly_swell: activation(peak=0.85, freq_hz=1.0, phase_deg=25, baseline=0.18)
+        muscle_drive beak_chirp: activation(peak=0.95, freq_hz=1.0, phase_deg=45, baseline=0.0)
+        track chest: wave(axis=x, amp_deg=6, freq_hz=1.0, phase_deg=15)
+        // Proud chin-up songbird chirp bob (bias_deg=-8 keeps eyelid_bot clear while looking skyward to sing!)
+        track head: wave(axis=x, amp_deg=9, freq_hz=1.0, phase_deg=40, bias_deg=-8)
+        track head: wave(axis=y, amp_deg=10, freq_hz=0.5, phase_deg=20)
+        // Excited rapid songbird wing trills
+        track wing_l_upper: flap(axis=z, amp_deg=22, freq_hz=2.0, phase_deg=0, bias_deg=-4)
+        track wing_r_upper: flap(axis=z, amp_deg=22, freq_hz=2.0, phase_deg=180, bias_deg=4)
+        track wing_l_fore: wave(axis=z, amp_deg=15, freq_hz=2.0, phase_deg=45)
+        track wing_r_upper__wing_l_fore: wave(axis=z, amp_deg=15, freq_hz=2.0, phase_deg=225)
+        track wing_l_tip: wave(axis=z, amp_deg=19, freq_hz=2.0, phase_deg=90)
+        track wing_r_upper__wing_l_tip: wave(axis=z, amp_deg=19, freq_hz=2.0, phase_deg=270)
+        // Enthusiastic bobbing crest whip (coherent rearward bias on crest_rear clears chin-up head!)
+        track crest_main_1: wave(axis=x, amp_deg=7, freq_hz=1.0, phase_deg=55, bias_deg=5)
+        track crest_main_1: wave(axis=y, amp_deg=7, freq_hz=0.5, phase_deg=40)
+        track crest_main_2: wave(axis=x, amp_deg=11, freq_hz=1.0, phase_deg=90, bias_deg=3)
+        track crest_main_2: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=75)
+        track crest_main_3: wave(axis=x, amp_deg=15, freq_hz=1.0, phase_deg=125)
+        track crest_main_3: wave(axis=y, amp_deg=14, freq_hz=0.5, phase_deg=110)
+        track crest_main_tip: wave(axis=x, amp_deg=19, freq_hz=1.0, phase_deg=160)
+        track crest_main_tip: wave(axis=y, amp_deg=17, freq_hz=0.5, phase_deg=145)
+        track crest_mid_1: wave(axis=x, amp_deg=8, freq_hz=1.0, phase_deg=65, bias_deg=2)
+        track crest_mid_1: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=60)
+        track crest_mid_2: wave(axis=x, amp_deg=14, freq_hz=1.0, phase_deg=105, bias_deg=0)
+        track crest_mid_2: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=100)
+        track crest_rear: wave(axis=x, amp_deg=11, freq_hz=1.0, phase_deg=70, bias_deg=-15)
+        track crest_rear: wave(axis=y, amp_deg=10, freq_hz=0.5, phase_deg=80)
+        // Happy rhythmic songbird tail pump (clean separation between dark fork & elevated glowing ribbon!)
+        track tail_1: wave(axis=x, amp_deg=9, freq_hz=1.0, phase_deg=195)
+        track tail_1: wave(axis=y, amp_deg=8, freq_hz=0.5, phase_deg=30)
+        track tail_2: wave(axis=x, amp_deg=13, freq_hz=1.0, phase_deg=230, bias_deg=7)
+        track tail_2: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=70)
+        track tail_tip: wave(axis=x, amp_deg=18, freq_hz=1.0, phase_deg=265, bias_deg=7)
+        track tail_tip: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=110)
+        track tail_fork_l: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=200, bias_deg=-6)
+        track tail_fork_r: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=200, bias_deg=-6)
+        track tail_fork_l: wave(axis=y, amp_deg=9, freq_hz=1.0, phase_deg=40)
+        track tail_fork_r: wave(axis=y, amp_deg=9, freq_hz=1.0, phase_deg=220)
+        track foot_l: wave(axis=x, amp_deg=15, freq_hz=1.0, phase_deg=130)
+        track foot_r: wave(axis=x, amp_deg=15, freq_hz=1.0, phase_deg=130)
+    }
+
+    // 5. POLLEN BUFF BURST — Petalace buff burst: joyful wing flare, peak Sim(3) glowing belly swell & crest flourish!
+    clip pollen_buff_burst {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.20, antagonist_bulge: 0.92
+        key body_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.40: [0.0, -1.0, 0.0],
+            0.75: [0.0, 1.8, 0.0],
+            1.15: [0.0, 1.4, 0.0],
+            1.60: [0.0, -0.3, 0.0],
+            2.00: [0.0, 0.0, 0.0]
+        }
+        key body_root.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.40: [10.0, 0.0, 0.0],
+            0.75: [-12.0, -14.0, -8.0],
+            1.15: [-10.0, 14.0, 8.0],
+            1.60: [4.0, 0.0, 0.0],
+            2.00: [0.0, 0.0, 0.0]
+        }
+        key body_root.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.40: [0.96, 0.97, 0.96],
+            0.80: [1.11, 1.07, 1.11],
+            1.15: [1.09, 1.06, 1.09],
+            1.65: [1.01, 1.0, 1.01],
+            2.00: [1.0, 1.0, 1.0]
+        }
+        muscle_drive pollen_belly_swell: activation(peak=1.0, freq_hz=0.5, phase_deg=140, baseline=0.15)
+        muscle_drive beak_chirp: activation(peak=0.80, freq_hz=0.5, phase_deg=155, baseline=0.0)
+        track chest: wave(axis=x, amp_deg=7, freq_hz=0.5, phase_deg=120)
+        track head: wave(axis=x, amp_deg=8, freq_hz=0.5, phase_deg=145, bias_deg=-7)
+        // Joyful wide wing flare + shimmering burst beats!
+        track wing_l_upper: flap(axis=z, amp_deg=26, freq_hz=2.0, phase_deg=0, bias_deg=-8)
+        track wing_r_upper: flap(axis=z, amp_deg=26, freq_hz=2.0, phase_deg=180, bias_deg=8)
+        track wing_l_upper: wave(axis=y, amp_deg=12, freq_hz=1.0, phase_deg=90)
+        track wing_r_upper: wave(axis=y, amp_deg=12, freq_hz=1.0, phase_deg=270)
+        track wing_l_fore: wave(axis=z, amp_deg=16, freq_hz=2.0, phase_deg=50)
+        track wing_r_upper__wing_l_fore: wave(axis=z, amp_deg=16, freq_hz=2.0, phase_deg=230)
+        track wing_l_tip: wave(axis=z, amp_deg=22, freq_hz=2.0, phase_deg=95)
+        track wing_r_upper__wing_l_tip: wave(axis=z, amp_deg=22, freq_hz=2.0, phase_deg=275)
+        // Triumphant radiant crest bloom (fanning cleanly apart with zero inter-tier overlap!)
+        track crest_main_1: wave(axis=x, amp_deg=9, freq_hz=0.5, phase_deg=145, bias_deg=6)
+        track crest_main_1: wave(axis=y, amp_deg=10, freq_hz=1.0, phase_deg=40)
+        track crest_main_2: wave(axis=x, amp_deg=13, freq_hz=0.5, phase_deg=180, bias_deg=4)
+        track crest_main_2: wave(axis=y, amp_deg=13, freq_hz=1.0, phase_deg=75)
+        track crest_main_3: wave(axis=x, amp_deg=17, freq_hz=0.5, phase_deg=215)
+        track crest_main_3: wave(axis=y, amp_deg=16, freq_hz=1.0, phase_deg=110)
+        track crest_main_tip: wave(axis=x, amp_deg=21, freq_hz=0.5, phase_deg=250)
+        track crest_main_tip: wave(axis=y, amp_deg=20, freq_hz=1.0, phase_deg=145)
+        track crest_mid_1: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=155, bias_deg=2)
+        track crest_mid_1: wave(axis=y, amp_deg=11, freq_hz=1.0, phase_deg=60)
+        track crest_mid_2: wave(axis=x, amp_deg=15, freq_hz=0.5, phase_deg=195)
+        track crest_mid_2: wave(axis=y, amp_deg=16, freq_hz=1.0, phase_deg=100)
+        track crest_rear: wave(axis=x, amp_deg=12, freq_hz=0.5, phase_deg=165, bias_deg=-16)
+        track crest_rear: wave(axis=y, amp_deg=12, freq_hz=1.0, phase_deg=80)
+        // High celebratory tail plume flourish & wide fork fan (clean clearance from crest_rear!)
+        track tail_1: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=165, bias_deg=0)
+        track tail_1: wave(axis=y, amp_deg=10, freq_hz=1.0, phase_deg=45)
+        track tail_2: wave(axis=x, amp_deg=15, freq_hz=0.5, phase_deg=205, bias_deg=2)
+        track tail_2: wave(axis=y, amp_deg=15, freq_hz=1.0, phase_deg=85)
+        track tail_tip: wave(axis=x, amp_deg=21, freq_hz=0.5, phase_deg=245, bias_deg=1)
+        track tail_tip: wave(axis=y, amp_deg=20, freq_hz=1.0, phase_deg=125)
+        track tail_fork_l: wave(axis=x, amp_deg=12, freq_hz=0.5, phase_deg=175, bias_deg=-6)
+        track tail_fork_r: wave(axis=x, amp_deg=12, freq_hz=0.5, phase_deg=175, bias_deg=-6)
+        track tail_fork_l: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=150, bias_deg=6)
+        track tail_fork_r: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=330, bias_deg=-6)
+        track foot_l: wave(axis=x, amp_deg=16, freq_hz=1.0, phase_deg=110)
+        track foot_r: wave(axis=x, amp_deg=16, freq_hz=1.0, phase_deg=110)
+    }
+
+    // 6. STARTLED ZIP DART — native flight{mode:takeoff_burst}, recoil squat -> explosive zip acceleration!
+    clip startled_zip_dart {
+        duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.65, antagonist_bulge: 0.85
+        flight zip_burst {
+            mode: takeoff_burst,
+            flap_hz: 1.875,
+            stroke_deg: 22,
+            sweep_deg: 14,
+            pronation_deg: 14,
+            elbow_fold_deg: 16,
+            wrist_lag_deg: 22,
+            lift_recoil_u: 1.4,
+            body_pitch_deg: 20,
+            head_stabilize: 0.65,
+            tail_counter_deg: 14,
+            limb_tuck: 0.0,
+            pectoral_bulge: 0.85,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive pollen_belly_swell: activation(peak=0.75, freq_hz=0.625, phase_deg=30, baseline=0.12)
+        // High-G zip-dart inertial crest whip trailing cleanly aft (coherent cascade -> zero tip/tail clash!)
+        track crest_main_1: wave(axis=x, amp_deg=9, freq_hz=0.625, phase_deg=35, bias_deg=-2)
+        track crest_main_1: wave(axis=y, amp_deg=8, freq_hz=1.25, phase_deg=0)
+        track crest_main_2: wave(axis=x, amp_deg=12, freq_hz=0.625, phase_deg=70, bias_deg=-4)
+        track crest_main_2: wave(axis=y, amp_deg=11, freq_hz=1.25, phase_deg=35)
+        track crest_main_3: wave(axis=x, amp_deg=16, freq_hz=0.625, phase_deg=105, bias_deg=-5)
+        track crest_main_3: wave(axis=y, amp_deg=15, freq_hz=1.25, phase_deg=70)
+        track crest_main_tip: wave(axis=x, amp_deg=20, freq_hz=0.625, phase_deg=140, bias_deg=-6)
+        track crest_main_tip: wave(axis=y, amp_deg=19, freq_hz=1.25, phase_deg=105)
+        track crest_mid_1: wave(axis=x, amp_deg=9, freq_hz=0.625, phase_deg=50, bias_deg=-7)
+        track crest_mid_1: wave(axis=y, amp_deg=9, freq_hz=1.25, phase_deg=20)
+        track crest_mid_2: wave(axis=x, amp_deg=14, freq_hz=0.625, phase_deg=90, bias_deg=-7)
+        track crest_mid_2: wave(axis=y, amp_deg=14, freq_hz=1.25, phase_deg=60)
+        track crest_rear: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=65, bias_deg=-7)
+        track crest_rear: wave(axis=y, amp_deg=11, freq_hz=1.25, phase_deg=45)
+        // Explosive aerodynamic tail snap streaming sleekly aft-horizontal (zero upward curl into crest_rear!)
+        track tail_1: wave(axis=x, amp_deg=9, freq_hz=0.625, phase_deg=170, bias_deg=-10)
+        track tail_1: wave(axis=y, amp_deg=9, freq_hz=1.25, phase_deg=15)
+        track tail_2: wave(axis=x, amp_deg=13, freq_hz=0.625, phase_deg=205, bias_deg=-8)
+        track tail_2: wave(axis=y, amp_deg=14, freq_hz=1.25, phase_deg=55)
+        track tail_tip: wave(axis=x, amp_deg=18, freq_hz=0.625, phase_deg=245, bias_deg=-8)
+        track tail_tip: wave(axis=y, amp_deg=19, freq_hz=1.25, phase_deg=95)
+        track tail_fork_l: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=180, bias_deg=-12)
+        track tail_fork_r: wave(axis=x, amp_deg=10, freq_hz=0.625, phase_deg=180, bias_deg=-12)
+        track tail_fork_l: wave(axis=y, amp_deg=10, freq_hz=1.25, phase_deg=30)
+        track tail_fork_r: wave(axis=y, amp_deg=10, freq_hz=1.25, phase_deg=210)
+        track foot_l: wave(axis=x, amp_deg=16, freq_hz=0.625, phase_deg=100, bias_deg=12)
+        track foot_r: wave(axis=x, amp_deg=16, freq_hz=0.625, phase_deg=100, bias_deg=12)
+    }
+}

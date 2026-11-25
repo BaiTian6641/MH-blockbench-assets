@@ -1,0 +1,1074 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    cosmoid_armor: ramp(base_lch=[0.26, 0.08, 258], steps=6, hue_shift=[-24, 24])
+    cosmoid_belly: ramp(base_lch=[0.28, 0.05, 250], steps=5, hue_shift=[-18, 20])
+    skull_plate: ramp(base_lch=[0.24, 0.07, 256], steps=5, hue_shift=[-22, 22])
+    operculum_plate: ramp(base_lch=[0.30, 0.08, 254], steps=5, hue_shift=[-20, 22])
+    orbital_bezel: ramp(base_lch=[0.16, 0.06, 265], steps=4, hue_shift=[-14, 16])
+    lobe_flesh: ramp(base_lch=[0.28, 0.08, 256], steps=5, hue_shift=[-20, 22])
+    fin_ray_mat: ramp(base_lch=[0.36, 0.08, 252], steps=5, hue_shift=[-22, 20])
+    eye_cyan: ramp(base_lch=[0.84, 0.14, 202], steps=5, hue_shift=[-16, 16], emissive=true)
+    mouth_interior: ramp(base_lch=[0.14, 0.04, 295], steps=4, hue_shift=[-10, 12])
+    tooth_ivory: ramp(base_lch=[0.80, 0.03, 230], steps=4, hue_shift=[-10, 10])
+    glow_spot: ramp(base_lch=[0.86, 0.14, 200], steps=5, hue_shift=[-14, 14], emissive=true)
+}
+
+@rig {
+    // Neutral-buoyant aquatic root at mid-anterior trunk (y=20.5u keeps lowest fin tips >= 5.4u above seabed!)
+    root bone torso_root {
+        pivot_local: [0, 20.5, 4.0]
+        sculpt_group: "trunk_sc"
+
+        box torso_root_core {
+            size: [9.0, 12.5, 11.0],
+            material: cosmoid_armor
+        }
+        box torso_root_dorsal place(base_box=torso_root_core, anchor=[0, 0.86, 0], align=[0, -0.35, 0]) {
+            size: [5.5, 3.0, 10.0],
+            material: cosmoid_armor,
+            rotate: [-4, 0, 0]
+        }
+        box torso_root_belly place(base_box=torso_root_core, anchor=[0, -0.86, 0], align=[0, 0.35, 0]) {
+            size: [6.0, 2.5, 10.0],
+            material: cosmoid_belly,
+            rotate: [3, 0, 0]
+        }
+
+        // Octagonal lateral flank bevels on torso_root (mirrored, clean flex clearance to neighbors!)
+        bone torso_root_flank_l attach(parent_box=torso_root_core, anchor=[-0.84, 0.0, 0.0], align=[0.30, 0, 0]) mirror_x(torso_root_flank_r) {
+            sculpt_group: "trunk_sc"
+
+            box root_flank_mid {
+                size: [2.5, 8.5, 7.5],
+                material: cosmoid_armor,
+                blend_with: [torso_root_core, torso_root_dorsal, torso_root_belly]
+            }
+            box root_flank_up place(base_box=root_flank_mid, anchor=[0.22, 0.72, 0], align=[0, -0.30, 0]) {
+                size: [2.5, 3.5, 7.0],
+                material: cosmoid_armor,
+                rotate: [0, 0, -24],
+                blend_with: [torso_root_core, torso_root_dorsal]
+            }
+            box root_flank_low place(base_box=root_flank_mid, anchor=[0.22, -0.72, 0], align=[0, 0.30, 0]) {
+                size: [2.5, 3.5, 7.0],
+                material: cosmoid_belly,
+                rotate: [0, 0, 22],
+                blend_with: [torso_root_core, torso_root_belly]
+            }
+        }
+
+        // 1. FIRST DORSAL FIN (Swept BACKWARD -Z! Spiny anterior dorsal fan directly behind shoulders, NO fleshy stalk!)
+        bone dorsal_fin_1 attach(parent_box=torso_root_dorsal, anchor=[0, 0.90, 0.44], align=[0, -0.68, 0.05], seat=0.10) {
+            rest_euler: [-25, 0, 0]
+            bio_joint: fin_root
+            sculpt_group: "dorsal1_sc"
+
+            box dorsal1_base_crest {
+                size: [1.5, 2.5, 5.5],
+                material: cosmoid_armor,
+                blend_with: [torso_root_dorsal, torso_root_core]
+            }
+            box dorsal1_lead_spine place(base_box=dorsal1_base_crest, anchor=[0, 0.55, 0.55], align=[0, -0.78, 0.15]) {
+                size: [1.0, 8.0, 2.0],
+                material: cosmoid_armor,
+                rotate: [-8, 0, 0],
+                blend_with: [torso_root_dorsal]
+            }
+            box dorsal1_sail_main place(base_box=dorsal1_base_crest, anchor=[0, 0.60, 0.02], align=[0, -0.86, 0.0]) {
+                size: [0.5, 9.0, 9.0],
+                material: fin_ray_mat,
+                rotate: [-4, 0, 0],
+                blend_with: [torso_root_dorsal, dorsal1_lead_spine]
+            }
+        }
+
+        // ANTERIOR SHOULDER / GILL TRUNK (+Z)
+        bone torso_front attach(parent_box=torso_root_core, anchor=[0, 0.0, 0.88], align=[0, 0, -0.74], seat=0.20) {
+            rest_euler: [0, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "trunk_sc"
+
+            box torso_front_core {
+                size: [8.5, 11.5, 9.5],
+                material: cosmoid_armor,
+                blend_with: [torso_root_core, torso_root_dorsal, torso_root_belly, root_flank_mid, torso_root_flank_r__root_flank_mid, root_flank_up, torso_root_flank_r__root_flank_up, root_flank_low, torso_root_flank_r__root_flank_low]
+            }
+            box torso_front_nape place(base_box=torso_front_core, anchor=[0, 0.85, 0.02], align=[0, -0.35, 0]) {
+                size: [5.5, 2.5, 8.5],
+                material: cosmoid_armor,
+                rotate: [10, 0, 0],
+                blend_with: [torso_root_dorsal, dorsal1_base_crest]
+            }
+            box torso_front_breast place(base_box=torso_front_core, anchor=[0, -0.82, 0.04], align=[0, 0.35, 0]) {
+                size: [5.5, 2.5, 8.5],
+                material: cosmoid_belly,
+                rotate: [-8, 0, 0],
+                blend_with: [torso_root_belly]
+            }
+
+            // Faceted armored upper-mid shoulder flanks (trimmed clear of head crown & pectoral socket!)
+            bone shoulder_flank_l attach(parent_box=torso_front_core, anchor=[-0.82, 0.22, -0.12], align=[0.30, 0, 0]) mirror_x(shoulder_flank_r) {
+                sculpt_group: "trunk_sc"
+
+                box sh_flank_mid {
+                    size: [2.5, 5.5, 5.5],
+                    material: cosmoid_armor,
+                    rotate: [0, 5, 0],
+                    blend_with: [torso_front_core, torso_front_nape]
+                }
+                box sh_flank_up place(base_box=sh_flank_mid, anchor=[0.20, 0.72, 0], align=[0, -0.30, 0]) {
+                    size: [2.5, 3.0, 5.0],
+                    material: cosmoid_armor,
+                    rotate: [0, 5, -24],
+                    blend_with: [torso_front_core, torso_front_nape]
+                }
+                box sh_pec_collar place(base_box=sh_flank_mid, anchor=[0.05, -0.78, -0.05], align=[0.15, 0.20, 0]) {
+                    size: [1.5, 1.5, 2.5],
+                    material: orbital_bezel,
+                    rotate: [-6, 10, 10],
+                    blend_with: [torso_front_core, torso_front_breast]
+                }
+            }
+
+            // 3. PAIRED PECTORAL LOBE FINS (Outward-downward-backward muscular proto-limb stalks + corrugated paddles!)
+            bone fin_pec_l_base attach(parent_box=torso_front_core, anchor=[-0.98, -0.72, -0.02], align=[0.74, 0.0, 0.70], seat=0.05) mirror_x(fin_pec_r_base) {
+                rest_euler: [-22, 50, 14]
+                bio_joint: fin_root
+                sculpt_group: "pec_l_sc"
+
+                box pec_lobe_stalk {
+                    size: [2.5, 3.5, 6.5],
+                    material: lobe_flesh,
+                    blend_with: [torso_front_core, torso_front_breast, sh_pec_collar, shoulder_flank_r__sh_pec_collar]
+                }
+                box pec_lobe_cap place(base_box=pec_lobe_stalk, anchor=[0, 0, -0.74], align=[0, 0, 0.50]) {
+                    size: [2.0, 4.5, 4.0],
+                    material: lobe_flesh,
+                    rotate: [0, -4, 0]
+                }
+
+                bone fin_pec_l_fan attach(parent_box=pec_lobe_cap, anchor=[0, 0, -0.58], align=[0, 0, 0.72], seat=0.16) {
+                    rest_euler: [-6, -10, 4]
+                    bio_joint: fin_ray
+                    sculpt_group: "pec_l_sc"
+
+                    box pec_fan_sail {
+                        size: [0.5, 6.5, 11.5],
+                        material: fin_ray_mat,
+                        blend_with: [pec_lobe_cap, pec_lobe_stalk]
+                    }
+                    box pec_lead_ray place(base_box=pec_fan_sail, anchor=[0, 0.72, 0.22], align=[0, 0.25, 0.15]) {
+                        size: [1.0, 1.5, 7.5],
+                        material: lobe_flesh,
+                        rotate: [4, 0, 0],
+                        blend_with: [pec_lobe_cap]
+                    }
+                }
+            }
+
+            // BLUNT ARMORED PREHISTORIC HEAD & HINGED JAW (True recessed 3D orbital shelf: broad cranium_core -> stepped-in snout_upper!)
+            bone head attach(parent_box=torso_front_core, anchor=[0, 0.08, 0.86], align=[0, 0, -0.72], seat=0.20) {
+                rest_euler: [2, 0, 0]
+                bio_joint: head_atlas
+                sculpt_group: "head_sc"
+
+                box cranium_core {
+                    size: [7.5, 7.5, 6.5],
+                    material: skull_plate,
+                    blend_with: [torso_front_core, torso_front_nape, torso_front_breast, sh_flank_mid, shoulder_flank_r__sh_flank_mid, sh_flank_up, shoulder_flank_r__sh_flank_up]
+                }
+                box crown_slope place(base_box=cranium_core, anchor=[0, 0.78, 0.32], align=[0, -0.35, 0]) {
+                    size: [5.5, 2.5, 6.5],
+                    material: skull_plate,
+                    rotate: [13, 0, 0],
+                    blend_with: [torso_front_nape]
+                }
+                box snout_upper place(base_box=cranium_core, anchor=[0, -0.02, 0.90], align=[0, -0.05, -0.68]) {
+                    size: [5.5, 5.5, 7.5],
+                    material: skull_plate,
+                    rotate: [6, 0, 0]
+                }
+                box forehead_bridge place(base_box=snout_upper, anchor=[0, 0.68, 0.02], align=[0, -0.30, 0]) {
+                    size: [5.0, 2.0, 5.5],
+                    material: skull_plate,
+                    rotate: [18, 0, 0]
+                }
+                box snout_prow place(base_box=snout_upper, anchor=[0, -0.10, 0.88], align=[0, 0.0, -0.58]) {
+                    size: [4.5, 3.5, 3.0],
+                    material: skull_plate,
+                    rotate: [14, 0, 0]
+                }
+                box upper_palate place(base_box=snout_upper, anchor=[0, -0.85, 0.02], align=[0, 0.25, 0]) {
+                    size: [4.0, 1.0, 5.0],
+                    material: mouth_interior
+                }
+
+                // Converging V-rail maxilla + recessed upper prehistoric teeth (slim 2.0u height keeps eye window 100% open & jaw 0-collision!)
+                bone maxilla_l attach(parent_box=snout_upper, anchor=[-0.80, -0.20, -0.02], align=[0.30, 0, 0.02]) mirror_x(maxilla_r) {
+                    rest_euler: [4, 15, 0]
+                    sculpt_group: "head_sc"
+
+                    box maxilla_rail {
+                        size: [1.5, 2.0, 7.0],
+                        material: skull_plate,
+                        blend_with: [cranium_core, snout_upper, snout_prow, forehead_bridge, upper_palate]
+                    }
+                    box maxilla_lip_rim place(base_box=maxilla_rail, anchor=[0.05, -0.65, 0.14], align=[0, 0.55, 0]) {
+                        size: [1.5, 1.5, 5.5],
+                        material: skull_plate,
+                        rotate: [4, 0, 0],
+                        blend_with: [snout_prow, snout_upper, upper_palate]
+                    }
+                    box upper_teeth_rail place(base_box=maxilla_lip_rim, anchor=[0.65, -0.45, 0.05], align=[-0.55, 0.50, 0]) {
+                        size: [0.5, 0.5, 4.5],
+                        material: tooth_ivory,
+                        blend_with: [upper_palate, snout_upper]
+                    }
+                }
+
+                // Sculpted bony operculum gill cover plate + curved gill seam behind cheek
+                bone operculum_l attach(parent_box=cranium_core, anchor=[-0.90, 0.08, -0.10], align=[0.28, 0, 0.08]) mirror_x(operculum_r) {
+                    rest_euler: [0, 8, -4]
+                    sculpt_group: "head_sc"
+
+                    box operculum_plate_main {
+                        size: [2.0, 6.0, 5.0],
+                        material: operculum_plate,
+                        blend_with: [cranium_core, torso_front_core, torso_front_nape, sh_flank_mid, shoulder_flank_r__sh_flank_mid, sh_flank_up, shoulder_flank_r__sh_flank_up, maxilla_rail, maxilla_r__maxilla_rail]
+                    }
+                    box operculum_gill_rim place(base_box=operculum_plate_main, anchor=[-0.22, 0.04, -0.72], align=[0.25, 0, 0.20]) {
+                        size: [1.5, 5.0, 1.5],
+                        material: orbital_bezel,
+                        rotate: [0, -10, 0],
+                        blend_with: [torso_front_core, sh_flank_mid, shoulder_flank_r__sh_flank_mid, sh_flank_up, shoulder_flank_r__sh_flank_up]
+                    }
+                    box operculum_sub_cheek place(base_box=operculum_plate_main, anchor=[0.12, -0.44, 0.52], align=[0, 0.20, -0.28]) {
+                        size: [1.5, 2.0, 3.5],
+                        material: operculum_plate,
+                        rotate: [8, 8, 0],
+                        blend_with: [cranium_core, torso_front_core, snout_upper, maxilla_rail, maxilla_r__maxilla_rail, maxilla_lip_rim, maxilla_r__maxilla_lip_rim]
+                    }
+                }
+
+                // CLEAN RECESSED STEPPED ORBITAL SHELF + NATIVE 32x ICONIC LUMINOUS EYE (v38.5: uv_scale=1, zero mixels, eye_vs_cranium=-0.18u, eye_h/head_h=0.24!)
+                bone eye_orbital_l attach(parent_box=snout_upper, anchor=[-0.98, 0.34, -0.10], align=[0.78, 0, 0]) mirror_x(eye_orbital_r) {
+                    rest_euler: [0, 18, 0]
+                    sculpt_group: "head_sc"
+
+                    box eye_l {
+                        size: [1.0, 2.0, 2.5],
+                        material: eye_cyan,
+                        uv_scale: 1,
+                        blend_with: [cranium_core, snout_upper, forehead_bridge, maxilla_rail, maxilla_r__maxilla_rail]
+                    }
+                    box eyelid_upper place(base_box=eye_l, anchor=[0.05, 0.96, 0.0], align=[-0.15, -0.78, 0]) {
+                        size: [1.5, 1.0, 3.0],
+                        material: orbital_bezel,
+                        rotate: [-3, 0, -6],
+                        blend_with: [cranium_core, crown_slope, forehead_bridge, snout_upper]
+                    }
+                    box orbital_post_bar place(base_box=eye_l, anchor=[0.05, 0.0, -0.96], align=[-0.15, 0, 0.75]) {
+                        size: [1.5, 2.0, 1.0],
+                        material: orbital_bezel,
+                        blend_with: [cranium_core, snout_upper, operculum_plate_main, operculum_r__operculum_plate_main]
+                    }
+                }
+
+                // HINGED LOWER JAW (flush closed prehistoric closure at rest — ZERO collisions, ZERO exposed teeth!)
+                bone jaw attach(parent_box=cranium_core, anchor=[0, -0.98, 0.46], align=[0, 0.65, -0.84], seat=0.04) {
+                    rest_euler: [0, 0, 0]
+                    bio_joint: jaw_hinge
+                    sculpt_group: "jaw_sc"
+
+                    box jaw_base {
+                        size: [4.5, 2.5, 7.0],
+                        material: cosmoid_belly,
+                        blend_with: [cranium_core, torso_front_breast]
+                    }
+                    box jaw_chin place(base_box=jaw_base, anchor=[0, 0.30, 0.90], align=[0, 0.05, -0.58]) {
+                        size: [4.5, 2.5, 3.5],
+                        material: skull_plate,
+                        rotate: [-14, 0, 0]
+                    }
+                    box jaw_oral_floor place(base_box=jaw_base, anchor=[0, 0.86, 0.24], align=[0, -0.55, 0]) {
+                        size: [3.0, 0.5, 4.5],
+                        material: mouth_interior
+                    }
+                    box jaw_throat place(base_box=jaw_base, anchor=[0, -0.72, -0.15], align=[0, 0.45, 0]) {
+                        size: [4.5, 2.0, 5.5],
+                        material: cosmoid_belly,
+                        rotate: [-10, 0, 0],
+                        blend_with: [torso_front_breast]
+                    }
+
+                    // Converging lower mandible V-rails tucked cleanly below upper lip rim (mirrored)
+                    bone jaw_rail_l attach(parent_box=jaw_base, anchor=[-0.82, -0.22, 0.14], align=[0.30, 0.25, -0.15]) mirror_x(jaw_rail_r) {
+                        rest_euler: [-2, 11, 0]
+                        sculpt_group: "jaw_sc"
+
+                        box mandible_side {
+                            size: [1.0, 1.5, 5.5],
+                            material: skull_plate,
+                            blend_with: [jaw_base, jaw_chin, jaw_throat]
+                        }
+                        box lower_teeth_rail place(base_box=mandible_side, anchor=[0.65, 0.55, 0.18], align=[-0.50, -0.50, 0]) {
+                            size: [0.5, 0.5, 3.5],
+                            material: tooth_ivory,
+                            blend_with: [jaw_oral_floor]
+                        }
+                    }
+                }
+            }
+        }
+
+        // MID-POSTERIOR TRUNK (tail_1 — ordered monotonically behind torso_root for swim_solver.py!)
+        bone tail_1 attach(parent_box=torso_root_core, anchor=[0, 0.0, -0.88], align=[0, 0, 0.74], seat=0.22) {
+            rest_euler: [0, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "trunk_sc"
+
+            box tail1_core {
+                size: [7.5, 11.0, 10.5],
+                material: cosmoid_armor,
+                blend_with: [torso_root_core, torso_root_dorsal, torso_root_belly, root_flank_mid, torso_root_flank_r__root_flank_mid, root_flank_up, torso_root_flank_r__root_flank_up, root_flank_low, torso_root_flank_r__root_flank_low]
+            }
+            box tail1_dorsal place(base_box=tail1_core, anchor=[0, 0.85, 0], align=[0, -0.35, 0]) {
+                size: [5.0, 2.5, 9.5],
+                material: cosmoid_armor,
+                rotate: [-6, 0, 0],
+                blend_with: [torso_root_dorsal]
+            }
+            box tail1_belly place(base_box=tail1_core, anchor=[0, -0.85, 0], align=[0, 0.35, 0]) {
+                size: [5.0, 2.5, 9.5],
+                material: cosmoid_belly,
+                rotate: [5, 0, 0],
+                blend_with: [torso_root_belly]
+            }
+
+            // Faceted lateral flanks on tail_1 (trimmed along Z for clean swimming flex grooves!)
+            bone tail1_flank_l attach(parent_box=tail1_core, anchor=[-0.82, 0.10, 0.06], align=[0.30, 0, 0]) mirror_x(tail1_flank_r) {
+                sculpt_group: "trunk_sc"
+
+                box tail1_flank_mid {
+                    size: [2.0, 6.5, 5.5],
+                    material: cosmoid_armor,
+                    rotate: [0, -4, 0],
+                    blend_with: [tail1_core, tail1_dorsal, tail1_belly]
+                }
+                box tail1_flank_up place(base_box=tail1_flank_mid, anchor=[0.20, 0.72, 0], align=[0, -0.30, 0]) {
+                    size: [2.0, 2.5, 5.0],
+                    material: cosmoid_armor,
+                    rotate: [0, -4, -22],
+                    blend_with: [tail1_core, tail1_dorsal]
+                }
+                box tail1_flank_low place(base_box=tail1_flank_mid, anchor=[0.20, -0.72, 0], align=[0, 0.30, 0]) {
+                    size: [2.0, 2.0, 5.0],
+                    material: cosmoid_belly,
+                    rotate: [0, -4, 20],
+                    blend_with: [tail1_core, tail1_belly]
+                }
+            }
+
+            // 4. PAIRED PELVIC LOBE FINS (Mid-ventral fleshy-stalked proto-limbs clearing belly, tail1 & tail2!)
+            bone fin_pelv_l_base attach(parent_box=tail1_core, anchor=[-0.95, -0.84, -0.16], align=[0.50, 0.14, 0.72], seat=0.06) mirror_x(fin_pelv_r_base) {
+                rest_euler: [-34, 34, 12]
+                bio_joint: fin_root
+                sculpt_group: "pelv_l_sc"
+
+                box pelv_lobe_stalk {
+                    size: [2.0, 3.0, 5.5],
+                    material: lobe_flesh,
+                    blend_with: [tail1_core, tail1_belly, tail1_flank_low, tail1_flank_r__tail1_flank_low]
+                }
+                box pelv_lobe_cap place(base_box=pelv_lobe_stalk, anchor=[0, 0, -0.74], align=[0, 0, 0.48]) {
+                    size: [1.5, 3.5, 3.0],
+                    material: lobe_flesh,
+                    rotate: [0, -4, 0]
+                }
+
+                bone fin_pelv_l_fan attach(parent_box=pelv_lobe_cap, anchor=[0, 0, -0.55], align=[0, 0, 0.72], seat=0.16) {
+                    rest_euler: [-6, -8, 2]
+                    bio_joint: fin_ray
+                    sculpt_group: "pelv_l_sc"
+
+                    box pelv_fan_sail {
+                        size: [0.5, 5.0, 8.5],
+                        material: fin_ray_mat,
+                        blend_with: [pelv_lobe_cap, pelv_lobe_stalk]
+                    }
+                }
+            }
+
+            // POSTERIOR TAPERING TRUNK (tail_2 — mounts symmetric 2nd Dorsal + Anal Lobe Fins!)
+            bone tail_2 attach(parent_box=tail1_core, anchor=[0, 0.0, -0.88], align=[0, 0, 0.74], seat=0.22) {
+                rest_euler: [0, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: "tail_sc"
+
+                box tail2_core {
+                    size: [6.0, 9.0, 10.0],
+                    material: cosmoid_armor,
+                    blend_with: [tail1_core, tail1_dorsal, tail1_belly, tail1_flank_mid, tail1_flank_r__tail1_flank_mid, tail1_flank_up, tail1_flank_r__tail1_flank_up, tail1_flank_low, tail1_flank_r__tail1_flank_low]
+                }
+                box tail2_dorsal place(base_box=tail2_core, anchor=[0, 0.82, 0], align=[0, -0.35, 0]) {
+                    size: [4.0, 2.0, 9.0],
+                    material: cosmoid_armor,
+                    rotate: [-6, 0, 0],
+                    blend_with: [tail1_dorsal]
+                }
+                box tail2_belly place(base_box=tail2_core, anchor=[0, -0.82, 0], align=[0, 0.35, 0]) {
+                    size: [4.0, 2.0, 9.0],
+                    material: cosmoid_belly,
+                    rotate: [6, 0, 0],
+                    blend_with: [tail1_belly]
+                }
+
+                // Faceted lateral flanks on tail_2 (trimmed & aft-shifted for clean swimming flex grooves!)
+                bone tail2_flank_l attach(parent_box=tail2_core, anchor=[-0.84, 0.0, -0.28], align=[0.28, 0, 0]) mirror_x(tail2_flank_r) {
+                    sculpt_group: "tail_sc"
+
+                    box tail2_flank_mid {
+                        size: [1.5, 5.5, 4.5],
+                        material: cosmoid_armor,
+                        rotate: [0, -4, 0],
+                        blend_with: [tail2_core, tail2_dorsal, tail2_belly]
+                    }
+                    box tail2_flank_up place(base_box=tail2_flank_mid, anchor=[0.18, 0.70, 0], align=[0, -0.30, 0]) {
+                        size: [1.5, 2.0, 4.0],
+                        material: cosmoid_armor,
+                        rotate: [0, -4, -20],
+                        blend_with: [tail2_core, tail2_dorsal]
+                    }
+                }
+
+                // 2. SECOND DORSAL LOBE FIN (Posterior fleshy-stalked dorsal fin clearing tail_1 & caudal lobe!)
+                bone dorsal_fin_2_base attach(parent_box=tail2_dorsal, anchor=[0, 0.80, -0.02], align=[0, -0.22, 0.72], seat=0.08) {
+                    rest_euler: [38, 0, 0]
+                    bio_joint: fin_root
+                    sculpt_group: "dorsal2_sc"
+
+                    box dorsal2_lobe_stalk {
+                        size: [2.0, 2.5, 4.5],
+                        material: lobe_flesh,
+                        blend_with: [tail2_dorsal, tail2_core]
+                    }
+                    box dorsal2_lobe_cap place(base_box=dorsal2_lobe_stalk, anchor=[0, 0, -0.74], align=[0, 0, 0.45]) {
+                        size: [1.5, 3.0, 2.5],
+                        material: lobe_flesh
+                    }
+
+                    bone dorsal_fin_2_fan attach(parent_box=dorsal2_lobe_cap, anchor=[0, 0.05, -0.52], align=[0, -0.05, 0.72], seat=0.14) {
+                        rest_euler: [-6, 0, 0]
+                        bio_joint: fin_ray
+                        sculpt_group: "dorsal2_sc"
+
+                        box dorsal2_fan_sail {
+                            size: [0.5, 4.5, 6.5],
+                            material: fin_ray_mat,
+                            blend_with: [dorsal2_lobe_cap, dorsal2_lobe_stalk]
+                        }
+                    }
+                }
+
+                // 5. ANAL LOBE FIN (Posterior ventral fleshy-stalked lobe fin mirroring 2nd dorsal!)
+                bone anal_fin_base attach(parent_box=tail2_belly, anchor=[0, -0.80, -0.02], align=[0, 0.22, 0.72], seat=0.08) {
+                    rest_euler: [-38, 0, 0]
+                    bio_joint: fin_root
+                    sculpt_group: "anal_sc"
+
+                    box anal_lobe_stalk {
+                        size: [2.0, 2.5, 4.5],
+                        material: lobe_flesh,
+                        blend_with: [tail2_belly, tail2_core]
+                    }
+                    box anal_lobe_cap place(base_box=anal_lobe_stalk, anchor=[0, 0, -0.74], align=[0, 0, 0.45]) {
+                        size: [1.5, 3.0, 2.5],
+                        material: lobe_flesh
+                    }
+
+                    bone anal_fin_fan attach(parent_box=anal_lobe_cap, anchor=[0, -0.05, -0.52], align=[0, 0.05, 0.72], seat=0.14) {
+                        rest_euler: [6, 0, 0]
+                        bio_joint: fin_ray
+                        sculpt_group: "anal_sc"
+
+                        box anal_fan_sail {
+                            size: [0.5, 4.5, 6.5],
+                            material: fin_ray_mat,
+                            blend_with: [anal_lobe_cap, anal_lobe_stalk]
+                        }
+                    }
+                }
+
+                // CAUDAL PEDUNCLE (tail_3 — muscular narrowed peduncle opening clear notch before tri-lobed tail!)
+                bone tail_3 attach(parent_box=tail2_core, anchor=[0, 0.0, -0.88], align=[0, 0, 0.74], seat=0.22) {
+                    rest_euler: [0, 0, 0]
+                    bio_joint: tail_vertebra
+                    sculpt_group: "tail_sc"
+
+                    box tail3_core {
+                        size: [4.5, 7.5, 10.0],
+                        material: cosmoid_armor,
+                        blend_with: [tail2_core, tail2_dorsal, tail2_belly, tail2_flank_mid, tail2_flank_r__tail2_flank_mid]
+                    }
+                    box tail3_dorsal_flare place(base_box=tail3_core, anchor=[0, 0.74, -0.15], align=[0, -0.25, 0]) {
+                        size: [3.0, 2.0, 8.0],
+                        material: cosmoid_armor,
+                        rotate: [9, 0, 0],
+                        blend_with: [tail2_dorsal]
+                    }
+                    box tail3_ventral_flare place(base_box=tail3_core, anchor=[0, -0.74, -0.15], align=[0, 0.25, 0]) {
+                        size: [3.0, 2.0, 8.0],
+                        material: cosmoid_belly,
+                        rotate: [-9, 0, 0],
+                        blend_with: [tail2_belly]
+                    }
+
+                    bone tail3_flank_l attach(parent_box=tail3_core, anchor=[-0.80, 0.0, 0.0], align=[0.30, 0, 0]) mirror_x(tail3_flank_r) {
+                        sculpt_group: "tail_sc"
+
+                        box tail3_flank_mid {
+                            size: [1.5, 5.0, 6.0],
+                            material: cosmoid_armor,
+                            blend_with: [tail3_core, tail3_dorsal_flare, tail3_ventral_flare]
+                        }
+                    }
+
+                    // 6. ICONIC TRI-LOBED DIPHYCERCAL CAUDAL FIN (tail_4 — flared scaly spade + 3 articulated *_fin child bones!)
+                    bone tail_4 attach(parent_box=tail3_core, anchor=[0, 0.0, -0.88], align=[0, 0, 0.76], seat=0.20) {
+                        rest_euler: [0, 0, 0]
+                        bio_joint: tail_vertebra
+                        sculpt_group: "caudal_sc"
+
+                        // Flared scaly diamond coelacanth caudal spade core
+                        box caudal_spade_core {
+                            size: [3.5, 9.5, 7.5],
+                            material: cosmoid_armor,
+                            blend_with: [tail3_core, tail3_dorsal_flare, tail3_ventral_flare, tail3_flank_mid, tail3_flank_r__tail3_flank_mid]
+                        }
+                        box caudal_spade_up place(base_box=caudal_spade_core, anchor=[0, 0.76, -0.10], align=[0, -0.30, 0]) {
+                            size: [2.5, 3.0, 6.5],
+                            material: cosmoid_armor,
+                            rotate: [16, 0, 0],
+                            blend_with: [tail3_dorsal_flare]
+                        }
+                        box caudal_spade_low place(base_box=caudal_spade_core, anchor=[0, -0.76, -0.10], align=[0, 0.30, 0]) {
+                            size: [2.5, 3.0, 6.5],
+                            material: cosmoid_belly,
+                            rotate: [-16, 0, 0],
+                            blend_with: [tail3_ventral_flare]
+                        }
+                        box caudal_spade_taper place(base_box=caudal_spade_core, anchor=[0, 0, -0.80], align=[0, 0, 0.45]) {
+                            size: [2.5, 6.5, 4.5],
+                            material: cosmoid_armor,
+                            blend_with: [caudal_spade_up, caudal_spade_low]
+                        }
+
+                        // Central protruding terminal EPICAUDAL FIN LOBE (articulated *_fin child bone!)
+                        bone caudal_epi_fin attach(parent_box=caudal_spade_taper, anchor=[0, 0, -0.76], align=[0, 0, 0.65], seat=0.16) {
+                            rest_euler: [0, 0, 0]
+                            bio_joint: fin_ray
+                            sculpt_group: "caudal_sc"
+
+                            box epi_stalk {
+                                size: [1.5, 3.0, 3.5],
+                                material: lobe_flesh,
+                                blend_with: [caudal_spade_taper, caudal_spade_core]
+                            }
+                            box epi_tip place(base_box=epi_stalk, anchor=[0, 0, -0.75], align=[0, 0, 0.45]) {
+                                size: [1.0, 2.0, 2.5],
+                                material: lobe_flesh
+                            }
+                            box epi_fan_sail place(base_box=epi_tip, anchor=[0, 0, -0.55], align=[0, 0, 0.68]) {
+                                size: [0.5, 4.5, 5.0],
+                                material: fin_ray_mat,
+                                blend_with: [epi_stalk]
+                            }
+                        }
+
+                        // Broad rounded UPPER CAUDAL RAYED FIN LOBE (articulated *_fin child bone, clean peduncle gap!)
+                        bone caudal_upper_fin attach(parent_box=caudal_spade_up, anchor=[0, 0.60, -0.42], align=[0, -0.78, 0.44], seat=0.12) {
+                            rest_euler: [16, 0, 0]
+                            bio_joint: fin_ray
+                            sculpt_group: "caudal_sc"
+
+                            box caudal_upper_fan_sail {
+                                size: [0.5, 7.5, 9.5],
+                                material: fin_ray_mat,
+                                blend_with: [caudal_spade_up, caudal_spade_core, caudal_spade_taper, tail3_dorsal_flare]
+                            }
+                        }
+
+                        // Broad rounded LOWER CAUDAL RAYED FIN LOBE (articulated *_fin child bone, clean peduncle gap!)
+                        bone caudal_lower_fin attach(parent_box=caudal_spade_low, anchor=[0, -0.60, -0.42], align=[0, 0.78, 0.44], seat=0.12) {
+                            rest_euler: [-16, 0, 0]
+                            bio_joint: fin_ray
+                            sculpt_group: "caudal_sc"
+
+                            box caudal_lower_fan_sail {
+                                size: [0.5, 7.5, 9.5],
+                                material: fin_ray_mat,
+                                blend_with: [caudal_spade_low, caudal_spade_core, caudal_spade_taper, tail3_ventral_flare]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    // Sim(3) volume-preserving anterior myomere & gill-chamber breathing swell (det(S)=1.0!)
+    muscle myomere_breath {
+        origin_bone: torso_root,
+        insertion_bone: torso_front,
+        action_axis: x,
+        moment_arm_deg: 2.2,
+        scale_bulge: 0.044,
+        tendon_coupling: [tail_1, x, 0.30]
+    }
+    // Posterior caudal myomere propulsion swell synced to tail stroke
+    muscle caudal_myomere {
+        origin_bone: tail_1,
+        insertion_bone: tail_2,
+        action_axis: x,
+        moment_arm_deg: 2.5,
+        scale_bulge: 0.038,
+        tendon_coupling: [tail_3, x, 0.35]
+    }
+    // Prehistoric hinged jaw gill-breathing & gulping depressor
+    muscle jaw_gill_pump {
+        origin_bone: head,
+        insertion_bone: jaw,
+        action_axis: x,
+        moment_arm_deg: 24.0,
+        scale_bulge: 0.018
+    }
+}
+
+@kinematics {
+    look_chain fossil_gaze { bones: [torso_front, head], weight_decay: 0.45 }
+    spring caudal_epi_fin { stiffness: 28, damping: 6.5 }
+    spring caudal_upper_fin { stiffness: 26, damping: 6.5 }
+    spring caudal_lower_fin { stiffness: 26, damping: 6.5 }
+    spring dorsal_fin_2_fan { stiffness: 30, damping: 7.0 }
+    spring anal_fin_fan { stiffness: 30, damping: 7.0 }
+}
+
+@behavior {
+    // 1. SWIM ABYSSAL CRUISE — Native subcarangiform traveling S-wave + tetrapod lobe-fin paddling + tri-lobed caudal whip
+    clip swim_abyssal_cruise {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.72,
+
+        swim abyssal_cruise {
+            mode: subcarangiform,
+            freq_hz: 0.4167,
+            wave_amp_deg: 15.0,
+            wavelength_ratio: 0.95,
+            buoyancy_y: 1.5,
+            heave_amp_u: 1.2,
+            body_pitch_deg: -2.0,
+            roll_bank_deg: 3.5,
+            head_stabilize: 0.80,
+            limb_mode: paddle_row,
+            limb_tuck: 0.48,
+            myomere_bulge: 0.85,
+            fin_lag_deg: 16.0,
+            digit_articulation: 0.85,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        muscle_drive myomere_breath: activation(peak=0.72, freq_hz=0.4167, phase_deg=0, baseline=0.14)
+        muscle_drive caudal_myomere: activation(peak=0.78, freq_hz=0.8333, phase_deg=45, baseline=0.16)
+        muscle_drive jaw_gill_pump: activation(peak=0.42, freq_hz=0.4167, phase_deg=30, baseline=0.05)
+
+        // Attentive head gaze micro-stabilization + gill operculum rhythmic pump
+        track head: wave(axis=y, amp_deg=4.5, freq_hz=0.4167, phase_deg=175)
+        track head: wave(axis=x, amp_deg=2.2, freq_hz=0.4167, phase_deg=-25)
+        track operculum_l: wave(axis=y, amp_deg=3.5, freq_hz=0.4167, phase_deg=120, bias_deg=2.0)
+        track operculum_r: wave(axis=y, amp_deg=-3.5, freq_hz=0.4167, phase_deg=120, bias_deg=-2.0)
+
+        // 1st Dorsal Fin undulating with anterior body wave
+        track dorsal_fin_1: wave(axis=y, amp_deg=10.0, freq_hz=0.4167, phase_deg=-35)
+        track dorsal_fin_1: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=-15)
+
+        // Paired Pectoral & Pelvic Lobe-Fin outward flank clearance + -42 deg trailing fan feathering!
+        // Note: on -X left bone, +Ry flares OUTWARD; on mirror_x +X right bone, -Ry flares OUTWARD!
+        track fin_pec_l_base: wave(axis=y, amp_deg=2.5, freq_hz=0.4167, phase_deg=0, bias_deg=10.0)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-2.5, freq_hz=0.4167, phase_deg=180, bias_deg=-10.0)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=-42)
+        track fin_pec_l_fan: wave(axis=x, amp_deg=6.5, freq_hz=0.4167, phase_deg=-80)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-14.0, freq_hz=0.4167, phase_deg=138)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=x, amp_deg=6.5, freq_hz=0.4167, phase_deg=100)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=48)
+        track fin_pelv_l_fan: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=10)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-12.0, freq_hz=0.4167, phase_deg=228)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=190)
+
+        // 2nd Dorsal & Anal Lobe Fins sculling with -38 deg trailing fan lag!
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=-105)
+        track dorsal_fin_2_base: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=-60)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=17.0, freq_hz=0.4167, phase_deg=-145)
+        track anal_fin_base: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=-115)
+        track anal_fin_base: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=-70)
+        track anal_fin_fan: wave(axis=y, amp_deg=17.0, freq_hz=0.4167, phase_deg=-155)
+
+        // Iconic Tri-Lobed Diphycercal Caudal Fin trailing phase-lagged propulsion whip!
+        track caudal_upper_fin: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=-210)
+        track caudal_upper_fin: wave(axis=x, amp_deg=5.5, freq_hz=0.8333, phase_deg=-180)
+        track caudal_epi_fin: wave(axis=y, amp_deg=21.0, freq_hz=0.4167, phase_deg=-235)
+        track caudal_epi_fin: wave(axis=x, amp_deg=6.5, freq_hz=0.8333, phase_deg=-205)
+        track caudal_lower_fin: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=-215)
+        track caudal_lower_fin: wave(axis=x, amp_deg=5.5, freq_hz=0.8333, phase_deg=-185)
+    }
+
+    // 2. SWIM CAVE HOVER — Eerie abyssal cavern pool hovering with deeper buoyancy bob, sculling lobe fins & gill-breathing
+    clip swim_cave_hover {
+        duration_s: 3.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.62,
+
+        swim cave_hover {
+            mode: subcarangiform,
+            freq_hz: 0.3333,
+            wave_amp_deg: 10.0,
+            wavelength_ratio: 0.85,
+            buoyancy_y: 2.0,
+            heave_amp_u: 1.8,
+            body_pitch_deg: -5.0,
+            roll_bank_deg: 2.5,
+            head_stabilize: 0.82,
+            limb_mode: paddle_row,
+            limb_tuck: 0.54,
+            myomere_bulge: 0.72,
+            fin_lag_deg: 18.0,
+            digit_articulation: 0.85,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        muscle_drive myomere_breath: activation(peak=0.82, freq_hz=0.3333, phase_deg=0, baseline=0.18)
+        muscle_drive caudal_myomere: activation(peak=0.58, freq_hz=0.3333, phase_deg=90, baseline=0.12)
+        muscle_drive jaw_gill_pump: activation(peak=0.60, freq_hz=0.3333, phase_deg=20, baseline=0.06)
+
+        track head: wave(axis=y, amp_deg=4.0, freq_hz=0.3333, phase_deg=170)
+        track head: wave(axis=x, amp_deg=3.5, freq_hz=0.3333, phase_deg=-35)
+        track operculum_l: wave(axis=y, amp_deg=4.2, freq_hz=0.3333, phase_deg=110, bias_deg=2.2)
+        track operculum_r: wave(axis=y, amp_deg=-4.2, freq_hz=0.3333, phase_deg=110, bias_deg=-2.2)
+
+        track dorsal_fin_1: wave(axis=y, amp_deg=8.5, freq_hz=0.3333, phase_deg=-30)
+        track dorsal_fin_1: wave(axis=x, amp_deg=5.5, freq_hz=0.3333, phase_deg=10)
+
+        track fin_pec_l_base: wave(axis=y, amp_deg=3.0, freq_hz=0.3333, phase_deg=0, bias_deg=11.0)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-3.0, freq_hz=0.3333, phase_deg=180, bias_deg=-11.0)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=16.0, freq_hz=0.3333, phase_deg=-45)
+        track fin_pec_l_fan: wave(axis=x, amp_deg=8.5, freq_hz=0.3333, phase_deg=-90)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-16.0, freq_hz=0.3333, phase_deg=135)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=x, amp_deg=8.5, freq_hz=0.3333, phase_deg=90)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=14.0, freq_hz=0.3333, phase_deg=45)
+        track fin_pelv_l_fan: wave(axis=x, amp_deg=7.5, freq_hz=0.3333, phase_deg=0)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-14.0, freq_hz=0.3333, phase_deg=225)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=x, amp_deg=7.5, freq_hz=0.3333, phase_deg=180)
+
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=13.0, freq_hz=0.3333, phase_deg=-95)
+        track dorsal_fin_2_base: wave(axis=x, amp_deg=5.0, freq_hz=0.3333, phase_deg=-55)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=18.0, freq_hz=0.3333, phase_deg=-135)
+        track anal_fin_base: wave(axis=y, amp_deg=13.0, freq_hz=0.3333, phase_deg=-105)
+        track anal_fin_base: wave(axis=x, amp_deg=5.0, freq_hz=0.3333, phase_deg=-65)
+        track anal_fin_fan: wave(axis=y, amp_deg=18.0, freq_hz=0.3333, phase_deg=-145)
+
+        track caudal_upper_fin: wave(axis=y, amp_deg=13.5, freq_hz=0.3333, phase_deg=-195)
+        track caudal_upper_fin: wave(axis=x, amp_deg=5.0, freq_hz=0.3333, phase_deg=-165)
+        track caudal_epi_fin: wave(axis=y, amp_deg=18.0, freq_hz=0.3333, phase_deg=-225)
+        track caudal_epi_fin: wave(axis=x, amp_deg=6.0, freq_hz=0.3333, phase_deg=-195)
+        track caudal_lower_fin: wave(axis=y, amp_deg=13.5, freq_hz=0.3333, phase_deg=-200)
+        track caudal_lower_fin: wave(axis=x, amp_deg=5.0, freq_hz=0.3333, phase_deg=-170)
+    }
+
+    // 3. LOBE FIN PADDLE TURN — Coelacanth signature tetrapod-like diagonal alternate-pair rowing & banking turn!
+    clip lobe_fin_paddle_turn {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.78,
+
+        swim paddle_turn {
+            mode: subcarangiform,
+            freq_hz: 0.4167,
+            wave_amp_deg: 13.0,
+            wavelength_ratio: 0.90,
+            buoyancy_y: 1.8,
+            heave_amp_u: 1.1,
+            body_pitch_deg: -2.0,
+            roll_bank_deg: 6.5,
+            head_stabilize: 0.70,
+            limb_mode: paddle_row,
+            limb_tuck: 0.58,
+            myomere_bulge: 0.82,
+            fin_lag_deg: 18.0,
+            digit_articulation: 0.85,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        // Expressive smooth banking yaw turn in local entity space (exact periodic wrap, max|root_z| == 0.00u!)
+        key torso_root.rotation {
+            0.00: [0.0, 0.0, 0.0],
+            0.60: [-1.5, 11.0, 5.5],
+            1.20: [0.0, 0.0, 0.0],
+            1.80: [-1.5, -11.0, -5.5],
+            2.40: [0.0, 0.0, 0.0]
+        }
+
+        muscle_drive myomere_breath: activation(peak=0.76, freq_hz=0.4167, phase_deg=10, baseline=0.14)
+        muscle_drive caudal_myomere: activation(peak=0.84, freq_hz=0.8333, phase_deg=45, baseline=0.18)
+        muscle_drive jaw_gill_pump: activation(peak=0.46, freq_hz=0.4167, phase_deg=35, baseline=0.05)
+
+        // Attentive head look-into-turn + operculum flare
+        track head: wave(axis=y, amp_deg=9.5, freq_hz=0.4167, phase_deg=20)
+        track head: wave(axis=z, amp_deg=4.5, freq_hz=0.4167, phase_deg=15)
+        track operculum_l: wave(axis=y, amp_deg=3.8, freq_hz=0.4167, phase_deg=105, bias_deg=2.0)
+        track operculum_r: wave(axis=y, amp_deg=-3.8, freq_hz=0.4167, phase_deg=105, bias_deg=-2.0)
+
+        // Exact mirror-safe tetrapod-like diagonal alternate-pair rowing (+Ry outward on left, -Ry outward on right!)
+        track fin_pec_l_base: wave(axis=y, amp_deg=8.0, freq_hz=0.4167, phase_deg=0, bias_deg=14.0)
+        track fin_pec_l_base: wave(axis=z, amp_deg=7.5, freq_hz=0.4167, phase_deg=90)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-8.0, freq_hz=0.4167, phase_deg=180, bias_deg=-14.0)
+        track fin_pec_r_base: wave(axis=z, amp_deg=-7.5, freq_hz=0.4167, phase_deg=270)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=17.0, freq_hz=0.4167, phase_deg=-42)
+        track fin_pec_l_fan: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=-80)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-17.0, freq_hz=0.4167, phase_deg=138)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=100)
+
+        track fin_pelv_l_base: wave(axis=y, amp_deg=7.5, freq_hz=0.4167, phase_deg=180, bias_deg=8.0)
+        track fin_pelv_r_base: wave(axis=y, amp_deg=-7.5, freq_hz=0.4167, phase_deg=0, bias_deg=-8.0)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=15.0, freq_hz=0.4167, phase_deg=138)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-15.0, freq_hz=0.4167, phase_deg=-42)
+
+        track dorsal_fin_1: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=-25)
+        track dorsal_fin_1: wave(axis=z, amp_deg=6.0, freq_hz=0.4167, phase_deg=-40)
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=-95)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=19.0, freq_hz=0.4167, phase_deg=-135)
+        track anal_fin_base: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=-100)
+        track anal_fin_fan: wave(axis=y, amp_deg=19.0, freq_hz=0.4167, phase_deg=-140)
+
+        track caudal_upper_fin: wave(axis=y, amp_deg=17.5, freq_hz=0.4167, phase_deg=-205)
+        track caudal_epi_fin: wave(axis=y, amp_deg=22.5, freq_hz=0.4167, phase_deg=-235)
+        track caudal_lower_fin: wave(axis=y, amp_deg=17.5, freq_hz=0.4167, phase_deg=-210)
+    }
+
+    // 4. BIOLUMINESCENT PULSE — Deep Sim(3) myomere breath-swell, majestic dorsal/lobe fin flare & prehistoric jaw-gulp!
+    clip bioluminescent_pulse {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.92,
+
+        swim bio_pulse {
+            mode: subcarangiform,
+            freq_hz: 0.4167,
+            wave_amp_deg: 11.0,
+            wavelength_ratio: 0.88,
+            buoyancy_y: 2.4,
+            heave_amp_u: 2.0,
+            body_pitch_deg: -6.0,
+            roll_bank_deg: 2.5,
+            head_stabilize: 0.78,
+            limb_mode: paddle_row,
+            limb_tuck: 0.42,
+            myomere_bulge: 0.95,
+            fin_lag_deg: 16.0,
+            digit_articulation: 0.85,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        // Peak Sim(3) ribcage/myomere breath swell + wide expressive jaw-gulp revealing prehistoric teeth!
+        muscle_drive myomere_breath: activation(peak=0.98, freq_hz=0.4167, phase_deg=0, baseline=0.12)
+        muscle_drive caudal_myomere: activation(peak=0.92, freq_hz=0.4167, phase_deg=60, baseline=0.14)
+        muscle_drive jaw_gill_pump: activation(peak=0.96, freq_hz=0.4167, phase_deg=10, baseline=0.05)
+
+        track head: wave(axis=x, amp_deg=5.5, freq_hz=0.4167, phase_deg=-20)
+        track head: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=165)
+        track operculum_l: wave(axis=y, amp_deg=5.5, freq_hz=0.4167, phase_deg=95, bias_deg=3.0)
+        track operculum_r: wave(axis=y, amp_deg=-5.5, freq_hz=0.4167, phase_deg=95, bias_deg=-3.0)
+
+        // Majestic fin flare during bioluminescent pulse crest!
+        track dorsal_fin_1: wave(axis=x, amp_deg=9.5, freq_hz=0.4167, phase_deg=0, bias_deg=5.0)
+        track dorsal_fin_1: wave(axis=y, amp_deg=9.0, freq_hz=0.4167, phase_deg=-35)
+
+        track fin_pec_l_base: wave(axis=y, amp_deg=4.0, freq_hz=0.4167, phase_deg=0, bias_deg=11.0)
+        track fin_pec_l_base: wave(axis=z, amp_deg=9.0, freq_hz=0.4167, phase_deg=0, bias_deg=-4.0)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-4.0, freq_hz=0.4167, phase_deg=0, bias_deg=-11.0)
+        track fin_pec_r_base: wave(axis=z, amp_deg=-9.0, freq_hz=0.4167, phase_deg=0, bias_deg=4.0)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=-40)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-16.0, freq_hz=0.4167, phase_deg=140)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=35)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-14.0, freq_hz=0.4167, phase_deg=215)
+
+        track dorsal_fin_2_base: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=-30, bias_deg=4.0)
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=-90)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=-130)
+        track anal_fin_base: wave(axis=x, amp_deg=-8.0, freq_hz=0.4167, phase_deg=-30, bias_deg=-4.0)
+        track anal_fin_base: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=-95)
+        track anal_fin_fan: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=-135)
+
+        track caudal_upper_fin: wave(axis=y, amp_deg=15.0, freq_hz=0.4167, phase_deg=-195)
+        track caudal_upper_fin: wave(axis=x, amp_deg=6.5, freq_hz=0.4167, phase_deg=-160)
+        track caudal_epi_fin: wave(axis=y, amp_deg=19.5, freq_hz=0.4167, phase_deg=-225)
+        track caudal_lower_fin: wave(axis=y, amp_deg=15.0, freq_hz=0.4167, phase_deg=-200)
+        track caudal_lower_fin: wave(axis=x, amp_deg=-6.5, freq_hz=0.4167, phase_deg=-160)
+    }
+
+    // 5. STARTLED DART BURST — High-power carangiform burst with sleek hydro_tuck fins & explosive tri-lobed tail whip!
+    clip startled_dart_burst {
+        duration_s: 1.2,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.90,
+
+        swim dart_burst {
+            mode: carangiform,
+            freq_hz: 1.6667,
+            wave_amp_deg: 20.0,
+            wavelength_ratio: 1.05,
+            buoyancy_y: 1.6,
+            heave_amp_u: 0.9,
+            body_pitch_deg: 2.5,
+            roll_bank_deg: 5.5,
+            head_stabilize: 0.85,
+            limb_mode: hydro_tuck,
+            limb_tuck: 0.42,
+            myomere_bulge: 0.95,
+            fin_lag_deg: 20.0,
+            digit_articulation: 0.90,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        muscle_drive myomere_breath: activation(peak=0.88, freq_hz=1.6667, phase_deg=0, baseline=0.22)
+        muscle_drive caudal_myomere: activation(peak=0.96, freq_hz=1.6667, phase_deg=55, baseline=0.25)
+        muscle_drive jaw_gill_pump: activation(peak=0.35, freq_hz=1.6667, phase_deg=15, baseline=0.04)
+
+        track head: wave(axis=y, amp_deg=5.5, freq_hz=1.6667, phase_deg=175)
+        track operculum_l: wave(axis=y, amp_deg=3.0, freq_hz=1.6667, phase_deg=90, bias_deg=1.5)
+        track operculum_r: wave(axis=y, amp_deg=-3.0, freq_hz=1.6667, phase_deg=90, bias_deg=-1.5)
+
+        // Sleek swept-back 1st dorsal fin trembling with rapid burst thrust (clearing tail1_dorsal!)
+        track dorsal_fin_1: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=-20, bias_deg=-0.5)
+        track dorsal_fin_1: wave(axis=y, amp_deg=12.0, freq_hz=1.6667, phase_deg=-40)
+
+        // Streamlined backward-swept pectoral & pelvic fins with outward flank clearance & slipstream flutter!
+        track fin_pec_l_base: wave(axis=y, amp_deg=5.5, freq_hz=1.6667, phase_deg=-10, bias_deg=16.0)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-5.5, freq_hz=1.6667, phase_deg=170, bias_deg=-16.0)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=11.0, freq_hz=1.6667, phase_deg=-45)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-11.0, freq_hz=1.6667, phase_deg=135)
+        track fin_pelv_l_base: wave(axis=y, amp_deg=4.5, freq_hz=1.6667, phase_deg=60, bias_deg=6.0)
+        track fin_pelv_r_base: wave(axis=y, amp_deg=-4.5, freq_hz=1.6667, phase_deg=240, bias_deg=-6.0)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=10.5, freq_hz=1.6667, phase_deg=40)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-10.5, freq_hz=1.6667, phase_deg=220)
+
+        // 2nd Dorsal & Anal fins whipping rapidly in trailing wake
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=14.0, freq_hz=1.6667, phase_deg=-115)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=20.0, freq_hz=1.6667, phase_deg=-155)
+        track anal_fin_base: wave(axis=y, amp_deg=14.0, freq_hz=1.6667, phase_deg=-120)
+        track anal_fin_fan: wave(axis=y, amp_deg=20.0, freq_hz=1.6667, phase_deg=-160)
+
+        // Explosive high-amplitude tri-lobed caudal burst propulsion!
+        track caudal_upper_fin: wave(axis=y, amp_deg=22.0, freq_hz=1.6667, phase_deg=-220)
+        track caudal_upper_fin: wave(axis=x, amp_deg=7.5, freq_hz=1.6667, phase_deg=-190)
+        track caudal_epi_fin: wave(axis=y, amp_deg=26.0, freq_hz=1.6667, phase_deg=-250)
+        track caudal_epi_fin: wave(axis=x, amp_deg=8.5, freq_hz=1.6667, phase_deg=-220)
+        track caudal_lower_fin: wave(axis=y, amp_deg=22.0, freq_hz=1.6667, phase_deg=-225)
+        track caudal_lower_fin: wave(axis=x, amp_deg=-7.5, freq_hz=1.6667, phase_deg=-195)
+    }
+
+    // 6. IDLE ANCIENT FLOAT — Ultra-calm ancient living-fossil neutral-buoyancy drift, soft fin feathering & gill-pump!
+    clip idle_ancient_float {
+        duration_s: 3.2,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.56,
+
+        swim ancient_float {
+            mode: subcarangiform,
+            freq_hz: 0.3125,
+            wave_amp_deg: 8.5,
+            wavelength_ratio: 0.85,
+            buoyancy_y: 1.4,
+            heave_amp_u: 1.3,
+            body_pitch_deg: -1.5,
+            roll_bank_deg: 2.0,
+            head_stabilize: 0.80,
+            limb_mode: paddle_row,
+            limb_tuck: 0.42,
+            myomere_bulge: 0.65,
+            fin_lag_deg: 15.0,
+            digit_articulation: 0.80,
+            in_place: true,
+            auto_bio_limits: true,
+            ground_clearance: true
+        }
+
+        muscle_drive myomere_breath: activation(peak=0.64, freq_hz=0.3125, phase_deg=0, baseline=0.14)
+        muscle_drive caudal_myomere: activation(peak=0.52, freq_hz=0.3125, phase_deg=70, baseline=0.12)
+        muscle_drive jaw_gill_pump: activation(peak=0.50, freq_hz=0.3125, phase_deg=25, baseline=0.05)
+
+        track head: wave(axis=y, amp_deg=3.5, freq_hz=0.3125, phase_deg=175)
+        track head: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=-25)
+        track operculum_l: wave(axis=y, amp_deg=3.2, freq_hz=0.3125, phase_deg=115, bias_deg=1.8)
+        track operculum_r: wave(axis=y, amp_deg=-3.2, freq_hz=0.3125, phase_deg=115, bias_deg=-1.8)
+
+        track dorsal_fin_1: wave(axis=y, amp_deg=7.5, freq_hz=0.3125, phase_deg=-30)
+        track dorsal_fin_1: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, phase_deg=15)
+
+        track fin_pec_l_base: wave(axis=y, amp_deg=2.5, freq_hz=0.3125, phase_deg=0, bias_deg=9.0)
+        track fin_pec_r_base: wave(axis=y, amp_deg=-2.5, freq_hz=0.3125, phase_deg=180, bias_deg=-9.0)
+        track fin_pec_l_fan: wave(axis=y, amp_deg=13.0, freq_hz=0.3125, phase_deg=-42)
+        track fin_pec_l_fan: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-80)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=y, amp_deg=-13.0, freq_hz=0.3125, phase_deg=138)
+        track fin_pec_r_base__fin_pec_l_fan: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=100)
+        track fin_pelv_l_fan: wave(axis=y, amp_deg=11.0, freq_hz=0.3125, phase_deg=45)
+        track fin_pelv_r_base__fin_pelv_l_fan: wave(axis=y, amp_deg=-11.0, freq_hz=0.3125, phase_deg=225)
+
+        track dorsal_fin_2_base: wave(axis=y, amp_deg=10.5, freq_hz=0.3125, phase_deg=-95)
+        track dorsal_fin_2_fan: wave(axis=y, amp_deg=15.0, freq_hz=0.3125, phase_deg=-135)
+        track anal_fin_base: wave(axis=y, amp_deg=10.5, freq_hz=0.3125, phase_deg=-100)
+        track anal_fin_fan: wave(axis=y, amp_deg=15.0, freq_hz=0.3125, phase_deg=-140)
+
+        track caudal_upper_fin: wave(axis=y, amp_deg=11.5, freq_hz=0.3125, phase_deg=-195)
+        track caudal_epi_fin: wave(axis=y, amp_deg=15.5, freq_hz=0.3125, phase_deg=-225)
+        track caudal_lower_fin: wave(axis=y, amp_deg=11.5, freq_hz=0.3125, phase_deg=-200)
+    }
+}
+

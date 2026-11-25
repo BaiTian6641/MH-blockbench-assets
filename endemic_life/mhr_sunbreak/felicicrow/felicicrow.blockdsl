@@ -1,0 +1,714 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  cobalt_plumage: ramp(base_lch=[0.36, 0.11, 265], steps=5, hue_shift=[-20, 24])
+  white_ruff: ramp(base_lch=[0.90, 0.015, 255], steps=5, hue_shift=[-18, 28])
+  wing_silver: ramp(base_lch=[0.64, 0.04, 258], steps=5, hue_shift=[-16, 20])
+  beak_cerulean: ramp(base_lch=[0.58, 0.10, 248], steps=5, hue_shift=[-14, 18])
+  tail_scale_blue: ramp(base_lch=[0.46, 0.09, 252], steps=5, hue_shift=[-18, 22])
+  talon_steel: ramp(base_lch=[0.52, 0.08, 246], steps=5, hue_shift=[-16, 20])
+  leg_slate: ramp(base_lch=[0.36, 0.06, 255], steps=5, hue_shift=[-14, 18])
+  herb_emerald: ramp(base_lch=[0.62, 0.16, 136], steps=5, hue_shift=[-22, 24])
+  eye_gold: ramp(base_lch=[0.82, 0.17, 82], steps=5, hue_shift=[-16, 18], emissive=true)
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0, 13.5, 0]
+    sculpt_group: torso_sc
+    locator root_piv { offset: [0, 0, 0] }
+
+    // Sleek tilted cobalt-indigo corvid torso (~18 deg avian slant, zero boxy pillar!)
+    bone chest joint(parent=root_piv, at=[0, 0, 0]) {
+      rest_euler: [-18, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: torso_sc
+
+      box chest_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 0.0]) {
+        size: [6.5, 5.5, 7.5],
+        material: cobalt_plumage,
+        sculpt_group: torso_sc
+      }
+      box chest_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.1, 0.5]) {
+        size: [4.5, 2.5, 6.0],
+        rotate: [14, 0, 0],
+        material: cobalt_plumage,
+        sculpt_group: torso_sc
+      }
+      box mantle_back place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.0, -0.4]) {
+        size: [5.5, 2.0, 6.5],
+        rotate: [-6, 0, 0],
+        material: cobalt_plumage,
+        sculpt_group: torso_sc
+      }
+
+      // Streamlined tapering mid-abdomen & rump
+      bone abdomen joint(parent=chest_core, at=[0, -0.3, -3.2]) {
+        rest_euler: [8, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: torso_sc
+
+        box abdomen_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -2.0]) {
+          size: [5.5, 4.5, 5.5],
+          material: cobalt_plumage,
+          sculpt_group: torso_sc
+        }
+        box abdomen_belly place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.6, -1.8]) {
+          size: [4.0, 2.0, 4.5],
+          rotate: [-14, 0, 0],
+          material: cobalt_plumage,
+          sculpt_group: torso_sc
+        }
+
+        // Two normal tucked corvid feet hovering cleanly above y = 0.0u
+        bone leg_l_upper joint(parent=abdomen_core, at=[-2.15, -1.90, 0.45]) mirror_x(leg_r_upper) {
+          rest_euler: [38, 0, -10]
+          bio_joint: ball_hip
+          sculpt_group: leg_l_sc
+
+          box leg_l_thigh place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.95, 0.0]) {
+            size: [2.0, 2.5, 2.0],
+            material: cobalt_plumage,
+            sculpt_group: leg_l_sc,
+            blend_with: [abdomen_core, abdomen_belly]
+          }
+          box leg_l_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.85, -0.35]) {
+            size: [1.0, 2.5, 1.0],
+            rotate: [-16, 0, 0],
+            material: leg_slate,
+            sculpt_group: leg_l_sc
+          }
+
+          bone leg_l_foot joint(parent=leg_l_tarsus, at=[0, -1.1, -0.30]) {
+            rest_euler: [-14, 0, 0]
+            bio_joint: wrist_ankle
+            sculpt_group: leg_l_sc
+
+            box leg_l_pad place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.3, 0.3]) {
+              size: [1.5, 1.0, 1.5],
+              material: leg_slate,
+              sculpt_group: leg_l_sc
+            }
+            // Isolated per-digit sculpt_groups + right-handed sign laws (+Ry inner, -Ry outer on -X +Z!)
+            box leg_l_toe_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.75, -0.5, 1.45]) {
+              size: [0.5, 0.5, 2.0],
+              rotate: [26, 22, 0],
+              material: leg_slate,
+              sculpt_group: toe_in_l_sc,
+              blend_with: [leg_l_pad]
+            }
+            box leg_l_toe_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.5, 1.65]) {
+              size: [0.5, 0.5, 2.5],
+              rotate: [28, 0, 0],
+              material: leg_slate,
+              sculpt_group: toe_mid_l_sc,
+              blend_with: [leg_l_pad]
+            }
+            box leg_l_toe_out place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.75, -0.5, 1.45]) {
+              size: [0.5, 0.5, 2.0],
+              rotate: [26, -22, 0],
+              material: leg_slate,
+              sculpt_group: toe_out_l_sc,
+              blend_with: [leg_l_pad]
+            }
+          }
+        }
+
+        bone rump joint(parent=abdomen_core, at=[0, 0.1, -2.3]) {
+          rest_euler: [6, 0, 0]
+          bio_joint: spine_vertebra
+          sculpt_group: torso_sc
+
+          box rump_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.6]) {
+            size: [4.0, 3.0, 4.5],
+            material: cobalt_plumage,
+            sculpt_group: torso_sc
+          }
+          box rump_covert place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.0, -1.7]) {
+            size: [3.5, 1.5, 4.0],
+            rotate: [8, 0, 0],
+            material: cobalt_plumage,
+            sculpt_group: torso_sc
+          }
+
+          // Mythological Yatagarasu Giant Scaled 3rd Tail-Leg extending seamlessly aft!
+          bone tail_leg_1 joint(parent=rump_core, at=[0, -0.05, -1.8]) {
+            rest_euler: [5, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: tail_base_sc
+
+            box tail_leg_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -2.2]) {
+              size: [2.5, 2.5, 5.5],
+              material: tail_scale_blue,
+              sculpt_group: tail_base_sc,
+              blend_with: [rump_core, rump_covert]
+            }
+            box tail_leg_knuckle place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.1, -5.2]) {
+              size: [3.0, 2.5, 3.0],
+              material: tail_scale_blue,
+              sculpt_group: tail_base_sc
+            }
+
+            // Long central scaled Yatagarasu middle toe + wicked curved talon
+            bone tail_leg_2 joint(parent=tail_leg_knuckle, at=[0, 0.0, -1.35]) {
+              rest_euler: [-5, 0, 0]
+              bio_joint: tail_vertebra
+              sculpt_group: tail_mid_sc
+
+              box tail_mid_phalanx1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -2.0]) {
+                size: [2.0, 2.0, 4.5],
+                material: tail_scale_blue,
+                sculpt_group: tail_mid_sc,
+                blend_with: [tail_leg_knuckle]
+              }
+              box tail_mid_phalanx2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.1, -5.5]) {
+                size: [1.5, 1.5, 4.0],
+                rotate: [-6, 0, 0],
+                material: tail_scale_blue,
+                sculpt_group: tail_mid_sc
+              }
+
+              bone tail_claw_c joint(parent=tail_mid_phalanx2, at=[0, -0.15, -1.7]) {
+                rest_euler: [-24, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: tail_claw_c_sc
+
+                box tail_claw_c_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.1, -0.8]) {
+                  size: [1.5, 1.5, 2.0],
+                  material: talon_steel,
+                  sculpt_group: tail_claw_c_sc,
+                  blend_with: [tail_mid_phalanx2]
+                }
+                box tail_claw_c_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.52, -2.25]) {
+                  size: [1.0, 1.0, 2.5],
+                  rotate: [-30, 0, 0],
+                  material: talon_steel,
+                  sculpt_group: tail_claw_c_sc
+                }
+              }
+            }
+
+            // Flanking symmetric splayed Yatagarasu lateral talons (wide splay + sharp raptor hook!)
+            bone tail_claw_l joint(parent=tail_leg_knuckle, at=[-1.70, 0.55, 0.10]) mirror_x(tail_claw_r) {
+              rest_euler: [24, 44, 10]
+              bio_joint: tail_vertebra
+              sculpt_group: tail_lat_l_sc
+
+              box tail_lat_toe_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.55]) {
+                size: [1.5, 1.5, 3.5],
+                material: tail_scale_blue,
+                sculpt_group: tail_lat_l_sc,
+                blend_with: [tail_leg_knuckle]
+              }
+              box tail_lat_claw_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.88, -3.25]) {
+                size: [1.0, 1.0, 2.5],
+                rotate: [-62, 0, 0],
+                material: talon_steel,
+                sculpt_group: tail_lat_l_sc
+              }
+            }
+
+            // Opposing ventral hooked hallux talon matching Capcom ref_01!
+            bone tail_hallux joint(parent=tail_leg_knuckle, at=[0, -1.15, 0.75]) {
+              rest_euler: [-62, 0, 0]
+              bio_joint: tail_vertebra
+              sculpt_group: tail_hallux_sc
+
+              box tail_hallux_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.0]) {
+                size: [1.5, 1.5, 2.5],
+                material: tail_scale_blue,
+                sculpt_group: tail_hallux_sc,
+                blend_with: [tail_leg_knuckle, tail_leg_tarsus]
+              }
+              box tail_hallux_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.25, -2.35]) {
+                size: [1.0, 1.0, 2.5],
+                rotate: [-24, 0, 0],
+                material: talon_steel,
+                sculpt_group: tail_hallux_sc
+              }
+            }
+          }
+        }
+      }
+
+      // Broad Zero-Blink 0.5u Dual-Sided Slate-Silver Corvid Wings (clean shoulder socket behind white ruff!)
+      bone wing_l_inner joint(parent=chest_core, at=[-3.20, 1.5, 0.45]) mirror_x(wing_r_inner) {
+        rest_euler: [-8, 10, -24]
+        bio_joint: wing_shoulder
+        sculpt_group: wing_l_sc
+
+        box wing_l_hum place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.65, 0.0, 0.0]) {
+          size: [6.0, 1.5, 2.0],
+          material: cobalt_plumage,
+          sculpt_group: wing_l_sc,
+          blend_with: [chest_core, mantle_back]
+        }
+        box wing_l_scapular place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.75, 0.72, -1.10]) {
+          size: [5.5, 1.0, 3.5],
+          rotate: [8, 0, 0],
+          material: cobalt_plumage,
+          sculpt_group: wing_l_sc,
+          blend_with: [chest_core, mantle_back]
+        }
+        box wing_l_sail_inner place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.55, -0.35, -4.5]) {
+          size: [7.0, 0.5, 10.5],
+          material: wing_silver,
+          sculpt_group: wing_l_sc,
+          blend_with: [chest_core, mantle_back]
+        }
+
+        bone wing_l_outer joint(parent=wing_l_hum, at=[-2.95, 0.0, 0.0]) {
+          rest_euler: [-6, -10, -8]
+          bio_joint: wing_elbow
+          sculpt_group: wing_l_sc
+
+          box wing_l_fore place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.6, 0.0, 0.0]) {
+            size: [8.5, 1.5, 2.0],
+            material: cobalt_plumage,
+            sculpt_group: wing_l_sc
+          }
+          box wing_l_alula place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.6, 0.55, 1.05]) {
+            size: [1.5, 1.0, 2.5],
+            rotate: [-16, 26, -12],
+            material: cobalt_plumage,
+            sculpt_group: wing_l_sc
+          }
+          box wing_l_sail_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.9, 0.25, -5.9]) {
+            size: [9.5, 0.5, 13.0],
+            material: wing_silver,
+            sculpt_group: wing_l_sc
+          }
+
+          bone wing_l_primaries joint(parent=wing_l_fore, at=[-4.0, 0.0, 0.0]) {
+            rest_euler: [-2, -8, -4]
+            bio_joint: wing_wrist
+            sculpt_group: wing_l_sc
+
+            box wing_l_hand place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.0, 0.0, -0.1]) {
+              size: [7.0, 1.0, 1.5],
+              material: wing_silver,
+              sculpt_group: wing_l_sc
+            }
+            box wing_l_sail_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.0, -0.35, -6.2]) {
+              size: [13.0, 0.5, 15.0],
+              material: wing_silver,
+              sculpt_group: wing_l_sc
+            }
+          }
+        }
+      }
+
+      // Puffy Snow-White Elizabethan Collar Ruff framing cobalt neck & head
+      bone neck_ruff joint(parent=chest_core, at=[0, 1.2, 3.2]) {
+        rest_euler: [10, 0, 0]
+        bio_joint: neck_vertebra
+        sculpt_group: ruff_sc
+
+        box ruff_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.2, 1.0]) {
+          size: [6.0, 5.0, 4.0],
+          material: white_ruff,
+          sculpt_group: ruff_sc,
+          blend_with: [chest_core, mantle_back, chest_keel]
+        }
+        box ruff_nape place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.5, 0.1]) {
+          size: [5.5, 3.5, 4.0],
+          rotate: [24, 0, 0],
+          material: white_ruff,
+          sculpt_group: ruff_sc
+        }
+        box ruff_chest place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.0, 1.3]) {
+          size: [5.5, 3.5, 4.0],
+          rotate: [-24, 0, 0],
+          material: white_ruff,
+          sculpt_group: ruff_sc,
+          blend_with: [chest_core, chest_keel]
+        }
+
+        bone ruff_puff_l joint(parent=ruff_core, at=[-2.5, 0.0, 0.0]) mirror_x(ruff_puff_r) {
+          rest_euler: [0, 14, -10]
+          bio_joint: ear_pinna
+          sculpt_group: ruff_sc
+
+          box ruff_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.35, 0.0, 0.2]) {
+            size: [2.0, 4.5, 3.5],
+            material: white_ruff,
+            sculpt_group: ruff_sc,
+            blend_with: [ruff_core, ruff_nape, ruff_chest, chest_core, chest_keel, mantle_back, cranium_core, throat_under]
+          }
+        }
+
+        // Sleek Tapered Cobalt Crow Head, Flush Native-32x Golden Eyes & Slender Cerulean Beak
+        bone head joint(parent=ruff_core, at=[0, 0.90, 1.85]) {
+          rest_euler: [10, 0, 0]
+          bio_joint: head_atlas
+          sculpt_group: head_sc
+
+          box cranium_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 1.4]) {
+            size: [5.0, 4.0, 4.0],
+            material: cobalt_plumage,
+            sculpt_group: head_sc,
+            blend_with: [ruff_core, ruff_nape]
+          }
+          box crown_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.48, 3.05]) {
+            size: [3.5, 1.5, 4.5],
+            rotate: [17, 0, 0],
+            material: cobalt_plumage,
+            sculpt_group: head_sc
+          }
+          box face_front place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.35, 4.2]) {
+            size: [3.5, 3.0, 2.5],
+            material: cobalt_plumage,
+            sculpt_group: head_sc
+          }
+          box throat_under place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.55, 2.2]) {
+            size: [3.5, 1.5, 3.5],
+            rotate: [-14, 0, 0],
+            material: cobalt_plumage,
+            sculpt_group: head_sc,
+            blend_with: [ruff_core, ruff_chest]
+          }
+          box beak_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.10, 6.4]) {
+            size: [2.0, 1.5, 3.0],
+            rotate: [5, 0, 0],
+            material: beak_cerulean,
+            sculpt_group: head_sc
+          }
+          box beak_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.35, 9.2]) {
+            size: [1.0, 1.0, 4.0],
+            rotate: [7, 0, 0],
+            material: beak_cerulean,
+            sculpt_group: head_sc
+          }
+
+          // Yawed V-taper cheek wedge strictly BELOW eye (0% eye blocking!)
+          bone cheek_l joint(parent=cranium_core, at=[-1.8, -0.90, 2.2]) mirror_x(cheek_r) {
+            rest_euler: [0, 16, 0]
+            sculpt_group: head_sc
+
+            box cheek_wedge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, 0.0, 0.3]) {
+              size: [1.0, 1.5, 2.5],
+              material: cobalt_plumage,
+              sculpt_group: head_sc
+            }
+          }
+
+          // Crisp Native-32x (uv_scale: 1) Golden Crow Eye attached directly to face_front!
+          bone eye_l joint(parent=face_front, at=[-1.95, 0.90, 0.05]) mirror_x(eye_r) {
+            rest_euler: [0, 0, 0]
+            sculpt_group: head_sc
+
+            box eye_l_orb place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+              size: [0.5, 1.0, 1.5],
+              material: eye_gold,
+              uv_scale: 1,
+              sculpt_group: head_sc
+            }
+          }
+
+          // Flush-closed lower beak attached directly to face_front clamping the emerald herb twig
+          bone jaw joint(parent=face_front, at=[0, -0.75, 0.4]) {
+            rest_euler: [0, 0, 0]
+            bio_joint: jaw_hinge
+            sculpt_group: jaw_sc
+
+            box beak_lower_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 1.4]) {
+              size: [1.5, 1.0, 2.5],
+              rotate: [-4, 0, 0],
+              material: beak_cerulean,
+              sculpt_group: jaw_sc,
+              blend_with: [face_front, beak_upper, throat_under]
+            }
+            box beak_lower_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.15, 3.9]) {
+              size: [1.0, 0.5, 3.5],
+              rotate: [-2, 0, 0],
+              material: beak_cerulean,
+              sculpt_group: jaw_sc,
+              blend_with: [beak_tip, beak_upper]
+            }
+          }
+
+          // Fresh Emerald Lucky Herb Twig clamped cleanly inside closed beak (0.25-0.38u bite, phys_components == 1!)
+          bone herb_sprig joint(parent=beak_tip, at=[0, -0.45, 1.48]) {
+            rest_euler: [0, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: herb_sc
+
+            box herb_stem place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.86, 1.88]) {
+              size: [0.5, 0.5, 4.0],
+              rotate: [26, 0, 0],
+              material: herb_emerald,
+              sculpt_group: herb_sc,
+              blend_with: [beak_tip, beak_lower_tip]
+            }
+            box herb_leaf_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.96, 3.98]) {
+              size: [2.0, 0.5, 3.0],
+              rotate: [32, 0, 0],
+              material: herb_emerald,
+              sculpt_group: herb_sc
+            }
+
+            bone herb_leaf_l joint(parent=herb_stem, at=[-0.42, -0.25, 0.55]) mirror_x(herb_leaf_r) {
+              rest_euler: [24, -44, 28]
+              sculpt_group: herb_sc
+
+              box herb_blade_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.92, 0.0, 1.4]) {
+                size: [2.0, 0.5, 3.5],
+                material: herb_emerald,
+                sculpt_group: herb_sc
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle pectoral_breath {
+    origin_bone: body_root,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    belly_box: chest_core,
+    scale_bulge: 0.032
+  }
+  muscle ruff_flutter {
+    origin_bone: chest,
+    insertion_bone: neck_ruff,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    belly_box: ruff_core,
+    scale_bulge: 0.028
+  }
+  muscle tail_flexor {
+    origin_bone: rump,
+    insertion_bone: tail_leg_1,
+    action_axis: x,
+    moment_arm_deg: 10.0,
+    belly_box: tail_leg_tarsus,
+    scale_bulge: 0.025
+  }
+}
+
+@kinematics {
+  look_chain corvid_gaze { bones: [neck_ruff, head], weight_decay: 0.65 }
+  spring tail_leg_2 { stiffness: 28, damping: 6.5 }
+  spring tail_claw_c { stiffness: 24, damping: 5.8 }
+  spring herb_sprig { stiffness: 38, damping: 7.2 }
+  spring ruff_puff_l { stiffness: 42, damping: 8.0 }
+  spring ruff_puff_r { stiffness: 42, damping: 8.0 }
+}
+
+@behavior {
+  // 1. Proud hovering lucky corvid with rhythmic hover wingbeats, bobbing herb & waving Yatagarasu tail-leg
+  clip idle_lucky_hover {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.55, digit_grasp: 0.35
+    flight aero_hover {
+      mode: hover,
+      flap_hz: 1.0,
+      stroke_deg: 24,
+      sweep_deg: 10,
+      pronation_deg: 10,
+      elbow_fold_deg: 16,
+      wrist_lag_deg: 22,
+      finger_fan_deg: 8,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 6,
+      head_stabilize: 0.78,
+      tail_counter_deg: 16,
+      limb_tuck: 0.30,
+      pectoral_bulge: 0.65,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive pectoral_breath: activation(peak=0.68, freq_hz=1.0, phase_deg=15, baseline=0.14)
+    muscle_drive tail_flexor: activation(peak=0.55, freq_hz=1.0, phase_deg=45, baseline=0.10)
+    // Progressive phase-lagged Yatagarasu 3rd tail-leg & grasping talons + lively herb bob
+    key tail_leg_1.rotation { 0.0: [8, 0, 0], 0.5: [-10, 6, 0], 1.0: [12, 0, 0], 1.5: [-10, -6, 0], 2.0: [8, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [4, -5, 0], 0.5: [14, 0, 0], 1.0: [-14, 8, 0], 1.5: [12, 0, 0], 2.0: [4, -5, 0] }
+    key tail_claw_c.rotation { 0.0: [-10, 0, 0], 0.5: [14, 0, 0], 1.0: [-16, 0, 0], 1.5: [12, 0, 0], 2.0: [-10, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [8, 4, 0], 0.5: [-14, -4, 0], 1.0: [10, 5, 0], 1.5: [-12, -3, 0], 2.0: [8, 4, 0] }
+    key tail_claw_r.rotation { 0.0: [8, -4, 0], 0.5: [-14, 4, 0], 1.0: [10, -5, 0], 1.5: [-12, 3, 0], 2.0: [8, -4, 0] }
+    key tail_hallux.rotation { 0.0: [-12, 0, 0], 0.5: [14, 0, 0], 1.0: [-14, 0, 0], 1.5: [12, 0, 0], 2.0: [-12, 0, 0] }
+    key herb_sprig.rotation { 0.0: [4, 0, 0], 0.5: [-8, 3, 2], 1.0: [6, 0, 0], 1.5: [-8, -3, -2], 2.0: [4, 0, 0] }
+  }
+
+  // 2. Majestic forward soaring cruise wingbeats (in_place: true + matched root motion)
+  clip cruise_fortune_soar {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.60, digit_grasp: 0.45
+    flight aero_cruise {
+      mode: cruise,
+      flap_hz: 1.0,
+      stroke_deg: 28,
+      sweep_deg: 12,
+      pronation_deg: 12,
+      elbow_fold_deg: 18,
+      wrist_lag_deg: 26,
+      finger_fan_deg: 10,
+      lift_recoil_u: 1.5,
+      body_pitch_deg: -6,
+      head_stabilize: 0.82,
+      tail_counter_deg: 18,
+      limb_tuck: 0.55,
+      pectoral_bulge: 0.72,
+      ground_clearance: true,
+      in_place: true
+    }
+    muscle_drive pectoral_breath: activation(peak=0.78, freq_hz=1.0, phase_deg=0, baseline=0.18)
+    key tail_leg_1.rotation { 0.0: [10, 0, 0], 0.5: [-12, 5, 0], 1.0: [12, 0, 0], 1.5: [-12, -5, 0], 2.0: [10, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [6, -4, 0], 0.5: [16, 4, 0], 1.0: [-14, 6, 0], 1.5: [14, -4, 0], 2.0: [6, -4, 0] }
+    key tail_claw_c.rotation { 0.0: [-8, 0, 0], 0.5: [16, 0, 0], 1.0: [-14, 0, 0], 1.5: [16, 0, 0], 2.0: [-8, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [6, 6, 0], 0.5: [-10, -4, 0], 1.0: [8, 6, 0], 1.5: [-10, -4, 0], 2.0: [6, 6, 0] }
+    key tail_claw_r.rotation { 0.0: [6, -6, 0], 0.5: [-10, 4, 0], 1.0: [8, -6, 0], 1.5: [-10, 4, 0], 2.0: [6, -6, 0] }
+    key tail_hallux.rotation { 0.0: [-10, 0, 0], 0.5: [14, 0, 0], 1.0: [-12, 0, 0], 1.5: [14, 0, 0], 2.0: [-10, 0, 0] }
+    key herb_sprig.rotation { 0.0: [-6, 0, 0], 0.5: [6, 2, 0], 1.0: [-6, 0, 0], 1.5: [6, -2, 0], 2.0: [-6, 0, 0] }
+  }
+
+  // 3. Auspicious Sunbreak blessing display: flares silver-slate wings high & shakes lucky green herb branch!
+  clip blessing_wing_flourish {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.65
+    muscle_drive pectoral_breath: activation(peak=0.85, freq_hz=0.8333, phase_deg=0, baseline=0.20)
+    muscle_drive ruff_flutter: activation(peak=0.80, freq_hz=0.8333, phase_deg=30, baseline=0.18)
+    key body_root.position { 0.0: [0, 0.0, 0], 0.6: [0, 2.2, 0], 1.2: [0, 3.0, 0], 1.8: [0, 1.4, 0], 2.4: [0, 0.0, 0] }
+    key body_root.rotation { 0.0: [0, 0, 0], 0.6: [-12, 0, 0], 1.2: [-16, 0, 0], 1.8: [-6, 0, 0], 2.4: [0, 0, 0] }
+    key chest.rotation { 0.0: [0, 0, 0], 0.6: [-8, 0, 0], 1.2: [-10, 0, 0], 1.8: [-4, 0, 0], 2.4: [0, 0, 0] }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.6: [6, 0, 0], 1.2: [8, 0, 0], 1.8: [4, 0, 0], 2.4: [0, 0, 0] }
+    key rump.rotation { 0.0: [0, 0, 0], 0.6: [8, 0, 0], 1.2: [10, 0, 0], 1.8: [4, 0, 0], 2.4: [0, 0, 0] }
+    // Majestic high cathedral wing-flare! (-Rz raises -X left wing UP, +Rz raises +X right wing UP)
+    key wing_l_inner.rotation { 0.0: [0, -2, 6], 0.6: [-8, 6, -26], 1.2: [-10, 8, -32], 1.8: [4, -4, 12], 2.4: [0, -2, 6] }
+    key wing_r_inner.rotation { 0.0: [0, 2, -6], 0.6: [-8, -6, 26], 1.2: [-10, -8, 32], 1.8: [4, 4, -12], 2.4: [0, 2, -6] }
+    key wing_l_outer.rotation { 0.0: [0, 0, 4], 0.6: [-6, 8, -14], 1.2: [-8, 12, -16], 1.8: [6, -6, 12], 2.4: [0, 0, 4] }
+    key wing_r_inner__wing_l_outer.rotation { 0.0: [0, 0, -4], 0.6: [-6, -8, 14], 1.2: [-8, -12, 16], 1.8: [6, 6, -12], 2.4: [0, 0, -4] }
+    key wing_l_primaries.rotation { 0.0: [0, 0, 6], 0.6: [-4, 10, -12], 1.2: [-6, 14, -14], 1.8: [6, -8, 14], 2.4: [0, 0, 6] }
+    key wing_r_inner__wing_l_primaries.rotation { 0.0: [0, 0, -6], 0.6: [-4, -10, 12], 1.2: [-6, -14, 14], 1.8: [6, 8, -14], 2.4: [0, 0, -6] }
+    // Proud head flourish shaking lucky herb sprig briskly left-right-left (neck stays clear of chest!)
+    key neck_ruff.rotation { 0.0: [0, 0, 0], 0.6: [-4, 10, 6], 1.2: [-2, -12, -8], 1.8: [-4, 8, 6], 2.4: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [2, 18, 12], 0.9: [4, -22, -14], 1.35: [2, 22, 14], 1.8: [0, -14, -10], 2.4: [0, 0, 0] }
+    key herb_sprig.rotation { 0.0: [0, 0, 0], 0.45: [-10, 14, 10], 0.9: [8, -16, -12], 1.35: [-12, 16, 12], 1.8: [6, -10, -8], 2.4: [0, 0, 0] }
+    key ruff_puff_l.rotation { 0.0: [0, 0, 0], 0.6: [0, -8, -12], 1.2: [0, -10, -14], 1.8: [0, -4, -6], 2.4: [0, 0, 0] }
+    key ruff_puff_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 8, 12], 1.2: [0, 10, 14], 1.8: [0, 4, 6], 2.4: [0, 0, 0] }
+    // Feet tuck cleanly, giant Yatagarasu tail-leg arches & spreads talons triumphantly!
+    key leg_l_upper.rotation { 0.0: [0, 0, 0], 0.6: [8, 0, -8], 1.2: [10, 0, -10], 1.8: [4, 0, -4], 2.4: [0, 0, 0] }
+    key leg_r_upper.rotation { 0.0: [0, 0, 0], 0.6: [8, 0, 8], 1.2: [10, 0, 10], 1.8: [4, 0, 4], 2.4: [0, 0, 0] }
+    key leg_l_foot.rotation { 0.0: [0, 0, 0], 0.6: [16, 0, 0], 1.2: [22, 0, 0], 1.8: [8, 0, 0], 2.4: [0, 0, 0] }
+    key leg_r_upper__leg_l_foot.rotation { 0.0: [0, 0, 0], 0.6: [16, 0, 0], 1.2: [22, 0, 0], 1.8: [8, 0, 0], 2.4: [0, 0, 0] }
+    key tail_leg_1.rotation { 0.0: [0, 0, 0], 0.6: [18, 6, 0], 1.2: [24, -6, 0], 1.8: [-8, 0, 0], 2.4: [0, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [0, 0, 0], 0.6: [14, -8, 0], 1.2: [22, 8, 0], 1.8: [-12, 0, 0], 2.4: [0, 0, 0] }
+    key tail_claw_c.rotation { 0.0: [0, 0, 0], 0.6: [22, 0, 0], 1.2: [-18, 0, 0], 1.8: [14, 0, 0], 2.4: [0, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [0, 0, 0], 0.6: [16, 14, 6], 1.2: [20, 16, 8], 1.8: [-10, -4, 0], 2.4: [0, 0, 0] }
+    key tail_claw_r.rotation { 0.0: [0, 0, 0], 0.6: [16, -14, -6], 1.2: [20, -16, -8], 1.8: [-10, 4, 0], 2.4: [0, 0, 0] }
+    key tail_hallux.rotation { 0.0: [0, 0, 0], 0.6: [14, 0, 0], 1.2: [-16, 0, 0], 1.8: [12, 0, 0], 2.4: [0, 0, 0] }
+  }
+
+  // 4. Curious Head Cock: buoyant steady hover peering sharply left & right with golden crow eyes!
+  clip curious_head_cock {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.45
+    muscle_drive pectoral_breath: activation(peak=0.58, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+    key body_root.position { 0.0: [0, 0.0, 0], 0.6: [0, 1.4, 0], 1.2: [0, 0.2, 0], 1.8: [0, 1.4, 0], 2.4: [0, 0.0, 0] }
+    key body_root.rotation { 0.0: [0, 0, 0], 0.6: [-4, 6, 4], 1.2: [0, 0, 0], 1.8: [-4, -6, -4], 2.4: [0, 0, 0] }
+    key chest.rotation { 0.0: [0, 0, 0], 0.6: [-4, 4, 0], 1.2: [2, 0, 0], 1.8: [-4, -4, 0], 2.4: [0, 0, 0] }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.6: [4, -4, 0], 1.2: [-2, 0, 0], 1.8: [4, 4, 0], 2.4: [0, 0, 0] }
+    // Steady two-beat hover strokes (clean clearance behind turning white collar ruff!)
+    key wing_l_inner.rotation { 0.0: [-6, -4, -22], 0.6: [4, -8, 14], 1.2: [-6, -4, -22], 1.8: [4, -8, 14], 2.4: [-6, -4, -22] }
+    key wing_r_inner.rotation { 0.0: [-6, 4, 22], 0.6: [4, 8, -14], 1.2: [-6, 4, 22], 1.8: [4, 8, -14], 2.4: [-6, 4, 22] }
+    key wing_l_outer.rotation { 0.0: [-4, -4, -10], 0.6: [6, 6, 14], 1.2: [-4, -4, -10], 1.8: [6, 6, 14], 2.4: [-4, -4, -10] }
+    key wing_r_inner__wing_l_outer.rotation { 0.0: [-4, 4, 10], 0.6: [6, -6, -14], 1.2: [-4, 4, 10], 1.8: [6, -6, -14], 2.4: [-4, 4, 10] }
+    key wing_l_primaries.rotation { 0.0: [-4, -6, -12], 0.6: [8, 8, 16], 1.2: [-4, -6, -12], 1.8: [8, 8, 16], 2.4: [-4, -6, -12] }
+    key wing_r_inner__wing_l_primaries.rotation { 0.0: [-4, 6, 12], 0.6: [8, -8, -16], 1.2: [-4, 6, 12], 1.8: [8, -8, -16], 2.4: [-4, 6, 12] }
+    // Iconic corvid curious head cock: crisp hold on left peer, then crisp hold on right peer!
+    key neck_ruff.rotation { 0.0: [-2, 0, 0], 0.45: [-2, 12, 10], 0.95: [-2, 12, 10], 1.2: [-2, 0, 0], 1.65: [-2, -12, -10], 2.15: [-2, -12, -10], 2.4: [-2, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [4, 24, 22], 0.95: [4, 24, 22], 1.2: [0, 0, 0], 1.65: [4, -24, -22], 2.15: [4, -24, -22], 2.4: [0, 0, 0] }
+    key herb_sprig.rotation { 0.0: [0, 0, 0], 0.45: [-8, 8, 10], 0.95: [-6, 6, 8], 1.2: [4, 0, 0], 1.65: [-8, -8, -10], 2.15: [-6, -6, -8], 2.4: [0, 0, 0] }
+    // Subtle curious foot & Yatagarasu tail-claw curling
+    key leg_l_upper.rotation { 0.0: [2, 0, -2], 0.6: [8, 0, -6], 1.2: [2, 0, -2], 1.8: [8, 0, -6], 2.4: [2, 0, -2] }
+    key leg_r_upper.rotation { 0.0: [2, 0, 2], 0.6: [8, 0, 6], 1.2: [2, 0, 2], 1.8: [8, 0, 6], 2.4: [2, 0, 2] }
+    key leg_l_foot.rotation { 0.0: [6, 0, 0], 0.6: [18, 0, 0], 1.2: [6, 0, 0], 1.8: [18, 0, 0], 2.4: [6, 0, 0] }
+    key leg_r_upper__leg_l_foot.rotation { 0.0: [6, 0, 0], 0.6: [18, 0, 0], 1.2: [6, 0, 0], 1.8: [18, 0, 0], 2.4: [6, 0, 0] }
+    key tail_leg_1.rotation { 0.0: [6, 0, 0], 0.6: [-10, -14, 0], 1.2: [6, 0, 0], 1.8: [-10, 14, 0], 2.4: [6, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [-6, 0, 0], 0.6: [-16, -18, 0], 1.2: [8, 0, 0], 1.8: [-16, 18, 0], 2.4: [-6, 0, 0] }
+    key tail_claw_c.rotation { 0.0: [-8, 0, 0], 0.6: [-22, 0, 0], 1.2: [12, 0, 0], 1.8: [-22, 0, 0], 2.4: [-8, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [6, 0, 0], 0.6: [-14, -4, 0], 1.2: [10, 6, 0], 1.8: [-14, -4, 0], 2.4: [6, 0, 0] }
+    key tail_claw_r.rotation { 0.0: [6, 0, 0], 0.6: [-14, 4, 0], 1.2: [10, -6, 0], 1.8: [-14, 4, 0], 2.4: [6, 0, 0] }
+    key tail_hallux.rotation { 0.0: [-8, 0, 0], 0.6: [14, 0, 0], 1.2: [-12, 0, 0], 1.8: [14, 0, 0], 2.4: [-8, 0, 0] }
+  }
+
+  // 5. Agile Bank Glide: smooth banking thermal soar with swept silver primaries & ruddered tail-leg!
+  clip agile_bank_glide {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.40
+    muscle_drive pectoral_breath: activation(peak=0.42, freq_hz=0.4167, phase_deg=0, baseline=0.14)
+    key body_root.position { 0.0: [0, 0.8, 0], 0.6: [-0.8, 1.6, 0], 1.2: [0, 0.8, 0], 1.8: [0.8, 1.6, 0], 2.4: [0, 0.8, 0] }
+    key body_root.rotation { 0.0: [4, 0, 0], 0.6: [8, -14, -24], 1.2: [4, 0, 0], 1.8: [8, 14, 24], 2.4: [4, 0, 0] }
+    key chest.rotation { 0.0: [2, 0, 0], 0.6: [2, -2, -2], 1.2: [2, 0, 0], 1.8: [2, 2, 2], 2.4: [2, 0, 0] }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.6: [0, -3, -2], 1.2: [0, 0, 0], 1.8: [0, 3, 2], 2.4: [0, 0, 0] }
+    key rump.rotation { 0.0: [0, 0, 0], 0.6: [2, -4, -2], 1.2: [0, 0, 0], 1.8: [2, 4, 2], 2.4: [0, 0, 0] }
+    // Swept soaring glider dihedral (kept buoyantly lifted clear of ruff, abdomen & tail!)
+    key wing_l_inner.rotation { 0.0: [-2, -2, -14], 0.6: [-4, -4, -10], 1.2: [-2, -2, -14], 1.8: [-2, -5, -20], 2.4: [-2, -2, -14] }
+    key wing_r_inner.rotation { 0.0: [-2, 2, 14], 0.6: [-2, 5, 20], 1.2: [-2, 2, 14], 1.8: [-4, 4, 10], 2.4: [-2, 2, 14] }
+    key wing_l_outer.rotation { 0.0: [-2, -8, -4], 0.6: [-2, -10, 2], 1.2: [-2, -8, -4], 1.8: [-4, -6, -10], 2.4: [-2, -8, -4] }
+    key wing_r_inner__wing_l_outer.rotation { 0.0: [-2, 8, 4], 0.6: [-4, 6, 10], 1.2: [-2, 8, 4], 1.8: [-2, 10, -2], 2.4: [-2, 8, 4] }
+    key wing_l_primaries.rotation { 0.0: [0, -8, -8], 0.6: [2, -12, -2], 1.2: [0, -8, -8], 1.8: [-4, -6, -14], 2.4: [0, -8, -8] }
+    key wing_r_inner__wing_l_primaries.rotation { 0.0: [0, 8, 8], 0.6: [-4, 6, 14], 1.2: [0, 8, 8], 1.8: [2, 12, 2], 2.4: [0, 8, 8] }
+    // Head counter-rolls to stay level with the horizon while peering into the turn!
+    key neck_ruff.rotation { 0.0: [2, 0, 0], 0.6: [2, -2, 0], 1.2: [2, 0, 0], 1.8: [2, 2, 0], 2.4: [2, 0, 0] }
+    key head.rotation { 0.0: [-2, 0, 0], 0.6: [-4, -14, 18], 1.2: [-2, 0, 0], 1.8: [-4, 14, -18], 2.4: [-2, 0, 0] }
+    key herb_sprig.rotation { 0.0: [-6, 0, 0], 0.6: [-10, -6, 6], 1.2: [-6, 0, 0], 1.8: [-10, 6, -6], 2.4: [-6, 0, 0] }
+    // Streamlined tucked legs + ruddered Yatagarasu 3rd tail-leg sweeping into each bank!
+    key leg_l_upper.rotation { 0.0: [4, 0, -4], 0.6: [8, 0, -6], 1.2: [4, 0, -4], 1.8: [8, 0, -6], 2.4: [4, 0, -4] }
+    key leg_r_upper.rotation { 0.0: [4, 0, 4], 0.6: [8, 0, 6], 1.2: [4, 0, 4], 1.8: [8, 0, 6], 2.4: [4, 0, 4] }
+    key tail_leg_1.rotation { 0.0: [8, 0, 0], 0.6: [12, -16, -12], 1.2: [8, 0, 0], 1.8: [12, 16, 12], 2.4: [8, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [4, 0, 0], 0.6: [8, -20, -10], 1.2: [4, 0, 0], 1.8: [8, 20, 10], 2.4: [4, 0, 0] }
+    key tail_claw_c.rotation { 0.0: [12, 0, 0], 0.6: [16, -10, 0], 1.2: [12, 0, 0], 1.8: [16, 10, 0], 2.4: [12, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [-4, -4, 0], 0.6: [12, 8, 6], 1.2: [-4, -4, 0], 1.8: [-8, -6, -4], 2.4: [-4, -4, 0] }
+    key tail_claw_r.rotation { 0.0: [-4, 4, 0], 0.6: [-8, 6, 4], 1.2: [-4, 4, 0], 1.8: [12, -8, -6], 2.4: [-4, 4, 0] }
+    key tail_hallux.rotation { 0.0: [8, 0, 0], 0.6: [14, 0, 0], 1.2: [8, 0, 0], 1.8: [14, 0, 0], 2.4: [8, 0, 0] }
+  }
+
+  // 6. Startled Ascent Burst: explosive double wingbeat upward surge tucking legs & trailing tail-leg sleekly!
+  clip startled_ascent_burst {
+    duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.75
+    muscle_drive pectoral_breath: activation(peak=0.92, freq_hz=1.1111, phase_deg=0, baseline=0.22)
+    muscle_drive tail_flexor: activation(peak=0.75, freq_hz=1.1111, phase_deg=60, baseline=0.14)
+    key body_root.position { 0.0: [0, 0.8, 0], 0.45: [0, 3.6, 0], 0.9: [0, 1.8, 0], 1.35: [0, 4.2, 0], 1.8: [0, 0.8, 0] }
+    key body_root.rotation { 0.0: [-4, 0, 0], 0.45: [-18, 0, 0], 0.9: [-10, 0, 0], 1.35: [-22, 0, 0], 1.8: [-4, 0, 0] }
+    key chest.rotation { 0.0: [-2, 0, 0], 0.45: [-8, 0, 0], 0.9: [-4, 0, 0], 1.35: [-10, 0, 0], 1.8: [-2, 0, 0] }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.45: [4, 0, 0], 0.9: [2, 0, 0], 1.35: [6, 0, 0], 1.8: [0, 0, 0] }
+    key rump.rotation { 0.0: [2, 0, 0], 0.45: [8, 0, 0], 0.9: [4, 0, 0], 1.35: [10, 0, 0], 1.8: [2, 0, 0] }
+    // Powerful rapid double-wingbeat ascent strokes (clean clearance above abdomen & y >= 3.0u!)
+    key wing_l_inner.rotation { 0.0: [-8, 0, -26], 0.45: [2, -6, 16], 0.9: [-8, 0, -26], 1.35: [2, -8, 18], 1.8: [-8, 0, -26] }
+    key wing_r_inner.rotation { 0.0: [-8, 0, 26], 0.45: [2, 6, -16], 0.9: [-8, 0, 26], 1.35: [2, 8, -18], 1.8: [-8, 0, 26] }
+    key wing_l_outer.rotation { 0.0: [-8, -14, -14], 0.45: [8, 8, 16], 0.9: [-8, -14, -14], 1.35: [10, 10, 18], 1.8: [-8, -14, -14] }
+    key wing_r_inner__wing_l_outer.rotation { 0.0: [-8, 14, 14], 0.45: [8, -8, -16], 0.9: [-8, 14, 14], 1.35: [10, -10, -18], 1.8: [-8, 14, 14] }
+    key wing_l_primaries.rotation { 0.0: [-6, -16, -16], 0.45: [10, 10, 18], 0.9: [-6, -16, -16], 1.35: [12, 12, 20], 1.8: [-6, -16, -16] }
+    key wing_r_inner__wing_l_primaries.rotation { 0.0: [-6, 16, 16], 0.45: [10, -10, -18], 0.9: [-6, 16, 16], 1.35: [12, -12, -20], 1.8: [-6, 16, 16] }
+    // Alert head reaches skyward clutching herb tightly!
+    key neck_ruff.rotation { 0.0: [0, 0, 0], 0.45: [4, 0, 0], 0.9: [2, 0, 0], 1.35: [6, 0, 0], 1.8: [0, 0, 0] }
+    key head.rotation { 0.0: [2, 0, 0], 0.45: [8, 0, 0], 0.9: [4, 0, 0], 1.35: [10, 0, 0], 1.8: [2, 0, 0] }
+    key herb_sprig.rotation { 0.0: [-8, 0, 0], 0.45: [12, 0, 0], 0.9: [-10, 0, 0], 1.35: [14, 0, 0], 1.8: [-8, 0, 0] }
+    // Clean aerial foot tuck + streamlined whipping trailing 3rd tail-leg!
+    key leg_l_upper.rotation { 0.0: [4, 0, -6], 0.45: [12, 0, -10], 0.9: [8, 0, -8], 1.35: [14, 0, -10], 1.8: [4, 0, -6] }
+    key leg_r_upper.rotation { 0.0: [4, 0, 6], 0.45: [12, 0, 10], 0.9: [8, 0, 8], 1.35: [14, 0, 10], 1.8: [4, 0, 6] }
+    key leg_l_foot.rotation { 0.0: [12, 0, 0], 0.45: [24, 0, 0], 0.9: [16, 0, 0], 1.35: [26, 0, 0], 1.8: [12, 0, 0] }
+    key leg_r_upper__leg_l_foot.rotation { 0.0: [12, 0, 0], 0.45: [24, 0, 0], 0.9: [16, 0, 0], 1.35: [26, 0, 0], 1.8: [12, 0, 0] }
+    key tail_leg_1.rotation { 0.0: [-14, 0, 0], 0.45: [14, 0, 0], 0.9: [-16, 0, 0], 1.35: [16, 0, 0], 1.8: [-14, 0, 0] }
+    key tail_leg_2.rotation { 0.0: [10, 0, 0], 0.45: [-18, 0, 0], 0.9: [14, 0, 0], 1.35: [-20, 0, 0], 1.8: [10, 0, 0] }
+    key tail_claw_c.rotation { 0.0: [16, 0, 0], 0.45: [-22, 0, 0], 0.9: [18, 0, 0], 1.35: [-24, 0, 0], 1.8: [16, 0, 0] }
+    key tail_claw_l.rotation { 0.0: [-10, -4, 0], 0.45: [10, 4, 0], 0.9: [-12, -4, 0], 1.35: [12, 4, 0], 1.8: [-10, -4, 0] }
+    key tail_claw_r.rotation { 0.0: [-10, 4, 0], 0.45: [10, -4, 0], 0.9: [-12, 4, 0], 1.35: [12, -4, 0], 1.8: [-10, 4, 0] }
+    key tail_hallux.rotation { 0.0: [12, 0, 0], 0.45: [-14, 0, 0], 0.9: [14, 0, 0], 1.35: [-16, 0, 0], 1.8: [12, 0, 0] }
+  }
+}
+

@@ -1,0 +1,461 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, dsl_version: "4.1", size_step: 0.5, audit_profile: sculpted }
+
+@palette {
+  pronotum_blue: ramp(base_lch=[0.36, 0.08, 228], steps=5, hue_shift=[-14, 18])
+  horn_bronze: ramp(base_lch=[0.58, 0.08, 52], steps=5, hue_shift=[-12, 14])
+  elytra_emerald: ramp(base_lch=[0.44, 0.09, 162], steps=5, hue_shift=[-16, 20])
+  belly_bronze: ramp(base_lch=[0.46, 0.07, 82], steps=5, hue_shift=[-10, 14])
+  leg_navy: ramp(base_lch=[0.38, 0.08, 244], steps=5, hue_shift=[-12, 18])
+  leg_jade: ramp(base_lch=[0.72, 0.09, 118], steps=5, hue_shift=[-12, 16])
+  eye_compound: ramp(base_lch=[0.22, 0.05, 178], steps=4, hue_shift=[-8, 12])
+  magma_lava: ramp(base_lch=[0.66, 0.21, 46], steps=5, hue_shift=[-14, 22], emissive=true)
+  magma_basalt: ramp(base_lch=[0.22, 0.03, 285], steps=5, hue_shift=[-10, 12])
+  magma_heat_vent: ramp(base_lch=[0.60, 0.19, 42], steps=4, hue_shift=[-10, 18], emissive=true)
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 5.2, 5.2]
+    sculpt_group: body_sc
+
+    // Solid bronze ventral thorax chassis hub (protrudes cleanly below tilted thorax_core => zero swallowed box!)
+    box thorax_hub place(anchor=[0, 0, 0], align=[0, 0.30, -0.10]) { size: [4.5, 3.0, 4.5], material: belly_bronze, sculpt_group: body_sc }
+
+    // === STEEPLY PITCHED (+38 DEG) HANDSTAND ROLLING SCARAB BODY (MATCHES REF_01/03/04/05!) ===
+    bone thorax_body joint(parent=thorax_hub, at=[0, 0.65, 0.25]) {
+      rest_euler: [38, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: body_sc
+
+      box thorax_core { size: [5.5, 3.0, 5.0], material: belly_bronze, sculpt_group: body_sc }
+      box thorax_sternum inset_carve(base_box=thorax_core, anchor=[0, -1, 0], protrude=0.4) { size: [4.0, 1.0, 4.0], material: belly_bronze, sculpt_group: body_sc }
+
+      // Broad high-vaulted samurai pronotum shield (peacock-blue metallic chitin + twin swept copper horns!)
+      bone pronotum joint(parent=thorax_core, at=[0, 1.55, 1.05]) {
+        rest_euler: [8, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: [body_sc, pronotum_sc]
+
+        box pronotum_core place(anchor=[0, 0, 0], align=[0, -0.55, -0.25]) { size: [6.5, 4.0, 5.5], material: pronotum_blue, sculpt_group: [body_sc, pronotum_sc] }
+        box pronotum_crest inset_carve(base_box=pronotum_core, anchor=[0, 1, -0.10], protrude=0.55) { size: [5.0, 1.5, 4.5], material: pronotum_blue, rotate: [8, 0, 0], sculpt_group: pronotum_sc }
+
+        // Swollen metallic shoulder flanks + razor-swept twin bronze-copper kabuto shoulder horns!
+        bone pronotum_horn_l joint(parent=pronotum_core, at=[-2.8, 0.45, -0.25]) mirror_x(pronotum_horn_r) {
+          joint_limits: [[0, 0], [0, 0], [0, 0]]
+          sculpt_group: [body_sc, pronotum_sc]
+
+          box pronotum_cheek_l place(anchor=[0, 0, 0], align=[0.30, -0.10, -0.10]) { size: [2.5, 3.0, 4.5], material: pronotum_blue, rotate: [4, 12, 12], sculpt_group: [body_sc, pronotum_sc] }
+          box shoulder_horn_base_l inset_carve(base_box=pronotum_cheek_l, anchor=[0.20, 1, -0.68], protrude=0.78) { size: [2.0, 2.5, 2.5], material: pronotum_blue, rotate: [-26, 15, 16], sculpt_group: pronotum_sc }
+          box shoulder_horn_tip_l inset_carve(base_box=shoulder_horn_base_l, anchor=[0, 1, -0.12], protrude=0.76) { size: [1.0, 2.0, 1.5], material: horn_bronze, rotate: [-14, 10, 8], sculpt_group: pronotum_sc }
+        }
+
+        // Compact horned scarab head tucked steeply nose-down (G14 verified native 32x eyes!)
+        bone head joint(parent=pronotum_core, at=[0, -0.35, 3.05]) {
+          rest_euler: [10, 0, 0]
+          bio_joint: head_atlas
+          sculpt_group: [pronotum_sc, head_sc]
+
+          box head_core place(anchor=[0, 0, 0], align=[0, 0.15, -0.58]) { size: [4.5, 4.0, 2.0], material: pronotum_blue, sculpt_group: [pronotum_sc, head_sc] }
+          box clypeus_shield inset_carve(base_box=head_core, anchor=[0, -0.15, 1], protrude=0.80) { size: [3.0, 2.0, 3.0], material: pronotum_blue, rotate: [16, 0, 0], sculpt_group: head_sc }
+          box clypeus_lip inset_carve(base_box=clypeus_shield, anchor=[0, -0.2, 1], protrude=0.65) { size: [2.5, 1.0, 1.5], material: elytra_emerald, rotate: [12, 0, 0], sculpt_group: head_sc }
+          box mouth_mandible inset_carve(base_box=head_core, anchor=[0, -1, 0.65], protrude=0.45) { size: [2.5, 1.0, 1.5], material: belly_bronze, sculpt_group: head_sc }
+
+          bone head_crown_l joint(parent=head_core, at=[-1.45, 0.2, 0.55]) mirror_x(head_crown_r) {
+            joint_limits: [[0, 0], [0, 0], [0, 0]]
+            sculpt_group: head_sc
+
+            box head_horn_l place(anchor=[0, 0, 0], align=[0, -0.60, 0.45], offset=[-0.20, 1.15, -0.25]) { size: [1.0, 1.5, 1.0], material: horn_bronze, rotate: [-12, 14, 16], sculpt_group: head_sc }
+            // Native 32x (uv_scale: 1) compound eye: flush at X = [-2.28, -1.28] (eye_vs_cranium = +0.03u <= +0.05u!),
+            // inner 0.22u anchored cleanly into clypeus_shield (phys_components == 1!), zero occlusion at any head tilt!
+            box eye_l place(anchor=[0, 0, 0], align=[0.5, 0, -0.75], offset=[-0.08, -0.25, 0.65]) { size: [1.0, 1.0, 1.0], material: eye_compound, sculpt_group: head_sc }
+          }
+
+          bone antenna_l joint(parent=clypeus_shield, at=[-1.35, -0.55, 0.95]) mirror_x(antenna_r) {
+            rest_euler: [10, 22, 12]
+            bio_joint: tentacle_segment
+            sculpt_group: [head_sc, ant_l_sc]
+
+            box ant_stalk_l place(anchor=[0, 0, 0], align=[0.80, 0, 0]) { size: [1.5, 0.5, 0.5], material: leg_navy, sculpt_group: [head_sc, ant_l_sc] }
+            bone antenna_tip_l joint(parent=ant_stalk_l, at=[-0.55, 0, 0]) {
+              rest_euler: [8, 22, 16]
+              bio_joint: tentacle_segment
+              sculpt_group: ant_l_sc
+
+              box ant_club_l place(anchor=[0, 0, 0], align=[0.80, 0, 0]) { size: [1.0, 0.5, 0.5], material: leg_navy, sculpt_group: ant_l_sc }
+            }
+          }
+        }
+      }
+
+      // High-lifted armored abdomen + grooved emerald elytra nestled FLUSH against the elemental cube!
+      bone abdomen joint(parent=thorax_core, at=[0, 0.55, -1.75]) {
+        rest_euler: [-6, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: [body_sc, abd_sc]
+
+        box abdomen_core place(anchor=[0, 0, 0], align=[0, -0.15, 0.60]) { size: [5.5, 3.0, 5.0], material: belly_bronze, sculpt_group: [body_sc, abd_sc] }
+        box abdomen_rear inset_carve(base_box=abdomen_core, anchor=[0, -0.20, -1], protrude=0.55) { size: [4.5, 2.5, 2.5], material: belly_bronze, rotate: [18, 0, 0], sculpt_group: abd_sc }
+        box abdomen_dorsal_core inset_carve(base_box=abdomen_core, anchor=[0, 1, 0], protrude=0.30) { size: [4.5, 1.0, 4.0], material: magma_heat_vent, sculpt_group: abd_sc }
+
+        // Dorsal-medial-anterior elytron hinge (0 midline collision across full 30-deg V-open!)
+        bone elytron_l joint(parent=abdomen_core, at=[-0.50, 2.95, 2.55]) mirror_x(elytron_r) {
+          rest_euler: [0, 0, 0]
+          bio_joint: elytron_hinge
+          sculpt_group: [abd_sc, pronotum_sc, ely_l_sc]
+
+          box elytron_main_l place(anchor=[0, 0, 0], align=[0.95, 0.42, 0.96]) { size: [3.0, 2.0, 6.0], material: elytra_emerald, rotate: [-5, 0, 8], sculpt_group: [abd_sc, pronotum_sc, ely_l_sc] }
+          box elytron_side_l inset_carve(base_box=elytron_main_l, anchor=[-1, -0.25, -0.40], protrude=0.52) { size: [1.5, 2.0, 3.5], material: elytra_emerald, rotate: [0, 0, -14], sculpt_group: [abd_sc, ely_l_sc] }
+          box elytron_tail_l inset_carve(base_box=elytron_main_l, anchor=[0.05, -0.25, -1], protrude=0.68) { size: [2.5, 2.0, 2.5], material: elytra_emerald, rotate: [34, 0, 5], sculpt_group: [abd_sc, ely_l_sc] }
+        }
+      }
+    }
+
+    // === PAIR 1: GROUNDED FRONT DARK-BLUE TOOTHED DIGGING SHOVELS (PLANTED FLAT AT Y = 0.000u!) ===
+    bone leg_f_l joint(parent=thorax_hub, at=[-2.50, -2.15, 1.55]) mirror_x(leg_f_r) {
+      rest_euler: [0, 26, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: [body_sc, pronotum_sc, leg_f_l_sc]
+
+      box coxa_f_l place(anchor=[0, 0, 0], align=[0.42, 0, 0]) { size: [2.5, 1.5, 1.5], material: leg_navy, sculpt_group: [body_sc, pronotum_sc, leg_f_l_sc] }
+      bone leg_f_l_femur joint(parent=coxa_f_l, at=[-1.15, 0, 0]) {
+        rest_euler: [0, 0, -5.0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg_f_l_sc
+
+        box femur_f_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [3.0, 1.0, 1.5], material: leg_navy, sculpt_group: leg_f_l_sc }
+        bone leg_f_l_tibia joint(parent=femur_f_l, at=[-1.3, 0, 0]) {
+          rest_euler: [0, 0, 40.5]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg_f_l_sc
+
+          box shovel_blade_f_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [4.5, 1.0, 2.5], material: leg_navy, sculpt_group: leg_f_l_sc }
+          box shovel_tooth_1_l inset_carve(base_box=shovel_blade_f_l, anchor=[-0.10, 0.05, 1], protrude=0.65) { size: [1.0, 0.5, 1.0], material: leg_navy, rotate: [0, -18, 0], sculpt_group: leg_f_l_sc }
+          box shovel_tooth_2_l inset_carve(base_box=shovel_blade_f_l, anchor=[-0.48, 0.05, 1], protrude=0.70) { size: [1.0, 0.5, 1.0], material: leg_navy, rotate: [0, -12, 0], sculpt_group: leg_f_l_sc }
+          box shovel_tooth_3_l inset_carve(base_box=shovel_blade_f_l, anchor=[-0.82, 0.05, 1], protrude=0.68) { size: [1.0, 0.5, 1.0], material: leg_navy, rotate: [0, -6, 0], sculpt_group: leg_f_l_sc }
+          bone leg_f_l_tarsus joint(parent=shovel_blade_f_l, at=[-2.05, 0, 0]) {
+            rest_euler: [0, 0, -35.5]
+            bio_joint: arthropod_hinge
+            sculpt_group: leg_f_l_sc
+
+            box tarsus_f_l place(anchor=[0, 0, 0], align=[0.75, 0, 0]) { size: [1.5, 1.0, 1.0], material: leg_navy, sculpt_group: leg_f_l_sc }
+          }
+        }
+      }
+    }
+
+    // === PAIR 2: ICONIC PALE SAGE-GREEN MID CLAW PADDLES — PROUDLY HUGGING OUTER X = +-6.0u UPPER FLANK OF CUBE! ===
+    // Named `palp_m_l/r` (grasping arthropod limb) so auto_rig gait drives ONLY grounded front shovels (`leg_f_l/r`)!
+    bone palp_m_l joint(parent=thorax_hub, at=[-2.50, 1.45, -0.35]) mirror_x(palp_m_r) {
+      rest_euler: [0, -16, -22]
+      bio_joint: arthropod_coxa
+      sculpt_group: [body_sc, abd_sc, palp_m_l_sc]
+
+      box coxa_m_l place(anchor=[0, 0, 0], align=[0.50, 0, 0]) { size: [2.0, 1.5, 1.5], material: leg_navy, sculpt_group: [body_sc, abd_sc, palp_m_l_sc] }
+      bone palp_m_l_femur joint(parent=coxa_m_l, at=[-0.95, 0, 0]) {
+        rest_euler: [0, -10, -6]
+        bio_joint: arthropod_hinge
+        sculpt_group: palp_m_l_sc
+
+        box femur_m_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [3.5, 1.5, 1.5], material: leg_navy, sculpt_group: palp_m_l_sc }
+        bone palp_m_l_tibia joint(parent=femur_m_l, at=[-1.55, 0, 0]) {
+          rest_euler: [0, -60, 14]
+          bio_joint: arthropod_hinge
+          sculpt_group: palp_m_l_sc
+
+          // Broad 2-pronged pale sage-green mitten riding proudly OUTSIDE X=-6.0u & pressing cleanly against cube!
+          box claw_blade_m_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [4.5, 1.5, 3.0], material: leg_jade, blend_with: [orb_core], sculpt_group: palp_m_l_sc }
+          // Twin scalloped golden-jade prongs jutting proudly OUTWARD clear of orb_core (matches ref_01 & ref_03!)
+          box claw_prong_a_l inset_carve(base_box=claw_blade_m_l, anchor=[-0.28, 0.25, 1], protrude=0.72) { size: [1.5, 1.0, 1.5], material: leg_jade, rotate: [0, -24, -8], sculpt_group: palp_m_l_sc }
+          box claw_prong_b_l inset_carve(base_box=claw_blade_m_l, anchor=[-0.72, 0.20, 1], protrude=0.75) { size: [1.5, 1.0, 1.5], material: leg_jade, rotate: [0, -16, -6], sculpt_group: palp_m_l_sc }
+          bone palp_m_l_tarsus joint(parent=claw_blade_m_l, at=[-2.05, 0, 0]) {
+            rest_euler: [0, -6, 4]
+            bio_joint: arthropod_hinge
+            sculpt_group: palp_m_l_sc
+
+            box tarsus_m_l place(anchor=[0, 0, 0], align=[0.75, 0, 0]) { size: [2.0, 1.0, 1.0], material: leg_jade, blend_with: [orb_core], sculpt_group: palp_m_l_sc }
+          }
+        }
+      }
+    }
+
+    // === PAIR 3: SPINED DARK-NAVY HIND PUSHING LEGS — PROUDLY HUGGING OUTER X = +-6.0u LOWER FLANK OF CUBE! ===
+    bone palp_r_l joint(parent=thorax_hub, at=[-2.45, -0.35, -1.05]) mirror_x(palp_r_r) {
+      rest_euler: [0, -14, 6]
+      bio_joint: arthropod_coxa
+      sculpt_group: [body_sc, abd_sc, palp_r_l_sc]
+
+      box coxa_r_l place(anchor=[0, 0, 0], align=[0.50, 0, 0]) { size: [2.0, 1.5, 1.5], material: leg_navy, sculpt_group: [body_sc, abd_sc, palp_r_l_sc] }
+      bone palp_r_l_femur joint(parent=coxa_r_l, at=[-0.95, 0, 0]) {
+        rest_euler: [0, -12, 2]
+        bio_joint: arthropod_hinge
+        sculpt_group: palp_r_l_sc
+
+        box femur_r_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [3.5, 1.5, 1.5], material: leg_navy, sculpt_group: palp_r_l_sc }
+        bone palp_r_l_tibia joint(parent=femur_r_l, at=[-1.55, 0, 0]) {
+          rest_euler: [0, -64, -14]
+          bio_joint: arthropod_hinge
+          sculpt_group: palp_r_l_sc
+
+          box shin_r_l place(anchor=[0, 0, 0], align=[0.85, 0, 0]) { size: [5.0, 1.0, 1.0], material: leg_navy, blend_with: [orb_core], sculpt_group: palp_r_l_sc }
+          // Outer tibial spines pointing cleanly OUTWARD clear of orb_core!
+          box spine_r_1_l inset_carve(base_box=shin_r_l, anchor=[-0.15, 0.5, 1], protrude=0.65) { size: [1.0, 0.5, 1.0], material: leg_navy, rotate: [0, -26, 0], sculpt_group: palp_r_l_sc }
+          box spine_r_2_l inset_carve(base_box=shin_r_l, anchor=[-0.60, 0.5, 1], protrude=0.65) { size: [1.0, 0.5, 1.0], material: leg_navy, rotate: [0, -22, 0], sculpt_group: palp_r_l_sc }
+          bone palp_r_l_tarsus joint(parent=shin_r_l, at=[-2.30, 0, 0]) {
+            rest_euler: [0, -6, -6]
+            bio_joint: arthropod_hinge
+            sculpt_group: palp_r_l_sc
+
+            box tarsus_r_l place(anchor=[0, 0, 0], align=[0.75, 0, 0]) { size: [2.0, 1.0, 1.0], material: leg_navy, blend_with: [orb_core], sculpt_group: palp_r_l_sc }
+          }
+        }
+      }
+    }
+
+    // === GIANT BOLD PROUD ELEMENTAL CUBE (12x12x12u @ Y = 0.000u, ~1.4x BEETLE HEIGHT, ZERO AIR GAP!) ===
+    // Physically gripped on X = +-6.0u by BOTH paddle_m_l/r AND push_r_l/r (physical_connected_components == 1!)
+    bone orb_spin joint(parent=thorax_hub, at=[0, 1.25, -11.95], detached=true) {
+      bio_joint: wheel_axle
+      sculpt_group: orb_sc
+
+      box orb_core { size: [12.0, 12.0, 12.0], material: magma_lava, sculpt_group: orb_sc }
+      box orb_crust_top inset_carve(base_box=orb_core, anchor=[0, 1, -0.30], protrude=0.5) { size: [8.0, 1.0, 5.0], material: magma_basalt, sculpt_group: orb_sc }
+      box orb_crust_rear inset_carve(base_box=orb_core, anchor=[0, -0.25, -1], protrude=0.5) { size: [7.5, 5.0, 1.0], material: magma_basalt, sculpt_group: orb_sc }
+    }
+  }
+}
+@muscles {
+  muscle thorax_breathe {
+    origin_bone: thorax_body,
+    insertion_bone: pronotum,
+    action_axis: x,
+    moment_arm_deg: 4.0,
+    belly_box: pronotum_core,
+    scale_bulge: 0.032
+  }
+  muscle abdomen_vent_pulse {
+    origin_bone: thorax_body,
+    insertion_bone: abdomen,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    belly_box: abdomen_core,
+    scale_bulge: 0.040
+  }
+  muscle head_nod_flex {
+    origin_bone: pronotum,
+    insertion_bone: head,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    belly_box: head_core,
+    scale_bulge: 0.018
+  }
+}
+
+@kinematics {
+  look_chain scarab_gaze { bones: [pronotum, head], weight_decay: 0.65 }
+  spring antenna_tip_l { stiffness: 36, damping: 6.2 }
+  spring antenna_r__antenna_tip_l { stiffness: 36, damping: 6.2 }
+}
+
+@behavior {
+  // 1. Poised handstand balance: front shovels planted on y=0, mid/hind legs gripping gently rocking elemental cube!
+  clip idle_orb_balance {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.48
+    key thorax_root.position { 0.0: [0, 0, 0], 0.6: [0, -0.14, 0], 1.2: [0, 0.04, 0], 1.8: [0, -0.10, 0], 2.4: [0, 0, 0], catmullrom }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.6: [1.5, 1.2, 0], 1.2: [-1.2, 0, 0], 1.8: [1.2, -1.2, 0], 2.4: [0, 0, 0], catmullrom }
+    muscle_drive thorax_breathe: activation(peak=0.52, freq_hz=0.4167, baseline=0.10)
+    muscle_drive abdomen_vent_pulse: activation(peak=0.48, freq_hz=0.4167, phase_deg=45, baseline=0.08)
+    track head: wave(axis=y, amp_deg=9, freq_hz=0.4167, phase_deg=25)
+    track head: wave(axis=x, amp_deg=4, freq_hz=0.8333)
+    track antenna_l: wave(axis=y, amp_deg=14, freq_hz=0.8333, phase_deg=0, bias_deg=12)
+    track antenna_l: wave(axis=z, amp_deg=10, freq_hz=1.25, phase_deg=35, bias_deg=10)
+    track antenna_r: wave(axis=y, amp_deg=-14, freq_hz=0.8333, phase_deg=155, bias_deg=-12)
+    track antenna_r: wave(axis=z, amp_deg=-10, freq_hz=1.25, phase_deg=210, bias_deg=-10)
+    track antenna_tip_l: wave(axis=y, amp_deg=16, freq_hz=1.25, phase_deg=45, bias_deg=8)
+    track antenna_r__antenna_tip_l: wave(axis=y, amp_deg=-16, freq_hz=1.25, phase_deg=225, bias_deg=-8)
+    track elytron_l: hinge(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=30)
+    track elytron_r: hinge(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=30)
+    track elytron_l: hinge(axis=y, amp_deg=4.5, freq_hz=0.4167, phase_deg=30)
+    track elytron_r: hinge(axis=y, amp_deg=-4.5, freq_hz=0.4167, phase_deg=30)
+    // Mid jade paddles & hind spined legs shift grip subtly along X = +-6.0u cube wall in sync with rocking cube!
+    // Right-handed sign law: on -X side (+Ry = outward flare away from orb_core), on +X side (-Ry = outward flare)!
+    track palp_m_l: wave(axis=y, amp_deg=4.0, freq_hz=0.4167, phase_deg=0, bias_deg=5.0)
+    track palp_m_r: wave(axis=y, amp_deg=-4.0, freq_hz=0.4167, phase_deg=0, bias_deg=-5.0)
+    track palp_m_l_tibia: wave(axis=z, amp_deg=9, freq_hz=0.4167, phase_deg=25, bias_deg=-3)
+    track palp_m_r__palp_m_l_tibia: wave(axis=z, amp_deg=-9, freq_hz=0.4167, phase_deg=25, bias_deg=3)
+    track palp_r_l: wave(axis=y, amp_deg=4.0, freq_hz=0.4167, phase_deg=180, bias_deg=5.0)
+    track palp_r_r: wave(axis=y, amp_deg=-4.0, freq_hz=0.4167, phase_deg=180, bias_deg=-5.0)
+    track palp_r_l_tibia: wave(axis=z, amp_deg=8, freq_hz=0.4167, phase_deg=205, bias_deg=3)
+    track palp_r_r__palp_r_l_tibia: wave(axis=z, amp_deg=-8, freq_hz=0.4167, phase_deg=205, bias_deg=-3)
+    track orb_spin: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=0)
+    key orb_spin.position { 0.0000: [0, 0.0, 0.0], 0.2000: [0, 0.492, -0.492], 0.4000: [0, 0.798, -0.798], 0.6000: [0, 0.905, -0.905], 0.8000: [0, 0.798, -0.798], 1.0000: [0, 0.492, -0.492], 1.2000: [0, 0.04, -0.04], 1.4000: [0, 0.492, -0.492], 1.6000: [0, 0.798, -0.798], 1.8000: [0, 0.905, -0.905], 2.0000: [0, 0.798, -0.798], 2.2000: [0, 0.492, -0.492], 2.4000: [0, 0.04, -0.04], linear }
+  }
+
+  // 2. Iconic handstand rolling crawl: alternating grounded front shovel walk + mid/hind cube-treading kicks + 360-deg cube roll!
+  clip roll_magma_crawl {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.60
+    gait handstand_scurry {
+      pattern: biped_alternate,
+      froude: 0.14,
+      duty: 0.64,
+      lift_ratio: 0.16,
+      heave_ratio: 0.025,
+      pitch_deg: 2.2,
+      spine_wave_deg: 3.0,
+      foot_roll: 0.60,
+      digit_articulation: 0.65,
+      in_place: true,
+      head_stabilize: 0.55,
+      auto_bio_limits: true
+    }
+    muscle_drive thorax_breathe: activation(peak=0.60, freq_hz=1.0, baseline=0.14)
+    muscle_drive abdomen_vent_pulse: activation(peak=0.55, freq_hz=1.0, phase_deg=90, baseline=0.12)
+    track antenna_l: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=20, bias_deg=10)
+    track antenna_r: wave(axis=z, amp_deg=-10, freq_hz=1.0, phase_deg=200, bias_deg=-10)
+    track antenna_l: wave(axis=y, amp_deg=12, freq_hz=1.0, phase_deg=0, bias_deg=12)
+    track antenna_r: wave(axis=y, amp_deg=-12, freq_hz=1.0, phase_deg=180, bias_deg=-12)
+    track antenna_tip_l: wave(axis=y, amp_deg=14, freq_hz=1.0, phase_deg=60, bias_deg=8)
+    track antenna_r__antenna_tip_l: wave(axis=y, amp_deg=-14, freq_hz=1.0, phase_deg=240, bias_deg=-8)
+    track elytron_l: hinge(axis=x, amp_deg=5.5, freq_hz=1.0)
+    track elytron_r: hinge(axis=x, amp_deg=5.5, freq_hz=1.0)
+    track elytron_l: hinge(axis=y, amp_deg=4.5, freq_hz=1.0)
+    track elytron_r: hinge(axis=y, amp_deg=-4.5, freq_hz=1.0)
+    // Anti-phase hand-over-hand mid jade paddle (upper zone) & hind leg (lower zone) cube-treading kicks along X = +-6.0u!
+    track palp_m_l: wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=0, bias_deg=6.0)
+    track palp_m_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.0, phase_deg=180, bias_deg=-6.0)
+    track palp_m_l_tibia: wave(axis=z, amp_deg=12, freq_hz=1.0, phase_deg=35, bias_deg=-6.0)
+    track palp_m_r__palp_m_l_tibia: wave(axis=z, amp_deg=-12, freq_hz=1.0, phase_deg=215, bias_deg=6.0)
+    track palp_m_l_tarsus: wave(axis=z, amp_deg=12, freq_hz=1.0, phase_deg=85, bias_deg=-4.0)
+    track palp_m_r__palp_m_l_tarsus: wave(axis=z, amp_deg=-12, freq_hz=1.0, phase_deg=265, bias_deg=4.0)
+    track palp_r_l: wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=180, bias_deg=6.0)
+    track palp_r_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.0, phase_deg=0, bias_deg=-6.0)
+    track palp_r_l_tibia: wave(axis=z, amp_deg=12, freq_hz=1.0, phase_deg=215, bias_deg=6.0)
+    track palp_r_r__palp_r_l_tibia: wave(axis=z, amp_deg=-12, freq_hz=1.0, phase_deg=35, bias_deg=-6.0)
+    track palp_r_l_tarsus: wave(axis=z, amp_deg=10, freq_hz=1.0, phase_deg=265, bias_deg=4.0)
+    track palp_r_r__palp_r_l_tarsus: wave(axis=z, amp_deg=-10, freq_hz=1.0, phase_deg=85, bias_deg=-4.0)
+    track orb_spin: spin(axis=x, amp_deg=360, freq_hz=0.5)
+    key orb_spin.position { 0.0000: [0, 0.0, 0.0], 0.1250: [0, 1.879, -1.879], 0.2500: [0, 2.525, -2.525], 0.3750: [0, 1.879, -1.879], 0.5000: [0, 0.04, -0.54], 0.6250: [0, 1.879, -1.879], 0.7500: [0, 2.525, -2.525], 0.8750: [0, 1.879, -1.879], 1.0000: [0, 0.54, -0.54], 1.1250: [0, 1.879, -1.879], 1.2500: [0, 2.525, -2.525], 1.3750: [0, 1.879, -1.879], 1.5000: [0, 0.54, -0.04], 1.6250: [0, 1.879, -1.879], 1.7500: [0, 2.525, -2.525], 1.8750: [0, 1.879, -1.879], 2.0000: [0, 0.0, 0.0], linear }
+  }
+
+  // 3. Proud V-spread elytra heat vent: spreads grooved wing-cases wide open while gripping & pulsing elemental cube!
+  clip elytra_heat_vent {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.72
+    key thorax_root.position { 0.0: [0, 0, 0], 0.45: [0, 0.22, 0], 1.35: [0, 0.24, 0], 2.0: [0, 0, 0], catmullrom }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.45: [-5.5, 0, 0], 1.35: [-5.5, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key elytron_l.rotation { 0.0: [0, 0, 0], 0.4: [24, 24, -14], 0.8: [28, 28, -16], 1.2: [24, 24, -12], 1.6: [28, 28, -16], 2.0: [0, 0, 0], catmullrom }
+    key elytron_r.rotation { 0.0: [0, 0, 0], 0.4: [24, -24, 14], 0.8: [28, -28, 16], 1.2: [24, -24, 12], 1.6: [28, -28, 16], 2.0: [0, 0, 0], catmullrom }
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.45: [-5, 0, 0], 1.45: [-5, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [-8, 0, 0], 1.45: [-8, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    muscle_drive thorax_breathe: activation(peak=0.86, freq_hz=1.5, baseline=0.22)
+    muscle_drive abdomen_vent_pulse: activation(peak=0.92, freq_hz=1.5, phase_deg=45, baseline=0.28)
+    track antenna_l: wave(axis=y, amp_deg=24, freq_hz=2.0, phase_deg=0, bias_deg=12)
+    track antenna_r: wave(axis=y, amp_deg=-24, freq_hz=2.0, phase_deg=0, bias_deg=-12)
+    track antenna_tip_l: wave(axis=z, amp_deg=26, freq_hz=2.0, phase_deg=45)
+    track antenna_r__antenna_tip_l: wave(axis=z, amp_deg=-26, freq_hz=2.0, phase_deg=45)
+    track palp_m_l: wave(axis=y, amp_deg=4.5, freq_hz=1.5, bias_deg=6.0)
+    track palp_m_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.5, bias_deg=-6.0)
+    track palp_m_l_tibia: wave(axis=z, amp_deg=12, freq_hz=1.5, bias_deg=-4.0)
+    track palp_m_r__palp_m_l_tibia: wave(axis=z, amp_deg=-12, freq_hz=1.5, bias_deg=4.0)
+    track palp_r_l: wave(axis=y, amp_deg=4.5, freq_hz=1.5, phase_deg=90, bias_deg=6.0)
+    track palp_r_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.5, phase_deg=90, bias_deg=-6.0)
+    track palp_r_l_tibia: wave(axis=z, amp_deg=10, freq_hz=1.5, phase_deg=90, bias_deg=4.0)
+    track palp_r_r__palp_r_l_tibia: wave(axis=z, amp_deg=-10, freq_hz=1.5, phase_deg=90, bias_deg=-4.0)
+    track orb_spin: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=0)
+    key orb_spin.position { 0.0000: [0, 0.0, 0.0], 0.1667: [0, 1.024, -1.024], 0.3333: [0, 1.024, -1.024], 0.5000: [0, 0.0, 0.0], 0.6667: [0, 1.024, -1.024], 0.8333: [0, 1.024, -1.024], 1.0000: [0, 0.04, -0.04], 1.1667: [0, 1.024, -1.024], 1.3333: [0, 1.024, -1.024], 1.5000: [0, 0.0, 0.0], 1.6667: [0, 1.024, -1.024], 1.8333: [0, 1.024, -1.024], 2.0000: [0, 0.04, -0.04], linear }
+  }
+
+  // 4. Front digging shovel scrape: mid/hind legs steady the elemental cube while broad toothed front shovels energetically scrape earth!
+  clip dig_shovel_scrape {
+    duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.65
+    key thorax_root.position { 0.0: [0, -0.06, 0], 0.45: [0, -0.14, 0], 0.9: [0, -0.06, 0], 1.35: [0, -0.14, 0], 1.8: [0, -0.06, 0], catmullrom }
+    key thorax_root.rotation { 0.0: [2.0, -3.0, 0], 0.45: [3.5, 3.5, 0], 0.9: [2.0, 3.0, 0], 1.35: [3.5, -3.5, 0], 1.8: [2.0, -3.0, 0], catmullrom }
+    key pronotum.rotation { 0.0: [2, -4, 0], 0.45: [4, 4, 0], 0.9: [2, 4, 0], 1.35: [4, -4, 0], 1.8: [2, -4, 0], catmullrom }
+    key head.rotation { 0.0: [4, -6, 0], 0.45: [6, 6, 0], 0.9: [4, 6, 0], 1.35: [6, -6, 0], 1.8: [4, -6, 0], catmullrom }
+    // Left front digging shovel scoop-and-scrape (strictly >= y=0, cleanly clear of pronotum!)
+    key leg_f_l.rotation { 0.0: [0, 2, 0], 0.35: [0, 11, 0], 0.70: [0, -14, 0], 1.25: [0, -2, 0], 1.8: [0, 2, 0], catmullrom }
+    key leg_f_l_femur.rotation { 0.0: [0, 0, -2], 0.35: [0, 0, -8], 0.70: [0, 0, -3], 1.25: [0, 0, -2], 1.8: [0, 0, -2], catmullrom }
+    key leg_f_l_tibia.rotation { 0.0: [0, 0, -2], 0.35: [0, 0, -28], 0.70: [0, 0, -4], 1.25: [0, 0, -2], 1.8: [0, 0, -2], catmullrom }
+    key leg_f_l_tarsus.rotation { 0.0: [0, 0, 2], 0.35: [0, 0, 24], 0.70: [0, 0, 5], 1.25: [0, 0, 2], 1.8: [0, 0, 2], catmullrom }
+    // Right front digging shovel anti-phase scoop-and-scrape!
+    key leg_f_r.rotation { 0.0: [0, 14, 0], 0.45: [0, 2, 0], 0.90: [0, -2, 0], 1.25: [0, -11, 0], 1.60: [0, 14, 0], 1.8: [0, 14, 0], catmullrom }
+    key leg_f_r__leg_f_l_femur.rotation { 0.0: [0, 0, 3], 0.45: [0, 0, 2], 0.90: [0, 0, 2], 1.25: [0, 0, 8], 1.60: [0, 0, 3], 1.8: [0, 0, 3], catmullrom }
+    key leg_f_r__leg_f_l_tibia.rotation { 0.0: [0, 0, 4], 0.45: [0, 0, 2], 0.90: [0, 0, 2], 1.25: [0, 0, 28], 1.60: [0, 0, 4], 1.8: [0, 0, 4], catmullrom }
+    key leg_f_r__leg_f_l_tarsus.rotation { 0.0: [0, 0, -5], 0.45: [0, 0, -2], 0.90: [0, 0, -2], 1.25: [0, 0, -24], 1.60: [0, 0, -5], 1.8: [0, 0, -5], catmullrom }
+    muscle_drive thorax_breathe: activation(peak=0.68, freq_hz=1.1111, baseline=0.16)
+    track antenna_l: wave(axis=y, amp_deg=22, freq_hz=1.1111, phase_deg=0)
+    track antenna_r: wave(axis=y, amp_deg=22, freq_hz=1.1111, phase_deg=180)
+    track antenna_tip_l: wave(axis=z, amp_deg=20, freq_hz=1.1111, phase_deg=45)
+    track antenna_r__antenna_tip_l: wave(axis=z, amp_deg=20, freq_hz=1.1111, phase_deg=225)
+    track elytron_l: hinge(axis=x, amp_deg=6, freq_hz=1.1111)
+    track elytron_r: hinge(axis=x, amp_deg=6, freq_hz=1.1111)
+    track elytron_l: hinge(axis=y, amp_deg=5, freq_hz=1.1111)
+    track elytron_r: hinge(axis=y, amp_deg=-5, freq_hz=1.1111)
+    track palp_m_l: wave(axis=y, amp_deg=4.5, freq_hz=1.1111, phase_deg=0, bias_deg=6.0)
+    track palp_m_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.1111, phase_deg=180, bias_deg=-6.0)
+    track palp_m_l_tibia: wave(axis=z, amp_deg=10, freq_hz=1.1111, phase_deg=0, bias_deg=-4.0)
+    track palp_m_r__palp_m_l_tibia: wave(axis=z, amp_deg=-10, freq_hz=1.1111, phase_deg=180, bias_deg=4.0)
+    track palp_r_l: wave(axis=y, amp_deg=4.5, freq_hz=1.1111, phase_deg=180, bias_deg=6.0)
+    track palp_r_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.1111, phase_deg=0, bias_deg=-6.0)
+    track palp_r_l_tibia: wave(axis=z, amp_deg=10, freq_hz=1.1111, phase_deg=180, bias_deg=4.0)
+    track palp_r_r__palp_r_l_tibia: wave(axis=z, amp_deg=-10, freq_hz=1.1111, phase_deg=0, bias_deg=-4.0)
+    track orb_spin: wave(axis=x, amp_deg=10, freq_hz=1.1111, phase_deg=90)
+    key orb_spin.position { 0.0000: [0, 0.991, -0.991], 0.1500: [0, 0.54, -0.54], 0.3000: [0, 0.54, -0.54], 0.4500: [0, 0.991, -0.991], 0.6000: [0, 0.54, -0.54], 0.7500: [0, 0.54, -0.54], 0.9000: [0, 0.991, -0.991], 1.0500: [0, 0.54, -0.54], 1.2000: [0, 0.54, -0.54], 1.3500: [0, 0.991, -0.991], 1.5000: [0, 0.54, -0.54], 1.6500: [0, 0.54, -0.54], 1.8000: [0, 0.991, -0.991], linear }
+  }
+
+  // 5. Explosive fiery hurl wind-up: coils low on grounded shovels, then violently heaves mid/hind legs + elemental cube high!
+  clip launch_coil_heave {
+    duration_s: 2.2, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.85
+    key thorax_root.position { 0.0: [0, 0, 0], 0.65: [0, -0.45, 0], 1.15: [0, 0.25, 0], 1.65: [0, -0.06, 0], 2.2: [0, 0, 0], catmullrom }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.65: [5.0, 0, 0], 1.15: [-8.0, 0, 0], 1.65: [1.5, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.65: [6, 0, 0], 1.15: [-7, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.65: [8, 0, 0], 1.15: [-8, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.65: [-4, 0, 0], 1.15: [10, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key elytron_l.rotation { 0.0: [0, 0, 0], 0.65: [2, 4, -2], 1.15: [24, 26, -14], 1.70: [8, 8, -5], 2.2: [0, 0, 0], catmullrom }
+    key elytron_r.rotation { 0.0: [0, 0, 0], 0.65: [2, -4, 2], 1.15: [24, -26, 14], 1.70: [8, -8, 5], 2.2: [0, 0, 0], catmullrom }
+    // Mid jade paddles & hind spined legs flare OUTWARD (+Ry on -X, -Ry on +X) & kick violently UPWARD launching the cube!
+    key palp_m_l.rotation { 0.0: [0, 0, 0], 0.65: [0, 8, 2], 1.18: [0, 14, -8], 1.70: [0, 8, -2], 2.2: [0, 0, 0], catmullrom }
+    key palp_m_l_tibia.rotation { 0.0: [0, 0, 0], 0.65: [0, 0, 10], 1.18: [0, 0, -28], 1.70: [0, 0, -10], 2.2: [0, 0, 0], catmullrom }
+    key palp_m_r.rotation { 0.0: [0, 0, 0], 0.65: [0, -8, -2], 1.18: [0, -14, 8], 1.70: [0, -8, 2], 2.2: [0, 0, 0], catmullrom }
+    key palp_m_r__palp_m_l_tibia.rotation { 0.0: [0, 0, 0], 0.65: [0, 0, -10], 1.18: [0, 0, 28], 1.70: [0, 0, 10], 2.2: [0, 0, 0], catmullrom }
+    key palp_r_l.rotation { 0.0: [0, 0, 0], 0.65: [0, 8, 4], 1.18: [0, 14, -8], 1.70: [0, 8, -2], 2.2: [0, 0, 0], catmullrom }
+    key palp_r_l_tibia.rotation { 0.0: [0, 0, 0], 0.65: [0, 0, 10], 1.18: [0, 0, -28], 1.70: [0, 0, -10], 2.2: [0, 0, 0], catmullrom }
+    key palp_r_r.rotation { 0.0: [0, 0, 0], 0.65: [0, -8, -4], 1.18: [0, -14, 8], 1.70: [0, -8, 2], 2.2: [0, 0, 0], catmullrom }
+    key palp_r_r__palp_r_l_tibia.rotation { 0.0: [0, 0, 0], 0.65: [0, 0, -10], 1.18: [0, 0, 28], 1.70: [0, 0, 10], 2.2: [0, 0, 0], catmullrom }
+    // Elemental cube coils back then heaves upward and spins dynamically in a fiery hurl wind-up!
+    key orb_spin.rotation { 0.0: [0, 0, 0], 0.65: [-18, 0, 0], 1.20: [135, 0, 0], 1.75: [45, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key orb_spin.position { 0.0: [0, 0, 0], 0.65: [0, 1.6, -1.6], 1.20: [0, 3.925, -3.025], 1.75: [0, 2.925, -2.525], 2.2: [0, 0, 0], linear }
+    muscle_drive thorax_breathe: activation(peak=0.88, freq_hz=0.4545, baseline=0.12)
+    muscle_drive abdomen_vent_pulse: activation(peak=0.95, freq_hz=0.4545, phase_deg=35, baseline=0.14)
+    track antenna_l: impulse(axis=y, amp_deg=-24, freq_hz=0.9091, bias_deg=-8)
+    track antenna_r: impulse(axis=y, amp_deg=24, freq_hz=0.9091, bias_deg=8)
+    track antenna_tip_l: impulse(axis=z, amp_deg=24, freq_hz=0.9091, phase_deg=45)
+    track antenna_r__antenna_tip_l: impulse(axis=z, amp_deg=-24, freq_hz=0.9091, phase_deg=45)
+  }
+
+  // 6. Startled shell tuck: hunkers low against grounded shovels, clamps elytra shut, tucks head & antennae, hugs cube tightly!
+  clip startled_shell_tuck {
+    duration_s: 2.0, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.48
+    key thorax_root.position { 0.0: [0, 0, 0], 0.35: [0, -0.52, 0], 1.35: [0, -0.50, 0], 2.0: [0, 0, 0], catmullrom }
+    key thorax_root.rotation { 0.0: [0, 0, 0], 0.35: [4.0, 0, 0], 1.35: [3.8, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key pronotum.rotation { 0.0: [0, 0, 0], 0.35: [5, 0, 0], 1.35: [5, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.35: [12, 0, 0], 1.35: [11, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key abdomen.rotation { 0.0: [0, 0, 0], 0.35: [-4, 0, 0], 1.35: [-4, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key elytron_l.rotation { 0.0: [0, 0, 0], 0.35: [-2, 3, -1], 1.35: [-2, 3, -1], 2.0: [0, 0, 0], catmullrom }
+    key elytron_r.rotation { 0.0: [0, 0, 0], 0.35: [-2, -3, 1], 1.35: [-2, -3, 1], 2.0: [0, 0, 0], catmullrom }
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.35: [10, -10, 16], 1.35: [10, -10, 16], 2.0: [0, 0, 0], catmullrom }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.35: [10, 10, -16], 1.35: [10, 10, -16], 2.0: [0, 0, 0], catmullrom }
+    key antenna_tip_l.rotation { 0.0: [0, 0, 0], 0.35: [10, -12, 14], 1.35: [10, -12, 14], 2.0: [0, 0, 0], catmullrom }
+    key antenna_r__antenna_tip_l.rotation { 0.0: [0, 0, 0], 0.35: [10, 12, -14], 1.35: [10, 12, -14], 2.0: [0, 0, 0], catmullrom }
+    key palp_m_l.rotation { 0.0: [0, 0, 0], 0.35: [0, 6, 2], 1.35: [0, 6, 2], 2.0: [0, 0, 0], catmullrom }
+    key palp_m_r.rotation { 0.0: [0, 0, 0], 0.35: [0, -6, -2], 1.35: [0, -6, -2], 2.0: [0, 0, 0], catmullrom }
+    key palp_m_l_tibia.rotation { 0.0: [0, 0, 0], 0.35: [0, 0, 8], 1.35: [0, 0, 8], 2.0: [0, 0, 0], catmullrom }
+    key palp_m_r__palp_m_l_tibia.rotation { 0.0: [0, 0, 0], 0.35: [0, 0, -8], 1.35: [0, 0, -8], 2.0: [0, 0, 0], catmullrom }
+    key palp_r_l.rotation { 0.0: [0, 0, 0], 0.35: [0, 6, 2], 1.35: [0, 6, 2], 2.0: [0, 0, 0], catmullrom }
+    key palp_r_r.rotation { 0.0: [0, 0, 0], 0.35: [0, -6, -2], 1.35: [0, -6, -2], 2.0: [0, 0, 0], catmullrom }
+    key palp_r_l_tibia.rotation { 0.0: [0, 0, 0], 0.35: [0, 0, 8], 1.35: [0, 0, 8], 2.0: [0, 0, 0], catmullrom }
+    key palp_r_r__palp_r_l_tibia.rotation { 0.0: [0, 0, 0], 0.35: [0, 0, -8], 1.35: [0, 0, -8], 2.0: [0, 0, 0], catmullrom }
+    key orb_spin.rotation { 0.0: [0, 0, 0], 0.35: [-12, 0, 0], 1.35: [-10, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    key orb_spin.position { 0.0: [0, 0, 0], 0.35: [0, 1.156, -1.156], 1.35: [0, 1.156, -1.156], 2.0: [0, 0, 0], linear }
+    muscle_drive thorax_breathe: activation(peak=0.35, freq_hz=1.0, baseline=0.06)
+    muscle_drive head_nod_flex: activation(peak=0.55, freq_hz=0.5, baseline=0.08)
+  }
+}

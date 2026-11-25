@@ -1,0 +1,1035 @@
+@meta {
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  dsl_version: 4.1,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  emerald_plumage: ramp(base_lch=[0.42, 0.11, 158], steps=5, hue_shift=[-14, 12])
+  indigo_breast: ramp(base_lch=[0.32, 0.12, 272], steps=5, hue_shift=[-16, 10])
+  mantle_buff: ramp(base_lch=[0.78, 0.05, 86], steps=5, hue_shift=[-10, 12])
+  vocal_sac: ramp(base_lch=[0.70, 0.21, 52], steps=5, hue_shift=[-18, 16])
+  wattle_crimson: ramp(base_lch=[0.50, 0.20, 26], steps=5, hue_shift=[-12, 10])
+  eye_amber: ramp(base_lch=[0.80, 0.19, 82], steps=5, hue_shift=[-10, 8])
+  cheek_white: ramp(base_lch=[0.94, 0.01, 210], steps=4, hue_shift=[-8, 6])
+  beak_cream: ramp(base_lch=[0.80, 0.05, 90], steps=5, hue_shift=[-10, 10])
+  mouth_interior: ramp(base_lch=[0.44, 0.11, 8], steps=4, hue_shift=[-12, 8])
+  wing_feather: ramp(base_lch=[0.36, 0.04, 72], steps=5, hue_shift=[-12, 10])
+  wing_speculum: ramp(base_lch=[0.54, 0.13, 162], steps=5, hue_shift=[-16, 14])
+  tail_barred: ramp(base_lch=[0.66, 0.05, 82], steps=5, hue_shift=[-12, 12])
+  leg_scales: ramp(base_lch=[0.56, 0.07, 86], steps=5, hue_shift=[-10, 10])
+  claw_dark: ramp(base_lch=[0.24, 0.02, 55], steps=4, hue_shift=[-8, 8])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 10.8841, -1.5]
+    sculpt_group: body_sc
+
+    box pelvis_core {
+      size: [6.5, 5.5, 6.5],
+      material: emerald_plumage
+    }
+    box belly_keel place(base_box=pelvis_core, anchor=[0, -0.78, 0.15], align=[0, 0, 0]) {
+      size: [5.0, 2.0, 5.5],
+      material: indigo_breast,
+      rotate: [10, 0, 0],
+      blend_with: [pelvis_core]
+    }
+
+    // ================= PLUMP PHEASANT TORSO & CREAMY-BUFF SADDLE MANTLE =================
+    bone torso attach(parent_box=pelvis_core, anchor=[0, 0.14, 0.56], align=[0, 0, -1], seat=0.24) {
+      rest_euler: [-18, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: body_sc
+
+      box torso_core {
+        size: [7.5, 6.5, 6.5],
+        material: indigo_breast,
+        blend_with: [pelvis_core, belly_keel]
+      }
+      box back_mantle place(base_box=torso_core, anchor=[0, 0.86, -0.08], align=[0, 0, 0]) {
+        size: [8.0, 2.5, 7.5],
+        material: mantle_buff,
+        rotate: [-6, 0, 0],
+        blend_with: [torso_core, pelvis_core]
+      }
+      box mantle_fringe_l place(base_box=torso_core, anchor=[-0.86, 0.32, -0.22], align=[0, 0, 0]) {
+        size: [1.5, 3.0, 5.0],
+        material: mantle_buff,
+        rotate: [-8, 6, -16],
+        blend_with: [torso_core, back_mantle, pelvis_core]
+      }
+      box mantle_fringe_r place(base_box=torso_core, anchor=[0.86, 0.32, -0.22], align=[0, 0, 0]) {
+        size: [1.5, 3.0, 5.0],
+        material: mantle_buff,
+        rotate: [-8, -6, 16],
+        blend_with: [torso_core, back_mantle, pelvis_core]
+      }
+
+      // ================= CHEST, COLLAR & FULL INTEGRATED PLUMP CORAL-GOLD VOCAL SAC =================
+      bone chest attach(parent_box=torso_core, anchor=[0, 0.16, 0.58], align=[0, 0, -1], seat=0.26) {
+        rest_euler: [-10, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: body_sc
+
+        box chest_core {
+          size: [7.0, 6.0, 5.5],
+          material: indigo_breast,
+          blend_with: [torso_core, back_mantle, mantle_fringe_l, mantle_fringe_r]
+        }
+        box collar_mantle place(base_box=chest_core, anchor=[0, 0.84, -0.14], align=[0, 0, 0]) {
+          size: [6.5, 2.0, 5.0],
+          material: mantle_buff,
+          rotate: [-10, 0, 0],
+          blend_with: [chest_core, back_mantle]
+        }
+
+        // FULLER INTEGRATED PLUMP CORAL-GOLD VOCAL THROAT CROP (v38.5 Anti-Over-Carved-Sphere Law: 2 proud clean cuboids!)
+        // Rear-upper pivot (align=[0, 0.28, -0.82]) makes Sim(3) inflation expand strictly FORWARD/DOWNWARD clear of wings & neck!
+        bone throat_sac attach(parent_box=chest_core, anchor=[0, -0.14, 0.72], align=[0, 0.28, -0.82], seat=0.10) {
+          rest_euler: [12, 0, 0]
+          sculpt_group: sac_sc
+
+          box sac_core {
+            size: [5.5, 5.0, 4.0],
+            material: vocal_sac,
+            blend_with: [chest_core, torso_core]
+          }
+          // Smoothly angled ventral crop bridge eliminating harsh rectangular under-step!
+          box sac_lower place(base_box=sac_core, anchor=[0, -0.74, 0.04], align=[0, 0, 0]) {
+            size: [4.5, 2.5, 3.5],
+            material: vocal_sac,
+            rotate: [24, 0, 0],
+            blend_with: [sac_core, chest_core, torso_core]
+          }
+        }
+
+        // ================= SLEEK STREAMLINED FORWARD-FLOWING NECK & TAPERED PHEASANT HEAD =================
+        bone neck attach(parent_box=chest_core, anchor=[0, 0.72, 0.44], align=[0, -0.90, -0.15], seat=0.20) {
+          rest_euler: [10, 0, 0]
+          bio_joint: neck_vertebra
+          sculpt_group: body_sc
+
+          box neck_core {
+            size: [4.0, 4.0, 3.5],
+            material: emerald_plumage,
+            blend_with: [chest_core, collar_mantle, sac_core, back_mantle, torso_core]
+          }
+          box neck_nape place(base_box=neck_core, anchor=[0, -0.10, -0.72], align=[0, 0, 0]) {
+            size: [3.5, 3.0, 2.5],
+            material: mantle_buff,
+            rotate: [18, 0, 0],
+            blend_with: [neck_core, collar_mantle, back_mantle]
+          }
+
+          bone head attach(parent_box=neck_core, anchor=[0, 0.94, 0.24], align=[0, -0.76, -0.24], seat=0.14) {
+            rest_euler: [24, 0, 0]
+            bio_joint: head_atlas
+            sculpt_group: head_sc
+
+            // Sleeker lower aerodynamic pheasant cranium (4.5w x 4.0h x 4.5L -> eye_h/head_h ~ 0.22!)
+            box cranium_core {
+              size: [4.5, 4.0, 4.5],
+              material: emerald_plumage,
+              blend_with: [neck_core, neck_nape]
+            }
+            // Tapered narrower orbital face core (3.5w x 2.5h x 2.5L) raised slightly for hollow mouth chamber!
+            box face_core place(base_box=cranium_core, anchor=[0, 0.04, 1.0], align=[0, 0, -1], offset=[0, 0, -0.60]) {
+              size: [3.5, 2.5, 2.5],
+              material: emerald_plumage,
+              blend_with: [cranium_core]
+            }
+            // Swept-back aerodynamic dorsal crown slope flowing smoothly down into nape (ZERO blocky rear cliff!)
+            box crown_slope place(base_box=cranium_core, anchor=[0, 0.82, -0.26], align=[0, 0, 0]) {
+              size: [3.5, 1.0, 4.0],
+              material: emerald_plumage,
+              rotate: [-18, 0, 0],
+              blend_with: [cranium_core, face_core, neck_nape]
+            }
+            // Sloped emerald forehead flowing seamlessly into upper beak culmen (ZERO tall square forehead!)
+            box forehead_slope place(base_box=face_core, anchor=[0, 0.80, 0.25], align=[0, 0, 0]) {
+              size: [3.0, 1.0, 2.5],
+              material: emerald_plumage,
+              rotate: [22, 0, 0],
+              blend_with: [face_core, cranium_core, crown_slope]
+            }
+
+            // Native 32x (uv_scale: 1) CRISP ROUND GOLDEN-AMBER BIRD EYES obeying ALL 4 G14 invariants:
+            //   size [0.5, 1.0, 1.0] (1:1 round!), eye_h/head_h ~ 0.22, eye_vs_cranium = +0.00u,
+            //   eye_above_crown <= -0.50u, 0% viewing-face occlusion!
+            box eye_l place(base_box=face_core, anchor=[-1.0, 0.16, 0.18], align=[1, 0, 0]) {
+              size: [0.5, 1.0, 1.0],
+              material: eye_amber,
+              uv_scale: 1,
+              blend_with: [face_core, cranium_core]
+            }
+            box eye_r place(base_box=face_core, anchor=[1.0, 0.16, 0.18], align=[-1, 0, 0]) {
+              size: [0.5, 1.0, 1.0],
+              material: eye_amber,
+              uv_scale: 1,
+              blend_with: [face_core, cranium_core]
+            }
+
+            // ORGANIC BLENDED FLUSH CRIMSON WATTLE CHEEKS (ZERO laterally jutting red cheek-boards!)
+            // Seated strictly <= cranium half-width (|x| <= 2.25) and below eye_l -> 0% eye blocking & sleek Dead-Front!
+            box orbital_cheek_l place(base_box=face_core, anchor=[-0.88, -0.68, -0.05], align=[0.50, 0, 0]) {
+              size: [0.5, 1.0, 2.5],
+              material: wattle_crimson,
+              rotate: [-4, 14, 4],
+              blend_with: [face_core, cranium_core, eye_l]
+            }
+            box orbital_cheek_r place(base_box=face_core, anchor=[0.88, -0.68, -0.05], align=[-0.50, 0, 0]) {
+              size: [0.5, 1.0, 2.5],
+              material: wattle_crimson,
+              rotate: [-4, -14, -4],
+              blend_with: [face_core, cranium_core, eye_r]
+            }
+
+            // Sharp curved cream pheasant upper beak (CONCAVE_DOWN hook, sealing 100% flush over jaw!)
+            box beak_upper_base place(base_box=face_core, anchor=[0, -0.34, 0.90], align=[0, 0, -1], offset=[0, 0, -0.25]) {
+              size: [2.0, 1.0, 2.0],
+              material: beak_cream,
+              rotate: [10, 0, 0],
+              blend_with: [face_core, forehead_slope, orbital_cheek_l, orbital_cheek_r]
+            }
+            box beak_upper_tip place(base_box=beak_upper_base, anchor=[0, -0.10, 0.85], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+              size: [1.0, 1.0, 2.0],
+              material: beak_cream,
+              rotate: [18, 0, 0],
+              blend_with: [beak_upper_base]
+            }
+
+            // Iconic crisp white pointed cheek feather flare sweeping BACKWARD-AND-DOWN (-Z, -Y) matching ref_01!
+            bone cheek_plume_l attach(parent_box=cranium_core, anchor=[-0.94, -0.48, 0.56], align=[0.12, 0.42, 0.86], seat=0.06) mirror_x(cheek_plume_r) {
+              rest_euler: [-22, 12, -10]
+              bio_joint: ear_pinna
+              sculpt_group: cheek_l_sc
+
+              box cheek_flare {
+                size: [0.5, 1.0, 2.0],
+                material: cheek_white,
+                blend_with: [cranium_core, face_core, orbital_cheek_l, neck_core]
+              }
+            }
+
+            // Articulated 100%-CLOSED flush lower beak (`jaw`, opens wide +36 deg in sonic_wail_call!)
+            bone jaw attach(parent_box=face_core, anchor=[0, -0.96, 0.30], align=[0, 0.50, -0.65], seat=0.08) {
+              rest_euler: [0, 0, 0]
+              bio_joint: jaw_hinge
+              sculpt_group: jaw_sc
+
+              box jaw_base {
+                size: [1.5, 1.0, 2.5],
+                material: beak_cream,
+                blend_with: [face_core, beak_upper_base]
+              }
+              box jaw_tip place(base_box=jaw_base, anchor=[0, 0.25, 0.88], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+                size: [1.0, 0.5, 1.5],
+                material: beak_cream,
+                rotate: [8, 0, 0],
+                blend_with: [jaw_base, beak_upper_base, beak_upper_tip]
+              }
+              // Fleshy pink avian tongue seated forward inside hollow beak cavity (0% burial/overlap!)
+              box tongue place(base_box=jaw_base, anchor=[0, 0.72, 0.45], align=[0, -1, 0], offset=[0, -0.10, 0]) {
+                size: [1.0, 0.5, 1.5],
+                material: mouth_interior,
+                rotate: [8, 0, 0],
+                blend_with: [jaw_base, jaw_tip, beak_upper_base, beak_upper_tip]
+              }
+            }
+          }
+        }
+
+        // ================= BROADER, FULLER CURVED PHEASANT WINGS (v38.7: 2.2x-3.2x TORSO LENGTH!) =================
+        // Natural arched/swept pheasant wing curve (world_rx ~ -20 deg drapes feathered bays gracefully
+        // downward-aft so lush plumage reads boldly in Front, 3/4, Side & Top-Down!)
+        bone wing_l_upper attach(parent_box=chest_core, anchor=[-1.0, 0.40, -0.06], align=[1, 0, 0], seat=0.10) mirror_x(wing_r_upper) {
+          rest_euler: [8, -6, -22]
+          bio_joint: wing_shoulder
+          sculpt_group: wing_l_sc
+
+          box wing_arm_upper {
+            size: [5.5, 1.5, 2.0],
+            material: wing_feather,
+            blend_with: [chest_core, torso_core, back_mantle, collar_mantle, mantle_fringe_l]
+          }
+          // Broad 0.5u dual-sided inner covert/secondary slab (~1.4x chord, 100% clear of torso & back_mantle!)
+          box wing_bay_inner place(base_box=wing_arm_upper, anchor=[-0.92, 0.34, -0.58], align=[0, 0, 1], offset=[0, 0, 0.95]) {
+            size: [5.0, 0.5, 6.5],
+            material: wing_feather,
+            rotate: [5, 0, 0],
+            blend_with: [wing_arm_upper]
+          }
+
+          bone wing_l_fore attach(parent_box=wing_arm_upper, anchor=[-0.92, 0, 0.04], align=[1, 0, 0], seat=0.14) {
+            rest_euler: [4, -10, -8]
+            bio_joint: wing_elbow
+            sculpt_group: wing_l_sc
+
+            box wing_arm_fore {
+              size: [7.0, 1.5, 1.5],
+              material: wing_feather,
+              blend_with: [wing_arm_upper, wing_bay_inner]
+            }
+            // Authentic avian alula/wrist claw spur visible in ref_01_wing_main!
+            box wing_wrist_spur place(base_box=wing_arm_fore, anchor=[-0.68, 0.35, 0.80], align=[0, 0, -1]) {
+              size: [1.5, 1.0, 1.5],
+              material: beak_cream,
+              rotate: [-12, 22, -10],
+              blend_with: [wing_arm_fore]
+            }
+            // Broad ~1.4x fuller 0.5u dual-sided mid speculum & secondary bay (steps cleanly below inner bay!)
+            box wing_bay_mid place(base_box=wing_arm_fore, anchor=[-0.12, -0.18, -0.58], align=[0, 0, 1], offset=[0, 0, 0.95]) {
+              size: [7.5, 0.5, 9.0],
+              material: wing_speculum,
+              rotate: [4, 0, 0],
+              blend_with: [wing_arm_fore, wing_arm_upper, wing_bay_inner]
+            }
+
+            bone wing_l_tip attach(parent_box=wing_arm_fore, anchor=[-0.92, 0, -0.04], align=[1, 0, 0], seat=0.14) {
+              rest_euler: [4, -10, 10]
+              bio_joint: wing_wrist
+              sculpt_group: wing_l_sc
+
+              box wing_spar_tip {
+                size: [6.0, 1.0, 1.0],
+                material: wing_feather,
+                blend_with: [wing_arm_fore, wing_bay_mid]
+              }
+              // Broad ~1.4x sweeping notched dark primary feather fan (starts cleanly past mid bay -> ZERO diagonal poke-through!)
+              box wing_bay_tip place(base_box=wing_spar_tip, anchor=[-0.92, -0.62, -0.54], align=[0, 0, 1], offset=[0, 0, 0.95]) {
+                size: [8.5, 0.5, 9.5],
+                material: wing_feather,
+                rotate: [4, -4, 0],
+                blend_with: [wing_spar_tip, wing_arm_fore, wing_bay_mid]
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ================= TAPERED BARRED PHEASANT TAIL (tail_1 -> tail_2 -> tail_tip) =================
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, -0.10, -0.92], align=[0, 0, 1], seat=0.22) {
+      rest_euler: [-10, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: tail_sc
+
+      box tail_1_core {
+        size: [4.5, 2.5, 4.5],
+        material: emerald_plumage,
+        blend_with: [pelvis_core, belly_keel, back_mantle]
+      }
+      box tail_1_fan place(base_box=tail_1_core, anchor=[0, 0.45, -0.15], align=[0, 0, 0]) {
+        size: [6.0, 0.5, 5.0],
+        material: tail_barred,
+        rotate: [8, 0, 0],
+        blend_with: [tail_1_core, pelvis_core]
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -0.90], align=[0, 0, 1], seat=0.20) {
+        rest_euler: [10, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+
+        box tail_2_core {
+          size: [3.0, 1.5, 4.5],
+          material: tail_barred,
+          blend_with: [tail_1_core, tail_1_fan]
+        }
+        box tail_2_fan place(base_box=tail_2_core, anchor=[0, 0.25, -0.10], align=[0, 0, 0]) {
+          size: [5.0, 0.5, 5.0],
+          material: tail_barred,
+          rotate: [4, 0, 0],
+          blend_with: [tail_2_core, tail_1_core, tail_1_fan]
+        }
+
+        bone tail_tip attach(parent_box=tail_2_core, anchor=[0, 0, -0.90], align=[0, 0, 1], seat=0.18) {
+          rest_euler: [12, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_sc
+
+          box tail_tip_blade {
+            size: [3.5, 0.5, 5.5],
+            material: tail_barred,
+            blend_with: [tail_2_core, tail_2_fan]
+          }
+        }
+      }
+    }
+
+    // ================= 2 GROUNDED CLAWED AVIAN Z-LEGS (HL/HR = 0.00u, ISOLATED PER-TOE SCULPT GROUPS!) =================
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.84, -0.68, 0.12], align=[0, 1, 0], seat=0.22) mirror_x(leg_r_thigh) {
+      rest_euler: [20, 0, 0]
+      bio_joint: ball_hip
+      sculpt_group: leg_l_sc
+
+      box thigh_core {
+        size: [2.5, 4.0, 3.0],
+        material: emerald_plumage,
+        blend_with: [pelvis_core, belly_keel, torso_core]
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -0.92, -0.05], align=[0, 1, 0], seat=0.20) {
+        rest_euler: [-30, 0, 0]
+        bio_joint: hinge_hock
+        sculpt_group: leg_l_sc
+
+        box shin_tarsus {
+          size: [1.0, 5.5, 1.5],
+          material: leg_scales,
+          blend_with: [thigh_core]
+        }
+        // Authentic rear pheasant tarsal spur at mid-shin (visible in ref01_feet_tail, 100% clear of hallux!)
+        box tarsus_spur place(base_box=shin_tarsus, anchor=[0.18, 0.08, -0.82], align=[0, 0, 1]) {
+          size: [0.5, 1.0, 1.5],
+          material: leg_scales,
+          rotate: [-16, -10, 0],
+          blend_with: [shin_tarsus]
+        }
+
+        // Analytically level avian foot: world_rx = +20 - 30 + 10 = 0.0 deg (flat sole y_min = 0.00u!)
+        bone leg_l_foot attach(parent_box=shin_tarsus, anchor=[0, -0.98, 0.16], align=[0, 1, 0.25], seat=0.06) {
+          rest_euler: [10, 0, 0]
+          bio_joint: wrist_ankle
+          sculpt_group: foot_l_sc
+
+          box foot_pad {
+            size: [2.0, 1.0, 2.0],
+            material: leg_scales,
+            blend_with: [shin_tarsus]
+          }
+
+          // ISOLATED PER-TOE SCULPT GROUPS + RIGHT-HANDED +Z TOE-SPLAY SIGN LAW ON -X LEFT FOOT
+          bone leg_l_toe_in attach(parent_box=foot_pad, anchor=[0.82, -1.0, 0.96], align=[0, -1.0, -1], seat=0.04) {
+            rest_euler: [0, 22, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_in_l_sc
+
+            box toe_in_core {
+              size: [0.5, 0.5, 2.5],
+              material: leg_scales,
+              blend_with: [foot_pad]
+            }
+          }
+          bone leg_l_toe_mid attach(parent_box=foot_pad, anchor=[0, -1.0, 0.98], align=[0, -1.0, -1], seat=0.04) {
+            rest_euler: [0, 0, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_mid_l_sc
+
+            box toe_mid_core {
+              size: [0.5, 0.5, 3.0],
+              material: leg_scales,
+              blend_with: [foot_pad]
+            }
+          }
+          bone leg_l_toe_out attach(parent_box=foot_pad, anchor=[-0.82, -1.0, 0.96], align=[0, -1.0, -1], seat=0.04) {
+            rest_euler: [0, -30, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_out_l_sc
+
+            box toe_out_core {
+              size: [0.5, 0.5, 2.5],
+              material: leg_scales,
+              blend_with: [foot_pad]
+            }
+          }
+          bone leg_l_toe_hal attach(parent_box=foot_pad, anchor=[0.10, -1.0, -0.96], align=[0, -1.0, 1], seat=0.04) {
+            rest_euler: [0, -10, 0]
+            bio_joint: thumb_saddle
+            sculpt_group: toe_hal_l_sc
+
+            box toe_hal_core {
+              size: [0.5, 0.5, 2.0],
+              material: leg_scales,
+              blend_with: [foot_pad]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: torso,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: chest_core,
+    scale_bulge: 0.045
+  }
+  muscle vocal_sac_inflator {
+    origin_bone: chest,
+    insertion_bone: throat_sac,
+    action_axis: z,
+    moment_arm_deg: 6.0,
+    belly_box: sac_core,
+    scale_bulge: 0.24
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 36.0
+  }
+}
+
+@kinematics {
+  look_chain bird_gaze { bones: [neck, head], weight_decay: 0.72 }
+  spring tail_2 { stiffness: 32.0, damping: 6.5 }
+  spring tail_tip { stiffness: 26.0, damping: 5.5 }
+  spring wing_l_tip { stiffness: 38.0, damping: 7.5 }
+}
+
+@behavior {
+  // ================= 1. IDLE PERCH PREEN (calm perched breathing, head cocks & tail bob) =================
+  clip idle_perch_preen {
+    duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, com_balance: 0.20, antagonist_bulge: 0.35
+
+    muscle_drive thorax_diaphragm: activation(peak=0.52, freq_hz=0.6667, baseline=0.14)
+    muscle_drive vocal_sac_inflator: activation(peak=0.22, freq_hz=0.6667, phase_deg=35, baseline=0.06)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.75: [0, -0.22, 0],
+      1.5: [0, 0.05, 0],
+      2.25: [0, -0.20, 0],
+      3.0: [0, 0.0, 0]
+    }
+    key torso.rotation {
+      0.0: [0, 0, 0],
+      0.75: [2.5, 2.0, 0],
+      1.5: [-2.0, -1.5, 0],
+      2.25: [2.0, -2.5, 0],
+      3.0: [0, 0, 0]
+    }
+    key neck.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-6.0, 8.0, 2.0],
+      1.20: [-6.0, 9.0, 2.0],
+      1.85: [-5.0, -9.0, -2.0],
+      2.45: [-6.0, -8.0, -2.0],
+      3.0: [0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-6.0, 10.0, 4.0],
+      1.20: [-4.0, 11.0, 4.0],
+      1.85: [-5.0, -11.0, -4.0],
+      2.45: [-4.0, -10.0, -3.0],
+      3.0: [0, 0, 0]
+    }
+    key cheek_plume_l.rotation {
+      0.0: [0, 0, 0],
+      1.5: [0, 0, -8.0],
+      3.0: [0, 0, 0]
+    }
+    key cheek_plume_r.rotation {
+      0.0: [0, 0, 0],
+      1.5: [0, 0, 8.0],
+      3.0: [0, 0, 0]
+    }
+    // Relaxed perched wing-fold breathing settle (clear of back_mantle, bilaterally symmetric!)
+    key wing_l_upper.rotation {
+      0.0: [6.0, 0.0, 16.0],
+      1.5: [8.0, -2.0, 20.0],
+      3.0: [6.0, 0.0, 16.0]
+    }
+    key wing_r_upper.rotation {
+      0.0: [6.0, 0.0, -16.0],
+      1.5: [8.0, 2.0, -20.0],
+      3.0: [6.0, 0.0, -16.0]
+    }
+    key wing_l_fore.rotation {
+      0.0: [0, -2.0, 6.0],
+      1.5: [0, -3.0, 10.0],
+      3.0: [0, -2.0, 6.0]
+    }
+    key wing_r_upper__wing_l_fore.rotation {
+      0.0: [0, 2.0, -6.0],
+      1.5: [0, 3.0, -10.0],
+      3.0: [0, 2.0, -6.0]
+    }
+    // Dynamic phase-lagged barred tail bob (100% segments active!)
+    track tail_1: wave(axis=x, amp_deg=7.5, freq_hz=0.6667, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=11.0, freq_hz=0.6667, phase_deg=35)
+    track tail_tip: wave(axis=x, amp_deg=15.0, freq_hz=0.6667, phase_deg=70)
+    track tail_1: wave(axis=y, amp_deg=5.0, freq_hz=0.3333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=8.0, freq_hz=0.3333, phase_deg=35)
+    track tail_tip: wave(axis=y, amp_deg=12.0, freq_hz=0.3333, phase_deg=70)
+  }
+
+  // ================= 2. WALK PHEASANT STRUT (SyncCraft native biped_alternate gait + avian head-bob!) =================
+  clip walk_pheasant_strut {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.45
+
+    gait strut_biped {
+      pattern: biped_alternate,
+      froude: 0.13,
+      duty: 0.68,
+      lift_ratio: 0.14,
+      heave_ratio: 0.03,
+      pitch_deg: 3.5,
+      spine_wave_deg: 4.5,
+      tail_lag: 0.35,
+      foot_roll: 0.55,
+      digit_articulation: 0.72,
+      com_balance: 0.35,
+      antagonist_bulge: 0.50,
+      in_place: true
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.48, freq_hz=1.25, baseline=0.14)
+    muscle_drive vocal_sac_inflator: activation(peak=0.18, freq_hz=1.25, phase_deg=40, baseline=0.05)
+
+    // Signature rhythmic pheasant head-bob synced at 2x stride frequency (clear of collar_mantle!)
+    track neck: wave(axis=x, amp_deg=6.5, freq_hz=1.25, phase_deg=0, bias_deg=5.0)
+    track head: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=165, bias_deg=-4.0)
+    track neck: wave(axis=y, amp_deg=5.0, freq_hz=0.625, phase_deg=15)
+
+    // Poised mildly bobbing strut wings (clear of back_mantle, thighs & flanks!)
+    key wing_l_upper.rotation {
+      0.0: [5.0, 0.0, 14.0],
+      0.4: [6.0, -1.0, 18.0],
+      0.8: [5.0, 0.0, 14.0],
+      1.2: [6.0, -1.0, 18.0],
+      1.6: [5.0, 0.0, 14.0]
+    }
+    key wing_r_upper.rotation {
+      0.0: [5.0, 0.0, -14.0],
+      0.4: [6.0, 1.0, -18.0],
+      0.8: [5.0, 0.0, -14.0],
+      1.2: [6.0, 1.0, -18.0],
+      1.6: [5.0, 0.0, -14.0]
+    }
+    // Counterbalancing progressive phase-lagged tail wave (lifted proud above thighs, zero static tail!)
+    track tail_1: wave(axis=x, amp_deg=7.5, freq_hz=1.25, phase_deg=20, bias_deg=12.0)
+    track tail_2: wave(axis=x, amp_deg=12.0, freq_hz=1.25, phase_deg=55, bias_deg=6.0)
+    track tail_tip: wave(axis=x, amp_deg=16.5, freq_hz=1.25, phase_deg=90, bias_deg=4.0)
+    track tail_1: wave(axis=y, amp_deg=8.0, freq_hz=0.625, phase_deg=30)
+    track tail_2: wave(axis=y, amp_deg=13.0, freq_hz=0.625, phase_deg=65)
+    track tail_tip: wave(axis=y, amp_deg=18.0, freq_hz=0.625, phase_deg=100)
+  }
+
+  // ================= 3. SONIC WAIL CALL (ICONIC CAPCOM ref_01 POSE: HUGE ORANGE SAC + WIDE BEAK + HIGH V-WINGS!) =================
+  clip sonic_wail_call {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, com_balance: 0.25, antagonist_bulge: 0.72
+
+    muscle_drive thorax_diaphragm: activation(peak=0.90, freq_hz=0.3571, phase_deg=-55, baseline=0.12)
+    muscle_drive vocal_sac_inflator: activation(peak=1.00, freq_hz=0.3571, phase_deg=-55, baseline=0.05)
+    muscle_drive mandible_depressor: activation(peak=0.95, freq_hz=0.3571, phase_deg=-60, baseline=0.0)
+
+    // Subtle grounded haunch brace as chest swells & wings flare skyward
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.45: [0, -0.65, 0],
+      0.95: [0, -0.35, 0],
+      1.45: [0, -0.48, 0],
+      1.95: [0, -0.32, 0],
+      2.45: [0, -0.15, 0],
+      2.8: [0, 0.0, 0]
+    }
+    key torso.rotation {
+      0.0: [0, 0, 0],
+      0.45: [5.0, 0, 0],
+      0.95: [-7.0, 0, 0],
+      1.45: [-8.5, 0, 0],
+      1.95: [-7.0, 0, 0],
+      2.8: [0, 0, 0]
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.45: [4.0, 0, 0],
+      0.95: [-6.0, 0, 0],
+      1.45: [-7.5, 0, 0],
+      1.95: [-6.0, 0, 0],
+      2.8: [0, 0, 0]
+    }
+    // Throws neck & head proudly BACK for the iconic Capcom sonic shriek (clear of inflating sac!)
+    key neck.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-2.0, 0, 0],
+      0.95: [-14.0, 0, 0],
+      1.45: [-18.0, 0, 0],
+      1.95: [-14.0, 0, 0],
+      2.8: [0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-2.0, 0, 0],
+      0.95: [-22.0, 0, 0],
+      1.45: [-26.0, 0, 0],
+      1.95: [-22.0, 0, 0],
+      2.8: [0, 0, 0]
+    }
+    // COLOSSAL INFLATABLE CORAL-ORANGE VOCAL SAC EXPANSION (Sim(3) scale_bulge + balloon swell on fuller 5.5x5.0x4.0 crop!)
+    key throat_sac.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.45: [1.06, 1.12, 1.24],
+      0.95: [1.14, 1.28, 1.52],
+      1.20: [1.16, 1.32, 1.58],
+      1.45: [1.14, 1.28, 1.54],
+      1.70: [1.16, 1.32, 1.58],
+      1.95: [1.12, 1.26, 1.44],
+      2.45: [1.05, 1.08, 1.12],
+      2.8: [1.0, 1.0, 1.0]
+    }
+    key throat_sac.rotation {
+      0.0: [0, 0, 0],
+      0.95: [-6.0, 0, 0],
+      1.45: [-8.0, 0, 0],
+      1.95: [-6.0, 0, 0],
+      2.8: [0, 0, 0]
+    }
+    // Crisp white cheek plumes flare proudly outward during wail!
+    key cheek_plume_l.rotation {
+      0.0: [0, 0, 0],
+      0.95: [-10.0, 12.0, -18.0],
+      1.95: [-10.0, 12.0, -18.0],
+      2.8: [0, 0, 0]
+    }
+    key cheek_plume_r.rotation {
+      0.0: [0, 0, 0],
+      0.95: [-10.0, -12.0, 18.0],
+      1.95: [-10.0, -12.0, 18.0],
+      2.8: [0, 0, 0]
+    }
+    // DRAMATIC HIGH V-MANTLE WING FLARE (EXACTLY MATCHING ref_01_official_render.png!)
+    key wing_l_upper.rotation {
+      0.0: [4.0, 0.0, 10.0],
+      0.45: [5.0, 0.0, 12.0],
+      0.95: [-8.0, 0.0, -28.0],
+      1.20: [-10.0, 0.0, -32.0],
+      1.45: [-8.0, 0.0, -27.0],
+      1.70: [-10.0, 0.0, -32.0],
+      1.95: [-8.0, 0.0, -26.0],
+      2.8: [4.0, 0.0, 10.0]
+    }
+    key wing_r_upper.rotation {
+      0.0: [4.0, 0.0, -10.0],
+      0.45: [5.0, 0.0, -12.0],
+      0.95: [-8.0, 0.0, 28.0],
+      1.20: [-10.0, 0.0, 32.0],
+      1.45: [-8.0, 0.0, 27.0],
+      1.70: [-10.0, 0.0, 32.0],
+      1.95: [-8.0, 0.0, 26.0],
+      2.8: [4.0, 0.0, -10.0]
+    }
+    key wing_l_fore.rotation {
+      0.0: [0, -2.0, 4.0],
+      0.95: [-4.0, 8.0, -12.0],
+      1.45: [-6.0, 10.0, -16.0],
+      1.95: [-4.0, 8.0, -12.0],
+      2.8: [0, -2.0, 4.0]
+    }
+    key wing_r_upper__wing_l_fore.rotation {
+      0.0: [0, 2.0, -4.0],
+      0.95: [-4.0, -8.0, 12.0],
+      1.45: [-6.0, -10.0, 16.0],
+      1.95: [-4.0, -8.0, 12.0],
+      2.8: [0, 2.0, -4.0]
+    }
+    key wing_l_tip.rotation {
+      0.0: [0, -2.0, 4.0],
+      0.95: [0, 8.0, -14.0],
+      1.45: [0, 10.0, -18.0],
+      1.95: [0, 8.0, -14.0],
+      2.8: [0, -2.0, 4.0]
+    }
+    key wing_r_upper__wing_l_tip.rotation {
+      0.0: [0, 2.0, -4.0],
+      0.95: [0, -8.0, 14.0],
+      1.45: [0, -10.0, 18.0],
+      1.95: [0, -8.0, 14.0],
+      2.8: [0, 2.0, -4.0]
+    }
+    // Resonant vibrating barred tail flare during sonic wail!
+    track tail_1: wave(axis=x, amp_deg=11.0, freq_hz=1.4286, phase_deg=0, bias_deg=8.0)
+    track tail_2: wave(axis=x, amp_deg=15.0, freq_hz=1.4286, phase_deg=35, bias_deg=8.0)
+    track tail_tip: wave(axis=x, amp_deg=20.0, freq_hz=1.4286, phase_deg=70, bias_deg=6.0)
+    track tail_2: wave(axis=y, amp_deg=8.0, freq_hz=0.7143, phase_deg=20)
+    track tail_tip: wave(axis=y, amp_deg=13.0, freq_hz=0.7143, phase_deg=55)
+  }
+
+  // ================= 4. FLUTTER HOP FLAP (SyncCraft native aerodynamic hover wingbeats + fanning tail!) =================
+  clip flutter_hop_flap {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, digit_grasp: 0.25, antagonist_bulge: 0.68
+
+    flight pheasant_flutter {
+      mode: hover,
+      flap_hz: 1.875,
+      stroke_deg: 21,
+      sweep_deg: 5,
+      pronation_deg: 9,
+      elbow_fold_deg: 5,
+      wrist_lag_deg: 16,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 8,
+      head_stabilize: 0.72,
+      tail_counter_deg: 18,
+      limb_tuck: 0.26,
+      pectoral_bulge: 0.75,
+      ground_clearance: true,
+      in_place: true
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.72, freq_hz=1.875, phase_deg=15, baseline=0.18)
+    muscle_drive vocal_sac_inflator: activation(peak=0.30, freq_hz=1.875, phase_deg=30, baseline=0.08)
+
+    // Subtle symmetric outward aerial leg posture (0 L/R inner-toe kiss, clean ground clearance!)
+    key pelvis_root.position {
+      0.0: [0, 1.8, 0],
+      0.8: [0, 1.8, 0],
+      1.6: [0, 1.8, 0]
+    }
+    key leg_l_thigh.rotation {
+      0.0: [-8.0, 0, -9.0],
+      0.8: [-14.0, 0, -11.0],
+      1.6: [-8.0, 0, -9.0]
+    }
+    key leg_r_thigh.rotation {
+      0.0: [-8.0, 0, 9.0],
+      0.8: [-14.0, 0, 11.0],
+      1.6: [-8.0, 0, 9.0]
+    }
+
+    // Progressive fanning barred tail beats counterbalancing every wingstroke!
+    track tail_1: wave(axis=x, amp_deg=10.0, freq_hz=1.875, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=14.0, freq_hz=1.875, phase_deg=38)
+    track tail_tip: wave(axis=x, amp_deg=20.0, freq_hz=1.875, phase_deg=76)
+    track tail_1: wave(axis=y, amp_deg=6.0, freq_hz=0.625, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=40)
+    track tail_tip: wave(axis=y, amp_deg=15.0, freq_hz=0.625, phase_deg=80)
+  }
+
+  // ================= 5. THREAT SAC PUFF (rhythmic glowing orange sac puffs, flared tail & raised shoulders!) =================
+  clip threat_sac_puff {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, com_balance: 0.25, antagonist_bulge: 0.60
+
+    muscle_drive thorax_diaphragm: activation(peak=0.76, freq_hz=0.8333, baseline=0.16)
+    muscle_drive vocal_sac_inflator: activation(peak=0.88, freq_hz=0.8333, phase_deg=10, baseline=0.12)
+    muscle_drive mandible_depressor: activation(peak=0.38, freq_hz=0.8333, phase_deg=15, baseline=0.0)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, -0.55, 0],
+      1.2: [0, 0.05, 0],
+      1.8: [0, -0.55, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key torso.rotation {
+      0.0: [0.0, 0, 0],
+      0.6: [-5.0, 4.0, 0],
+      1.2: [2.0, 0, 0],
+      1.8: [-5.0, -4.0, 0],
+      2.4: [0.0, 0, 0]
+    }
+    key neck.rotation {
+      0.0: [-2.0, 0, 0],
+      0.6: [-10.0, 6.0, 0],
+      1.2: [-2.0, 0, 0],
+      1.8: [-10.0, -6.0, 0],
+      2.4: [-2.0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [-2.0, 0, 0],
+      0.6: [-10.0, 8.0, 0],
+      1.2: [-2.0, 0, 0],
+      1.8: [-10.0, -8.0, 0],
+      2.4: [-2.0, 0, 0]
+    }
+    // Rhythmic double orange vocal-sac puff (clean clearance beneath raised hissing beak & wings!)
+    key throat_sac.scale {
+      0.0: [1.04, 1.04, 1.04],
+      0.6: [1.22, 1.28, 1.38],
+      1.2: [1.06, 1.06, 1.08],
+      1.8: [1.24, 1.30, 1.40],
+      2.4: [1.04, 1.04, 1.04]
+    }
+    key throat_sac.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-8.0, 0, 0],
+      1.2: [0, 0, 0],
+      1.8: [-8.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key cheek_plume_l.rotation {
+      0.0: [0, 0, -4.0],
+      0.6: [-8.0, 8.0, -16.0],
+      1.2: [0, 0, -4.0],
+      1.8: [-8.0, 8.0, -16.0],
+      2.4: [0, 0, -4.0]
+    }
+    key cheek_plume_r.rotation {
+      0.0: [0, 0, 4.0],
+      0.6: [-8.0, -8.0, 16.0],
+      1.2: [0, 0, 4.0],
+      1.8: [-8.0, -8.0, 16.0],
+      2.4: [0, 0, 4.0]
+    }
+    // Intimidating raised display wing shoulders!
+    key wing_l_upper.rotation {
+      0.0: [2.0, 0.0, 2.0],
+      0.6: [-5.0, 4.0, -16.0],
+      1.2: [2.0, 0.0, 0.0],
+      1.8: [-5.0, 4.0, -16.0],
+      2.4: [2.0, 0.0, 2.0]
+    }
+    key wing_r_upper.rotation {
+      0.0: [2.0, 0.0, -2.0],
+      0.6: [-5.0, -4.0, 16.0],
+      1.2: [2.0, 0.0, 0.0],
+      1.8: [-5.0, -4.0, 16.0],
+      2.4: [2.0, 0.0, -2.0]
+    }
+    key wing_l_fore.rotation {
+      0.0: [0, 0, -4.0],
+      0.6: [0, 6.0, -12.0],
+      1.2: [0, 0, -4.0],
+      1.8: [0, 6.0, -12.0],
+      2.4: [0, 0, -4.0]
+    }
+    key wing_r_upper__wing_l_fore.rotation {
+      0.0: [0, 0, 4.0],
+      0.6: [0, -6.0, 12.0],
+      1.2: [0, 0, 4.0],
+      1.8: [0, -6.0, 12.0],
+      2.4: [0, 0, 4.0]
+    }
+    // High flared swaggering barred tail!
+    track tail_1: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=0, bias_deg=16.0)
+    track tail_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=35, bias_deg=12.0)
+    track tail_tip: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=70, bias_deg=10.0)
+    track tail_1: wave(axis=y, amp_deg=8.0, freq_hz=0.4167, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=13.0, freq_hz=0.4167, phase_deg=35)
+    track tail_tip: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=70)
+  }
+
+  // ================= 6. CURIOUS PECK FORAGE (forward ground peck + CONCAVE_UP tail counterweight!) =================
+  clip curious_peck_forage {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, com_balance: 0.25, antagonist_bulge: 0.45
+
+    muscle_drive thorax_diaphragm: activation(peak=0.46, freq_hz=0.8333, baseline=0.12)
+    muscle_drive vocal_sac_inflator: activation(peak=0.16, freq_hz=0.8333, phase_deg=50, baseline=0.04)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.55: [0, -0.75, 0],
+      0.95: [0, -0.55, 0],
+      1.35: [0, -0.80, 0],
+      1.90: [0, -0.20, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.55: [14.0, 0, 0],
+      0.95: [9.0, 0, 0],
+      1.35: [16.0, 0, 0],
+      1.90: [-2.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key torso.rotation {
+      0.0: [0, 0, 0],
+      0.55: [14.0, 0, 0],
+      0.95: [10.0, 0, 0],
+      1.35: [16.0, 0, 0],
+      1.90: [-2.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.55: [8.0, 0, 0],
+      0.95: [5.0, 0, 0],
+      1.35: [9.0, 0, 0],
+      1.90: [-2.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key neck.rotation {
+      0.0: [0, 0, 0],
+      0.55: [8.0, 4.0, 0],
+      0.95: [4.0, 0, 0],
+      1.35: [9.0, -4.0, 0],
+      1.90: [-6.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.55: [10.0, 4.0, 0],
+      0.95: [4.0, 0, 0],
+      1.35: [11.0, -4.0, 0],
+      1.90: [-8.0, 8.0, 4.0],
+      2.4: [0, 0, 0]
+    }
+    // Compactly tucked vocal sac during ground foraging (zero chest_core & beak overlap!)
+    key throat_sac.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.55: [0.94, 0.90, 0.84],
+      0.95: [0.96, 0.92, 0.88],
+      1.35: [0.92, 0.88, 0.82],
+      1.90: [0.98, 0.98, 0.96],
+      2.4: [1.0, 1.0, 1.0]
+    }
+    key throat_sac.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0.0, 0, 0],
+      1.35: [0.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    // Quick pecking beak snaps on each forage dip!
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.42: [14.0, 0, 0],
+      0.58: [0, 0, 0],
+      1.20: [15.0, 0, 0],
+      1.38: [0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    // Counterbalancing subtle wing-shoulder lifts during forward dip (clear of back_mantle!)
+    key wing_l_upper.rotation {
+      0.0: [5.0, 0.0, 14.0],
+      0.55: [-1.0, 2.0, -8.0],
+      0.95: [3.0, 0.0, 8.0],
+      1.35: [-2.0, 2.0, -10.0],
+      2.4: [5.0, 0.0, 14.0]
+    }
+    key wing_r_upper.rotation {
+      0.0: [5.0, 0.0, -14.0],
+      0.55: [-1.0, -2.0, 8.0],
+      0.95: [3.0, 0.0, -8.0],
+      1.35: [-2.0, -2.0, 10.0],
+      2.4: [5.0, 0.0, -14.0]
+    }
+    // HIGH CONCAVE_UP BARRED TAIL COUNTERWEIGHT (+Rx lifts -Z tail high up!) with progressive phase lag!
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [20.0, 4.0, 0],
+      0.95: [12.0, 0, 0],
+      1.35: [24.0, -4.0, 0],
+      1.90: [-4.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.65: [22.0, 6.0, 0],
+      1.05: [10.0, 0, 0],
+      1.45: [26.0, -6.0, 0],
+      2.00: [-6.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key tail_tip.rotation {
+      0.0: [0, 0, 0],
+      0.75: [24.0, 9.0, 0],
+      1.15: [8.0, 0, 0],
+      1.55: [28.0, -9.0, 0],
+      2.10: [-8.0, 0, 0],
+      2.4: [0, 0, 0]
+    }
+  }
+}

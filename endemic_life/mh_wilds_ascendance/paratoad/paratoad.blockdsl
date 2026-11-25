@@ -1,0 +1,1754 @@
+// Paratoad v38 — Pass W3: Master-Refined Squat Toad Silhouette (0 collisions, 0 contacts, FL/FR/HL/HR = 0.000u).
+// True 4-Band Flat-Sided Octagon Belly Sac, Flush Overhanging Triangular Snout, Unobstructed 64x Focal Eyes,
+// Wider Devil-Frog V Brow Horns, Bolder Paired Webbed Dorsal Sails, Outward-Splayed 4-Toed Webbed Frog Limbs.
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    hide_yellow: ramp(base_lch=[0.78, 0.16, 98], steps=5, hue_shift=[-20, 18])
+    hide_teal: ramp(base_lch=[0.38, 0.09, 178], steps=5, hue_shift=[-22, 16])
+    belly_cream: ramp(base_lch=[0.88, 0.06, 100], steps=5, hue_shift=[-18, 12])
+    fin_web: ramp(base_lch=[0.72, 0.09, 88], steps=5, hue_shift=[-18, 14])
+    fin_spine: ramp(base_lch=[0.32, 0.08, 180], steps=5, hue_shift=[-22, 14])
+    horn_dark: ramp(base_lch=[0.35, 0.08, 178], steps=5, hue_shift=[-20, 14])
+    eye_amber: ramp(base_lch=[0.66, 0.19, 52], steps=5, hue_shift=[-16, 18], emissive=true)
+    eyelid_rim: ramp(base_lch=[0.42, 0.06, 250], steps=4, hue_shift=[-14, 12])
+    foot_web: ramp(base_lch=[0.36, 0.07, 182], steps=5, hue_shift=[-18, 14])
+    tail_cream: ramp(base_lch=[0.84, 0.11, 98], steps=5, hue_shift=[-18, 14])
+}
+
+@rig {
+    root bone body_root {
+        pivot_local: [0, 5.997, -0.8]
+        sculpt_group: "torso_sc"
+
+        // Sloped dorsal toad saddle: NEGATIVE Rx (-24 deg) elevates shoulders & slopes back steeply toward rump
+        box body_core {
+            size: [10.0, 5.0, 10.5],
+            material: hide_yellow,
+            rotate: [-24, 0, 0]
+        }
+        // Arched upper back crown sloping continuously down into rump
+        box body_back_arch place(base_box=body_core, anchor=[0, 1, -0.05], align=[0, 0.30, 0], offset=[0, -0.3, 0]) {
+            size: [8.5, 2.5, 9.0],
+            material: hide_yellow,
+            rotate: [-26, 0, 0]
+        }
+        // Tapered rear rump descending smoothly toward hind hips & stub tail (clears ground by >= 0.8u!)
+        box body_rump place(base_box=body_core, anchor=[0, 0.05, -1], align=[0, 0.05, 0.45], offset=[0, 0.2, 0.4]) {
+            size: [8.5, 4.0, 4.5],
+            material: hide_yellow,
+            rotate: [-28, 0, 0]
+        }
+        // Rounded lateral golden-yellow flanks bridging dorsal saddle to cream belly sac (clear of elbow & knee arcs!)
+        box body_flank_l place(base_box=body_core, anchor=[-1, 0.08, -0.25], align=[0.18, 0, 0], offset=[0.65, 0.1, 0]) {
+            size: [2.0, 4.0, 6.0],
+            material: hide_yellow,
+            rotate: [-24, -8, -14]
+        }
+        box body_flank_r place(base_box=body_core, anchor=[1, 0.08, -0.25], align=[-0.18, 0, 0], offset=[-0.65, 0.1, 0]) {
+            size: [2.0, 4.0, 6.0],
+            material: hide_yellow,
+            rotate: [-24, 8, 14]
+        }
+
+        // CLEAN PROUD-CUBOID INFLATABLE BELLY SAC (v38.5: 1 plump belly cuboid + 1 independent angled front throat cube!)
+        // rest_euler=[-16,0,0] on the BONE + align.y=1.0 + lower-belly anchor -> 100% of 1.53x Sim(3) scaling expands strictly DOWNWARD!
+        bone belly_sac attach(parent_box=body_core, anchor=[0, -0.12, 0.14], align=[0, 1.0, 0.0], offset=[0, 0.45, 0.40]) {
+            rest_euler: [-16, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "torso_sc"
+
+            box belly_sac_core {
+                size: [8.5, 5.5, 7.5],
+                material: belly_cream
+            }
+        }
+
+        // Independent sibling throat pouch (NOT child of belly_sac -> ZERO double-scale 1.90x neck poke-through during gas burst!)
+        // Top-aligned (align.y=1.0) under lower front chest so 1.24x Sim(3) croak/puff expands cleanly DOWNWARD & FORWARD beneath chin!
+        bone throat_sac attach(parent_box=body_core, anchor=[0, -0.35, 0.85], align=[0, 1.0, 0.25], offset=[0, 0.40, 0.35]) {
+            rest_euler: [18, 0, 0]
+            bio_joint: neck_vertebra
+            sculpt_group: "torso_sc"
+
+            box throat_pouch {
+                size: [7.5, 4.0, 4.0],
+                material: belly_cream
+            }
+        }
+
+        // PAIRED BILATERAL WEBBED DORSAL FIN CRESTS (confirmed from Capcom Dorsal/Rear Concept + MHRS!)
+        // Bolder zero-blink 0.5u solid webbed membrane slab + 4 progressively swept dark-teal spines
+        // Positive Rz (+12 deg on -X) fans the twin dorsal sails cleanly OUTWARD apart above the spine!
+        bone dorsal_crest_l attach(parent_box=body_back_arch, anchor=[-0.58, 1, 0.05], align=[0, -0.68, 0], offset=[0, -0.35, 0]) mirror_x(dorsal_crest_r) {
+            rest_euler: [-26, 2, 12]
+            bio_joint: fin_root
+            sculpt_group: "torso_sc"
+
+            box dorsal_sail_web {
+                size: [0.5, 4.5, 9.5],
+                material: fin_web
+            }
+            box dorsal_spine_1 place(base_box=dorsal_sail_web, anchor=[0, 0.22, 0.72], align=[0, -0.22, 0], offset=[0, 0.25, 0]) {
+                size: [1.0, 5.0, 1.0],
+                material: fin_spine,
+                rotate: [-16, 0, 0]
+            }
+            box dorsal_spine_2 place(base_box=dorsal_sail_web, anchor=[0, 0.18, 0.24], align=[0, -0.22, 0], offset=[0, 0.20, 0]) {
+                size: [1.0, 5.0, 1.0],
+                material: fin_spine,
+                rotate: [-22, 0, 0]
+            }
+            box dorsal_spine_3 place(base_box=dorsal_sail_web, anchor=[0, 0.10, -0.24], align=[0, -0.22, 0], offset=[0, 0.05, 0]) {
+                size: [1.0, 4.5, 1.0],
+                material: fin_spine,
+                rotate: [-28, 0, 0]
+            }
+            box dorsal_spine_4 place(base_box=dorsal_sail_web, anchor=[0, -0.04, -0.72], align=[0, -0.22, 0], offset=[0, -0.10, 0]) {
+                size: [1.0, 4.0, 1.0],
+                material: fin_spine,
+                rotate: [-34, 0, 0]
+            }
+        }
+
+        // SHORT PALE-YELLOW AMPHIBIAN STUB TAIL (tapered stem ending in distinct rounded pale-yellow bulb tip!)
+        bone tail_1 attach(parent_box=body_rump, anchor=[0, -0.25, -1], align=[0, 0.10, 0.60], seat=0.22) {
+            rest_euler: [20, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: "torso_sc"
+
+            box tail_base {
+                size: [2.0, 1.5, 3.5],
+                material: tail_cream
+            }
+            bone tail_2 attach(parent_box=tail_base, anchor=[0, 0.15, -1], align=[0, 0, 0.65], seat=0.20) {
+                rest_euler: [-18, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: "torso_sc"
+
+                box tail_bulb {
+                    size: [2.0, 2.0, 2.0],
+                    material: tail_cream
+                }
+            }
+        }
+
+        // TRIANGULAR UPTURNED TOAD HEAD (overhanging upper lip, zero underbite, unobstructed 64x amber eyes!)
+        bone head attach(parent_box=body_core, anchor=[0, 0.45, 1], align=[0, -0.05, -0.50], offset=[0, 0.25, -0.45]) {
+            rest_euler: [-8, 0, 0]
+            bio_joint: head_atlas
+            sculpt_group: "torso_sc"
+
+            box cranium_core {
+                size: [8.0, 4.5, 5.5],
+                material: hide_teal
+            }
+            // Sloped dark-teal dorsal snout bridge tapering down to upturned triangular nose
+            box snout_bridge place(base_box=cranium_core, anchor=[0, 0.18, 1], align=[0, 0.15, -0.55], offset=[0, -0.2, -0.25]) {
+                size: [4.5, 2.5, 4.5],
+                material: hide_teal,
+                rotate: [26, 0, 0]
+            }
+            // Sleek overhanging pointed amphibian nose prow (extends cleanly ahead of closed lower jaw!)
+            box snout_tip place(base_box=snout_bridge, anchor=[0, -0.22, 1], align=[0, 0.20, -0.55], offset=[0, -0.1, -0.25]) {
+                size: [3.5, 1.5, 2.5],
+                material: hide_teal,
+                rotate: [14, 0, 0]
+            }
+            // Yawed triangular golden-yellow/teal maxilla V-rails (+28° on -X narrows flush into snout_tip!)
+            box maxilla_side_l place(base_box=cranium_core, anchor=[-1, -0.40, 0.48], align=[0.30, 0, -0.30], offset=[0.7, -0.15, 0.35]) {
+                size: [2.5, 2.5, 6.0],
+                material: hide_yellow,
+                rotate: [16, 28, -6]
+            }
+            box maxilla_side_r place(base_box=cranium_core, anchor=[1, -0.40, 0.48], align=[-0.30, 0, -0.30], offset=[-0.7, -0.15, 0.35]) {
+                size: [2.5, 2.5, 6.0],
+                material: hide_yellow,
+                rotate: [16, -28, 6]
+            }
+            // Broad posterior mottled cheek rounding mouth corner cleanly into shoulder
+            box cheek_bulge_l place(base_box=cranium_core, anchor=[-1, -0.45, -0.35], align=[0.45, 0, 0], offset=[0.2, 0, 0]) {
+                size: [2.5, 2.5, 3.5],
+                material: hide_yellow,
+                rotate: [4, 14, -8]
+            }
+            box cheek_bulge_r place(base_box=cranium_core, anchor=[1, -0.45, -0.35], align=[-0.45, 0, 0], offset=[-0.2, 0, 0]) {
+                size: [2.5, 2.5, 3.5],
+                material: hide_yellow,
+                rotate: [4, -14, 8]
+            }
+
+            // WIDE FLUSH CLOSED AMPHIBIAN LOWER JAW (tucked 0.5u cleanly INSIDE upper lip — ZERO underbite!)
+            bone jaw attach(parent_box=cranium_core, anchor=[0, -1, 0.25], align=[0, 0.40, -0.20], offset=[0, 0.20, 0.05]) {
+                rest_euler: [4, 0, 0]
+                bio_joint: jaw_hinge
+                sculpt_group: "torso_sc"
+
+                box jaw_core {
+                    size: [6.5, 1.5, 5.5],
+                    material: belly_cream
+                }
+                box jaw_lip_l place(base_box=jaw_core, anchor=[-1, 0.05, 0.32], align=[0.30, 0, -0.12], offset=[0.5, 0, -0.1]) {
+                    size: [1.5, 1.5, 4.5],
+                    material: belly_cream,
+                    rotate: [4, 26, 0]
+                }
+                box jaw_lip_r place(base_box=jaw_core, anchor=[1, 0.05, 0.32], align=[-0.30, 0, -0.12], offset=[-0.5, 0, -0.1]) {
+                    size: [1.5, 1.5, 4.5],
+                    material: belly_cream,
+                    rotate: [4, -26, 0]
+                }
+            }
+
+            // ICONIC NATIVE 32x (uv_scale: 1) BULGING BURNT-ORANGE HORIZONTAL-PUPIL TOAD EYES (v38.5: ZERO micro-sliver clutter!)
+            bone eye_orbital_l attach(parent_box=cranium_core, anchor=[-1, 0.72, 0.28], align=[0.22, -0.10, 0], offset=[0.35, 0.15, 0]) mirror_x(eye_orbital_r) {
+                rest_euler: [4, 24, -4]
+                sculpt_group: "torso_sc"
+
+                // Clean proud bulging 2.0x2.5x2.5 toad eye cube at native 32x density (uv_scale: 1 -> 4x5 & 5x5 px iconic eye!)
+                box eye_l {
+                    size: [2.0, 2.5, 2.5],
+                    material: eye_amber,
+                    uv_scale: 1
+                }
+                // Single clean proud upper brow-lid block bridging smoothly into the tall curved brow horn (0 cluttered slivers!)
+                box eyelid_upper_l place(base_box=eye_l, anchor=[0.10, 1, 0.0], align=[0, -0.80, 0]) {
+                    size: [2.0, 0.5, 2.5],
+                    material: eyelid_rim,
+                    rotate: [0, 0, -4]
+                }
+
+                // TWIN TALL CURVED BROW HORNS (wider devil-frog V crown + CONCAVE_DOWN backward-outward arch!)
+                bone brow_horn_l attach(parent_box=eyelid_upper_l, anchor=[0.05, 1, -0.10], align=[0, -0.75, 0], seat=0.15) {
+                    rest_euler: [-6, -16, 24]
+                    bio_joint: ear_pinna
+                    sculpt_group: "torso_sc"
+
+                    box horn_base_l {
+                        size: [1.5, 2.5, 2.0],
+                        material: horn_dark
+                    }
+                    box horn_mid_l place(base_box=horn_base_l, anchor=[0, 1, -0.10], align=[0, -0.75, 0], offset=[0, -0.25, 0]) {
+                        size: [1.0, 2.5, 1.5],
+                        material: horn_dark,
+                        rotate: [-16, 0, 6]
+                    }
+                    box horn_tip_l place(base_box=horn_mid_l, anchor=[0, 1, -0.15], align=[0, -0.80, 0], offset=[0, -0.25, 0]) {
+                        size: [0.5, 2.0, 1.0],
+                        material: fin_spine,
+                        rotate: [-28, 0, 10]
+                    }
+                }
+            }
+        }
+
+        // WIDE-SPLAYED AMPHIBIAN FORELIMBS (FL / FR -> NEGATIVE Rz flares elbows cleanly OUTSIDE belly sac!)
+        bone arm_l_upper attach(parent_box=body_core, anchor=[-1, -0.30, 0.44], align=[0.98, 0.55, 0], offset=[-0.48, -0.15, 0.25]) mirror_x(arm_r_upper) {
+            rest_euler: [10.00, 10.00, -40.00]
+            bio_joint: ball_shoulder
+            sculpt_group: "arm_l_sc"
+
+            box arm_upper_core {
+                size: [2.5, 4.5, 2.5],
+                material: hide_yellow,
+                blend_with: [body_core, body_flank_l, body_flank_r, cheek_bulge_l, cheek_bulge_r, maxilla_side_l, maxilla_side_r, belly_sac_core, throat_pouch]
+            }
+
+            bone arm_l_fore attach(parent_box=arm_upper_core, anchor=[0, -1, 0.08], align=[0, 0.72, 0], seat=0.22) {
+                rest_euler: [-18.00, -8.00, 28.00]
+                bio_joint: hinge_elbow
+                sculpt_group: "arm_l_sc"
+
+                box arm_fore_core {
+                    size: [2.0, 4.5, 2.0],
+                    material: hide_teal,
+                    blend_with: [arm_upper_core]
+                }
+
+                bone paw_l attach(parent_box=arm_fore_core, anchor=[0, -1, 0.12], align=[0, 0.65, -0.22], seat=0.14) {
+                    rest_euler: [5.38, -11.58, 13.19]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "paw_l_sc"
+
+                    box paw_pad {
+                        size: [4.0, 1.5, 2.5],
+                        material: foot_web,
+                        blend_with: [arm_fore_core]
+                    }
+                    // Single-tone horizontal interdigital frog toe webbing plane (0 Z-fighting, 0 dynamic toe collision!)
+                    plane paw_web_l place(base_box=paw_pad, anchor=[0, -0.45, 1], align=[0, 0, -0.60], offset=[0, 0, -0.10]) {
+                        size: [5.0, 2.0],
+                        normal: y,
+                        layer: 0,
+                        material: foot_web,
+                        blend_with: [paw_pad, toe_f1_in, toe_f2_mid, toe_f3_out, toe_f4_lat]
+                    }
+
+                    // 4 SPLAYED WEBBED FORETOES on ISOLATED per-toe sculpt_groups (Right-handed +Z sign law, 0 sibling touch!)
+                    bone paw_l_toe1 attach(parent_box=paw_pad, anchor=[0.92, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, 30, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_f1_sc"
+                        box toe_f1_in { size: [1.0, 1.0, 2.5], material: foot_web, blend_with: [paw_pad, paw_web_l] }
+                    }
+                    bone paw_l_toe2 attach(parent_box=paw_pad, anchor=[0.32, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, 10, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_f2_sc"
+                        box toe_f2_mid { size: [1.0, 1.0, 3.0], material: foot_web, blend_with: [paw_pad, paw_web_l] }
+                    }
+                    bone paw_l_toe3 attach(parent_box=paw_pad, anchor=[-0.32, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, -10, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_f3_sc"
+                        box toe_f3_out { size: [1.0, 1.0, 3.0], material: foot_web, blend_with: [paw_pad, paw_web_l] }
+                    }
+                    bone paw_l_toe4 attach(parent_box=paw_pad, anchor=[-0.92, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, -32, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_f4_sc"
+                        box toe_f4_lat { size: [1.0, 1.0, 2.5], material: foot_web, blend_with: [paw_pad, paw_web_l] }
+                    }
+                }
+            }
+        }
+
+        // WIDE-SPLAYED FOLDED FROG HINDLIMBS (HL / HR -> NEGATIVE Rz flares frog knees cleanly OUTSIDE flanks!)
+        bone leg_l_thigh attach(parent_box=body_rump, anchor=[-1, -0.05, -0.35], align=[0.98, 0.45, 0], offset=[-0.48, -0.05, -0.05]) mirror_x(leg_r_thigh) {
+            rest_euler: [-38.00, -26.00, -56.00]
+            bio_joint: ball_hip
+            sculpt_group: "leg_l_sc"
+
+            box thigh_core {
+                size: [3.0, 5.0, 3.5],
+                material: hide_yellow,
+                blend_with: [body_rump, body_core, body_flank_l, body_flank_r]
+            }
+
+            bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -1, 0.05], align=[0, 0.72, 0], seat=0.20) {
+                rest_euler: [62.00, 12.00, 28.00]
+                bio_joint: hinge_knee
+                sculpt_group: "leg_l_sc"
+
+                box shin_core {
+                    size: [2.5, 4.5, 2.5],
+                    material: hide_yellow,
+                    blend_with: [thigh_core]
+                }
+
+                bone foot_l attach(parent_box=shin_core, anchor=[0, -1, 0.12], align=[0, 0.65, -0.25], seat=0.12, offset=[0, -0.361, 0]) {
+                    rest_euler: [-16.19, -29.53, 52.24]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "foot_l_sc"
+
+                    box foot_pad {
+                        size: [4.0, 1.5, 3.0],
+                        material: foot_web,
+                        blend_with: [shin_core]
+                    }
+                    plane foot_web_l place(base_box=foot_pad, anchor=[0, -0.45, 1], align=[0, 0, -0.60], offset=[0, 0, -0.10]) {
+                        size: [5.0, 2.0],
+                        normal: y,
+                        layer: 0,
+                        material: foot_web,
+                        blend_with: [foot_pad, toe_h1_in, toe_h2_mid, toe_h3_out, toe_h4_lat]
+                    }
+
+                    // 4 SPLAYED WEBBED HINDTOES on ISOLATED per-toe sculpt_groups (Right-handed +Z sign law, 0 sibling touch!)
+                    bone foot_l_toe1 attach(parent_box=foot_pad, anchor=[0.92, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, 30, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_h1_sc"
+                        box toe_h1_in { size: [1.0, 1.0, 2.5], material: foot_web, blend_with: [foot_pad, foot_web_l] }
+                    }
+                    bone foot_l_toe2 attach(parent_box=foot_pad, anchor=[0.32, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, 10, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_h2_sc"
+                        box toe_h2_mid { size: [1.0, 1.0, 3.5], material: foot_web, blend_with: [foot_pad, foot_web_l] }
+                    }
+                    bone foot_l_toe3 attach(parent_box=foot_pad, anchor=[-0.32, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, -10, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_h3_sc"
+                        box toe_h3_out { size: [1.0, 1.0, 3.0], material: foot_web, blend_with: [foot_pad, foot_web_l] }
+                    }
+                    bone foot_l_toe4 attach(parent_box=foot_pad, anchor=[-0.92, -0.35, 1], align=[0, -0.30, -0.96], seat=0.04) {
+                        rest_euler: [0, -32, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: "toe_h4_sc"
+                        box toe_h4_lat { size: [1.0, 1.0, 2.5], material: foot_web, blend_with: [foot_pad, foot_web_l] }
+                    }
+                }
+            }
+        }
+    }
+}
+@muscles {
+    muscle sac_ventral_z { origin_bone: body_root, insertion_bone: belly_sac, action_axis: z, moment_arm_deg: 0.0, scale_bulge: 0.22 }
+    muscle sac_anterior_z { origin_bone: body_root, insertion_bone: belly_sac, action_axis: z, moment_arm_deg: 0.0, scale_bulge: 0.18 }
+    muscle sac_lateral_x { origin_bone: body_root, insertion_bone: belly_sac, action_axis: x, moment_arm_deg: 0.0, scale_bulge: 0.18 }
+    muscle throat_croak_z { origin_bone: body_root, insertion_bone: throat_sac, action_axis: z, moment_arm_deg: 2.0, scale_bulge: 0.24 }
+    muscle jaw_depressor { origin_bone: head, insertion_bone: jaw, action_axis: x, moment_arm_deg: 20.0 }
+}
+
+@kinematics {
+    look_chain toad_gaze { bones: [head], weight_decay: 0.7 }
+    spring tail_1 { stiffness: 32, damping: 6.5 }
+    spring tail_2 { stiffness: 26, damping: 5.5 }
+    spring dorsal_crest_l { stiffness: 44, damping: 8.5 }
+    spring dorsal_crest_r { stiffness: 44, damping: 8.5 }
+    spring brow_horn_l { stiffness: 42, damping: 7.5 }
+    spring eye_orbital_r__brow_horn_l { stiffness: 42, damping: 7.5 }
+}
+
+@behavior {
+    // 1. IDLE THROAT CROAK: ground-pinned, rhythmic Sim(3) double-croak throat & belly swell + full-body follow-through
+    clip idle_throat_croak {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        ground_pin_limbs: true, antagonist_bulge: 0.78, digit_grasp: 0.0
+
+        muscle_drive sac_ventral_z: activation(peak=0.58, freq_hz=0.8333, phase_deg=0, baseline=0.06)
+        muscle_drive sac_lateral_x: activation(peak=0.42, freq_hz=0.8333, phase_deg=0, baseline=0.04)
+        muscle_drive throat_croak_z: activation(peak=0.88, freq_hz=0.8333, phase_deg=20, baseline=0.08)
+
+        key body_root.position {
+            0.00: [0, 0.00, 0],
+            0.35: [0, 0.45, 0],
+            0.75: [0, 0.05, 0],
+            1.20: [0, 0.52, 0],
+            1.65: [0, -0.08, 0],
+            2.05: [0, 0.28, 0],
+            2.40: [0, 0.00, 0]
+        }
+        key body_root.rotation {
+            0.00: [0, 0, 0],
+            0.35: [-4.5, 2.0, 0],
+            0.75: [1.5, 0, 0],
+            1.20: [-5.5, -2.5, 0],
+            1.65: [2.0, 0, 0],
+            2.40: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-6, 10, -2],
+            0.95: [2, 6, 0],
+            1.35: [-7, -11, 2],
+            1.90: [2, -4, 0],
+            2.40: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            0.35: [6, 0, 0],
+            0.75: [0, 0, 0],
+            1.25: [7, 0, 0],
+            1.70: [0, 0, 0],
+            2.40: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-7, 0, 6],
+            0.90: [4, 0, -4],
+            1.35: [-9, 0, 7],
+            1.85: [3, 0, -3],
+            2.40: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-7, 0, -6],
+            0.90: [4, 0, 4],
+            1.35: [-9, 0, -7],
+            1.85: [3, 0, 3],
+            2.40: [0, 0, 0]
+        }
+        // Positive Rx + positive Rz on -X fans twin dorsal sails cleanly UP & OUTWARD (zero spine clap!)
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.45: [7, 0, 8],
+            1.00: [1, 0, 2],
+            1.40: [8, 0, 9],
+            1.95: [1, 0, 2],
+            2.40: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.45: [7, 0, -8],
+            1.00: [1, 0, -2],
+            1.40: [8, 0, -9],
+            1.95: [1, 0, -2],
+            2.40: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.50: [7, 12, 0],
+            1.20: [-5, -10, 0],
+            1.80: [8, -12, 0],
+            2.40: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.65: [10, 16, 0],
+            1.35: [-8, -14, 0],
+            1.95: [11, -16, 0],
+            2.40: [0, 0, 0]
+        }
+        key paw_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 5.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 6.0, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key paw_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 2.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 2.4, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key paw_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -2.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -2.4, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key paw_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -5.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -6.0, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -5.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -6.0, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -2.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -2.4, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 2.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 2.4, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 5.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 6.0, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 5.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 6.0, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 2.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 2.4, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -2.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -2.4, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key foot_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -5.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -6.0, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -5.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -6.0, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.40: [-5.0, -2.0, 0],
+            0.85: [0.0, -0.0, 0],
+            1.25: [-6.0, -2.4, 0],
+            1.75: [0.0, -0.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 2.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 2.4, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.40: [-5.0, 5.0, 0],
+            0.85: [0.0, 0.0, 0],
+            1.25: [-6.0, 6.0, 0],
+            1.75: [0.0, 0.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+    }
+
+    // 2. HOP AMPHIBIAN BOUND: crouch anticipation -> explosive parabolic hop -> outward frog kick -> belly-jiggle landing
+    clip hop_amphibian_bound {
+        duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        antagonist_bulge: 0.85, digit_grasp: 0.0
+
+        muscle_drive sac_ventral_z: activation(peak=0.55, freq_hz=0.625, phase_deg=240, baseline=0.05)
+        muscle_drive throat_croak_z: activation(peak=0.65, freq_hz=0.625, phase_deg=255, baseline=0.06)
+
+        key body_root.position {
+            0.00: [0, 0.00, 0],
+            0.25: [0, -0.55, 0],
+            0.45: [0, 5.40, 0],
+            0.65: [0, 7.20, 0],
+            0.88: [0, 3.60, 0],
+            1.05: [0, -0.50, 0],
+            1.30: [0, 0.35, 0],
+            1.60: [0, 0.00, 0]
+        }
+        key body_root.rotation {
+            0.00: [0, 0, 0],
+            0.25: [7, 0, 0],
+            0.48: [-15, 0, 0],
+            0.70: [-6, 0, 0],
+            0.92: [10, 0, 0],
+            1.08: [6, 0, 0],
+            1.35: [-3, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key arm_l_upper.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-8, 0, -8],
+            0.50: [-18, 8, -10],
+            0.80: [-22, 6, -8],
+            1.05: [-8, 0, -8],
+            1.60: [0, 0, 0]
+        }
+        key arm_r_upper.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-8, 0, 8],
+            0.50: [-18, -8, 10],
+            0.80: [-22, -6, 8],
+            1.05: [-8, 0, 8],
+            1.60: [0, 0, 0]
+        }
+        key arm_l_fore.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-10, 0, 4],
+            0.55: [14, 0, 4],
+            0.85: [8, 0, 3],
+            1.05: [-10, 0, 4],
+            1.60: [0, 0, 0]
+        }
+        key arm_r_upper__arm_l_fore.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-10, 0, -4],
+            0.55: [14, 0, -4],
+            0.85: [8, 0, -3],
+            1.05: [-10, 0, -4],
+            1.60: [0, 0, 0]
+        }
+        key paw_l.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-6, 0, 0],
+            0.55: [18, 0, 0],
+            0.85: [-8, 0, 0],
+            1.05: [-4, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key arm_r_upper__paw_l.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-6, 0, 0],
+            0.55: [18, 0, 0],
+            0.85: [-8, 0, 0],
+            1.05: [-4, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        // Hindlimbs: NEGATIVE Rz on -X kicks wide OUTWARD & BACKWARD like a leaping frog (0 body_flank clipping!)
+        key leg_l_thigh.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-10, 0, -8],
+            0.52: [34, 8, -14],
+            0.78: [20, 6, -10],
+            1.05: [-8, 0, -8],
+            1.60: [0, 0, 0]
+        }
+        key leg_r_thigh.rotation {
+            0.00: [0, 0, 0],
+            0.25: [-10, 0, 8],
+            0.52: [34, -8, 14],
+            0.78: [20, -6, 10],
+            1.05: [-8, 0, 8],
+            1.60: [0, 0, 0]
+        }
+        key leg_l_shin.rotation {
+            0.00: [0, 0, 0],
+            0.25: [8, 0, 0],
+            0.52: [-38, 0, -6],
+            0.82: [-14, 0, -4],
+            1.05: [6, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key leg_r_thigh__leg_l_shin.rotation {
+            0.00: [0, 0, 0],
+            0.25: [8, 0, 0],
+            0.52: [-38, 0, 6],
+            0.82: [-14, 0, 4],
+            1.05: [6, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key foot_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [22, 0, 0],
+            0.85: [8, 0, 0],
+            1.05: [0, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key leg_r_thigh__foot_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [22, 0, 0],
+            0.85: [8, 0, 0],
+            1.05: [0, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.25: [8, 0, 0],
+            0.55: [-12, 0, 0],
+            0.90: [6, 0, 0],
+            1.15: [-6, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            0.48: [8, 0, 0],
+            1.05: [3, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.28: [-14, 0, 8],
+            0.60: [10, 0, -6],
+            1.08: [-12, 0, 8],
+            1.60: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.28: [-14, 0, -8],
+            0.60: [10, 0, 6],
+            1.08: [-12, 0, -8],
+            1.60: [0, 0, 0]
+        }
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.25: [4, 0, 4],
+            0.55: [12, 0, 12],
+            1.10: [6, 0, 6],
+            1.60: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.25: [4, 0, -4],
+            0.55: [12, 0, -12],
+            1.10: [6, 0, -6],
+            1.60: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.25: [16, 6, 0],
+            0.58: [-20, -10, 0],
+            1.08: [18, 10, 0],
+            1.60: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.35: [22, 10, 0],
+            0.68: [-24, -14, 0],
+            1.18: [22, 14, 0],
+            1.60: [0, 0, 0]
+        }
+        key paw_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-4.0, 6.0, 0],
+            0.52: [16.0, -4.0, 0],
+            0.82: [-10.0, 8.0, 0],
+            1.05: [-4.0, 6.0, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key paw_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-4.0, 2.4, 0],
+            0.52: [16.0, -1.6, 0],
+            0.82: [-10.0, 3.2, 0],
+            1.05: [-4.0, 2.4, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key paw_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-4.0, -2.4, 0],
+            0.52: [16.0, 1.6, 0],
+            0.82: [-10.0, -3.2, 0],
+            1.05: [-4.0, -2.4, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key paw_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-4.0, -6.0, 0],
+            0.52: [16.0, 4.0, 0],
+            0.82: [-10.0, -8.0, 0],
+            1.05: [-4.0, -6.0, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-4.0, -6.0, 0],
+            0.52: [16.0, 4.0, 0],
+            0.82: [-10.0, -8.0, 0],
+            1.05: [-4.0, -6.0, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-4.0, -2.4, 0],
+            0.52: [16.0, 1.6, 0],
+            0.82: [-10.0, -3.2, 0],
+            1.05: [-4.0, -2.4, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-4.0, 2.4, 0],
+            0.52: [16.0, -1.6, 0],
+            0.82: [-10.0, 3.2, 0],
+            1.05: [-4.0, 2.4, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-4.0, 6.0, 0],
+            0.52: [16.0, -4.0, 0],
+            0.82: [-10.0, 8.0, 0],
+            1.05: [-4.0, 6.0, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key foot_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-5.0, 6.0, 0],
+            0.52: [20.0, 10.0, 0],
+            0.82: [-8.0, 8.0, 0],
+            1.05: [-4.0, 6.0, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key foot_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-5.0, 2.4, 0],
+            0.52: [20.0, 4.0, 0],
+            0.82: [-8.0, 3.2, 0],
+            1.05: [-4.0, 2.4, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key foot_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-5.0, -2.4, 0],
+            0.52: [20.0, -4.0, 0],
+            0.82: [-8.0, -3.2, 0],
+            1.05: [-4.0, -2.4, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key foot_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-5.0, -6.0, 0],
+            0.52: [20.0, -10.0, 0],
+            0.82: [-8.0, -8.0, 0],
+            1.05: [-4.0, -6.0, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-5.0, -6.0, 0],
+            0.52: [20.0, -10.0, 0],
+            0.82: [-8.0, -8.0, 0],
+            1.05: [-4.0, -6.0, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.25: [-5.0, -2.4, 0],
+            0.52: [20.0, -4.0, 0],
+            0.82: [-8.0, -3.2, 0],
+            1.05: [-4.0, -2.4, 0],
+            1.60: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-5.0, 2.4, 0],
+            0.52: [20.0, 4.0, 0],
+            0.82: [-8.0, 3.2, 0],
+            1.05: [-4.0, 2.4, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.25: [-5.0, 6.0, 0],
+            0.52: [20.0, 10.0, 0],
+            0.82: [-8.0, 8.0, 0],
+            1.05: [-4.0, 6.0, 0],
+            1.60: [0.0, 0.0, 0]
+        }
+    }
+
+    // 3. WADDLE TOAD WALK: native SyncCraft `gait {}` sprawl_diagonal (<0.02u slip, foot_roll, 16-toe digit_articulation!)
+    clip waddle_toad_walk {
+        duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        antagonist_bulge: 0.78
+
+        gait toad_waddle {
+            pattern: sprawl_diagonal,
+            froude: 0.016,
+            duty: 0.72,
+            lift_ratio: 0.14,
+            heave_ratio: 0.02,
+            pitch_deg: 2.5,
+            spine_wave_deg: 4.0,
+            tail_lag: 0.80,
+            weight: 0.72,
+            snap: 0.35,
+            in_place: true,
+            head_stabilize: 0.65,
+            auto_bio_limits: true,
+            foot_roll: 0.82,
+            digit_articulation: 0.92,
+            com_balance: 0.25,
+            antagonist_bulge: 0.78
+        }
+        muscle_drive sac_ventral_z: activation(peak=0.28, freq_hz=1.25, phase_deg=0, baseline=0.04)
+        muscle_drive throat_croak_z: activation(peak=0.36, freq_hz=1.25, phase_deg=30, baseline=0.05)
+
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [6, 0, 8],
+            0.80: [1, 0, 2],
+            1.20: [5, 0, 6],
+            1.60: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.40: [5, 0, -6],
+            0.80: [1, 0, -2],
+            1.20: [6, 0, -8],
+            1.60: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-6, 0, 6],
+            1.20: [5, 0, -5],
+            1.60: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [5, 0, 5],
+            1.20: [-6, 0, -6],
+            1.60: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            0.45: [4, 0, 0],
+            1.20: [4, 0, 0],
+            1.60: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.40: [8, 16, 0],
+            0.80: [-4, 0, 0],
+            1.20: [8, -16, 0],
+            1.60: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.52: [12, 22, 0],
+            0.92: [-6, 0, 0],
+            1.32: [12, -22, 0],
+            1.60: [0, 0, 0]
+        }
+    }
+
+    // 4. INFLATE WARNING PUFF: ground-pinned dramatic Sim(3) balloon inflation (1.37x/1.54x/1.35x sac!) + wide brace!
+    clip inflate_warning_puff {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        ground_pin_limbs: true, antagonist_bulge: 0.90, digit_grasp: 0.0
+
+        muscle_drive sac_ventral_z: activation(peak=1.00, freq_hz=0.4167, phase_deg=-90, baseline=0.05)
+        muscle_drive sac_anterior_z: activation(peak=1.00, freq_hz=0.4167, phase_deg=-90, baseline=0.05)
+        muscle_drive sac_lateral_x: activation(peak=1.00, freq_hz=0.4167, phase_deg=-90, baseline=0.05)
+        muscle_drive throat_croak_z: activation(peak=1.00, freq_hz=0.4167, phase_deg=-80, baseline=0.05)
+
+        key body_root.position {
+            0.00: [0, 0.00, 0],
+            0.55: [0, 0.90, 0],
+            1.15: [0, 1.45, 0],
+            1.65: [0, 1.25, 0],
+            2.10: [0, 0.25, 0],
+            2.40: [0, 0.00, 0]
+        }
+        key body_root.rotation {
+            0.00: [0, 0, 0],
+            0.60: [-6, 0, 0],
+            1.20: [-10, 0, 0],
+            1.70: [-8, 0, 0],
+            2.40: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.60: [-6, 4, 0],
+            1.20: [-12, -4, 0],
+            1.75: [-10, 5, 0],
+            2.40: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            1.15: [8, 0, 0],
+            1.65: [5, 0, 0],
+            2.40: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-8, 0, 10],
+            1.20: [-14, 0, 14],
+            1.75: [-10, 0, 10],
+            2.40: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-8, 0, -10],
+            1.20: [-14, 0, -14],
+            1.75: [-10, 0, -10],
+            2.40: [0, 0, 0]
+        }
+        // Positive Rx + positive Rz fans twin dorsal sails proudly tall & wide apart!
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.60: [8, 0, 10],
+            1.20: [12, 0, 14],
+            1.75: [10, 0, 12],
+            2.40: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.60: [8, 0, -10],
+            1.20: [12, 0, -14],
+            1.75: [10, 0, -12],
+            2.40: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.70: [12, 8, 0],
+            1.25: [20, -10, 0],
+            1.80: [14, 8, 0],
+            2.40: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.85: [16, 12, 0],
+            1.40: [24, -14, 0],
+            1.95: [16, 12, 0],
+            2.40: [0, 0, 0]
+        }
+        key paw_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -3.0, 0],
+            1.20: [-9.0, -5.0, 0],
+            1.75: [-6.0, -3.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key paw_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -1.2, 0],
+            1.20: [-9.0, -2.0, 0],
+            1.75: [-6.0, -1.2, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key paw_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 1.2, 0],
+            1.20: [-9.0, 2.0, 0],
+            1.75: [-6.0, 1.2, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key paw_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 3.0, 0],
+            1.20: [-9.0, 5.0, 0],
+            1.75: [-6.0, 3.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 3.0, 0],
+            1.20: [-9.0, 5.0, 0],
+            1.75: [-6.0, 3.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 1.2, 0],
+            1.20: [-9.0, 2.0, 0],
+            1.75: [-6.0, 1.2, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -1.2, 0],
+            1.20: [-9.0, -2.0, 0],
+            1.75: [-6.0, -1.2, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -3.0, 0],
+            1.20: [-9.0, -5.0, 0],
+            1.75: [-6.0, -3.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -3.0, 0],
+            1.20: [-9.0, -5.0, 0],
+            1.75: [-6.0, -3.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -1.2, 0],
+            1.20: [-9.0, -2.0, 0],
+            1.75: [-6.0, -1.2, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key foot_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 1.2, 0],
+            1.20: [-9.0, 2.0, 0],
+            1.75: [-6.0, 1.2, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key foot_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 3.0, 0],
+            1.20: [-9.0, 5.0, 0],
+            1.75: [-6.0, 3.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 3.0, 0],
+            1.20: [-9.0, 5.0, 0],
+            1.75: [-6.0, 3.0, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.60: [-6.0, 1.2, 0],
+            1.20: [-9.0, 2.0, 0],
+            1.75: [-6.0, 1.2, 0],
+            2.40: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -1.2, 0],
+            1.20: [-9.0, -2.0, 0],
+            1.75: [-6.0, -1.2, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.60: [-6.0, -3.0, 0],
+            1.20: [-9.0, -5.0, 0],
+            1.75: [-6.0, -3.0, 0],
+            2.40: [0.0, 0.0, 0]
+        }
+    }
+
+    // 5. PARALYSIS GAS BURST: rapid pre-burst peak inflation -> sharp shudder contraction releasing cloud -> sail flare & settle!
+    clip paralysis_gas_burst {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        ground_pin_limbs: true, antagonist_bulge: 0.92, digit_grasp: 0.0
+
+        muscle_drive sac_ventral_z: activation(peak=0.96, freq_hz=0.5, phase_deg=-40, baseline=0.04)
+        muscle_drive sac_anterior_z: activation(peak=0.92, freq_hz=0.5, phase_deg=-40, baseline=0.04)
+        muscle_drive sac_lateral_x: activation(peak=0.92, freq_hz=0.5, phase_deg=-40, baseline=0.04)
+        muscle_drive throat_croak_z: activation(peak=1.00, freq_hz=0.5, phase_deg=-30, baseline=0.04)
+        muscle_drive jaw_depressor: activation(peak=0.85, freq_hz=0.5, phase_deg=-130, baseline=0.0)
+
+        key body_root.position {
+            0.00: [0, 0.00, 0],
+            0.55: [0, 1.35, 0],
+            0.78: [0, -0.25, 0],
+            0.94: [0, 0.55, 0],
+            1.15: [0, -0.35, 0],
+            1.55: [0, -0.10, 0],
+            2.00: [0, 0.00, 0]
+        }
+        key body_root.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-10, 0, 0],
+            0.78: [7, 5, 3],
+            0.94: [6, -5, -3],
+            1.15: [8, 0, 0],
+            1.60: [-2, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-14, 0, 0],
+            0.80: [12, 8, -4],
+            0.96: [10, -8, 4],
+            1.25: [6, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            0.55: [4, 0, 0],
+            0.82: [24, 0, 0],
+            1.02: [18, 0, 0],
+            1.35: [2, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-14, 0, 12],
+            0.80: [14, 0, -10],
+            1.00: [-10, 0, 12],
+            1.40: [4, 0, -4],
+            2.00: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-14, 0, -12],
+            0.80: [14, 0, 10],
+            1.00: [-10, 0, -12],
+            1.40: [4, 0, 4],
+            2.00: [0, 0, 0]
+        }
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [10, 0, 10],
+            0.82: [16, 0, 16],
+            1.05: [2, 0, 2],
+            1.45: [6, 0, 6],
+            2.00: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.55: [10, 0, -10],
+            0.82: [16, 0, -16],
+            1.05: [2, 0, -2],
+            1.45: [6, 0, -6],
+            2.00: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.55: [16, 0, 0],
+            0.82: [-18, 18, 0],
+            1.02: [14, -18, 0],
+            1.35: [-8, 10, 0],
+            2.00: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.65: [22, 0, 0],
+            0.92: [-24, 24, 0],
+            1.14: [18, -24, 0],
+            1.48: [-10, 12, 0],
+            2.00: [0, 0, 0]
+        }
+        key paw_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -4.0, 0],
+            0.85: [-9.5, -5.0, 0],
+            1.15: [-4.0, -2.0, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key paw_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -1.6, 0],
+            0.85: [-9.5, -2.0, 0],
+            1.15: [-4.0, -0.8, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key paw_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 1.6, 0],
+            0.85: [-9.5, 2.0, 0],
+            1.15: [-4.0, 0.8, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key paw_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 4.0, 0],
+            0.85: [-9.5, 5.0, 0],
+            1.15: [-4.0, 2.0, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 4.0, 0],
+            0.85: [-9.5, 5.0, 0],
+            1.15: [-4.0, 2.0, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 1.6, 0],
+            0.85: [-9.5, 2.0, 0],
+            1.15: [-4.0, 0.8, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -1.6, 0],
+            0.85: [-9.5, -2.0, 0],
+            1.15: [-4.0, -0.8, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -4.0, 0],
+            0.85: [-9.5, -5.0, 0],
+            1.15: [-4.0, -2.0, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key foot_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -4.0, 0],
+            0.85: [-9.5, -5.0, 0],
+            1.15: [-4.0, -2.0, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key foot_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -1.6, 0],
+            0.85: [-9.5, -2.0, 0],
+            1.15: [-4.0, -0.8, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key foot_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 1.6, 0],
+            0.85: [-9.5, 2.0, 0],
+            1.15: [-4.0, 0.8, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key foot_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 4.0, 0],
+            0.85: [-9.5, 5.0, 0],
+            1.15: [-4.0, 2.0, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 4.0, 0],
+            0.85: [-9.5, 5.0, 0],
+            1.15: [-4.0, 2.0, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.55: [-7.0, 1.6, 0],
+            0.85: [-9.5, 2.0, 0],
+            1.15: [-4.0, 0.8, 0],
+            2.00: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -1.6, 0],
+            0.85: [-9.5, -2.0, 0],
+            1.15: [-4.0, -0.8, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.55: [-7.0, -4.0, 0],
+            0.85: [-9.5, -5.0, 0],
+            1.15: [-4.0, -2.0, 0],
+            2.00: [0.0, 0.0, 0]
+        }
+    }
+
+    // 6. STARTLED CROUCH HOP: instant flat panic crouch -> quick startled double-hop escape bounce (in_place: true!)
+    clip startled_crouch_hop {
+        duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+        antagonist_bulge: 0.85, digit_grasp: 0.0
+
+        muscle_drive sac_ventral_z: activation(peak=0.45, freq_hz=1.1111, phase_deg=180, baseline=0.04)
+        muscle_drive throat_croak_z: activation(peak=0.58, freq_hz=1.1111, phase_deg=160, baseline=0.05)
+
+        key body_root.position {
+            0.00: [0, 0.00, 0],
+            0.22: [0, -0.22, 0],
+            0.52: [0, 4.80, 0],
+            0.82: [0, -0.18, 0],
+            1.12: [0, 4.20, 0],
+            1.45: [0, -0.15, 0],
+            1.80: [0, 0.00, 0]
+        }
+        key body_root.rotation {
+            0.00: [0, 0, 0],
+            0.22: [8, 0, 0],
+            0.52: [-12, 10, -5],
+            0.82: [6, 4, 0],
+            1.12: [-11, -10, 5],
+            1.45: [5, -3, 0],
+            1.80: [0, 0, 0]
+        }
+        key arm_l_upper.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-8, 0, -8],
+            0.52: [-16, 8, -10],
+            0.82: [-6, 0, -8],
+            1.12: [-15, 6, -10],
+            1.45: [-6, 0, -6],
+            1.80: [0, 0, 0]
+        }
+        key arm_r_upper.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-8, 0, 8],
+            0.52: [-16, -8, 10],
+            0.82: [-6, 0, 8],
+            1.12: [-15, -6, 10],
+            1.45: [-6, 0, 6],
+            1.80: [0, 0, 0]
+        }
+        key arm_l_fore.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-8, 0, 4],
+            0.52: [14, 0, 4],
+            0.82: [-6, 0, 3],
+            1.12: [12, 0, 4],
+            1.80: [0, 0, 0]
+        }
+        key arm_r_upper__arm_l_fore.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-8, 0, -4],
+            0.52: [14, 0, -4],
+            0.82: [-6, 0, -3],
+            1.12: [12, 0, -4],
+            1.80: [0, 0, 0]
+        }
+        key paw_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [16, 0, 0],
+            0.82: [-4, 0, 0],
+            1.12: [14, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key arm_r_upper__paw_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [16, 0, 0],
+            0.82: [-4, 0, 0],
+            1.12: [14, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        // Outward Rz frog kick on both bounces!
+        key leg_l_thigh.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-10, 0, -8],
+            0.52: [30, 8, -14],
+            0.82: [-8, 0, -8],
+            1.12: [26, 8, -14],
+            1.45: [-6, 0, -6],
+            1.80: [0, 0, 0]
+        }
+        key leg_r_thigh.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-10, 0, 8],
+            0.52: [30, -8, 14],
+            0.82: [-8, 0, 8],
+            1.12: [26, -8, 14],
+            1.45: [-6, 0, 6],
+            1.80: [0, 0, 0]
+        }
+        key leg_l_shin.rotation {
+            0.00: [0, 0, 0],
+            0.22: [8, 0, 0],
+            0.52: [-34, 0, -6],
+            0.82: [6, 0, 0],
+            1.12: [-30, 0, -6],
+            1.45: [5, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key leg_r_thigh__leg_l_shin.rotation {
+            0.00: [0, 0, 0],
+            0.22: [8, 0, 0],
+            0.52: [-34, 0, 6],
+            0.82: [6, 0, 0],
+            1.12: [-30, 0, 6],
+            1.45: [5, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key foot_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [20, 0, 0],
+            0.82: [0, 0, 0],
+            1.12: [18, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key leg_r_thigh__foot_l.rotation {
+            0.00: [0, 0, 0],
+            0.52: [20, 0, 0],
+            0.82: [0, 0, 0],
+            1.12: [18, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.22: [6, 0, 0],
+            0.52: [-10, -10, 4],
+            0.82: [4, 0, 0],
+            1.12: [-10, 10, -4],
+            1.45: [3, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key jaw.rotation {
+            0.00: [0, 0, 0],
+            0.22: [4, 0, 0],
+            0.52: [10, 0, 0],
+            1.12: [9, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-20, 0, 12],
+            0.55: [10, 0, -6],
+            0.85: [-14, 0, 10],
+            1.15: [8, 0, -6],
+            1.80: [0, 0, 0]
+        }
+        key eye_orbital_r__brow_horn_l.rotation {
+            0.00: [0, 0, 0],
+            0.22: [-20, 0, -12],
+            0.55: [10, 0, 6],
+            0.85: [-14, 0, -10],
+            1.15: [8, 0, 6],
+            1.80: [0, 0, 0]
+        }
+        key dorsal_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.22: [2, 0, 2],
+            0.52: [12, 0, 12],
+            0.85: [4, 0, 4],
+            1.15: [12, 0, 12],
+            1.80: [0, 0, 0]
+        }
+        key dorsal_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.22: [2, 0, -2],
+            0.52: [12, 0, -12],
+            0.85: [4, 0, -4],
+            1.15: [12, 0, -12],
+            1.80: [0, 0, 0]
+        }
+        key tail_1.rotation {
+            0.00: [0, 0, 0],
+            0.22: [18, 0, 0],
+            0.55: [-18, -20, 0],
+            0.85: [12, 6, 0],
+            1.15: [-18, 20, 0],
+            1.50: [10, -6, 0],
+            1.80: [0, 0, 0]
+        }
+        key tail_2.rotation {
+            0.00: [0, 0, 0],
+            0.30: [24, 0, 0],
+            0.65: [-24, -26, 0],
+            0.95: [16, 10, 0],
+            1.25: [-24, 26, 0],
+            1.58: [14, -10, 0],
+            1.80: [0, 0, 0]
+        }
+        key paw_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 7.0, 0],
+            0.52: [16.0, 8.0, 0],
+            0.82: [-4.0, 6.0, 0],
+            1.12: [15.0, 8.0, 0],
+            1.45: [-3.0, 5.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key paw_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 2.8, 0],
+            0.52: [16.0, 3.2, 0],
+            0.82: [-4.0, 2.4, 0],
+            1.12: [15.0, 3.2, 0],
+            1.45: [-3.0, 2.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key paw_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -2.8, 0],
+            0.52: [16.0, -3.2, 0],
+            0.82: [-4.0, -2.4, 0],
+            1.12: [15.0, -3.2, 0],
+            1.45: [-3.0, -2.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key paw_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -7.0, 0],
+            0.52: [16.0, -8.0, 0],
+            0.82: [-4.0, -6.0, 0],
+            1.12: [15.0, -8.0, 0],
+            1.45: [-3.0, -5.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -7.0, 0],
+            0.52: [16.0, -8.0, 0],
+            0.82: [-4.0, -6.0, 0],
+            1.12: [15.0, -8.0, 0],
+            1.45: [-3.0, -5.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -2.8, 0],
+            0.52: [16.0, -3.2, 0],
+            0.82: [-4.0, -2.4, 0],
+            1.12: [15.0, -3.2, 0],
+            1.45: [-3.0, -2.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 2.8, 0],
+            0.52: [16.0, 3.2, 0],
+            0.82: [-4.0, 2.4, 0],
+            1.12: [15.0, 3.2, 0],
+            1.45: [-3.0, 2.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key arm_r_upper__paw_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 7.0, 0],
+            0.52: [16.0, 8.0, 0],
+            0.82: [-4.0, 6.0, 0],
+            1.12: [15.0, 8.0, 0],
+            1.45: [-3.0, 5.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key foot_l_toe1.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 7.0, 0],
+            0.52: [16.0, 8.0, 0],
+            0.82: [-4.0, 6.0, 0],
+            1.12: [15.0, 8.0, 0],
+            1.45: [-3.0, 5.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key foot_l_toe2.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 2.8, 0],
+            0.52: [16.0, 3.2, 0],
+            0.82: [-4.0, 2.4, 0],
+            1.12: [15.0, 3.2, 0],
+            1.45: [-3.0, 2.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key foot_l_toe3.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -2.8, 0],
+            0.52: [16.0, -3.2, 0],
+            0.82: [-4.0, -2.4, 0],
+            1.12: [15.0, -3.2, 0],
+            1.45: [-3.0, -2.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key foot_l_toe4.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -7.0, 0],
+            0.52: [16.0, -8.0, 0],
+            0.82: [-4.0, -6.0, 0],
+            1.12: [15.0, -8.0, 0],
+            1.45: [-3.0, -5.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe1.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -7.0, 0],
+            0.52: [16.0, -8.0, 0],
+            0.82: [-4.0, -6.0, 0],
+            1.12: [15.0, -8.0, 0],
+            1.45: [-3.0, -5.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe2.rotation {
+            0.00: [0.0, -0.0, 0],
+            0.22: [-5.0, -2.8, 0],
+            0.52: [16.0, -3.2, 0],
+            0.82: [-4.0, -2.4, 0],
+            1.12: [15.0, -3.2, 0],
+            1.45: [-3.0, -2.0, 0],
+            1.80: [0.0, -0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe3.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 2.8, 0],
+            0.52: [16.0, 3.2, 0],
+            0.82: [-4.0, 2.4, 0],
+            1.12: [15.0, 3.2, 0],
+            1.45: [-3.0, 2.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+        key leg_r_thigh__foot_l_toe4.rotation {
+            0.00: [0.0, 0.0, 0],
+            0.22: [-5.0, 7.0, 0],
+            0.52: [16.0, 8.0, 0],
+            0.82: [-4.0, 6.0, 0],
+            1.12: [15.0, 8.0, 0],
+            1.45: [-3.0, 5.0, 0],
+            1.80: [0.0, 0.0, 0]
+        }
+    }
+}

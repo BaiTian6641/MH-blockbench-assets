@@ -1,0 +1,1143 @@
+@meta {
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted,
+  units_per_block: 16,
+  dsl_version: "3.2"
+}
+
+@palette {
+  mantle_crimson: ramp(base_lch=[0.54, 0.21, 26], steps=5, hue_shift=[-20, 24])
+  mantle_ventral: ramp(base_lch=[0.78, 0.08, 22], steps=4, hue_shift=[-14, 16])
+  lantern_glow:   ramp(base_lch=[0.93, 0.12, 96], steps=4, hue_shift=[-10, 12], emissive=true)
+  fin_blade:      ramp(base_lch=[0.62, 0.19, 30], steps=5, hue_shift=[-22, 22])
+  head_pale:      ramp(base_lch=[0.91, 0.04, 86], steps=4, hue_shift=[-12, 14])
+  arm_flesh:      ramp(base_lch=[0.60, 0.10, 38], steps=4, hue_shift=[-18, 18])
+  paddle_club:    ramp(base_lch=[0.64, 0.16, 40], steps=4, hue_shift=[-16, 20])
+  eye_optic:      ramp(base_lch=[0.92, 0.03, 88], steps=3, hue_shift=[-8, 8])
+}
+
+@rig {
+  root bone mantle_root {
+    pivot_local: [0, 12.0, 0.0]
+    sculpt_group: mantle_sc
+
+    box mantle_core_front place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+      size: [5.5, 4.5, 8.0],
+      material: mantle_crimson
+    }
+    box mantle_collar place(base_box=mantle_core_front, anchor=[0, 0, 1], align=[0, 0, 0], offset=[0, 0, -0.25]) {
+      size: [5.0, 4.0, 2.0],
+      material: lantern_glow
+    }
+    box mantle_dorsal_ridge place(base_box=mantle_core_front, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, -0.25]) {
+      size: [3.5, 1.5, 7.5],
+      rotate: [-4, 0, 0],
+      material: lantern_glow
+    }
+    box mantle_collar_top place(base_box=mantle_core_front, anchor=[0, 1, 1], align=[0, 0, 0], offset=[0, -0.55, -0.40]) {
+      size: [3.5, 1.0, 2.5],
+      rotate: [10, 0, 0],
+      material: lantern_glow
+    }
+    box mantle_ventral_keel place(base_box=mantle_core_front, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, -0.25]) {
+      size: [3.5, 1.5, 7.0],
+      rotate: [4, 0, 0],
+      material: mantle_ventral
+    }
+    box siphon_nozzle place(base_box=mantle_core_front, anchor=[0, -1, 1], align=[0, 0, -1], offset=[0, 0.45, -1.25]) {
+      size: [1.5, 1.5, 2.5],
+      rotate: [14, 0, 0],
+      material: head_pale
+    }
+
+    bone mantle_mid joint(parent=mantle_core_front, at=[0, 0, -3.5]) {
+      bio_joint: spine_vertebra
+      sculpt_group: mantle_sc
+
+      box mantle_mid_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+        size: [4.5, 3.5, 8.0],
+        material: mantle_crimson,
+        blend_with: [mantle_core_front, mantle_dorsal_ridge, mantle_ventral_keel]
+      }
+      box mantle_mid_crest place(base_box=mantle_mid_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, -0.25]) {
+        size: [2.5, 1.5, 7.0],
+        rotate: [5, 0, 0],
+        material: lantern_glow
+      }
+      box mantle_mid_belly place(base_box=mantle_mid_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, -0.25]) {
+        size: [2.5, 1.0, 6.5],
+        rotate: [-5, 0, 0],
+        material: mantle_ventral
+      }
+
+      bone mantle_tip joint(parent=mantle_mid_core, at=[0, 0, -4.0]) {
+        bio_joint: tail_vertebra
+        sculpt_group: mantle_sc
+
+        box mantle_tip_base place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+          size: [3.0, 2.5, 5.5],
+          material: mantle_crimson,
+          blend_with: [mantle_mid_core, mantle_mid_crest, mantle_mid_belly]
+        }
+        box mantle_tip_point place(base_box=mantle_tip_base, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+          size: [1.5, 1.5, 4.0],
+          material: mantle_crimson
+        }
+        box mantle_tip_spear place(base_box=mantle_tip_point, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.75]) {
+          size: [0.5, 0.5, 2.5],
+          material: mantle_crimson
+        }
+
+        bone fin_l_back joint(parent=mantle_tip_base, at=[-1.85, -0.15, -0.35]) mirror_x(fin_r_back) {
+          bio_joint: fin_ray
+          sculpt_group: fin_l_membrane_sc
+
+          box fin_l_back_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.05, 0.0, -1.55]) {
+            size: [1.5, 1.0, 3.5],
+            rotate: [0, 8, 12],
+            material: mantle_crimson,
+            blend_with: [mantle_tip_base, mantle_tip_point]
+          }
+          box fin_l_back_slab place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.30, -0.05, 0.70]) {
+            size: [12.0, 0.5, 14.5],
+            rotate: [0, 0, 6],
+            material: fin_blade,
+            blend_with: [mantle_core_front, mantle_dorsal_ridge, mantle_ventral_keel, mantle_mid_core, mantle_mid_crest, mantle_mid_belly, mantle_tip_base, mantle_tip_point, mantle_tip_spear, fin_l_back_root]
+          }
+        }
+      }
+    }
+
+    bone fin_l_mid joint(parent=mantle_core_front, at=[-2.65, 0.40, 0.5]) mirror_x(fin_r_mid) {
+      bio_joint: fin_root
+      sculpt_group: fin_l_membrane_sc
+
+      box fin_l_mid_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.30, -0.20, 0.55]) {
+        size: [2.0, 1.5, 4.5],
+        rotate: [0, 0, 18],
+        material: mantle_crimson,
+        blend_with: [mantle_core_front, mantle_dorsal_ridge, mantle_ventral_keel]
+      }
+      box fin_l_mid_slab place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.25, 0.0, -2.6]) {
+        size: [10.0, 0.5, 11.0],
+        rotate: [0, 0, 6],
+        material: fin_blade,
+        blend_with: [mantle_core_front, mantle_mid_core, mantle_mid_crest, mantle_mid_belly, fin_l_mid_root]
+      }
+
+      bone fin_l_front joint(parent=fin_l_mid_slab, at=[-1.8, -0.60, 4.0]) {
+        bio_joint: fin_ray
+        sculpt_group: fin_l_membrane_sc
+
+        box fin_l_front_rib place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.4, 0.30, -0.75]) {
+          size: [2.0, 1.0, 3.0],
+          material: fin_blade,
+          blend_with: [fin_l_mid_slab]
+        }
+        box fin_l_front_slab place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[-0.5, -0.05, -3.5]) {
+          size: [7.5, 0.5, 17.5],
+          rotate: [0, 0, 6],
+          material: fin_blade,
+          blend_with: [fin_l_front_rib]
+        }
+      }
+    }
+
+    bone head joint(parent=mantle_core_front, at=[0, 0, 4.5]) {
+      bio_joint: head_atlas
+      sculpt_group: head_sc
+
+      box cranium_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+        size: [5.0, 4.5, 3.0],
+        material: head_pale,
+        blend_with: [mantle_core_front, mantle_collar, mantle_collar_top, siphon_nozzle]
+      }
+      box head_front place(base_box=cranium_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+        size: [3.5, 3.5, 3.0],
+        material: head_pale
+      }
+      box head_crown_slope place(base_box=head_front, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.15, -0.55]) {
+        size: [3.0, 0.5, 2.5],
+        rotate: [8, 0, 0],
+        material: head_pale
+      }
+      box head_chin_taper place(base_box=head_front, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, -0.10, -0.55]) {
+        size: [3.0, 0.5, 2.5],
+        rotate: [-8, 0, 0],
+        material: head_pale
+      }
+      box head_beak_core place(base_box=head_front, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.05, -0.5]) {
+        size: [2.5, 2.5, 1.5],
+        material: arm_flesh
+      }
+
+      bone eye_socket_l joint(parent=head_front, at=[-2.0, 0.35, 0.0]) mirror_x(eye_socket_r) {
+        sculpt_group: eye_l_sc
+
+        box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [1.0, 1.0, 1.5],
+          material: eye_optic,
+          blend_with: [head_front]
+        }
+      }
+
+      bone arm_dl_1 joint(parent=head_beak_core, at=[-0.70, 1.15, 0.45]) mirror_x(arm_dr_1) {
+        rest_euler: [-4, -4, 0]
+        bio_joint: tentacle_segment
+        sculpt_group: arm_dl_sc
+
+        box arm_dl_seg1 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.35]) {
+          size: [1.0, 1.0, 4.0],
+          material: arm_flesh,
+          blend_with: [head_front, head_beak_core]
+        }
+
+        bone arm_dl_2 joint(parent=arm_dl_seg1, at=[0, 0, 1.8]) {
+          rest_euler: [5, 4, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: arm_dl_sc
+
+          box arm_dl_seg2 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+            size: [0.5, 0.5, 3.5],
+            material: arm_flesh
+          }
+
+          bone arm_dl_tip joint(parent=arm_dl_seg2, at=[0, 0, 1.55]) {
+            rest_euler: [3, 2, 0]
+            bio_joint: tentacle_segment
+            sculpt_group: arm_dl_sc
+
+            box arm_dl_seg3 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.3]) {
+              size: [0.5, 0.5, 2.5],
+              material: arm_flesh
+            }
+          }
+        }
+      }
+
+      bone arm_ml_1 joint(parent=head_beak_core, at=[-0.65, -0.95, 0.50]) mirror_x(arm_mr_1) {
+        rest_euler: [4, -3, 0]
+        bio_joint: tentacle_segment
+        sculpt_group: arm_ml_sc
+
+        box arm_ml_seg1 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.30]) {
+          size: [1.0, 1.0, 4.0],
+          material: arm_flesh,
+          blend_with: [head_front, head_beak_core]
+        }
+
+        bone arm_ml_2 joint(parent=arm_ml_seg1, at=[0, 0, 1.8]) {
+          rest_euler: [-3, 4, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: arm_ml_sc
+
+          box arm_ml_seg2 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+            size: [0.5, 0.5, 3.5],
+            material: arm_flesh
+          }
+        }
+      }
+
+      bone arm_vl_1 joint(parent=head_front, at=[-1.75, 0.05, 1.75]) mirror_x(arm_vr_1) {
+        rest_euler: [-1, -13, 0]
+        bio_joint: tentacle_segment
+        sculpt_group: arm_vl_sc
+
+        box arm_vl_seg1 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.40]) {
+          size: [1.0, 1.0, 4.5],
+          material: arm_flesh,
+          blend_with: [head_front, head_beak_core]
+        }
+
+        bone arm_vl_2 joint(parent=arm_vl_seg1, at=[0, 0, 2.05]) {
+          rest_euler: [2, 5, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: arm_vl_sc
+
+          box arm_vl_seg2 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+            size: [0.5, 0.5, 3.5],
+            material: arm_flesh
+          }
+
+          bone arm_vl_tip joint(parent=arm_vl_seg2, at=[0, 0, 1.55]) {
+            rest_euler: [2, -14, 0]
+            bio_joint: tentacle_segment
+            sculpt_group: arm_vl_sc
+
+            box arm_vl_seg3 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.3]) {
+              size: [0.5, 0.5, 2.5],
+              material: arm_flesh
+            }
+          }
+        }
+      }
+
+      bone tentacle_l_1 joint(parent=head_front, at=[-1.75, -1.10, 1.75]) mirror_x(tentacle_r_1) {
+        rest_euler: [2, -11, 0]
+        bio_joint: tentacle_segment
+        sculpt_group: tentacle_l_sc
+
+        box tentacle_l_stalk1 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.40]) {
+          size: [1.0, 1.0, 5.5],
+          material: arm_flesh,
+          blend_with: [head_front, head_beak_core]
+        }
+
+        bone tentacle_l_mid joint(parent=tentacle_l_stalk1, at=[0, 0, 2.55]) {
+          rest_euler: [-2, 6, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: tentacle_l_sc
+
+          box tentacle_l_stalk2 place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+            size: [1.0, 1.0, 5.5],
+            material: arm_flesh
+          }
+
+          bone tentacle_l_paddle joint(parent=tentacle_l_stalk2, at=[0, 0, 2.55]) {
+            rest_euler: [0, 3, 0]
+            bio_joint: tentacle_segment
+            sculpt_group: tentacle_l_sc
+
+            box tentacle_l_club_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+              size: [1.0, 1.0, 3.5],
+              material: paddle_club
+            }
+            box tentacle_l_club_tip place(base_box=tentacle_l_club_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+              size: [0.5, 0.5, 2.5],
+              material: paddle_club
+            }
+            box tentacle_l_paddle_vane place(base_box=tentacle_l_club_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0.90]) {
+              size: [2.5, 0.5, 6.5],
+              material: fin_blade
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle mantle_lantern_sac {
+    origin_bone: mantle_root,
+    insertion_bone: mantle_mid,
+    action_axis: x,
+    moment_arm_deg: 5.5,
+    belly_box: mantle_core_front,
+    scale_bulge: 0.085
+  }
+  muscle mantle_apex_flexor {
+    origin_bone: mantle_mid,
+    insertion_bone: mantle_tip,
+    action_axis: x,
+    moment_arm_deg: 7.0,
+    belly_box: mantle_mid_core,
+    scale_bulge: 0.055
+  }
+  muscle head_collar_pulse {
+    origin_bone: mantle_root,
+    insertion_bone: head,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: cranium_core,
+    scale_bulge: 0.030
+  }
+}
+
+@kinematics {
+  look_chain squid_gaze { bones: [head], weight_decay: 0.70 }
+  spring mantle_tip { stiffness: 30, damping: 6.2 }
+  spring fin_l_front { stiffness: 26, damping: 5.8 }
+  spring fin_r_mid__fin_l_front { stiffness: 26, damping: 5.8 }
+  spring fin_l_back { stiffness: 30, damping: 6.4 }
+  spring fin_r_back { stiffness: 30, damping: 6.4 }
+  spring tentacle_l_paddle { stiffness: 24, damping: 5.4 }
+  spring tentacle_r_1__tentacle_l_paddle { stiffness: 24, damping: 5.4 }
+  spring arm_vl_tip { stiffness: 28, damping: 6.0 }
+  spring arm_vr_1__arm_vl_tip { stiffness: 28, damping: 6.0 }
+}
+
+@behavior {
+  // 1. SWIM LANTERN CRUISE — Native subcarangiform pelagic glide with billowing crescent fins & trailing paddle waves!
+  clip swim_lantern_cruise {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.45, antagonist_bulge: 0.65
+    swim lantern_subcarangiform {
+      mode: subcarangiform,
+      freq_hz: 0.8333,
+      wave_amp_deg: 14.0,
+      wavelength_ratio: 0.90,
+      buoyancy_y: 2.0,
+      heave_amp_u: 1.4,
+      body_pitch_deg: -2.0,
+      roll_bank_deg: 4.5,
+      head_stabilize: 0.45,
+      limb_mode: none,
+      myomere_bulge: 0.85,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=0.68, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+    muscle_drive mantle_apex_flexor: activation(peak=0.58, freq_hz=0.8333, phase_deg=70, baseline=0.10)
+    // Flowing axial mantle S-wave reinforcement on mantle_mid + mantle_tip
+    track mantle_mid: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=35)
+    track mantle_mid: wave(axis=x, amp_deg=5.5, freq_hz=0.8333, phase_deg=15)
+    track mantle_tip: wave(axis=y, amp_deg=14.0, freq_hz=0.8333, phase_deg=75)
+    track mantle_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.8333, phase_deg=55)
+    // Billowing double-barbed crescent mantle wings (symmetric vertical flap + phase-lagged scythe whip!)
+    track fin_l_mid: wave(axis=z, amp_deg=16.0, freq_hz=0.8333, phase_deg=0)
+    track fin_r_mid: wave(axis=z, amp_deg=16.0, freq_hz=0.8333, phase_deg=180)
+    track fin_l_mid: wave(axis=x, amp_deg=7.5, freq_hz=0.8333, phase_deg=25)
+    track fin_r_mid: wave(axis=x, amp_deg=7.5, freq_hz=0.8333, phase_deg=25)
+    track fin_l_front: wave(axis=x, amp_deg=15.0, freq_hz=0.8333, phase_deg=65)
+    track fin_r_mid__fin_l_front: wave(axis=x, amp_deg=15.0, freq_hz=0.8333, phase_deg=65)
+    track fin_l_front: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=90)
+    track fin_r_mid__fin_l_front: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=270)
+    track fin_l_back: wave(axis=z, amp_deg=14.0, freq_hz=0.8333, phase_deg=45)
+    track fin_r_back: wave(axis=z, amp_deg=14.0, freq_hz=0.8333, phase_deg=225)
+    // Progressive 35-deg phase-lagged coherent ocean wave across ALL 6 inner arms & 2 long paddle tentacles!
+    track arm_dl_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=20, bias_deg=-4)
+    track arm_dr_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=20, bias_deg=-4)
+    track arm_dl_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=55)
+    track arm_dr_1__arm_dl_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=55)
+    track arm_dl_tip: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=95)
+    track arm_dr_1__arm_dl_tip: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=95)
+    track arm_ml_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=25, bias_deg=4)
+    track arm_mr_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=25, bias_deg=4)
+    track arm_ml_2: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=65)
+    track arm_mr_1__arm_ml_2: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=65)
+    track arm_vl_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=22)
+    track arm_vr_1: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=22)
+    track arm_vl_1: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=20, bias_deg=-5)
+    track arm_vr_1: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=20, bias_deg=5)
+    track arm_vl_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=58)
+    track arm_vr_1__arm_vl_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=58)
+    track arm_vl_2: wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=55)
+    track arm_vr_1__arm_vl_2: wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=55)
+    track arm_vl_tip: wave(axis=y, amp_deg=16.0, freq_hz=0.8333, phase_deg=95)
+    track arm_vr_1__arm_vl_tip: wave(axis=y, amp_deg=16.0, freq_hz=0.8333, phase_deg=95)
+    track tentacle_l_1: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=25, bias_deg=5)
+    track tentacle_r_1: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=25, bias_deg=5)
+    track tentacle_l_1: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=15, bias_deg=-4)
+    track tentacle_r_1: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=15, bias_deg=4)
+    track tentacle_l_mid: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=65)
+    track tentacle_r_1__tentacle_l_mid: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=65)
+    track tentacle_l_mid: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=55)
+    track tentacle_r_1__tentacle_l_mid: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=55)
+    track tentacle_l_paddle: wave(axis=x, amp_deg=22.0, freq_hz=0.8333, phase_deg=105)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=x, amp_deg=22.0, freq_hz=0.8333, phase_deg=105)
+    track tentacle_l_paddle: wave(axis=y, amp_deg=15.0, freq_hz=0.8333, phase_deg=95)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=y, amp_deg=15.0, freq_hz=0.8333, phase_deg=95)
+  }
+
+  // 2. IDLE PELAGIC HOVER — Tranquil drifting lantern hover with gentle Sim(3) breathing & slow tentacle drift!
+  clip idle_pelagic_hover {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.55, antagonist_bulge: 0.55
+    swim lantern_hover {
+      mode: leviathan_hover,
+      freq_hz: 0.625,
+      wave_amp_deg: 7.5,
+      wavelength_ratio: 0.85,
+      buoyancy_y: 2.2,
+      heave_amp_u: 1.8,
+      body_pitch_deg: -6.0,
+      roll_bank_deg: 2.5,
+      head_stabilize: 0.55,
+      limb_mode: none,
+      myomere_bulge: 0.70,
+      fin_lag_deg: 12.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=0.78, freq_hz=0.625, phase_deg=0, baseline=0.16)
+    muscle_drive head_collar_pulse: activation(peak=0.60, freq_hz=0.625, phase_deg=35, baseline=0.12)
+    track mantle_mid: wave(axis=x, amp_deg=6.0, freq_hz=0.625, phase_deg=25)
+    track mantle_tip: wave(axis=x, amp_deg=9.0, freq_hz=0.625, phase_deg=65)
+    track mantle_tip: wave(axis=y, amp_deg=7.5, freq_hz=0.625, phase_deg=40)
+    // Gentle lazy wing sculling
+    track fin_l_mid: wave(axis=z, amp_deg=13.0, freq_hz=0.625, phase_deg=0)
+    track fin_r_mid: wave(axis=z, amp_deg=13.0, freq_hz=0.625, phase_deg=180)
+    track fin_l_front: wave(axis=x, amp_deg=12.0, freq_hz=0.625, phase_deg=55)
+    track fin_r_mid__fin_l_front: wave(axis=x, amp_deg=12.0, freq_hz=0.625, phase_deg=55)
+    track fin_l_back: wave(axis=z, amp_deg=10.0, freq_hz=0.625, phase_deg=40)
+    track fin_r_back: wave(axis=z, amp_deg=10.0, freq_hz=0.625, phase_deg=220)
+    // Relaxed drifting tentacle curls
+    track arm_dl_1: wave(axis=x, amp_deg=9.0, freq_hz=0.625, phase_deg=25, bias_deg=-3)
+    track arm_dr_1: wave(axis=x, amp_deg=9.0, freq_hz=0.625, phase_deg=25, bias_deg=-3)
+    track arm_dl_2: wave(axis=x, amp_deg=13.0, freq_hz=0.625, phase_deg=65)
+    track arm_dr_1__arm_dl_2: wave(axis=x, amp_deg=13.0, freq_hz=0.625, phase_deg=65)
+    track arm_dl_tip: wave(axis=x, amp_deg=16.0, freq_hz=0.625, phase_deg=105)
+    track arm_dr_1__arm_dl_tip: wave(axis=x, amp_deg=16.0, freq_hz=0.625, phase_deg=105)
+    track arm_ml_1: wave(axis=x, amp_deg=8.0, freq_hz=0.625, phase_deg=40, bias_deg=4)
+    track arm_mr_1: wave(axis=x, amp_deg=8.0, freq_hz=0.625, phase_deg=40, bias_deg=4)
+    track arm_ml_2: wave(axis=x, amp_deg=14.0, freq_hz=0.625, phase_deg=80)
+    track arm_mr_1__arm_ml_2: wave(axis=x, amp_deg=14.0, freq_hz=0.625, phase_deg=80)
+    track arm_vl_1: wave(axis=y, amp_deg=9.0, freq_hz=0.625, phase_deg=15, bias_deg=-4)
+    track arm_vr_1: wave(axis=y, amp_deg=9.0, freq_hz=0.625, phase_deg=195, bias_deg=4)
+    track arm_vl_2: wave(axis=x, amp_deg=12.0, freq_hz=0.625, phase_deg=60)
+    track arm_vr_1__arm_vl_2: wave(axis=x, amp_deg=12.0, freq_hz=0.625, phase_deg=60)
+    track arm_vl_tip: wave(axis=y, amp_deg=15.0, freq_hz=0.625, phase_deg=100)
+    track arm_vr_1__arm_vl_tip: wave(axis=y, amp_deg=15.0, freq_hz=0.625, phase_deg=280)
+    track tentacle_l_1: wave(axis=x, amp_deg=10.0, freq_hz=0.625, phase_deg=20, bias_deg=6)
+    track tentacle_r_1: wave(axis=x, amp_deg=10.0, freq_hz=0.625, phase_deg=20, bias_deg=6)
+    track tentacle_l_mid: wave(axis=x, amp_deg=15.0, freq_hz=0.625, phase_deg=60, bias_deg=4)
+    track tentacle_r_1__tentacle_l_mid: wave(axis=x, amp_deg=15.0, freq_hz=0.625, phase_deg=60, bias_deg=4)
+    track tentacle_l_paddle: wave(axis=x, amp_deg=20.0, freq_hz=0.625, phase_deg=100)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=x, amp_deg=20.0, freq_hz=0.625, phase_deg=100)
+    track tentacle_l_paddle: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=85)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=265)
+  }
+
+  // 3. JET PROPULSION DART — ICONIC CAPCOM `ぎゅっ -> ぶしゅっ`!
+  //    Beat 1 (0.0 -> 0.65s): Mantle swells (Sim3), arms/tentacles bow WIDE mid-stalk & pinch tips (`ぎゅっ` bulb!)
+  //    Beat 2 (0.65 -> 1.30s): Rapid medusa_pulse squeeze, tentacles snap sleekly straight & fins sweep tight (`ぶしゅっ`!)
+  //    Beat 3 (1.30 -> 2.00s): Crescent fins billow wide open to stabilize & glide back to rest!
+  clip jet_propulsion_dart {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.85
+    swim lantern_medusa_jet {
+      mode: medusa_pulse,
+      freq_hz: 0.5,
+      wave_amp_deg: 5.5,
+      wavelength_ratio: 0.80,
+      buoyancy_y: 2.4,
+      heave_amp_u: 1.8,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 0.0,
+      head_stabilize: 0.25,
+      limb_mode: none,
+      myomere_bulge: 0.95,
+      fin_lag_deg: 14.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=0.95, freq_hz=0.5, phase_deg=0, baseline=0.05)
+    muscle_drive mantle_apex_flexor: activation(peak=0.85, freq_hz=0.5, phase_deg=35, baseline=0.05)
+    // Mantle Sim(3) explicit jet squeeze & recovery + crisp pitch impulse
+    key mantle_root.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-8, 0, 0],
+      1.15: [6, 0, 0],
+      1.65: [-4, 0, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key mantle_mid.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.55: [1.14, 1.12, 0.86],
+      1.15: [0.88, 0.90, 1.18],
+      1.65: [1.04, 1.03, 0.96],
+      2.0: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+    key mantle_mid.rotation {
+      0.0: [0, 0, 0],
+      0.55: [10, 0, 0],
+      1.15: [-8, 0, 0],
+      1.65: [6, 0, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key mantle_tip.rotation {
+      0.0: [0, 0, 0],
+      0.65: [14, 0, 0],
+      1.25: [-12, 0, 0],
+      1.75: [8, 0, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    // Sweeping crescent fins: spread wide on intake (0.55s) -> tuck sleekly backward on jet (1.15s) -> billow open (1.65s)!
+    key fin_l_mid.rotation {
+      0.0: [0, 0, 0],
+      0.55: [4, 10, -20],
+      1.15: [-6, -12, 22],
+      1.65: [5, 8, -24],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_mid.rotation {
+      0.0: [0, 0, 0],
+      0.55: [4, -10, 20],
+      1.15: [-6, 12, -22],
+      1.65: [5, -8, 24],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key fin_l_front.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-14, -10, 0],
+      1.15: [16, 10, 0],
+      1.65: [-18, -14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_mid__fin_l_front.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-14, 10, 0],
+      1.15: [16, -10, 0],
+      1.65: [-18, 14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key fin_l_back.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, 0, -16],
+      1.15: [0, 0, 18],
+      1.65: [0, 0, -18],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_back.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, 0, 16],
+      1.15: [0, 0, -18],
+      1.65: [0, 0, 18],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    // ICONIC `ぎゅっ` BULB CURL (0.55s: base bows wide out, mid/tip pinch inward!) -> `ぶしゅっ` STRAIGHT DART (1.15s)!
+    key tentacle_l_1.rotation {
+      0.0: [0, -3, 0],
+      0.55: [14, -26, 0],
+      1.15: [-4, 4, 0],
+      1.65: [8, -14, 0],
+      2.0: [0, -3, 0],
+      catmullrom
+    }
+    key tentacle_r_1.rotation {
+      0.0: [0, 3, 0],
+      0.55: [14, 26, 0],
+      1.15: [-4, -4, 0],
+      1.65: [8, 14, 0],
+      2.0: [0, 3, 0],
+      catmullrom
+    }
+    key tentacle_l_mid.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-18, 30, 0],
+      1.15: [3, -4, 0],
+      1.65: [-10, 12, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key tentacle_r_1__tentacle_l_mid.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-18, -30, 0],
+      1.15: [3, 4, 0],
+      1.65: [-10, -12, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-10, 18, 0],
+      1.15: [2, -2, 0],
+      1.65: [12, -14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key tentacle_r_1__tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-10, -18, 0],
+      1.15: [2, 2, 0],
+      1.65: [12, 14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    // Inner arms bow out then snap tight into sleek torpedo cone!
+    key arm_vl_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, -24, 0],
+      1.15: [-8, 8, 0],
+      1.65: [-4, -14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_vr_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, 24, 0],
+      1.15: [-8, -8, 0],
+      1.65: [-4, 14, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_vl_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, 30, 0],
+      1.15: [-4, -4, 0],
+      1.65: [0, 12, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_vr_1__arm_vl_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, -30, 0],
+      1.15: [-4, 4, 0],
+      1.65: [0, -12, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_vl_tip.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, 22, 0],
+      1.15: [-4, 4, 0],
+      1.65: [0, -16, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_vr_1__arm_vl_tip.rotation {
+      0.0: [0, 0, 0],
+      0.55: [0, -22, 0],
+      1.15: [-4, -4, 0],
+      1.65: [0, 16, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dl_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-18, -8, 0],
+      1.15: [4, 2, 0],
+      1.65: [-10, -6, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dr_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-18, 8, 0],
+      1.15: [4, -2, 0],
+      1.65: [-10, 6, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dl_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [24, 6, 0],
+      1.15: [-4, -2, 0],
+      1.65: [12, 4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dr_1__arm_dl_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [24, -6, 0],
+      1.15: [-4, 2, 0],
+      1.65: [12, -4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dl_tip.rotation {
+      0.0: [0, 0, 0],
+      0.55: [20, 0, 0],
+      1.15: [-4, 0, 0],
+      1.65: [14, 0, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_dr_1__arm_dl_tip.rotation {
+      0.0: [0, 0, 0],
+      0.55: [20, 0, 0],
+      1.15: [-4, 0, 0],
+      1.65: [14, 0, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_ml_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [16, -6, 0],
+      1.15: [-4, 2, 0],
+      1.65: [10, -4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_mr_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [16, 6, 0],
+      1.15: [-4, -2, 0],
+      1.65: [10, 4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_ml_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-22, 6, 0],
+      1.15: [4, -2, 0],
+      1.65: [-12, 4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+    key arm_mr_1__arm_ml_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-22, -6, 0],
+      1.15: [4, 2, 0],
+      1.65: [-12, -4, 0],
+      2.0: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 4. BUFF AURA FLARE — Radiant pelagic star-blossom spreading crescent wings & all 8 arms/tentacles wide!
+  clip buff_aura_flare {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.90
+    swim lantern_aura_hover {
+      mode: leviathan_hover,
+      freq_hz: 0.4167,
+      wave_amp_deg: 5.0,
+      wavelength_ratio: 0.80,
+      buoyancy_y: 2.8,
+      heave_amp_u: 1.6,
+      body_pitch_deg: -10.0,
+      roll_bank_deg: 0.0,
+      head_stabilize: 0.40,
+      limb_mode: none,
+      myomere_bulge: 0.95,
+      fin_lag_deg: 14.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=1.0, freq_hz=0.4167, phase_deg=0, baseline=0.18)
+    muscle_drive mantle_apex_flexor: activation(peak=0.85, freq_hz=0.4167, phase_deg=25, baseline=0.15)
+    muscle_drive head_collar_pulse: activation(peak=0.80, freq_hz=0.4167, phase_deg=15, baseline=0.15)
+    // Dramatic radial lantern core pulse + graceful arched mantle back-curve
+    key mantle_root.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.95: [1.14, 1.14, 0.92],
+      1.55: [1.12, 1.12, 0.93],
+      2.4: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+    key mantle_mid.rotation {
+      0.0: [0, 0, 0],
+      0.95: [-12, 0, 0],
+      1.60: [-10, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key mantle_tip.rotation {
+      0.0: [0, 0, 0],
+      1.05: [-16, 0, 0],
+      1.70: [-14, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    // Sweeping crescent wings arch HIGH & WIDE into a radiant halo!
+    key fin_l_mid.rotation {
+      0.0: [0, 0, 0],
+      0.95: [8, 12, -26],
+      1.60: [6, 10, -22],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_mid.rotation {
+      0.0: [0, 0, 0],
+      0.95: [8, -12, 26],
+      1.60: [6, -10, 22],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key fin_l_front.rotation {
+      0.0: [0, 0, 0],
+      1.05: [-22, -22, 0],
+      1.70: [-18, -18, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_mid__fin_l_front.rotation {
+      0.0: [0, 0, 0],
+      1.05: [-22, 22, 0],
+      1.70: [-18, 18, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key fin_l_back.rotation {
+      0.0: [0, 0, 0],
+      1.0: [0, 0, -22],
+      1.65: [0, 0, -18],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key fin_r_back.rotation {
+      0.0: [0, 0, 0],
+      1.0: [0, 0, 22],
+      1.65: [0, 0, 18],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    // ALL 6 arms & 2 paddle tentacles bloom wide radially into a star-burst!
+    key arm_dl_1.rotation {
+      0.0: [0, 0, 0], 0.95: [-28, -14, 0], 1.65: [-22, -10, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1.rotation {
+      0.0: [0, 0, 0], 0.95: [-28, 14, 0], 1.65: [-22, 10, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_dl_2.rotation {
+      0.0: [0, 0, 0], 1.05: [-18, -10, 0], 1.75: [-14, -8, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1__arm_dl_2.rotation {
+      0.0: [0, 0, 0], 1.05: [-18, 10, 0], 1.75: [-14, 8, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_dl_tip.rotation {
+      0.0: [0, 0, 0], 1.15: [-16, -8, 0], 1.85: [-10, -6, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1__arm_dl_tip.rotation {
+      0.0: [0, 0, 0], 1.15: [-16, 8, 0], 1.85: [-10, 6, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_ml_1.rotation {
+      0.0: [0, 0, 0], 0.95: [26, -12, 0], 1.65: [20, -10, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_mr_1.rotation {
+      0.0: [0, 0, 0], 0.95: [26, 12, 0], 1.65: [20, 10, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_ml_2.rotation {
+      0.0: [0, 0, 0], 1.05: [18, -10, 0], 1.75: [14, -8, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_mr_1__arm_ml_2.rotation {
+      0.0: [0, 0, 0], 1.05: [18, 10, 0], 1.75: [14, 8, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vl_1.rotation {
+      0.0: [0, 0, 0], 0.95: [-6, -26, 0], 1.65: [-4, -22, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1.rotation {
+      0.0: [0, 0, 0], 0.95: [-6, 26, 0], 1.65: [-4, 22, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vl_2.rotation {
+      0.0: [0, 0, 0], 1.05: [-8, -18, 0], 1.75: [-6, -14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1__arm_vl_2.rotation {
+      0.0: [0, 0, 0], 1.05: [-8, 18, 0], 1.75: [-6, 14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vl_tip.rotation {
+      0.0: [0, 0, 0], 1.15: [-10, -16, 0], 1.85: [-8, -12, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1__arm_vl_tip.rotation {
+      0.0: [0, 0, 0], 1.15: [-10, 16, 0], 1.85: [-8, 12, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_l_1.rotation {
+      0.0: [0, 0, 0], 0.95: [16, -24, 0], 1.65: [12, -20, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_r_1.rotation {
+      0.0: [0, 0, 0], 0.95: [16, 24, 0], 1.65: [12, 20, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_l_mid.rotation {
+      0.0: [0, 0, 0], 1.05: [10, -18, 0], 1.75: [8, -14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_r_1__tentacle_l_mid.rotation {
+      0.0: [0, 0, 0], 1.05: [10, 18, 0], 1.75: [8, 14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0], 1.15: [-14, -18, 0], 1.85: [-10, -14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+    key tentacle_r_1__tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0], 1.15: [-14, 18, 0], 1.85: [-10, 14, 0], 2.4: [0, 0, 0], catmullrom
+    }
+  }
+
+  // 5. SPIRAL CURRENT WEAVE — Graceful S-curve banked pelagic weave with counter-trailing paddle tentacles!
+  clip spiral_current_weave {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.35, antagonist_bulge: 0.75
+    swim lantern_anguilliform {
+      mode: anguilliform,
+      freq_hz: 0.4167,
+      wave_amp_deg: 18.0,
+      wavelength_ratio: 1.05,
+      buoyancy_y: 2.4,
+      heave_amp_u: 2.0,
+      body_pitch_deg: -3.0,
+      roll_bank_deg: 14.0,
+      head_stabilize: 0.35,
+      limb_mode: none,
+      myomere_bulge: 0.85,
+      fin_lag_deg: 18.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=0.72, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+    muscle_drive mantle_apex_flexor: activation(peak=0.78, freq_hz=0.8333, phase_deg=80, baseline=0.12)
+    // Flowing lateral serpentine weave across mantle_mid -> mantle_tip + banked counter-feathering crescent wings!
+    track mantle_mid: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=35)
+    track mantle_tip: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=80)
+    track head: wave(axis=y, amp_deg=10.0, freq_hz=0.4167, phase_deg=180)
+    // Counter-banking asymmetric wing feathering (same Z sign tilts left UP while right dips DOWN!)
+    track fin_l_mid: wave(axis=z, amp_deg=18.0, freq_hz=0.4167, phase_deg=20)
+    track fin_r_mid: wave(axis=z, amp_deg=18.0, freq_hz=0.4167, phase_deg=20)
+    track fin_l_front: wave(axis=x, amp_deg=14.0, freq_hz=0.4167, phase_deg=60)
+    track fin_r_mid__fin_l_front: wave(axis=x, amp_deg=14.0, freq_hz=0.4167, phase_deg=240)
+    track fin_l_front: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=0, bias_deg=-10)
+    track fin_r_mid__fin_l_front: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=180, bias_deg=10)
+    track fin_l_back: wave(axis=z, amp_deg=14.0, freq_hz=0.4167, phase_deg=55)
+    track fin_r_back: wave(axis=z, amp_deg=14.0, freq_hz=0.4167, phase_deg=55)
+    // Coherent counter-trailing S-wave across ALL arms & paddle tentacles (same Ry sign sweeps left-right together!)
+    track arm_dl_1: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=210)
+    track arm_dr_1: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=210)
+    track arm_dl_2: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=250)
+    track arm_dr_1__arm_dl_2: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=250)
+    track arm_dl_tip: wave(axis=y, amp_deg=20.0, freq_hz=0.4167, phase_deg=290)
+    track arm_dr_1__arm_dl_tip: wave(axis=y, amp_deg=20.0, freq_hz=0.4167, phase_deg=290)
+    track arm_ml_1: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=215)
+    track arm_mr_1: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=215)
+    track arm_ml_2: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=255)
+    track arm_mr_1__arm_ml_2: wave(axis=y, amp_deg=16.0, freq_hz=0.4167, phase_deg=255)
+    track arm_vl_1: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=205)
+    track arm_vr_1: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=205)
+    track arm_vl_2: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=245)
+    track arm_vr_1__arm_vl_2: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=245)
+    track arm_vl_tip: wave(axis=y, amp_deg=22.0, freq_hz=0.4167, phase_deg=285)
+    track arm_vr_1__arm_vl_tip: wave(axis=y, amp_deg=22.0, freq_hz=0.4167, phase_deg=285)
+    track tentacle_l_1: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=210)
+    track tentacle_r_1: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=210)
+    track tentacle_l_mid: wave(axis=y, amp_deg=17.0, freq_hz=0.4167, phase_deg=250)
+    track tentacle_r_1__tentacle_l_mid: wave(axis=y, amp_deg=17.0, freq_hz=0.4167, phase_deg=250)
+    track tentacle_l_paddle: wave(axis=y, amp_deg=24.0, freq_hz=0.4167, phase_deg=295)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=y, amp_deg=24.0, freq_hz=0.4167, phase_deg=295)
+    track tentacle_l_paddle: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=45)
+    track tentacle_r_1__tentacle_l_paddle: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=225)
+  }
+
+  // 6. INK EVADE RECOIL — Quick defensive mantle contraction, upward pitch & evasive vertical jet!
+  clip ink_evade_recoil {
+    duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.90
+    swim lantern_evade_pulse {
+      mode: medusa_pulse,
+      freq_hz: 0.5556,
+      wave_amp_deg: 5.5,
+      wavelength_ratio: 0.80,
+      buoyancy_y: 2.2,
+      heave_amp_u: 1.2,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 0.0,
+      head_stabilize: 0.20,
+      limb_mode: none,
+      myomere_bulge: 0.95,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive mantle_lantern_sac: activation(peak=0.95, freq_hz=0.5556, phase_deg=30, baseline=0.10)
+    muscle_drive head_collar_pulse: activation(peak=0.85, freq_hz=0.5556, phase_deg=20, baseline=0.08)
+    // Sharp startle crouch -> explosive upward pitch & vertical evasive kick (+4.5u) -> smooth settle!
+    key mantle_root.position {
+      0.0: [0, 0.0, 0],
+      0.35: [0, -1.2, 0],
+      0.85: [0, 4.4, 0],
+      1.35: [0, 2.2, 0],
+      1.8: [0, 0.0, 0],
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [0, 0, 0],
+      0.35: [12, 0, 0],
+      0.85: [-24, 0, 0],
+      1.35: [-10, 0, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key mantle_root.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.35: [1.14, 1.12, 0.86],
+      0.85: [0.88, 0.90, 1.16],
+      1.35: [1.03, 1.02, 0.97],
+      1.8: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+    key mantle_mid.rotation {
+      0.0: [0, 0, 0], 0.35: [-10, 0, 0], 0.85: [14, 0, 0], 1.35: [6, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key mantle_tip.rotation {
+      0.0: [0, 0, 0], 0.40: [-14, 0, 0], 0.95: [20, 0, 0], 1.45: [8, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    // Defensive wing sweep-back & downward tuck during vertical evasive jet!
+    key fin_l_mid.rotation {
+      0.0: [0, 0, 0], 0.35: [6, 10, -16], 0.85: [-6, -10, 15], 1.35: [4, 6, -14], 1.8: [0, 0, 0], catmullrom
+    }
+    key fin_r_mid.rotation {
+      0.0: [0, 0, 0], 0.35: [6, -10, 16], 0.85: [-6, 10, -15], 1.35: [4, -6, 14], 1.8: [0, 0, 0], catmullrom
+    }
+    key fin_l_front.rotation {
+      0.0: [0, 0, 0], 0.35: [-14, -12, 0], 0.85: [22, 10, 0], 1.35: [-10, -8, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key fin_r_mid__fin_l_front.rotation {
+      0.0: [0, 0, 0], 0.35: [-14, 12, 0], 0.85: [22, -10, 0], 1.35: [-10, 8, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key fin_l_back.rotation {
+      0.0: [0, 0, 0], 0.35: [0, 0, -16], 0.85: [0, 0, 16], 1.35: [0, 0, -10], 1.8: [0, 0, 0], catmullrom
+    }
+    key fin_r_back.rotation {
+      0.0: [0, 0, 0], 0.35: [0, 0, 16], 0.85: [0, 0, -16], 1.35: [0, 0, 10], 1.8: [0, 0, 0], catmullrom
+    }
+    // Arms & tentacles trail sharply downward/back in wake of upward evasive kick!
+    key arm_dl_1.rotation {
+      0.0: [0, 0, 0], 0.35: [-14, -8, 0], 0.85: [22, 0, 0], 1.35: [8, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1.rotation {
+      0.0: [0, 0, 0], 0.35: [-14, 8, 0], 0.85: [22, 0, 0], 1.35: [8, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_dl_2.rotation {
+      0.0: [0, 0, 0], 0.40: [-10, 0, 0], 0.95: [22, 0, 0], 1.40: [10, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1__arm_dl_2.rotation {
+      0.0: [0, 0, 0], 0.40: [-10, 0, 0], 0.95: [22, 0, 0], 1.40: [10, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_dl_tip.rotation {
+      0.0: [0, 0, 0], 0.45: [-12, 0, 0], 1.00: [24, 0, 0], 1.45: [12, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_dr_1__arm_dl_tip.rotation {
+      0.0: [0, 0, 0], 0.45: [-12, 0, 0], 1.00: [24, 0, 0], 1.45: [12, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_ml_1.rotation {
+      0.0: [0, 0, 0], 0.35: [12, -6, 0], 0.85: [24, 0, 0], 1.35: [10, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_mr_1.rotation {
+      0.0: [0, 0, 0], 0.35: [12, 6, 0], 0.85: [24, 0, 0], 1.35: [10, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_ml_2.rotation {
+      0.0: [0, 0, 0], 0.40: [10, 0, 0], 0.95: [24, 0, 0], 1.40: [12, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_mr_1__arm_ml_2.rotation {
+      0.0: [0, 0, 0], 0.40: [10, 0, 0], 0.95: [24, 0, 0], 1.40: [12, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vl_1.rotation {
+      0.0: [0, 0, 0], 0.35: [-4, -8, 0], 0.85: [12, -6, 0], 1.35: [6, -4, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1.rotation {
+      0.0: [0, 0, 0], 0.35: [-4, 8, 0], 0.85: [12, 6, 0], 1.35: [6, 4, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vl_2.rotation {
+      0.0: [0, 0, 0], 0.40: [-4, -4, 0], 0.95: [12, -2, 0], 1.40: [6, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1__arm_vl_2.rotation {
+      0.0: [0, 0, 0], 0.40: [-4, 4, 0], 0.95: [12, 2, 0], 1.40: [6, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vl_tip.rotation {
+      0.0: [0, 0, 0], 0.45: [-4, -4, 0], 1.00: [14, -2, 0], 1.45: [8, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key arm_vr_1__arm_vl_tip.rotation {
+      0.0: [0, 0, 0], 0.45: [-4, 4, 0], 1.00: [14, 2, 0], 1.45: [8, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key tentacle_l_1.rotation {
+      0.0: [0, -3, 0], 0.35: [6, -14, 0], 0.85: [14, 2, 0], 1.35: [7, -4, 0], 1.8: [0, -3, 0], catmullrom
+    }
+    key tentacle_r_1.rotation {
+      0.0: [0, 3, 0], 0.35: [6, 14, 0], 0.85: [14, -2, 0], 1.35: [7, 4, 0], 1.8: [0, 3, 0], catmullrom
+    }
+    key tentacle_l_mid.rotation {
+      0.0: [0, 0, 0], 0.42: [-14, 16, 0], 0.95: [26, -4, 0], 1.42: [14, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key tentacle_r_1__tentacle_l_mid.rotation {
+      0.0: [0, 0, 0], 0.42: [-14, -16, 0], 0.95: [26, 4, 0], 1.42: [14, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0], 0.48: [-12, 12, 0], 1.02: [28, -4, 0], 1.48: [16, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+    key tentacle_r_1__tentacle_l_paddle.rotation {
+      0.0: [0, 0, 0], 0.48: [-12, -12, 0], 1.02: [28, 4, 0], 1.48: [16, 0, 0], 1.8: [0, 0, 0], catmullrom
+    }
+  }
+}
+

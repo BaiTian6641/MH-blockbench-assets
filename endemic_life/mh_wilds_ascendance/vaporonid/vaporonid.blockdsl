@@ -1,0 +1,676 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  dsl_version: "4.1",
+  audit_profile: "sculpted"
+}
+
+@palette {
+  carapace: ramp(base_lch=[0.30, 0.04, 240], steps=4, hue_shift=[-18, 12])
+  carapace_gold: ramp(base_lch=[0.78, 0.16, 92], steps=4, hue_shift=[-24, 18])
+  abdomen_band: ramp(base_lch=[0.76, 0.16, 90], steps=4, hue_shift=[-25, 18])
+  gold_band: ramp(base_lch=[0.80, 0.17, 94], steps=4, hue_shift=[-22, 16])
+  eye_crimson: ramp(base_lch=[0.48, 0.22, 22], steps=4, hue_shift=[-12, 14], emissive=true)
+  chitin_dark: ramp(base_lch=[0.24, 0.04, 245], steps=4, hue_shift=[-16, 12])
+  chitin_obsidian: ramp(base_lch=[0.18, 0.03, 250], steps=4, hue_shift=[-14, 10])
+  leg_chitin: ramp(base_lch=[0.28, 0.04, 242], steps=4, hue_shift=[-18, 14])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 6.2, 2.5]
+
+    box thorax_core {
+      size: [6.0, 3.5, 5.5],
+      mat: carapace
+    }
+    box thorax_dorsal place(base_box=thorax_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.20, 0.45]) {
+      size: [4.5, 1.5, 4.5],
+      mat: carapace_gold,
+      rotate: [11, 0, 0],
+      blend_with: [thorax_core]
+    }
+
+    bone head attach(parent_box=thorax_core, anchor=[0, -0.15, 1], align=[0, 0, -1], offset=[0, 0.0, -0.45]) {
+      rest_euler: [16, 0, 0]
+      box head_core {
+        size: [4.5, 4.0, 4.0],
+        mat: carapace,
+        blend_with: [thorax_core, thorax_dorsal]
+      }
+
+      bone eye_l attach(parent_box=head_core, anchor=[-0.38, -0.25, 1], align=[0, 0, -1], offset=[0.0, 0.0, -0.20]) mirror_x(eye_r) {
+        box eye_l_core {
+          size: [1.0, 1.0, 0.5],
+          mat: eye_crimson,
+          uv_scale: 1,
+          blend_with: [head_core]
+        }
+      }
+
+      bone chelicera_l attach(parent_box=head_core, anchor=[-0.44, -1, 0.72], align=[0, 1, -1], offset=[0.0, 0.40, 0.0]) mirror_x(chelicera_r) {
+        rest_euler: [4, 4, -3]
+        bio_joint: arthropod_chelicera
+        box chel_base_l {
+          size: [1.5, 1.5, 1.5],
+          mat: chitin_dark,
+          blend_with: [head_core]
+        }
+        box chel_fang_l place(base_box=chel_base_l, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0.12, 0.25, 0.0]) {
+          size: [1.0, 1.0, 1.0],
+          mat: chitin_obsidian,
+          rotate: [10, 0, 14],
+          blend_with: [chel_base_l]
+        }
+      }
+
+      bone pedipalp_l attach(parent_box=head_core, anchor=[-1, -0.68, 0.72], align=[1, 0, -1], offset=[0.25, 0.0, 0.0]) mirror_x(pedipalp_r) {
+        rest_euler: [12, -26, 0]
+        bio_joint: arthropod_pedipalp
+        box palp_prox_l {
+          size: [0.5, 0.5, 2.5],
+          mat: gold_band,
+          blend_with: [head_core]
+        }
+        bone pedipalp_l_tip attach(parent_box=palp_prox_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+          rest_euler: [10, 52, 0]
+          bio_joint: arthropod_pedipalp
+          box palp_dist_l {
+            size: [0.5, 0.5, 2.0],
+            mat: gold_band,
+            blend_with: [palp_prox_l]
+          }
+        }
+      }
+    }
+
+    bone waist attach(parent_box=thorax_core, anchor=[0, 0.05, -1], align=[0, 0, 1], offset=[0, 0.0, 0.35]) {
+      box waist_core {
+        size: [2.0, 2.0, 2.0],
+        mat: chitin_dark,
+        blend_with: [thorax_core]
+      }
+
+      bone abdomen_core attach(parent_box=waist_core, anchor=[0, 0.45, -1], align=[0, 0, 1], offset=[0, 0.40, 0.20]) {
+        rest_euler: [-10, 0, 0]
+        box abd_main {
+          size: [8.0, 6.5, 8.0],
+          mat: abdomen_band,
+          blend_with: [waist_core]
+        }
+        box abd_crown place(base_box=abd_main, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.20, 0.10]) {
+          size: [6.0, 1.5, 7.0],
+          mat: abdomen_band,
+          rotate: [-7, 0, 0],
+          blend_with: [abd_main]
+        }
+        box abd_aft_cap place(base_box=abd_main, anchor=[0, 0, -1], align=[0, 0, 0], offset=[0, -0.25, 0.40]) {
+          size: [5.5, 4.5, 3.0],
+          mat: abdomen_band,
+          rotate: [-16, 0, 0],
+          blend_with: [abd_main]
+        }
+
+        bone spinneret_tip attach(parent_box=abd_aft_cap, anchor=[0, -0.68, -1], align=[0, 0, 1], offset=[0, 0.0, 0.40]) {
+          box spin_hub {
+            size: [2.0, 1.0, 1.0],
+            mat: chitin_obsidian,
+            blend_with: [abd_aft_cap]
+          }
+          bone spinneret_l attach(parent_box=spin_hub, anchor=[-0.85, -0.20, -1], align=[0, 0, 1], offset=[0, 0.0, 0.15]) mirror_x(spinneret_r) {
+            rest_euler: [-14, -22, 0]
+            box spin_nub_l {
+              size: [0.5, 0.5, 1.5],
+              mat: chitin_obsidian,
+              blend_with: [spin_hub]
+            }
+          }
+        }
+      }
+    }
+
+    bone leg_1_l attach(parent_box=thorax_core, anchor=[-1, -0.20, 0.76], align=[0, 0, -1], offset=[0.05, 0.0, 0.0]) mirror_x(leg_1_r) {
+      rest_euler: [-45.00, -28.00, 0]
+      bio_joint: arthropod_coxa
+      box femur_1_l {
+        size: [1.0, 1.0, 10.5],
+        mat: leg_chitin,
+        blend_with: [thorax_core]
+      }
+      bone leg_1_l_tibia attach(parent_box=femur_1_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+        rest_euler: [81.00, 0, 0]
+        bio_joint: arthropod_hinge
+        box tibia_1_l {
+          size: [0.5, 1.0, 10.5],
+          mat: leg_chitin,
+          blend_with: [femur_1_l]
+        }
+        bone leg_1_l_tarsus attach(parent_box=tibia_1_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+          rest_euler: [13.96, 0, 0]
+          bio_joint: arthropod_hinge
+          box tarsus_1_l {
+            size: [0.5, 0.5, 9.0],
+            mat: chitin_obsidian,
+            blend_with: [tibia_1_l]
+          }
+        }
+      }
+    }
+
+    bone leg_2_l attach(parent_box=thorax_core, anchor=[-1, -0.20, 0.24], align=[0, 0, -1], offset=[0.05, 0.0, 0.0]) mirror_x(leg_2_r) {
+      rest_euler: [-43.00, -62.00, 0]
+      bio_joint: arthropod_coxa
+      box femur_2_l {
+        size: [1.0, 1.0, 10.0],
+        mat: leg_chitin,
+        blend_with: [thorax_core]
+      }
+      bone leg_2_l_tibia attach(parent_box=femur_2_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+        rest_euler: [79.00, 0, 0]
+        bio_joint: arthropod_hinge
+        box tibia_2_l {
+          size: [0.5, 1.0, 10.0],
+          mat: leg_chitin,
+          blend_with: [femur_2_l]
+        }
+        bone leg_2_l_tarsus attach(parent_box=tibia_2_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+          rest_euler: [14.80, 0, 0]
+          bio_joint: arthropod_hinge
+          box tarsus_2_l {
+            size: [0.5, 0.5, 8.5],
+            mat: chitin_obsidian,
+            blend_with: [tibia_2_l]
+          }
+        }
+      }
+    }
+
+    bone leg_3_l attach(parent_box=thorax_core, anchor=[-1, -0.20, -0.26], align=[0, 0, -1], offset=[0.05, 0.0, 0.0]) mirror_x(leg_3_r) {
+      rest_euler: [-36.00, -95.00, 0]
+      bio_joint: arthropod_coxa
+      box femur_3_l {
+        size: [1.0, 1.0, 6.5],
+        mat: leg_chitin,
+        blend_with: [thorax_core]
+      }
+      bone leg_3_l_tibia attach(parent_box=femur_3_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+        rest_euler: [70.00, 0, 0]
+        bio_joint: arthropod_hinge
+        box tibia_3_l {
+          size: [0.5, 1.0, 6.5],
+          mat: leg_chitin,
+          blend_with: [femur_3_l]
+        }
+        bone leg_3_l_tarsus attach(parent_box=tibia_3_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+          rest_euler: [22.94, 0, 0]
+          bio_joint: arthropod_hinge
+          box tarsus_3_l {
+            size: [0.5, 0.5, 7.0],
+            mat: chitin_obsidian,
+            blend_with: [tibia_3_l]
+          }
+        }
+      }
+    }
+
+    bone leg_4_l attach(parent_box=thorax_core, anchor=[-1, -0.20, -0.78], align=[0, 0, -1], offset=[0.05, 0.0, 0.0]) mirror_x(leg_4_r) {
+      rest_euler: [-45.00, -124.00, 0]
+      bio_joint: arthropod_coxa
+      box femur_4_l {
+        size: [1.0, 1.0, 10.5],
+        mat: leg_chitin,
+        blend_with: [thorax_core]
+      }
+      bone leg_4_l_tibia attach(parent_box=femur_4_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+        rest_euler: [81.00, 0, 0]
+        bio_joint: arthropod_hinge
+        box tibia_4_l {
+          size: [0.5, 1.0, 10.5],
+          mat: leg_chitin,
+          blend_with: [femur_4_l]
+        }
+        bone leg_4_l_tarsus attach(parent_box=tibia_4_l, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+          rest_euler: [13.96, 0, 0]
+          bio_joint: arthropod_hinge
+          box tarsus_4_l {
+            size: [0.5, 0.5, 9.0],
+            mat: chitin_obsidian,
+            blend_with: [tibia_4_l]
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle abd_silk_pump {
+    origin_bone: waist,
+    insertion_bone: abdomen_core,
+    action_axis: x,
+    moment_arm_deg: 14,
+    belly_box: abd_main,
+    scale_bulge: 0.07
+  }
+  muscle thorax_flex {
+    origin_bone: thorax_root,
+    insertion_bone: head,
+    action_axis: x,
+    moment_arm_deg: 16,
+    belly_box: thorax_core,
+    scale_bulge: 0.05
+  }
+  muscle chel_bite_l {
+    origin_bone: head,
+    insertion_bone: chelicera_l,
+    action_axis: x,
+    moment_arm_deg: 18,
+    belly_box: chel_base_l,
+    scale_bulge: 0.06
+  }
+  muscle chel_bite_r {
+    origin_bone: head,
+    insertion_bone: chelicera_r,
+    action_axis: x,
+    moment_arm_deg: 18,
+    belly_box: chelicera_r__chel_base_l,
+    scale_bulge: 0.06
+  }
+  muscle palp_lift_l {
+    origin_bone: head,
+    insertion_bone: pedipalp_l,
+    action_axis: x,
+    moment_arm_deg: 20,
+    belly_box: palp_prox_l,
+    scale_bulge: 0.05
+  }
+  muscle palp_lift_r {
+    origin_bone: head,
+    insertion_bone: pedipalp_r,
+    action_axis: x,
+    moment_arm_deg: 20,
+    belly_box: pedipalp_r__palp_prox_l,
+    scale_bulge: 0.05
+  }
+}
+
+@kinematics {
+  ik_chain ik_fore_l { bones: [leg_1_l, leg_1_l_tibia, leg_1_l_tarsus], effector: [-0.0000, -0.1035, 9.1231], hinge_axis: x, pole: [-10.13, 49.13, 18.08], plane: sprawled }
+  ik_chain ik_fore_r { bones: [leg_1_r, leg_1_r__leg_1_l_tibia, leg_1_r__leg_1_l_tarsus], effector: [0.0000, -0.1035, 9.1231], hinge_axis: x, pole: [10.13, 49.13, 18.08], plane: sprawled }
+  ik_chain ik_mid_l { bones: [leg_2_l, leg_2_l_tibia, leg_2_l_tarsus], effector: [0.0000, -0.0999, 8.6224], hinge_axis: x, pole: [-16.34, 48.53, 10.28], plane: sprawled }
+  ik_chain ik_mid_r { bones: [leg_2_r, leg_2_r__leg_2_l_tibia, leg_2_r__leg_2_l_tarsus], effector: [-0.0000, -0.0999, 8.6224], hinge_axis: x, pole: [16.34, 48.53, 10.28], plane: sprawled }
+  ik_chain ik_mid2_l { bones: [leg_3_l, leg_3_l_tibia, leg_3_l_tarsus], effector: [0.0000, -0.0744, 7.1143], hinge_axis: x, pole: [-16.00, 45.55, 0.64], plane: sprawled }
+  ik_chain ik_mid2_r { bones: [leg_3_r, leg_3_r__leg_3_l_tibia, leg_3_r__leg_3_l_tarsus], effector: [-0.0000, -0.0744, 7.1143], hinge_axis: x, pole: [16.00, 45.55, 0.64], plane: sprawled }
+  ik_chain ik_hind_l { bones: [leg_4_l, leg_4_l_tibia, leg_4_l_tarsus], effector: [0.0000, -0.1035, 9.1231], hinge_axis: x, pole: [-15.62, 49.13, -8.19], plane: sprawled }
+  ik_chain ik_hind_r { bones: [leg_4_r, leg_4_r__leg_4_l_tibia, leg_4_r__leg_4_l_tarsus], effector: [-0.0000, -0.1035, 9.1231], hinge_axis: x, pole: [15.62, 49.13, -8.19], plane: sprawled }
+
+  spring abdomen_core { stiffness: 28, damping: 7.0 }
+  spring spinneret_tip { stiffness: 34, damping: 6.5 }
+  spring pedipalp_l_tip { stiffness: 36, damping: 6.5 }
+  spring pedipalp_r__pedipalp_l_tip { stiffness: 36, damping: 6.5 }
+}
+
+@behavior {
+  // 1. IDLE WEB POISE: alert orb-weaver crouch on all 8 pinned legs, silk-breathing abdomen, inquisitive golden pedipalps
+  clip idle_web_poise {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    key thorax_root.position {
+      0.00: [0,  0.00, 0],
+      0.70: [0, -0.35, 0],
+      1.40: [0,  0.00, 0],
+      2.10: [0,  0.35, 0],
+      2.80: [0,  0.00, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [ 0.0, 0, 0],
+      0.70: [ 1.8, 0, 0],
+      1.40: [ 0.0, 0, 0],
+      2.10: [-1.8, 0, 0],
+      2.80: [ 0.0, 0, 0],
+      catmullrom
+    }
+    track head: wave(axis=y, amp_deg=7.0, freq_hz=0.3571, phase_deg=0)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.7143, phase_deg=90, bias_deg=-3.0)
+    track abdomen_core: wave(axis=x, amp_deg=4.5, freq_hz=0.7143, phase_deg=155)
+    track abdomen_core: wave(axis=y, amp_deg=3.5, freq_hz=0.3571, phase_deg=140)
+    track spinneret_tip: wave(axis=x, amp_deg=8.0, freq_hz=0.7143, phase_deg=210)
+    track spinneret_l: wave(axis=x, amp_deg=10.0, freq_hz=1.4286, phase_deg=0)
+    track spinneret_r: wave(axis=x, amp_deg=10.0, freq_hz=1.4286, phase_deg=180)
+    track pedipalp_l: wave(axis=x, amp_deg=12.0, freq_hz=1.0714, phase_deg=0, bias_deg=-6.0)
+    track pedipalp_r: wave(axis=x, amp_deg=12.0, freq_hz=1.0714, phase_deg=180, bias_deg=-6.0)
+    track pedipalp_l: wave(axis=y, amp_deg=8.0, freq_hz=0.7143, phase_deg=45)
+    track pedipalp_r: wave(axis=y, amp_deg=8.0, freq_hz=0.7143, phase_deg=225)
+    track pedipalp_l_tip: wave(axis=y, amp_deg=10.0, freq_hz=1.0714, phase_deg=80)
+    track pedipalp_r__pedipalp_l_tip: wave(axis=y, amp_deg=10.0, freq_hz=1.0714, phase_deg=260)
+    track chelicera_l: wave(axis=x, amp_deg=5.0, freq_hz=0.7143, phase_deg=20, bias_deg=-3.0)
+    track chelicera_r: wave(axis=x, amp_deg=5.0, freq_hz=0.7143, phase_deg=200, bias_deg=-3.0)
+    muscle_drive abd_silk_pump: activation(peak=0.72, freq_hz=0.7143, phase_deg=120, baseline=0.18)
+    muscle_drive palp_lift_l: activation(peak=0.45, freq_hz=1.0714, phase_deg=0, baseline=0.10)
+    muscle_drive palp_lift_r: activation(peak=0.45, freq_hz=1.0714, phase_deg=180, baseline=0.10)
+  }
+
+  // 2. SCUTTLE OCTOPOD WALK: smooth 8-leg metachronal_wave spider creep (slip <= 0.005u)
+  clip scuttle_octopod_walk {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    gait walk {
+      pattern: metachronal_wave,
+      froude: 0.065,
+      duty: 0.68,
+      lift_ratio: 0.22,
+      export_root_motion: true
+    }
+    track head: wave(axis=y, amp_deg=4.5, freq_hz=1.25, phase_deg=40)
+    track head: wave(axis=x, amp_deg=2.5, freq_hz=2.5, phase_deg=90, bias_deg=-4.0)
+    track abdomen_core: wave(axis=x, amp_deg=4.0, freq_hz=2.5, phase_deg=120)
+    track abdomen_core: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=200)
+    track pedipalp_l: wave(axis=x, amp_deg=12.0, freq_hz=2.5, phase_deg=0, bias_deg=-8.0)
+    track pedipalp_r: wave(axis=x, amp_deg=12.0, freq_hz=2.5, phase_deg=180, bias_deg=-8.0)
+    track pedipalp_l_tip: wave(axis=y, amp_deg=10.0, freq_hz=2.5, phase_deg=70)
+    track pedipalp_r__pedipalp_l_tip: wave(axis=y, amp_deg=10.0, freq_hz=2.5, phase_deg=250)
+    muscle_drive abd_silk_pump: activation(peak=0.55, freq_hz=2.5, phase_deg=90, baseline=0.15)
+  }
+
+  // 3. SPRINT SILK DART: rapid scurrying spider dart with eager poised head & brisk abdomen bob
+  clip sprint_silk_dart {
+    duration_s: 1.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    gait sprint {
+      pattern: metachronal_wave,
+      froude: 0.145,
+      duty: 0.58,
+      lift_ratio: 0.26,
+      export_root_motion: true
+    }
+    key thorax_root.rotation {
+      0.00: [ 2.0, 0, 0],
+      0.25: [ 4.5, 0, 0],
+      0.50: [ 2.0, 0, 0],
+      0.75: [-0.5, 0, 0],
+      1.00: [ 2.0, 0, 0],
+      catmullrom
+    }
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=2.0, phase_deg=45, bias_deg=-7.0)
+    track abdomen_core: wave(axis=x, amp_deg=5.5, freq_hz=2.0, phase_deg=160, bias_deg=4.0)
+    track abdomen_core: wave(axis=y, amp_deg=3.5, freq_hz=2.0, phase_deg=90)
+    track pedipalp_l: wave(axis=x, amp_deg=14.0, freq_hz=4.0, phase_deg=0, bias_deg=-12.0)
+    track pedipalp_r: wave(axis=x, amp_deg=14.0, freq_hz=4.0, phase_deg=180, bias_deg=-12.0)
+    muscle_drive abd_silk_pump: activation(peak=0.80, freq_hz=2.0, phase_deg=140, baseline=0.20)
+    muscle_drive thorax_flex: activation(peak=0.55, freq_hz=2.0, phase_deg=20, baseline=0.15)
+  }
+
+  // 4. SILK WEB WEAVE: front 6 legs planted, abdomen traces figure-8 weave while rear legs leg_4_l/r comb silk!
+  clip silk_web_weave {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: [fore_l, fore_r, mid_l, mid_r, mid2_l, mid2_r],
+    key thorax_root.position {
+      0.00: [0,  0.00, 0],
+      0.60: [0, -0.30, 0],
+      1.20: [0,  0.25, 0],
+      1.80: [0, -0.30, 0],
+      2.40: [0,  0.00, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [3.0,  0.0, 0],
+      0.60: [6.0,  4.0, 0],
+      1.20: [1.0,  0.0, 0],
+      1.80: [6.0, -4.0, 0],
+      2.40: [3.0,  0.0, 0],
+      catmullrom
+    }
+    track head: wave(axis=x, amp_deg=4.0, freq_hz=0.8333, phase_deg=180, bias_deg=-6.0)
+    // Dramatic Figure-8 Lissajous weaving sweep on abdomen_core (yaw @ 1x, pitch @ 2x!)
+    track abdomen_core: wave(axis=y, amp_deg=8.5, freq_hz=0.4167, phase_deg=0)
+    track abdomen_core: wave(axis=x, amp_deg=11.5, freq_hz=0.8333, phase_deg=90, bias_deg=7.0)
+    track abdomen_core: wave(axis=z, amp_deg=7.5, freq_hz=0.4167, phase_deg=90)
+    track spinneret_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=140)
+    track spinneret_l: wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=0)
+    track spinneret_r: wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=180)
+    // Rear anchor legs (leg_4_l / leg_4_r) lift & alternately comb silk aft from spinneret_tip!
+    track leg_4_l: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=0, bias_deg=-18.0)
+    track leg_4_l: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=0, bias_deg=16.0)
+    track leg_4_l_tibia: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=120, bias_deg=-22.0)
+    track leg_4_l_tarsus: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=180, bias_deg=-14.0)
+    track leg_4_r: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=180, bias_deg=-18.0)
+    track leg_4_r: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=0, bias_deg=-16.0)
+    track leg_4_r__leg_4_l_tibia: wave(axis=x, amp_deg=16.0, freq_hz=0.8333, phase_deg=300, bias_deg=-22.0)
+    track leg_4_r__leg_4_l_tarsus: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=0, bias_deg=-14.0)
+    track pedipalp_l: wave(axis=x, amp_deg=9.0, freq_hz=0.8333, phase_deg=30, bias_deg=-8.0)
+    track pedipalp_r: wave(axis=x, amp_deg=9.0, freq_hz=0.8333, phase_deg=210, bias_deg=-8.0)
+    muscle_drive abd_silk_pump: activation(peak=0.95, freq_hz=0.8333, phase_deg=60, baseline=0.25)
+  }
+
+  // 5. THREAT FANG REAR: braces on rear 6 legs, rears cephalothorax sharply up, raises leg_1_l/r & golden pedipalps high + spreads dark chelicerae!
+  clip threat_fang_rear {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: [mid_l, mid_r, mid2_l, mid2_r, hind_l, hind_r],
+    key thorax_root.rotation {
+      0.00: [  0,  0, 0],
+      0.35: [-18,  0, 0],
+      0.78: [-18,  3, 0],
+      1.20: [-20, -3, 0],
+      1.65: [-16,  0, 0],
+      2.20: [  0,  0, 0],
+      catmullrom
+    }
+    key thorax_root.position {
+      0.00: [0, 0.00, 0],
+      0.35: [0, 1.35, 0],
+      0.78: [0, 1.45, 0],
+      1.20: [0, 1.55, 0],
+      1.65: [0, 1.15, 0],
+      2.20: [0, 0.00, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [  0,  0, 0],
+      0.35: [-14,  0, 0],
+      0.82: [-16,  6, 0],
+      1.28: [-16, -6, 0],
+      1.72: [-10,  0, 0],
+      2.20: [  0,  0, 0],
+      catmullrom
+    }
+    key abdomen_core.rotation {
+      0.00: [ 0, 0, 0],
+      0.38: [20, 0, 0],
+      1.20: [24, 0, 0],
+      1.72: [16, 0, 0],
+      2.20: [ 0, 0, 0],
+      catmullrom
+    }
+    // Front legs (leg_1_l / leg_1_r) flung HIGH overhead forward-upward (total pitch ~ -78 deg, NEVER tilting back into leg_2!)
+    key leg_1_l.rotation {
+      0.00: [  0,  0, 0],
+      0.32: [-14,  6, 0],
+      0.78: [-18,  8, 0],
+      1.18: [-12,  5, 0],
+      1.60: [-16,  7, 0],
+      2.20: [  0,  0, 0],
+      catmullrom
+    }
+    key leg_1_l_tibia.rotation {
+      0.00: [  0, 0, 0],
+      0.32: [-42, 0, 0],
+      0.78: [-52, 0, 0],
+      1.18: [-36, 0, 0],
+      1.60: [-46, 0, 0],
+      2.20: [  0, 0, 0],
+      catmullrom
+    }
+    key leg_1_l_tarsus.rotation {
+      0.00: [  0, 0, 0],
+      0.32: [-30, 0, 0],
+      0.78: [-40, 0, 0],
+      1.18: [-26, 0, 0],
+      1.60: [-36, 0, 0],
+      2.20: [  0, 0, 0],
+      catmullrom
+    }
+    key leg_1_r.rotation {
+      0.00: [  0,  0, 0],
+      0.32: [-14, -6, 0],
+      0.78: [-12, -5, 0],
+      1.18: [-18, -8, 0],
+      1.60: [-16, -7, 0],
+      2.20: [  0,  0, 0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tibia.rotation {
+      0.00: [  0, 0, 0],
+      0.32: [-42, 0, 0],
+      0.78: [-36, 0, 0],
+      1.18: [-52, 0, 0],
+      1.60: [-46, 0, 0],
+      2.20: [  0, 0, 0],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tarsus.rotation {
+      0.00: [  0, 0, 0],
+      0.32: [-30, 0, 0],
+      0.78: [-26, 0, 0],
+      1.18: [-40, 0, 0],
+      1.60: [-36, 0, 0],
+      2.20: [  0, 0, 0],
+      catmullrom
+    }
+    // Golden pedipalps flared high & dark chelicerae spread wide!
+    key pedipalp_l.rotation {
+      0.00: [  0,   0, 0],
+      0.35: [-28, -14, 0],
+      1.18: [-31, -18, 0],
+      1.68: [-24, -12, 0],
+      2.20: [  0,   0, 0],
+      catmullrom
+    }
+    key pedipalp_r.rotation {
+      0.00: [  0,  0, 0],
+      0.35: [-28, 14, 0],
+      1.18: [-31, 18, 0],
+      1.68: [-24, 12, 0],
+      2.20: [  0,  0, 0],
+      catmullrom
+    }
+    key chelicera_l.rotation {
+      0.00: [  0,   0,   0],
+      0.35: [-22, -12, -12],
+      1.18: [-26, -14, -14],
+      1.68: [-18, -10, -10],
+      2.20: [  0,   0,   0],
+      catmullrom
+    }
+    key chelicera_r.rotation {
+      0.00: [  0,  0,  0],
+      0.35: [-22, 12, 12],
+      1.18: [-26, 14, 14],
+      1.68: [-18, 10, 10],
+      2.20: [  0,  0,  0],
+      catmullrom
+    }
+    muscle_drive chel_bite_l: activation(peak=0.95, freq_hz=0.9091, phase_deg=0, baseline=0.25)
+    muscle_drive chel_bite_r: activation(peak=0.95, freq_hz=0.9091, phase_deg=0, baseline=0.25)
+    muscle_drive palp_lift_l: activation(peak=0.90, freq_hz=0.4545, phase_deg=270, baseline=0.20)
+    muscle_drive palp_lift_r: activation(peak=0.90, freq_hz=0.4545, phase_deg=270, baseline=0.20)
+    muscle_drive thorax_flex: activation(peak=0.85, freq_hz=0.4545, phase_deg=270, baseline=0.15)
+  }
+
+  // 6. STARTLED DROP HUNCH: rapid defensive crouch dropping thorax low while knees arch steeply above tucked body!
+  clip startled_drop_hunch {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    key thorax_root.position {
+      0.00: [0,  0.00, 0],
+      0.26: [0, -1.65, 0],
+      0.90: [0, -1.85, 0],
+      1.40: [0, -1.00, 0],
+      2.00: [0,  0.00, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [0, 0, 0],
+      0.26: [5, 0, 0],
+      0.90: [6, 0, 0],
+      1.40: [3, 0, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Lift head & pedipalps defensively UP-inward as body drops so fangs & palps NEVER clip floor!
+    key head.rotation {
+      0.00: [  0, 0, 0],
+      0.26: [-12, 0, 0],
+      0.90: [-14, 0, 0],
+      1.40: [ -7, 0, 0],
+      2.00: [  0, 0, 0],
+      catmullrom
+    }
+    key abdomen_core.rotation {
+      0.00: [  0, 0, 0],
+      0.26: [-10, 0, 0],
+      0.90: [-12, 0, 0],
+      1.40: [ -5, 0, 0],
+      2.00: [  0, 0, 0],
+      catmullrom
+    }
+    key pedipalp_l.rotation {
+      0.00: [  0,  0, 0],
+      0.26: [-18, 12, 0],
+      0.90: [-20, 14, 0],
+      1.40: [-10,  7, 0],
+      2.00: [  0,  0, 0],
+      catmullrom
+    }
+    key pedipalp_r.rotation {
+      0.00: [  0,   0, 0],
+      0.26: [-18, -12, 0],
+      0.90: [-20, -14, 0],
+      1.40: [-10,  -7, 0],
+      2.00: [  0,   0, 0],
+      catmullrom
+    }
+    key chelicera_l.rotation {
+      0.00: [  0, 0, 0],
+      0.26: [-16, 0, 0],
+      0.90: [-18, 0, 0],
+      1.40: [ -9, 0, 0],
+      2.00: [  0, 0, 0],
+      catmullrom
+    }
+    key chelicera_r.rotation {
+      0.00: [  0, 0, 0],
+      0.26: [-16, 0, 0],
+      0.90: [-18, 0, 0],
+      1.40: [ -9, 0, 0],
+      2.00: [  0, 0, 0],
+      catmullrom
+    }
+    muscle_drive abd_silk_pump: activation(peak=0.85, freq_hz=1.0, phase_deg=0, baseline=0.20)
+  }
+}

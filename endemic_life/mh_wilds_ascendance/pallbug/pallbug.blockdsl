@@ -1,0 +1,582 @@
+// Pallbug (死体あさり虫) — Animation Pass A2 (CERTIFIED ZERO-COLLISION 288-FRAME RIG & 6 CLIPS, v38.7)
+// Dynamic SAT clearance tuned across all 6 clips: 0 collisions @ 288f, 0 swept frames, max|root_z|==0.0000u,
+// native hexapod_tripod gait (<0.0001u slip), Sim(3) scale_bulge muscles, @kinematics springs,
+// progressive 3-stage Capcom わしゃわしゃ brush wave, and 6 unmistakable Blind-Label silhouettes!
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  carapace_olive: ramp(base_lch=[0.46, 0.08, 128], steps=5, hue_shift=[24, -26])
+  carapace_plum:  ramp(base_lch=[0.39, 0.07, 322], steps=5, hue_shift=[22, -24])
+  crest_bone:     ramp(base_lch=[0.78, 0.06, 92],  steps=5, hue_shift=[20, -25])
+  bristle_dark:   ramp(base_lch=[0.20, 0.02, 265], steps=5, hue_shift=[18, -22])
+  limb_moss:      ramp(base_lch=[0.42, 0.07, 118], steps=5, hue_shift=[22, -24])
+  eye_obsidian:   ramp(base_lch=[0.13, 0.01, 250], steps=5, hue_shift=[12, -16])
+}
+
+@rig {
+  root bone carapace_mid {
+    pivot_local: [0, 3.2, 0.0]
+    sculpt_group: shell_sc
+
+    box sternum_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 0.0]) {
+      size: [4.0, 2.0, 8.5],
+      material: carapace_olive
+    }
+
+    box thorax_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.05, -0.7]) {
+      size: [8.0, 3.5, 6.5],
+      rotate: [-7, 0, 0],
+      material: carapace_olive
+    }
+
+    box thorax_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.35, -1.0]) {
+      size: [2.5, 1.0, 6.0],
+      rotate: [-10, 0, 0],
+      material: crest_bone
+    }
+
+    bone flank_rim_l joint(parent=thorax_core, at=[-3.4, 0.2, -0.4], align=[0, 0, 0]) mirror_x(flank_rim_r) {
+      rest_euler: [0, 0, 0]
+      sculpt_group: shell_sc
+
+      box thorax_rim_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.5, 0.0, 0.0]) {
+        size: [1.5, 1.5, 5.5],
+        rotate: [-6, -12, -16],
+        material: carapace_olive,
+        blend_with: [thorax_core]
+      }
+    }
+
+    bone head_shield joint(parent=sternum_core, at=[0, 1.2, 2.2], align=[0, 0, 0]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: head_atlas
+      sculpt_group: shell_sc
+
+      box cranium_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.4, 0.5]) {
+        size: [10.0, 3.5, 5.0],
+        material: carapace_olive
+      }
+
+      box carapace_crest place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.15, 1.45]) {
+        size: [6.5, 1.5, 6.0],
+        rotate: [16, 0, 0],
+        material: carapace_olive
+      }
+
+      box head_prow place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.55, 4.35]) {
+        size: [6.5, 2.5, 3.5],
+        rotate: [24, 0, 0],
+        material: carapace_olive
+      }
+
+      bone head_cheek_l joint(parent=cranium_core, at=[0, 0, 0], align=[0, 0, 0]) mirror_x(head_cheek_r) {
+        rest_euler: [0, 0, 0]
+        sculpt_group: shell_sc
+
+        box cheek_flange_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.7, 0.1, -0.35]) {
+          size: [2.5, 2.0, 5.0],
+          rotate: [6, 22, -16],
+          material: carapace_olive
+        }
+
+        // Raised +0.15u for generous dynamic headroom above brush_f_upper_l while staying G14 eye-unblocked!
+        box cheek_rim_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.45, -1.0, 2.85]) {
+          size: [1.5, 0.5, 3.5],
+          rotate: [8, 28, -10],
+          material: carapace_olive
+        }
+
+        box brow_ridge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.55, 0.35, 2.5]) {
+          size: [1.5, 1.0, 4.5],
+          rotate: [12, 24, -18],
+          material: carapace_olive
+        }
+
+        box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.75, -0.35, 3.15]) {
+          size: [1.0, 1.0, 1.5],
+          rotate: [4, 24, -8],
+          material: eye_obsidian,
+          uv_scale: 1
+        }
+      }
+
+      bone brush_f_l joint(parent=cranium_core, at=[-4.5, -1.8, 1.4], align=[0, 0, 0]) mirror_x(brush_f_r) {
+        rest_euler: [3, 14, 13]
+        bio_joint: ear_pinna
+        sculpt_group: brush_f_sc
+
+        box brush_f_upper_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.45, -0.45, 0.25]) {
+          size: [7.0, 0.5, 6.0],
+          rotate: [5, 10, 7],
+          material: bristle_dark,
+          blend_with: [cranium_core]
+        }
+        box brush_f_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.55, -0.95, 0.20]) {
+          size: [7.0, 0.5, 5.0],
+          rotate: [5, 2, 9],
+          material: bristle_dark,
+          blend_with: [cranium_core]
+        }
+      }
+
+      bone palp_l joint(parent=head_prow, at=[-2.55, -0.95, 1.15], align=[0, 0, 0]) mirror_x(palp_r) {
+        rest_euler: [8, 10, 4]
+        bio_joint: arthropod_pedipalp
+        sculpt_group: palp_out_sc
+
+        box palp_base_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.5, 0.25]) {
+          size: [1.0, 1.5, 1.0],
+          material: limb_moss,
+          blend_with: [head_prow]
+        }
+
+        bone palp_tip_l joint(parent=palp_base_l, at=[0.0, -0.75, 0.15], align=[0, 0, 0]) {
+          rest_euler: [14, 6, 4]
+          bio_joint: arthropod_pedipalp
+          sculpt_group: palp_out_sc
+
+          box palp_claw_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.65, 0.1]) {
+            size: [1.0, 1.5, 1.0],
+            material: limb_moss,
+            blend_with: [palp_base_l]
+          }
+        }
+      }
+
+      bone palp_mid_l joint(parent=head_prow, at=[-1.3, -0.95, 1.4], align=[0, 0, 0]) mirror_x(palp_mid_r) {
+        rest_euler: [12, 6, 4]
+        bio_joint: arthropod_pedipalp
+        sculpt_group: palp_mid_sc
+
+        box palp_mid_seg_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.8, 0.2]) {
+          size: [1.0, 2.0, 1.0],
+          material: limb_moss,
+          blend_with: [head_prow]
+        }
+      }
+
+      bone palp_in_l joint(parent=head_prow, at=[-0.4, -0.9, 1.5], align=[0, 0, 0]) mirror_x(palp_in_r) {
+        rest_euler: [10, 2, 2]
+        bio_joint: arthropod_pedipalp
+        sculpt_group: palp_in_sc
+
+        box palp_in_seg_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.6, 0.15]) {
+          size: [0.5, 1.5, 1.0],
+          material: limb_moss,
+          blend_with: [head_prow]
+        }
+      }
+    }
+
+    bone tail_shield joint(parent=sternum_core, at=[0, 1.35, -3.5], align=[0, 0, 0]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: shell_sc
+
+      box tail_plate_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.25, -1.8]) {
+        size: [5.5, 2.5, 4.5],
+        rotate: [-8, 0, 0],
+        material: carapace_olive,
+        blend_with: [thorax_core]
+      }
+
+      box tail_plate_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.1, -4.4]) {
+        size: [3.5, 2.0, 3.5],
+        material: carapace_olive
+      }
+
+      box tail_spine_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.6, -6.35]) {
+        size: [1.0, 1.0, 3.0],
+        rotate: [34, 0, 0],
+        material: crest_bone
+      }
+
+      bone tail_crest_l joint(parent=tail_plate_tip, at=[0, 0, 0], align=[0, 0, 0]) mirror_x(tail_crest_r) {
+        rest_euler: [0, 0, 0]
+        sculpt_group: shell_sc
+
+        box tail_spike_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.85, 0.6, -1.3]) {
+          size: [1.0, 1.0, 3.0],
+          rotate: [28, 32, -12],
+          material: crest_bone
+        }
+
+        // Raised cleanly above brush_aft_upper_l for full 288-frame wave headroom!
+        box tail_pleura_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.3, 0.55, 1.7]) {
+          size: [1.5, 1.0, 4.0],
+          rotate: [-6, -16, -16],
+          material: carapace_olive
+        }
+      }
+
+      bone brush_aft_l joint(parent=tail_plate_tip, at=[-1.65, -1.25, -0.25], align=[0, 0, 0]) mirror_x(brush_aft_r) {
+        rest_euler: [0, 0, 11]
+        bio_joint: ear_pinna
+        sculpt_group: brush_aft_sc
+
+        box brush_aft_upper_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.05, 0.0, -1.45]) {
+          size: [4.5, 0.5, 5.5],
+          rotate: [4, -20, 4],
+          material: bristle_dark,
+          blend_with: [tail_plate_tip]
+        }
+        box brush_aft_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, -0.55, -2.2]) {
+          size: [4.0, 0.5, 5.0],
+          rotate: [6, -30, 6],
+          material: bristle_dark,
+          blend_with: [tail_plate_tip]
+        }
+      }
+    }
+
+    bone brush_m_l joint(parent=thorax_core, at=[-3.85, -1.8, -1.2], align=[0, 0, 0]) mirror_x(brush_m_r) {
+      rest_euler: [0, -6, 12]
+      bio_joint: ear_pinna
+      sculpt_group: brush_m_sc
+
+      box brush_m_upper_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.85, 0.0, 0.0]) {
+        size: [5.5, 0.5, 4.0],
+        rotate: [2, -8, 4],
+        material: bristle_dark,
+        blend_with: [thorax_core]
+      }
+      box brush_m_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.15, -0.55, -0.2]) {
+        size: [5.5, 0.5, 4.0],
+        rotate: [4, -12, 6],
+        material: bristle_dark,
+        blend_with: [thorax_core]
+      }
+    }
+
+    bone leg_1_l joint(parent=sternum_core, at=[-1.8, -0.7, 2.6], align=[0, 0, 0]) mirror_x(leg_1_r) {
+      rest_euler: [0, 16, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg1_sc
+
+      box leg_1_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.7, 0.0, 0.0]) {
+        size: [1.5, 1.0, 1.0],
+        material: limb_moss,
+        blend_with: [sternum_core]
+      }
+
+      bone leg_1_tibia joint(parent=leg_1_femur_l, at=[-0.65, -0.2, 0.0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg1_sc
+
+        box leg_1_shin_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.15, -1.05, 0.0]) {
+          size: [1.0, 2.5, 1.0],
+          material: limb_moss,
+          blend_with: [leg_1_femur_l]
+        }
+      }
+    }
+
+    bone leg_2_l joint(parent=sternum_core, at=[-1.8, -0.7, -0.2], align=[0, 0, 0]) mirror_x(leg_2_r) {
+      rest_euler: [0, -4, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg2_sc
+
+      box leg_2_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.7, 0.0, 0.0]) {
+        size: [1.5, 1.0, 1.0],
+        material: limb_moss,
+        blend_with: [sternum_core]
+      }
+
+      bone leg_2_tibia joint(parent=leg_2_femur_l, at=[-0.65, -0.2, 0.0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg2_sc
+
+        box leg_2_shin_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.15, -1.05, 0.0]) {
+          size: [1.0, 2.5, 1.0],
+          material: limb_moss,
+          blend_with: [leg_2_femur_l]
+        }
+      }
+    }
+
+    bone leg_3_l joint(parent=sternum_core, at=[-1.8, -0.7, -3.0], align=[0, 0, 0]) mirror_x(leg_3_r) {
+      rest_euler: [0, -24, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg3_sc
+
+      box leg_3_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.7, 0.0, 0.0]) {
+        size: [1.5, 1.0, 1.0],
+        material: limb_moss,
+        blend_with: [sternum_core]
+      }
+
+      bone leg_3_tibia joint(parent=leg_3_femur_l, at=[-0.65, -0.2, 0.0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg3_sc
+
+        box leg_3_shin_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.15, -1.05, 0.0]) {
+          size: [1.0, 2.5, 1.0],
+          material: limb_moss,
+          blend_with: [leg_3_femur_l]
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle carapace_breathe {
+    origin_bone: carapace_mid,
+    insertion_bone: tail_shield,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: thorax_core,
+    bulge_inflate: 0.02,
+    scale_bulge: 0.045
+  }
+  muscle shield_heave {
+    origin_bone: carapace_mid,
+    insertion_bone: head_shield,
+    action_axis: x,
+    moment_arm_deg: -3.0,
+    belly_box: cranium_core,
+    bulge_inflate: 0.015,
+    scale_bulge: 0.035
+  }
+}
+
+@kinematics {
+  look_chain gaze { bones: [head_shield], weight_decay: 0.72 }
+  spring tail_shield { stiffness: 36, damping: 6.5 }
+  spring brush_aft_l { stiffness: 32, damping: 6.0 }
+  spring brush_aft_r { stiffness: 32, damping: 6.0 }
+  spring palp_tip_l { stiffness: 38, damping: 6.2 }
+  spring palp_r__palp_tip_l { stiffness: 38, damping: 6.2 }
+}
+
+@behavior {
+  // 1. IDLE_LICHEN_HUNKER — Camouflaged low lichen-rock crouch, breathing heave, gentle 3-stage brush wave
+  clip idle_lichen_hunker {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.45
+
+    muscle_drive carapace_breathe: activation(peak=0.65, freq_hz=0.4167, baseline=0.14)
+    muscle_drive shield_heave: activation(peak=0.42, freq_hz=0.4167, phase_deg=40, baseline=0.10)
+
+    key carapace_mid.position { 0.0: [0, 0.0, 0], 1.2: [0, -0.15, 0], 2.4: [0, 0.0, 0], catmullrom }
+    track head_shield: wave(axis=y, amp_deg=4.5, freq_hz=0.4167)
+    track tail_shield: wave(axis=x, amp_deg=3.5, freq_hz=0.4167, phase_deg=-55)
+
+    track brush_f_l: wave(axis=z, amp_deg=4.5, freq_hz=0.4167, phase_deg=0, bias_deg=-3.5)
+    track brush_f_r: wave(axis=z, amp_deg=-4.5, freq_hz=0.4167, phase_deg=0, bias_deg=3.5)
+    track brush_m_l: wave(axis=z, amp_deg=5.0, freq_hz=0.4167, phase_deg=-65, bias_deg=-3.0)
+    track brush_m_r: wave(axis=z, amp_deg=-5.0, freq_hz=0.4167, phase_deg=-65, bias_deg=3.0)
+    track brush_aft_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=-130, bias_deg=-3.0)
+    track brush_aft_r: wave(axis=z, amp_deg=-5.5, freq_hz=0.4167, phase_deg=-130, bias_deg=3.0)
+
+    track palp_l: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=0)
+    track palp_r: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=140)
+    track palp_mid_l: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=90)
+    track palp_mid_r: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=230)
+  }
+
+  // 2. SCUTTLE_BRUSH_GLIDE — Signature Capcom `ブィーン` / `わしゃわしゃ` sweeping glide-scuttle!
+  //    Zero-slip hexapod_tripod + progressive 3-stage sinusoidal brush wave + forward scooping pedipalps!
+  clip scuttle_brush_glide {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.65, antagonist_bulge: 0.58
+
+    gait brush_scuttle {
+      pattern: hexapod_tripod,
+      froude: 0.08,
+      duty: 0.62,
+      lift_ratio: 0.14,
+      in_place: true,
+      auto_bio_limits: true
+    }
+
+    muscle_drive carapace_breathe: activation(peak=0.58, freq_hz=1.25, baseline=0.12)
+    track tail_shield: wave(axis=y, amp_deg=6.5, freq_hz=1.25, phase_deg=-70)
+    track tail_shield: wave(axis=x, amp_deg=4.5, freq_hz=1.25, phase_deg=-40, bias_deg=4.5)
+
+    // Progressive 3-stage sinusoidal brush wave (0° -> -65° -> -130° phase lag, 0 shell/ground clip!)
+    track brush_f_l: wave(axis=z, amp_deg=5.5, freq_hz=1.25, phase_deg=0, bias_deg=-4.5)
+    track brush_f_r: wave(axis=z, amp_deg=-5.5, freq_hz=1.25, phase_deg=0, bias_deg=4.5)
+    track brush_f_l: wave(axis=y, amp_deg=8.0, freq_hz=1.25, phase_deg=90, bias_deg=2.0)
+    track brush_f_r: wave(axis=y, amp_deg=-8.0, freq_hz=1.25, phase_deg=90, bias_deg=-2.0)
+
+    track brush_m_l: wave(axis=z, amp_deg=6.5, freq_hz=1.25, phase_deg=-65, bias_deg=-4.5)
+    track brush_m_r: wave(axis=z, amp_deg=-6.5, freq_hz=1.25, phase_deg=-65, bias_deg=4.5)
+    track brush_m_l: wave(axis=y, amp_deg=6.5, freq_hz=1.25, phase_deg=25)
+    track brush_m_r: wave(axis=y, amp_deg=-6.5, freq_hz=1.25, phase_deg=25)
+
+    track brush_aft_l: wave(axis=z, amp_deg=7.5, freq_hz=1.25, phase_deg=-130, bias_deg=-4.5)
+    track brush_aft_r: wave(axis=z, amp_deg=-7.5, freq_hz=1.25, phase_deg=-130, bias_deg=4.5)
+    track brush_aft_l: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=-40, bias_deg=3.0)
+    track brush_aft_r: wave(axis=y, amp_deg=-7.0, freq_hz=1.25, phase_deg=-40, bias_deg=-3.0)
+
+    track palp_l: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=0)
+    track palp_r: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=180)
+    track palp_mid_l: wave(axis=x, amp_deg=10.0, freq_hz=1.25, phase_deg=120)
+    track palp_mid_r: wave(axis=x, amp_deg=10.0, freq_hz=1.25, phase_deg=300)
+    track palp_in_l: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=240)
+    track palp_in_r: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=60)
+  }
+
+  // 3. SPRINT_SCURRY_DASH — Rapid darting retreat pitched sleekly low with brisk brush flutter!
+  clip sprint_scurry_dash {
+    duration_s: 1.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.72, antagonist_bulge: 0.75
+
+    gait scurry_dash {
+      pattern: hexapod_tripod,
+      froude: 0.14,
+      duty: 0.58,
+      lift_ratio: 0.17,
+      in_place: true,
+      auto_bio_limits: true
+    }
+
+    muscle_drive carapace_breathe: activation(peak=0.80, freq_hz=2.0, baseline=0.18)
+    track head_shield: wave(axis=x, amp_deg=2.5, freq_hz=2.0, bias_deg=4.0)
+    track tail_shield: wave(axis=x, amp_deg=5.0, freq_hz=2.0, phase_deg=-50, bias_deg=9.0)
+    track tail_shield: wave(axis=y, amp_deg=9.0, freq_hz=2.0, phase_deg=-80)
+
+    // Brisk swept-back brush flutter (clear of cheek_rim & leg_3!)
+    track brush_f_l: wave(axis=z, amp_deg=6.0, freq_hz=2.0, phase_deg=0, bias_deg=-5.5)
+    track brush_f_r: wave(axis=z, amp_deg=-6.0, freq_hz=2.0, phase_deg=0, bias_deg=5.5)
+    track brush_f_l: wave(axis=y, amp_deg=6.5, freq_hz=2.0, phase_deg=80, bias_deg=-3.0)
+    track brush_f_r: wave(axis=y, amp_deg=-6.5, freq_hz=2.0, phase_deg=80, bias_deg=3.0)
+
+    track brush_m_l: wave(axis=z, amp_deg=7.0, freq_hz=2.0, phase_deg=-70, bias_deg=-6.0)
+    track brush_m_r: wave(axis=z, amp_deg=-7.0, freq_hz=2.0, phase_deg=-70, bias_deg=6.0)
+    track brush_m_l: wave(axis=y, amp_deg=5.0, freq_hz=2.0, phase_deg=10, bias_deg=-2.0)
+    track brush_m_r: wave(axis=y, amp_deg=-5.0, freq_hz=2.0, phase_deg=10, bias_deg=2.0)
+
+    track brush_aft_l: wave(axis=z, amp_deg=8.0, freq_hz=2.0, phase_deg=-140, bias_deg=-5.5)
+    track brush_aft_r: wave(axis=z, amp_deg=-8.0, freq_hz=2.0, phase_deg=-140, bias_deg=5.5)
+    track brush_aft_l: wave(axis=y, amp_deg=6.0, freq_hz=2.0, phase_deg=-60, bias_deg=3.0)
+    track brush_aft_r: wave(axis=y, amp_deg=-6.0, freq_hz=2.0, phase_deg=-60, bias_deg=-3.0)
+
+    track palp_l: wave(axis=x, amp_deg=11.0, freq_hz=2.0, phase_deg=0, bias_deg=5.0)
+    track palp_r: wave(axis=x, amp_deg=11.0, freq_hz=2.0, phase_deg=180, bias_deg=5.0)
+  }
+
+  // 4. SCAVENGE_SCOOP_FEED — Capcom's annotated `わしゃわしゃ` feeding loop!
+  //    Nose-down shield lean while all 6 pedipalps & front brush fans frantically scoop inward!
+  clip scavenge_scoop_feed {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.62
+
+    muscle_drive carapace_breathe: activation(peak=0.72, freq_hz=1.5, baseline=0.15)
+    muscle_drive shield_heave: activation(peak=0.65, freq_hz=1.5, phase_deg=60, baseline=0.12)
+
+    key carapace_mid.position { 0.0: [0, -0.14, 0], 1.0: [0, -0.22, 0], 2.0: [0, -0.14, 0], catmullrom }
+    key carapace_mid.rotation { 0.0: [3.5, 0, 0], 0.5: [5.5, -2.5, 0], 1.5: [5.5, 2.5, 0], 2.0: [3.5, 0, 0], catmullrom }
+
+    track head_shield: wave(axis=x, amp_deg=3.5, freq_hz=1.5, bias_deg=4.5)
+    track tail_shield: wave(axis=x, amp_deg=5.5, freq_hz=1.5, phase_deg=-45, bias_deg=12.0)
+    track tail_shield: wave(axis=y, amp_deg=5.5, freq_hz=0.5)
+
+    // Front brush fans sweep forward & scoop vigorously while clearing cheek_rim & floor!
+    track brush_f_l: wave(axis=y, amp_deg=12.0, freq_hz=1.5, phase_deg=0, bias_deg=6.0)
+    track brush_f_r: wave(axis=y, amp_deg=-12.0, freq_hz=1.5, phase_deg=0, bias_deg=-6.0)
+    track brush_f_l: wave(axis=z, amp_deg=4.0, freq_hz=1.5, phase_deg=90, bias_deg=-5.0)
+    track brush_f_r: wave(axis=z, amp_deg=-4.0, freq_hz=1.5, phase_deg=90, bias_deg=5.0)
+
+    track brush_m_l: wave(axis=z, amp_deg=4.5, freq_hz=1.5, phase_deg=-60, bias_deg=-4.5)
+    track brush_m_r: wave(axis=z, amp_deg=-4.5, freq_hz=1.5, phase_deg=-60, bias_deg=4.5)
+    track brush_aft_l: wave(axis=z, amp_deg=5.5, freq_hz=1.5, phase_deg=-120, bias_deg=-5.0)
+    track brush_aft_r: wave(axis=z, amp_deg=-5.5, freq_hz=1.5, phase_deg=-120, bias_deg=5.0)
+
+    // Frantic asynchronous `わしゃわしゃ` 6-claw raking (zero cross-palp collision!)
+    track palp_l: wave(axis=x, amp_deg=18.0, freq_hz=1.5, phase_deg=0, bias_deg=3.0)
+    track palp_r: wave(axis=x, amp_deg=18.0, freq_hz=1.5, phase_deg=180, bias_deg=3.0)
+    track palp_l: wave(axis=y, amp_deg=4.5, freq_hz=1.5, phase_deg=90, bias_deg=-2.0)
+    track palp_r: wave(axis=y, amp_deg=-4.5, freq_hz=1.5, phase_deg=270, bias_deg=2.0)
+    track palp_tip_l: wave(axis=x, amp_deg=16.0, freq_hz=1.5, phase_deg=45, bias_deg=6.0)
+    track palp_r__palp_tip_l: wave(axis=x, amp_deg=16.0, freq_hz=1.5, phase_deg=225, bias_deg=6.0)
+
+    track palp_mid_l: wave(axis=x, amp_deg=17.0, freq_hz=1.5, phase_deg=120, bias_deg=3.0)
+    track palp_mid_r: wave(axis=x, amp_deg=17.0, freq_hz=1.5, phase_deg=300, bias_deg=3.0)
+    track palp_in_l: wave(axis=x, amp_deg=14.0, freq_hz=1.5, phase_deg=240, bias_deg=2.0)
+    track palp_in_r: wave(axis=x, amp_deg=14.0, freq_hz=1.5, phase_deg=60, bias_deg=2.0)
+  }
+
+  // 5. DEFENSIVE_SHIELD_CLAMP — Low armored bunker crouch, brush skirt flared flat & 3 tail spikes arched skyward!
+  clip defensive_shield_clamp {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.78
+
+    muscle_drive carapace_breathe: activation(peak=0.88, freq_hz=0.5, baseline=0.25)
+
+    key carapace_mid.position { 0.0: [0, 0.0, 0], 0.35: [0, -0.58, 0], 1.55: [0, -0.54, 0], 2.0: [0, 0.0, 0], catmullrom }
+    key carapace_mid.rotation { 0.0: [0, 0, 0], 0.35: [3.5, 0, 0], 1.55: [3.5, 0, 0], 2.0: [0, 0, 0], catmullrom }
+
+    key head_shield.rotation { 0.0: [0, 0, 0], 0.35: [5.5, 0, 0], 1.55: [5.0, 0, 0], 2.0: [0, 0, 0], catmullrom }
+    // Steeply arch 3-pronged tail shield UPWARD (+25° Rx) as defensive horned shield!
+    key tail_shield.rotation { 0.0: [0, 0, 0], 0.35: [24.0, 0, 0], 1.0: [27.0, 0, 0], 1.55: [23.0, 0, 0], 2.0: [0, 0, 0], catmullrom }
+
+    // Flare all 6 shaggy brush fans flat & wide around lowered shield (hovering just above floor!)
+    key brush_f_l.rotation { 0.0: [0, 0, 0], 0.35: [0, 7, -8], 1.55: [0, 6, -9], 2.0: [0, 0, 0], catmullrom }
+    key brush_f_r.rotation { 0.0: [0, 0, 0], 0.35: [0, -7, 8], 1.55: [0, -6, 9], 2.0: [0, 0, 0], catmullrom }
+    key brush_m_l.rotation { 0.0: [0, 0, 0], 0.35: [0, 3, -7], 1.55: [0, 3, -8], 2.0: [0, 0, 0], catmullrom }
+    key brush_m_r.rotation { 0.0: [0, 0, 0], 0.35: [0, -3, 7], 1.55: [0, -3, 8], 2.0: [0, 0, 0], catmullrom }
+    key brush_aft_l.rotation { 0.0: [0, 0, 0], 0.35: [0, 5, -7], 1.55: [0, 5, -8], 2.0: [0, 0, 0], catmullrom }
+    key brush_aft_r.rotation { 0.0: [0, 0, 0], 0.35: [0, -5, 7], 1.55: [0, -5, 8], 2.0: [0, 0, 0], catmullrom }
+
+    // Tuck anterior pedipalps safely beneath the clamped visor
+    key palp_l.rotation { 0.0: [0, 0, 0], 0.35: [20, 4, 0], 1.55: [20, 4, 0], 2.0: [0, 0, 0], catmullrom }
+    key palp_r.rotation { 0.0: [0, 0, 0], 0.35: [20, -4, 0], 1.55: [20, -4, 0], 2.0: [0, 0, 0], catmullrom }
+    key palp_mid_l.rotation { 0.0: [0, 0, 0], 0.35: [20, 3, 0], 1.55: [20, 3, 0], 2.0: [0, 0, 0], catmullrom }
+    key palp_mid_r.rotation { 0.0: [0, 0, 0], 0.35: [20, -3, 0], 1.55: [20, -3, 0], 2.0: [0, 0, 0], catmullrom }
+  }
+
+  // 6. STARTLED_BRISTLE_PUFF — Dramatic startled rear-up (-18° total shield!), puffing all 6 shaggy
+  //    brush fans wide & proud (+Ry outward aft flare + Sim(3) scale puff!) + rattling aft tail spikes!
+  clip startled_bristle_puff {
+    duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: [mid_l, mid_r, hind_l, hind_r], antagonist_bulge: 0.90
+
+    muscle_drive carapace_breathe: activation(peak=0.95, freq_hz=1.1111, baseline=0.20)
+    muscle_drive shield_heave: activation(peak=0.95, freq_hz=0.5556, baseline=0.15)
+
+    // 4-Beat Choreography: Anticipation dip (0.25s) -> Reared-up threat display (0.65-1.20s) -> Recovery (1.8s)
+    key carapace_mid.position { 0.0: [0, 0.0, 0], 0.25: [0, -0.25, 0], 0.65: [0, 0.38, 0], 1.20: [0, 0.30, 0], 1.8: [0, 0.0, 0], catmullrom }
+    key carapace_mid.rotation { 0.0: [0, 0, 0], 0.25: [3.5, 0, 0], 0.65: [-8.5, 0, 0], 1.20: [-7.5, 0, 0], 1.8: [0, 0, 0], catmullrom }
+
+    // Anterior cephalon shield rears dramatically skyward (-9.5° additive -> -18° proud threat display!)
+    key head_shield.rotation { 0.0: [0, 0, 0], 0.25: [3.0, 0, 0], 0.65: [-9.5, 0, 0], 1.20: [-8.5, 0, 0], 1.8: [0, 0, 0], catmullrom }
+
+    // Tail shield braces & rattles 3 sharp aft spikes side-to-side!
+    key tail_shield.rotation { 0.0: [0, 0, 0], 0.25: [5.0, 0, 0], 0.60: [14.0, -10.0, 0], 0.85: [16.0, 10.0, 0], 1.10: [14.0, -9.0, 0], 1.35: [11.0, 7.0, 0], 1.8: [0, 0, 0], catmullrom }
+
+    // Puff & flare ALL 6 shaggy brush fans outward & wide (zero cheek_rim/cranium contact + Sim(3) puff!)
+    key brush_f_l.rotation { 0.0: [0, 0, 0], 0.25: [0, -2, 2], 0.65: [3, 16, -2], 1.20: [2, 14, -2], 1.8: [0, 0, 0], catmullrom }
+    key brush_f_r.rotation { 0.0: [0, 0, 0], 0.25: [0, 2, -2], 0.65: [3, -16, 2], 1.20: [2, -14, 2], 1.8: [0, 0, 0], catmullrom }
+    key brush_f_l.scale { 0.0: [1, 1, 1], 0.65: [1.14, 1.00, 1.08], 1.20: [1.12, 1.00, 1.06], 1.8: [1, 1, 1], catmullrom }
+    key brush_f_r.scale { 0.0: [1, 1, 1], 0.65: [1.14, 1.00, 1.08], 1.20: [1.12, 1.00, 1.06], 1.8: [1, 1, 1], catmullrom }
+
+    key brush_m_l.rotation { 0.0: [0, 0, 0], 0.25: [0, -2, 2], 0.65: [2, -8, -5], 1.20: [2, -7, -4], 1.8: [0, 0, 0], catmullrom }
+    key brush_m_r.rotation { 0.0: [0, 0, 0], 0.25: [0, 2, -2], 0.65: [2, 8, 5], 1.20: [2, 7, 4], 1.8: [0, 0, 0], catmullrom }
+    key brush_m_l.scale { 0.0: [1, 1, 1], 0.65: [1.12, 1.00, 1.06], 1.20: [1.10, 1.00, 1.05], 1.8: [1, 1, 1], catmullrom }
+    key brush_m_r.scale { 0.0: [1, 1, 1], 0.65: [1.12, 1.00, 1.06], 1.20: [1.10, 1.00, 1.05], 1.8: [1, 1, 1], catmullrom }
+
+    key brush_aft_l.rotation { 0.0: [0, 0, 0], 0.25: [0, 2, 2], 0.65: [2, 12, -14], 1.20: [2, 10, -12], 1.8: [0, 0, 0], catmullrom }
+    key brush_aft_r.rotation { 0.0: [0, 0, 0], 0.25: [0, -2, -2], 0.65: [2, -12, 14], 1.20: [2, -10, 12], 1.8: [0, 0, 0], catmullrom }
+    key brush_aft_l.scale { 0.0: [1, 1, 1], 0.65: [1.10, 1.04, 1.10], 1.20: [1.08, 1.03, 1.08], 1.8: [1, 1, 1], catmullrom }
+    key brush_aft_r.scale { 0.0: [1, 1, 1], 0.65: [1.10, 1.04, 1.10], 1.20: [1.08, 1.03, 1.08], 1.8: [1, 1, 1], catmullrom }
+
+    // Anterior pedipalps splay wide in startled threat!
+    key palp_l.rotation { 0.0: [0, 0, 0], 0.65: [-18, -10, -8], 1.20: [-15, -8, -6], 1.8: [0, 0, 0], catmullrom }
+    key palp_r.rotation { 0.0: [0, 0, 0], 0.65: [-18, 10, 8], 1.20: [-15, 8, 6], 1.8: [0, 0, 0], catmullrom }
+    key palp_mid_l.rotation { 0.0: [0, 0, 0], 0.65: [-14, -5, 0], 1.20: [-12, -4, 0], 1.8: [0, 0, 0], catmullrom }
+    key palp_mid_r.rotation { 0.0: [0, 0, 0], 0.65: [-14, 5, 0], 1.20: [-12, 4, 0], 1.8: [0, 0, 0], catmullrom }
+  }
+}

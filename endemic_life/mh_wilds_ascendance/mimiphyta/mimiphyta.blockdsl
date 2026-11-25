@@ -1,0 +1,559 @@
+@meta { archetype: entity, target_profile: geckolib, texel_density: 32, size_step: 0.5, audit_profile: sculpted }
+
+@palette {
+  snow_fur: ramp(base_lch=[0.91, 0.02, 92], steps=6, hue_shift=[-24, 18])
+  charcoal_fur: ramp(base_lch=[0.24, 0.02, 58], steps=6, hue_shift=[-28, 16])
+  panda_mask: ramp(base_lch=[0.18, 0.02, 52], steps=5, hue_shift=[-24, 14])
+  tangerine_snout: ramp(base_lch=[0.72, 0.16, 68], steps=6, hue_shift=[-22, 24])
+  amber_eye: ramp(base_lch=[0.32, 0.08, 62], steps=5, hue_shift=[-18, 22])
+  golden_paw: ramp(base_lch=[0.78, 0.14, 86], steps=6, hue_shift=[-24, 22])
+  petal_white: ramp(base_lch=[0.93, 0.02, 94], steps=6, hue_shift=[-24, 20])
+  petal_gold: ramp(base_lch=[0.84, 0.17, 98], steps=6, hue_shift=[-28, 20])
+  stem_ochre: ramp(base_lch=[0.66, 0.12, 76], steps=6, hue_shift=[-24, 20])
+  stem_tip: ramp(base_lch=[0.30, 0.04, 72], steps=5, hue_shift=[-22, 16])
+  maw_dark: ramp(base_lch=[0.20, 0.06, 14], steps=5, hue_shift=[-18, 14])
+  tongue_rose: ramp(base_lch=[0.58, 0.11, 12], steps=5, hue_shift=[-18, 18])
+  teeth_ivory: ramp(base_lch=[0.95, 0.01, 92], steps=4, hue_shift=[-14, 10])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 9.27, 0]
+    box pelvis_core { size: [5.5, 4.5, 5.5], material: charcoal_fur, sculpt_group: torso_sc }
+    box pelvis_dorsal_coat place(base_box=pelvis_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.0, 0]) {
+      size: [6.0, 2.0, 5.5], rotate: [4, 0, 0], material: snow_fur, sculpt_group: torso_sc
+    }
+
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.12, 1], align=[0, 0, -1], seat=0.20) {
+      rest_euler: [-6, 0, 0]
+      bio_joint: spine_vertebra
+      box waist_core { size: [4.0, 4.0, 6.0], material: charcoal_fur, sculpt_group: torso_sc, blend_with: [pelvis_core, pelvis_dorsal_coat] }
+      box waist_dorsal_coat place(base_box=waist_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.85, 0]) {
+        size: [5.0, 2.0, 6.0], rotate: [2, 0, 0], material: snow_fur, sculpt_group: torso_sc, blend_with: [pelvis_dorsal_coat]
+      }
+
+      bone chest attach(parent_box=waist_core, anchor=[0, 0.08, 1], align=[0, 0, -1], seat=0.22) {
+        rest_euler: [8, 0, 0]
+        bio_joint: spine_vertebra
+        box chest_core { size: [7.0, 5.5, 6.5], material: snow_fur, sculpt_group: torso_sc, blend_with: [waist_core, waist_dorsal_coat] }
+        box chest_belly place(base_box=chest_core, anchor=[0, -1, -0.08], align=[0, 1, 0], offset=[0, 0.70, 0]) {
+          size: [3.5, 1.5, 4.5], rotate: [-4, 0, 0], material: charcoal_fur, sculpt_group: torso_sc, blend_with: [waist_core]
+        }
+        box trapezius_gusset_l place(base_box=chest_core, anchor=[-0.74, 0.56, 0.28], align=[0.25, -0.25, 0], offset=[-0.25, 0.25, 0.0]) {
+          size: [2.0, 2.0, 2.5], rotate: [-12, 14, -22], material: snow_fur, sculpt_group: torso_sc
+        }
+        box trapezius_gusset_r place(base_box=chest_core, anchor=[0.74, 0.56, 0.28], align=[-0.25, -0.25, 0], offset=[0.25, 0.25, 0.0]) {
+          size: [2.0, 2.0, 2.5], rotate: [-12, -14, 22], material: snow_fur, sculpt_group: torso_sc
+        }
+
+        bone neck attach(parent_box=chest_core, anchor=[0, 0.20, 1], align=[0, 0, -1], seat=0.30) {
+          rest_euler: [-8, 0, 0]
+          bio_joint: neck_vertebra
+          box neck_core { size: [4.0, 3.5, 3.5], material: snow_fur, sculpt_group: neck_sc, blend_with: [chest_core, trapezius_gusset_l, trapezius_gusset_r] }
+
+          bone head attach(parent_box=neck_core, anchor=[0, 0.14, 1], align=[0, 0, -1], seat=0.28) {
+            rest_euler: [6, 0, 0]
+            bio_joint: head_atlas
+            box cranium_core { size: [6.0, 5.5, 4.0], material: snow_fur, sculpt_group: head_sc, blend_with: [neck_core] }
+            box crown_cap place(base_box=cranium_core, anchor=[0, 1, -0.05], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+              size: [5.0, 1.0, 4.0], material: snow_fur, sculpt_group: head_sc
+            }
+            box face_bridge place(base_box=cranium_core, anchor=[0, -0.06, 1], align=[0, 0, -0.50]) {
+              size: [2.5, 4.5, 2.0], material: snow_fur, sculpt_group: head_sc
+            }
+            box brow_forehead place(base_box=cranium_core, anchor=[0, 0.72, 1], align=[0, -0.1, -0.55]) {
+              size: [5.5, 1.5, 2.0], rotate: [6, 0, 0], material: snow_fur, sculpt_group: head_sc
+            }
+            box mouth_back place(base_box=face_bridge, anchor=[0, -0.36, 1], align=[0, 0, -1], offset=[0, 0, -0.45]) {
+              size: [1.5, 1.0, 1.0], material: maw_dark, sculpt_group: head_sc
+            }
+
+            bone orbital_l attach(parent_box=cranium_core, anchor=[0, 0, 1], align=[0, 0, 0]) mirror_x(orbital_r) {
+              box cheek_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.90, -1.80, 0.50]) {
+                size: [2.0, 1.5, 2.0], material: snow_fur, sculpt_group: head_sc, blend_with: [cranium_core, face_bridge]
+              }
+              box eye_socket_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, 0.16, 0.25]) {
+                size: [2.0, 2.5, 1.5], material: panda_mask, sculpt_group: head_sc, blend_with: [cranium_core, face_bridge, brow_forehead, cheek_lower_l]
+              }
+              box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.05, 0.15, 0.95]) {
+                size: [1.5, 1.5, 1.0], uv_scale: 1, material: amber_eye, sculpt_group: head_sc, blend_with: [eye_socket_l, face_bridge]
+              }
+            }
+
+            bone snout attach(parent_box=face_bridge, anchor=[0, -0.14, 1], align=[0, 0, -1], seat=0.35) {
+              box snout_upper { size: [2.0, 1.5, 1.5], material: tangerine_snout, sculpt_group: head_sc, blend_with: [face_bridge, brow_forehead, mouth_back] }
+              box snout_tip place(base_box=snout_upper, anchor=[0, -0.08, 1], align=[0, 0, -1], offset=[0, 0, -0.35]) {
+                size: [1.5, 1.5, 1.0], rotate: [14, 0, 0], material: tangerine_snout, sculpt_group: head_sc
+              }
+              box maxilla_l place(base_box=snout_upper, anchor=[-0.90, -0.75, -0.25], align=[0, 0, 0], offset=[-0.10, -0.25, -0.15]) {
+                size: [1.5, 1.0, 1.5], rotate: [0, 18, 0], material: snow_fur, sculpt_group: head_sc, blend_with: [face_bridge, cheek_lower_l]
+              }
+              box maxilla_r place(base_box=snout_upper, anchor=[0.90, -0.75, -0.25], align=[0, 0, 0], offset=[0.10, -0.25, -0.15]) {
+                size: [1.5, 1.0, 1.5], rotate: [0, -18, 0], material: snow_fur, sculpt_group: head_sc, blend_with: [face_bridge, orbital_r__cheek_lower_l]
+              }
+              plane teeth_upper_arc place(base_box=snout_upper, anchor=[0, -1.00, 0.35], align=[0, 0.30, 0]) {
+                size: [1.5, 0.5], normal: z, material: teeth_ivory, sculpt_group: head_sc
+              }
+            }
+
+            bone jaw attach(parent_box=face_bridge, anchor=[0, -0.92, 0.35], align=[0, 0, -1], seat=0.25) {
+              bio_joint: jaw_hinge
+              box jaw_core {
+                size: [2.0, 1.0, 2.0], material: snow_fur, sculpt_group: jaw_sc,
+                blend_with: [face_bridge, mouth_back, snout_upper, snout_tip, maxilla_l, maxilla_r, cheek_lower_l, orbital_r__cheek_lower_l, teeth_upper_arc]
+              }
+              box jaw_lip place(base_box=jaw_core, anchor=[0, 0.45, 1], align=[0, 0, -1], offset=[0, 0, -0.45]) {
+                size: [1.5, 0.5, 1.0], material: tangerine_snout, sculpt_group: jaw_sc, blend_with: [snout_upper, snout_tip, teeth_upper_arc]
+              }
+              box tongue place(base_box=jaw_core, anchor=[0, 0.72, -0.08], align=[0, 0, 0], offset=[0, 0.05, 0]) {
+                size: [1.0, 0.5, 1.5], material: tongue_rose, sculpt_group: jaw_sc, blend_with: [mouth_back, snout_upper, snout_tip, maxilla_l, maxilla_r, teeth_upper_arc, face_bridge]
+              }
+              plane teeth_lower_arc place(base_box=jaw_core, anchor=[0, 0.65, 0.60], align=[0, 0, 0]) {
+                size: [1.5, 0.5], normal: z, material: teeth_ivory, sculpt_group: jaw_sc, blend_with: [snout_upper, snout_tip, teeth_upper_arc]
+              }
+            }
+
+            bone ear_l_base attach(parent_box=cranium_core, anchor=[-0.92, 0.88, -0.18], align=[0.30, -0.35, 0.72], seat=0.14) mirror_x(ear_r_base) {
+              rest_euler: [12, 26, -28]
+              joint_limits: [[-65, 55], [-55, 65], [-60, 70]]
+              bio_joint: ear_pinna
+              box ear_base_arch {
+                size: [2.0, 3.0, 6.0], material: petal_white, sculpt_group: ear_l_sc,
+                blend_with: [cranium_core, crown_cap, brow_forehead, neck_core]
+              }
+              box ear_base_fluff place(base_box=ear_base_arch, anchor=[-0.80, -0.35, -0.10], align=[0.35, 0.35, 0], offset=[-0.20, -0.10, 0]) {
+                size: [1.5, 3.0, 5.0], rotate: [-4, 10, -16], material: petal_white, sculpt_group: ear_l_sc
+              }
+
+              bone ear_l_mid attach(parent_box=ear_base_arch, anchor=[-0.35, 0.0, -1], align=[0, 0, 1], seat=0.18) {
+                rest_euler: [-14, -12, 14]
+                joint_limits: [[-55, 55], [-50, 55], [-55, 55]]
+                bio_joint: ear_pinna
+                box ear_mid_upper_sail {
+                  size: [0.5, 5.0, 10.0], rotate: [5, 4, -38], material: petal_white, sculpt_group: ear_l_sc,
+                  blend_with: [ear_base_arch, ear_base_fluff]
+                }
+                box ear_mid_lower_sail place(base_box=ear_mid_upper_sail, anchor=[-0.40, -0.82, 0], align=[0, 0.78, 0], offset=[-0.42, 0.30, 0]) {
+                  size: [0.5, 5.5, 10.0], rotate: [-6, 8, 12], material: petal_white, sculpt_group: ear_l_sc,
+                  blend_with: [ear_base_arch, ear_base_fluff]
+                }
+
+                bone ear_l_petal attach(parent_box=ear_mid_upper_sail, anchor=[0, -0.18, -1], align=[0, 0, 1], seat=0.18) {
+                  rest_euler: [-2, 6, 4]
+                  joint_limits: [[-55, 55], [-50, 55], [-55, 55]]
+                  bio_joint: ear_pinna
+                  box ear_petal_upper_sail {
+                    size: [0.5, 6.0, 7.5], rotate: [26, 12, -30], material: petal_gold, sculpt_group: ear_l_sc,
+                    blend_with: [ear_mid_upper_sail, ear_mid_lower_sail]
+                  }
+                  box ear_petal_lower_sail place(base_box=ear_petal_upper_sail, anchor=[-0.40, -0.82, 0], align=[0, 0.78, 0], offset=[-0.52, 0.15, 0]) {
+                    size: [0.5, 7.0, 7.5], rotate: [-22, 16, 16], material: petal_gold, sculpt_group: ear_l_sc,
+                    blend_with: [ear_mid_upper_sail, ear_mid_lower_sail]
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Anterior-lateral shoulder socket (align_x=+0.55 shifts arm cleanly outward clearing neck/waist/belly across all 6 clips!)
+        bone arm_l_upper attach(parent_box=chest_core, anchor=[-0.94, -0.49, 0.42], align=[0.55, 1, 0], seat=0.16) mirror_x(arm_r_upper) {
+          rest_euler: [12, 0, 0]
+          bio_joint: ball_shoulder
+          box arm_hum { size: [2.0, 4.5, 2.5], material: snow_fur, sculpt_group: arm_l_sc, blend_with: [chest_core, chest_belly, trapezius_gusset_l, trapezius_gusset_r] }
+          box arm_shldr_fluff place(base_box=arm_hum, anchor=[-0.65, 0.60, -0.10], align=[0.25, 0, 0], offset=[-0.25, 0.15, 0]) {
+            size: [1.5, 2.5, 2.5], rotate: [-14, 0, -10], material: snow_fur, sculpt_group: arm_l_sc, blend_with: [chest_core, trapezius_gusset_l, trapezius_gusset_r]
+          }
+
+          bone arm_l_fore attach(parent_box=arm_hum, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+            rest_euler: [-18, 0, 0]
+            bio_joint: hinge_elbow
+            box arm_fore { size: [1.5, 4.5, 2.0], material: snow_fur, sculpt_group: arm_l_sc, blend_with: [arm_hum] }
+
+            bone paw_l attach(parent_box=arm_fore, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0, 0.30], seat=0.20) {
+              rest_euler: [4, 0, 0]
+              bio_joint: wrist_ankle
+              box paw_pad { size: [2.0, 1.0, 2.5], material: golden_paw, sculpt_group: paw_l_sc, blend_with: [arm_fore] }
+              box paw_instep place(base_box=paw_pad, anchor=[0, 0.80, 0.62], align=[0, -0.45, 0], offset=[0, -0.05, 0.25]) {
+                size: [1.5, 1.0, 1.0], rotate: [26, 0, 0], material: golden_paw, sculpt_group: paw_l_sc, blend_with: [arm_fore]
+              }
+              bone toe_fl_inner attach(parent_box=paw_pad, anchor=[0.74, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+                rest_euler: [0, 20, 0]
+                bio_joint: finger_proximal
+                box toe_fl_1 { size: [0.5, 0.5, 1.5], material: golden_paw, sculpt_group: fl_toe1, blend_with: [paw_pad] }
+              }
+              bone toe_fl_mid attach(parent_box=paw_pad, anchor=[0.0, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+                rest_euler: [0, 0, 0]
+                bio_joint: finger_proximal
+                box toe_fl_2 { size: [0.5, 0.5, 2.0], material: golden_paw, sculpt_group: fl_toe2, blend_with: [paw_pad] }
+              }
+              bone toe_fl_outer attach(parent_box=paw_pad, anchor=[-0.74, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+                rest_euler: [0, -22, 0]
+                bio_joint: finger_proximal
+                box toe_fl_3 { size: [0.5, 0.5, 1.5], material: golden_paw, sculpt_group: fl_toe3, blend_with: [paw_pad] }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Lateral-posterior hip socket (anchor_x=-0.98, align_x=+0.76 -> thigh & shin clear waist_core & pelvis_core across ALL 6 clips!)
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.98, -0.25, -0.35], align=[0.76, 1, 0], seat=0.16) mirror_x(leg_r_thigh) {
+      rest_euler: [-16, 0, -6]
+      bio_joint: ball_hip
+      box thigh_core { size: [2.0, 4.5, 2.5], material: charcoal_fur, sculpt_group: leg_l_sc, blend_with: [pelvis_core, pelvis_dorsal_coat] }
+      box thigh_meat place(base_box=thigh_core, anchor=[-0.55, 0.35, -0.58], align=[0.25, 0, 0.25], offset=[-0.20, 0, -0.15]) {
+        size: [1.5, 3.0, 2.0], rotate: [-18, 0, -10], material: charcoal_fur, sculpt_group: leg_l_sc, blend_with: [pelvis_core]
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -1, 0], align=[0.52, 1, 0], seat=0.22) {
+        rest_euler: [26, 0, 0]
+        bio_joint: hinge_knee
+        box shin_core { size: [1.5, 4.5, 2.0], material: charcoal_fur, sculpt_group: leg_l_sc, blend_with: [thigh_core] }
+
+        // Counter-rolled +6 deg so sole sits 100% world-flat at y = 0.000u!
+        bone foot_l attach(parent_box=shin_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0, 0.42], seat=0.20) {
+          rest_euler: [-10, 0, 6]
+          bio_joint: wrist_ankle
+          box foot_pad { size: [2.0, 1.0, 2.5], material: golden_paw, sculpt_group: foot_l_sc, blend_with: [shin_core] }
+          box foot_instep place(base_box=foot_pad, anchor=[0, 0.80, 0.65], align=[0, -0.45, 0], offset=[0, -0.05, 0.25]) {
+            size: [1.5, 1.0, 1.0], rotate: [26, 0, 0], material: golden_paw, sculpt_group: foot_l_sc, blend_with: [shin_core]
+          }
+          bone toe_hl_inner attach(parent_box=foot_pad, anchor=[0.74, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+            rest_euler: [0, 20, 0]
+            bio_joint: finger_proximal
+            box toe_hl_1 { size: [0.5, 0.5, 1.5], material: golden_paw, sculpt_group: hl_toe1, blend_with: [foot_pad] }
+          }
+          bone toe_hl_mid attach(parent_box=foot_pad, anchor=[0.0, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+            rest_euler: [0, 0, 0]
+            bio_joint: finger_proximal
+            box toe_hl_2 { size: [0.5, 0.5, 2.0], material: golden_paw, sculpt_group: hl_toe2, blend_with: [foot_pad] }
+          }
+          bone toe_hl_outer attach(parent_box=foot_pad, anchor=[-0.74, -0.25, 1.00], align=[0, 0, -1], seat=0.16) {
+            rest_euler: [0, -22, 0]
+            bio_joint: finger_proximal
+            box toe_hl_3 { size: [0.5, 0.5, 1.5], material: golden_paw, sculpt_group: hl_toe3, blend_with: [foot_pad] }
+          }
+        }
+      }
+    }
+
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.15, -1], align=[0, 0, 1], seat=0.26) {
+      rest_euler: [8, 0, 0]
+      bio_joint: tail_vertebra
+      box tail_1_core { size: [2.5, 2.5, 7.5], material: stem_ochre, sculpt_group: tail_sc, blend_with: [pelvis_core, pelvis_dorsal_coat] }
+      box tail_1_tuft place(base_box=tail_1_core, anchor=[0, 0.08, 0.35], align=[0, 0, 0], offset=[0, 0, 0]) {
+        size: [3.5, 3.0, 2.5], material: charcoal_fur, sculpt_group: tail_sc, blend_with: [pelvis_core, pelvis_dorsal_coat]
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+        rest_euler: [6, 0, 0]
+        bio_joint: tail_vertebra
+        box tail_2_core { size: [2.0, 2.0, 8.0], material: stem_ochre, sculpt_group: tail_sc, blend_with: [tail_1_core] }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+          rest_euler: [-6, 0, 0]
+          bio_joint: tail_vertebra
+          box tail_3_core { size: [1.5, 1.5, 8.5], material: stem_ochre, sculpt_group: tail_sc, blend_with: [tail_2_core] }
+
+          bone tail_4 attach(parent_box=tail_3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+            rest_euler: [-18, 0, 0]
+            bio_joint: tail_vertebra
+            box tail_4_core { size: [1.5, 1.5, 8.0], material: stem_ochre, sculpt_group: tail_sc, blend_with: [tail_3_core] }
+
+            bone tail_5 attach(parent_box=tail_4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.26) {
+              rest_euler: [-18, 0, 0]
+              bio_joint: tail_vertebra
+              box tail_5_core { size: [1.5, 1.5, 5.5], material: stem_tip, sculpt_group: tail_sc, blend_with: [tail_4_core] }
+              box tail_5_tip place(base_box=tail_5_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.55]) {
+                size: [1.0, 1.0, 3.0], rotate: [-6, 0, 0], material: stem_tip, sculpt_group: tail_sc
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle thorax_diaphragm { origin_bone: waist, insertion_bone: chest, action_axis: x, moment_arm_deg: 3.5, scale_bulge: 0.042 }
+  muscle mandible_depressor { origin_bone: head, insertion_bone: jaw, action_axis: x, moment_arm_deg: 38.0 }
+  muscle caudal_elevator { origin_bone: pelvis_root, insertion_bone: tail_1, action_axis: x, moment_arm_deg: 12.0, scale_bulge: 0.024 }
+}
+
+@kinematics {
+  look_chain hunter_gaze { bones: [neck, head], weight_decay: 0.65 }
+  spring ear_l_mid { stiffness: 38, damping: 7.0 }
+  spring ear_l_petal { stiffness: 28, damping: 6.0 }
+  spring ear_r_base__ear_l_mid { stiffness: 38, damping: 7.0 }
+  spring ear_r_base__ear_l_petal { stiffness: 28, damping: 6.0 }
+  spring tail_3 { stiffness: 34, damping: 6.2 }
+  spring tail_4 { stiffness: 28, damping: 5.5 }
+  spring tail_5 { stiffness: 22, damping: 5.0 }
+}
+
+@behavior {
+  // ===========================================================================
+  // 1. IDLE_BLOSSOM_STALK: Ground-pinned low forest watch, Sim(3) breath,
+  //    curious head scanning, billowing outward-cleared petal ears & waving stem-tail!
+  // ===========================================================================
+  clip idle_blossom_stalk {
+    duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.68, com_balance: 0.42
+    muscle_drive thorax_diaphragm: activation(peak=0.72, freq_hz=0.6667, baseline=0.14)
+    key pelvis_root.position { 0.0: [0, -0.15, 0], 0.75: [0, -0.45, 0], 1.5: [0, -0.15, 0], 2.25: [0, -0.45, 0], 3.0: [0, -0.15, 0], catmullrom }
+    track waist: wave(axis=x, amp_deg=2.2, freq_hz=0.6667, phase_deg=0)
+    track chest: wave(axis=x, amp_deg=2.8, freq_hz=0.6667, phase_deg=-35)
+    // Alert panda-masked head tracking insects left-right cleanly!
+    track neck: wave(axis=y, amp_deg=5.0, freq_hz=0.3333, phase_deg=0)
+    track head: wave(axis=y, amp_deg=9.0, freq_hz=0.3333, phase_deg=-30)
+    track head: wave(axis=x, amp_deg=5.0, freq_hz=0.6667, phase_deg=20)
+    track head: wave(axis=z, amp_deg=5.0, freq_hz=0.3333, phase_deg=15)
+    // Outward-cleared billowing bellflower petal ears (progressive 36-deg phase lag!)
+    track ear_l_base: wave(axis=y, amp_deg=6.0, freq_hz=0.3333, phase_deg=0, bias_deg=14)
+    track ear_r_base: wave(axis=y, amp_deg=6.0, freq_hz=0.3333, phase_deg=180, bias_deg=-14)
+    track ear_l_base: wave(axis=z, amp_deg=6.0, freq_hz=0.6667, phase_deg=20, bias_deg=-8)
+    track ear_r_base: wave(axis=z, amp_deg=6.0, freq_hz=0.6667, phase_deg=200, bias_deg=8)
+    track ear_l_mid: wave(axis=x, amp_deg=11.0, freq_hz=0.6667, phase_deg=-36)
+    track ear_r_base__ear_l_mid: wave(axis=x, amp_deg=11.0, freq_hz=0.6667, phase_deg=-36)
+    track ear_l_mid: wave(axis=z, amp_deg=7.0, freq_hz=0.6667, phase_deg=-20, bias_deg=-4)
+    track ear_r_base__ear_l_mid: wave(axis=z, amp_deg=7.0, freq_hz=0.6667, phase_deg=160, bias_deg=4)
+    track ear_l_petal: wave(axis=x, amp_deg=16.0, freq_hz=0.6667, phase_deg=-74)
+    track ear_r_base__ear_l_petal: wave(axis=x, amp_deg=16.0, freq_hz=0.6667, phase_deg=-74)
+    track ear_l_petal: wave(axis=z, amp_deg=9.0, freq_hz=0.6667, phase_deg=-55)
+    track ear_r_base__ear_l_petal: wave(axis=z, amp_deg=9.0, freq_hz=0.6667, phase_deg=125)
+    // Long banded ochre flower-stem tail waving gracefully across ALL 5 segments!
+    track tail_1: wave(axis=y, amp_deg=9.0, freq_hz=0.3333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=13.0, freq_hz=0.3333, phase_deg=-36)
+    track tail_3: wave(axis=y, amp_deg=16.0, freq_hz=0.3333, phase_deg=-72)
+    track tail_4: wave(axis=y, amp_deg=19.0, freq_hz=0.3333, phase_deg=-108)
+    track tail_5: wave(axis=y, amp_deg=22.0, freq_hz=0.3333, phase_deg=-144)
+    track tail_1: wave(axis=x, amp_deg=4.0, freq_hz=0.6667, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=6.0, freq_hz=0.6667, phase_deg=-35)
+    track tail_3: wave(axis=x, amp_deg=8.0, freq_hz=0.6667, phase_deg=-70)
+    track tail_4: wave(axis=x, amp_deg=10.0, freq_hz=0.6667, phase_deg=-105)
+    track tail_5: wave(axis=x, amp_deg=12.0, freq_hz=0.6667, phase_deg=-140)
+  }
+
+  // ===========================================================================
+  // 2. PROWL_FOREST_SCURRY: SyncCraft lateral_sequence gait (< 0.02u slip),
+  //    foot_roll + digit_articulation, billowing petal ears & undulating stem-tail!
+  // ===========================================================================
+  clip prowl_forest_scurry {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.72, com_balance: 0.50
+    gait prowl_walk {
+      pattern: lateral_sequence,
+      froude: 0.18,
+      duty: 0.68,
+      lift_ratio: 0.12,
+      heave_ratio: 0.025,
+      pitch_deg: 2.0,
+      spine_wave_deg: 4.5,
+      tail_lag: 0.35,
+      head_stabilize: 0.65,
+      foot_roll: 0.55,
+      digit_articulation: 0.88,
+      in_place: true,
+      auto_bio_limits: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.65, freq_hz=0.8333, baseline=0.14)
+    // Outward-cleared billowing petal ears (dynamic distal flutter across base -> mid -> petal!)
+    track ear_l_base: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=0, bias_deg=2)
+    track ear_r_base: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=0, bias_deg=2)
+    track ear_l_base: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=0, bias_deg=10)
+    track ear_r_base: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=180, bias_deg=-10)
+    track ear_l_base: wave(axis=z, amp_deg=5.0, freq_hz=0.8333, phase_deg=0, bias_deg=-6)
+    track ear_r_base: wave(axis=z, amp_deg=5.0, freq_hz=0.8333, phase_deg=180, bias_deg=6)
+    track ear_l_mid: wave(axis=x, amp_deg=13.0, freq_hz=0.8333, phase_deg=-38)
+    track ear_r_base__ear_l_mid: wave(axis=x, amp_deg=13.0, freq_hz=0.8333, phase_deg=-38)
+    track ear_l_mid: wave(axis=z, amp_deg=8.0, freq_hz=0.8333, phase_deg=-38, bias_deg=-4)
+    track ear_r_base__ear_l_mid: wave(axis=z, amp_deg=8.0, freq_hz=0.8333, phase_deg=142, bias_deg=4)
+    track ear_l_petal: wave(axis=x, amp_deg=20.0, freq_hz=0.8333, phase_deg=-76)
+    track ear_r_base__ear_l_petal: wave(axis=x, amp_deg=20.0, freq_hz=0.8333, phase_deg=-76)
+    track ear_l_petal: wave(axis=z, amp_deg=11.0, freq_hz=0.8333, phase_deg=-76)
+    track ear_r_base__ear_l_petal: wave(axis=z, amp_deg=11.0, freq_hz=0.8333, phase_deg=104)
+    // Undulating 5-segment flower-stem tail!
+    track tail_1: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=12.0, freq_hz=0.8333, phase_deg=-36)
+    track tail_3: wave(axis=y, amp_deg=16.0, freq_hz=0.8333, phase_deg=-72)
+    track tail_4: wave(axis=y, amp_deg=20.0, freq_hz=0.8333, phase_deg=-108)
+    track tail_5: wave(axis=y, amp_deg=24.0, freq_hz=0.8333, phase_deg=-144)
+    track tail_2: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=-30)
+    track tail_3: wave(axis=x, amp_deg=9.0, freq_hz=1.6667, phase_deg=-65)
+    track tail_4: wave(axis=x, amp_deg=12.0, freq_hz=1.6667, phase_deg=-100)
+    track tail_5: wave(axis=x, amp_deg=15.0, freq_hz=1.6667, phase_deg=-135)
+  }
+
+  // ===========================================================================
+  // 3. SPRINT_PETAL_DASH: Fast agile fleeing bolt with white-and-gold petal ears
+  //    streaming cleanly back & whipping stem-tail!
+  // ===========================================================================
+  clip sprint_petal_dash {
+    duration_s: 0.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.82, com_balance: 0.48
+    gait petal_sprint {
+      pattern: diagonal_pairs,
+      froude: 0.30,
+      duty: 0.58,
+      lift_ratio: 0.13,
+      heave_ratio: 0.030,
+      pitch_deg: 3.8,
+      spine_wave_deg: 6.2,
+      tail_lag: 0.40,
+      head_stabilize: 0.70,
+      foot_roll: 0.50,
+      digit_articulation: 0.90,
+      in_place: true,
+      auto_bio_limits: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.82, freq_hz=1.25, baseline=0.16)
+    // Aerodynamically swept-back streaming bellflower petal ears (clear of eye_socket & torso!)
+    track ear_l_base: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=0, bias_deg=3)
+    track ear_r_base: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=0, bias_deg=3)
+    track ear_l_base: wave(axis=y, amp_deg=6.0, freq_hz=1.25, phase_deg=0, bias_deg=12)
+    track ear_r_base: wave(axis=y, amp_deg=6.0, freq_hz=1.25, phase_deg=180, bias_deg=-12)
+    track ear_l_base: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=20, bias_deg=-10)
+    track ear_r_base: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=200, bias_deg=10)
+    track ear_l_mid: wave(axis=x, amp_deg=16.0, freq_hz=1.25, phase_deg=-38, bias_deg=6)
+    track ear_r_base__ear_l_mid: wave(axis=x, amp_deg=16.0, freq_hz=1.25, phase_deg=-38, bias_deg=6)
+    track ear_l_mid: wave(axis=z, amp_deg=9.0, freq_hz=1.25, phase_deg=-38, bias_deg=-5)
+    track ear_r_base__ear_l_mid: wave(axis=z, amp_deg=9.0, freq_hz=1.25, phase_deg=142, bias_deg=5)
+    track ear_l_petal: wave(axis=x, amp_deg=24.0, freq_hz=1.25, phase_deg=-76, bias_deg=8)
+    track ear_r_base__ear_l_petal: wave(axis=x, amp_deg=24.0, freq_hz=1.25, phase_deg=-76, bias_deg=8)
+    track ear_l_petal: wave(axis=z, amp_deg=12.0, freq_hz=1.25, phase_deg=-76)
+    track ear_r_base__ear_l_petal: wave(axis=z, amp_deg=12.0, freq_hz=1.25, phase_deg=104)
+    // Fast whip-stream flower-stem tail!
+    track tail_1: wave(axis=x, amp_deg=9.0, freq_hz=1.25, phase_deg=0, bias_deg=6)
+    track tail_2: wave(axis=x, amp_deg=13.0, freq_hz=1.25, phase_deg=-38)
+    track tail_3: wave(axis=x, amp_deg=17.0, freq_hz=1.25, phase_deg=-76)
+    track tail_4: wave(axis=x, amp_deg=21.0, freq_hz=1.25, phase_deg=-114)
+    track tail_5: wave(axis=x, amp_deg=25.0, freq_hz=1.25, phase_deg=-152)
+    track tail_1: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=11.0, freq_hz=1.25, phase_deg=-38)
+    track tail_3: wave(axis=y, amp_deg=15.0, freq_hz=1.25, phase_deg=-76)
+    track tail_4: wave(axis=y, amp_deg=19.0, freq_hz=1.25, phase_deg=-114)
+    track tail_5: wave(axis=y, amp_deg=22.0, freq_hz=1.25, phase_deg=-152)
+  }
+
+  // ===========================================================================
+  // 4. FLOWER_MIMIC_HUDDLE: Iconic lily-blossom camouflage crouch —
+  //    compact low hunker, BOTH giant snow-white -> golden-yellow petal ears
+  //    drape OUTWARD & DOWNWARD cloaking the flanks like a swaying forest lily!
+  // ===========================================================================
+  clip flower_mimic_huddle {
+    duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, antagonist_bulge: 0.60, com_balance: 0.40
+    muscle_drive thorax_diaphragm: activation(peak=0.58, freq_hz=0.6667, baseline=0.12)
+    // Compact hunkered crouch (4 paws locked flat on y = 0!)
+    key pelvis_root.position { 0.0: [0, -1.35, 0], 1.5: [0, -1.65, 0], 3.0: [0, -1.35, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [4, 0, 0], 1.5: [6, 0, 0], 3.0: [4, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [4, 0, 0], 1.5: [6, 0, 0], 3.0: [4, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [4, 0, 0], 1.5: [5, 0, 0], 3.0: [4, 0, 0], catmullrom }
+    key neck.rotation { 0.0: [8, 0, 0], 1.5: [10, 0, 0], 3.0: [8, 0, 0], catmullrom }
+    key head.rotation { 0.0: [8, 0, 0], 0.75: [10, 4, 2], 1.5: [8, 0, 0], 2.25: [10, -4, -2], 3.0: [8, 0, 0], catmullrom }
+    // Inverted forest-lily blossom hood (AhZRXJvCIpU 5:48-6:10): cream-to-gold petal hoods cup snugly around flanks while panda eyes peek out the front!
+    key ear_l_base.rotation { 0.0: [-26, 12, -6], 1.5: [-30, 14, -8], 3.0: [-26, 12, -6], catmullrom }
+    key ear_r_base.rotation { 0.0: [-26, -12, 6], 1.5: [-30, -14, 8], 3.0: [-26, -12, 6], catmullrom }
+    key ear_l_mid.rotation { 0.0: [-18, 8, -4], 0.75: [-22, 10, -8], 1.5: [-14, 6, -2], 2.25: [-22, 10, -8], 3.0: [-18, 8, -4], catmullrom }
+    key ear_r_base__ear_l_mid.rotation { 0.0: [-18, -8, 4], 0.75: [-22, -10, 8], 1.5: [-14, -6, 2], 2.25: [-22, -10, 8], 3.0: [-18, -8, 4], catmullrom }
+    key ear_l_petal.rotation { 0.0: [-14, 6, -6], 0.75: [-22, 10, -12], 1.5: [-8, 4, -4], 2.25: [-22, 10, -12], 3.0: [-14, 6, -6], catmullrom }
+    key ear_r_base__ear_l_petal.rotation { 0.0: [-14, -6, 6], 0.75: [-22, -10, 12], 1.5: [-8, -4, 4], 2.25: [-22, -10, 12], 3.0: [-14, -6, 6], catmullrom }
+    // Stem-tail curls gracefully behind like a forest flower stem!
+    track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.3333, phase_deg=0, bias_deg=8)
+    track tail_2: wave(axis=y, amp_deg=14.0, freq_hz=0.3333, phase_deg=-35, bias_deg=10)
+    track tail_3: wave(axis=y, amp_deg=18.0, freq_hz=0.3333, phase_deg=-70, bias_deg=12)
+    track tail_4: wave(axis=y, amp_deg=20.0, freq_hz=0.3333, phase_deg=-105, bias_deg=14)
+    track tail_5: wave(axis=y, amp_deg=24.0, freq_hz=0.3333, phase_deg=-140, bias_deg=14)
+    track tail_2: wave(axis=x, amp_deg=6.0, freq_hz=0.6667, phase_deg=-25)
+    track tail_3: wave(axis=x, amp_deg=9.0, freq_hz=0.6667, phase_deg=-60)
+    track tail_4: wave(axis=x, amp_deg=12.0, freq_hz=0.6667, phase_deg=-95)
+    track tail_5: wave(axis=x, amp_deg=14.0, freq_hz=0.6667, phase_deg=-130)
+  }
+
+  // ===========================================================================
+  // 5. BUTTERFLY_AMBUSH_SNAP: EXACT match to Concept_Art_001 ambush_lunge!
+  //    Hind-pinned explosive upward lunge, forepaws grabbing skyward,
+  //    jaw snapping +38 deg wide open, petal-ears blooming wide outward,
+  //    stem-tail whipping in counterbalance!
+  // ===========================================================================
+  clip butterfly_ambush_snap {
+    duration_s: 2.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: [hind_l, hind_r], antagonist_bulge: 0.85, digit_grasp: 0.12
+    muscle_drive thorax_diaphragm: activation(peak=0.88, freq_hz=0.4545, phase_deg=-50, baseline=0.14)
+    muscle_drive caudal_elevator: activation(peak=0.75, freq_hz=0.4545, phase_deg=-70, baseline=0.10)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.35: [0, -1.1, 0], 0.95: [0, -0.35, 0], 1.45: [0, -0.7, 0], 2.2: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.35: [6, 0, 0], 0.95: [-26, 0, 0], 1.45: [-10, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.35: [5, 0, 0], 0.95: [-16, 0, 0], 1.45: [-6, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.35: [4, 0, 0], 0.95: [-16, 0, 0], 1.45: [-4, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key neck.rotation { 0.0: [0, 0, 0], 0.35: [-5, 0, 0], 0.95: [-12, 0, 0], 1.45: [-4, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.35: [-6, 0, 0], 0.95: [-10, 0, 0], 1.45: [2, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    // Fierce +38 deg ambush yawn snapping at the butterfly!
+    key jaw.rotation { 0.0: [0, 0, 0], 0.35: [4, 0, 0], 0.90: [38, 0, 0], 1.15: [2, 0, 0], 1.50: [0, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    // Forelimbs coil cleanly ABOVE floor on crouch (0.35s), abduct wide outward & reach HIGH SKYWARD grabbing butterfly (0.95s)!
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.35: [-18, -4, -14], 0.95: [-60, -16, -28], 1.45: [-24, -8, -14], 2.2: [0, 0, 0], catmullrom }
+    key arm_r_upper.rotation { 0.0: [0, 0, 0], 0.35: [-18, 4, 14], 0.95: [-60, 16, 28], 1.45: [-24, 8, 14], 2.2: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.35: [-34, 0, 0], 0.95: [6, 0, 0], 1.45: [-16, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [0, 0, 0], 0.35: [-34, 0, 0], 0.95: [6, 0, 0], 1.45: [-16, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key paw_l.rotation { 0.0: [0, 0, 0], 0.35: [36, 0, 0], 0.95: [12, 0, 0], 1.45: [24, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key arm_r_upper__paw_l.rotation { 0.0: [0, 0, 0], 0.35: [36, 0, 0], 0.95: [12, 0, 0], 1.45: [24, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    // Giant bellflower petal ears BLOOM WIDE OUTWARD (+Ry, -Rz on Left) clear of spine & shoulders!
+    key ear_l_base.rotation { 0.0: [0, 0, 0], 0.35: [-6, 12, -12], 0.95: [10, 38, -36], 1.45: [4, 18, -18], 2.2: [0, 0, 0], catmullrom }
+    key ear_r_base.rotation { 0.0: [0, 0, 0], 0.35: [-6, -12, 12], 0.95: [10, -38, 36], 1.45: [4, -18, 18], 2.2: [0, 0, 0], catmullrom }
+    key ear_l_mid.rotation { 0.0: [0, 0, 0], 0.45: [-8, 8, -10], 1.05: [16, 22, -22], 1.55: [-6, 10, -10], 2.2: [0, 0, 0], catmullrom }
+    key ear_r_base__ear_l_mid.rotation { 0.0: [0, 0, 0], 0.45: [-8, -8, 10], 1.05: [16, -22, 22], 1.55: [-6, -10, 10], 2.2: [0, 0, 0], catmullrom }
+    key ear_l_petal.rotation { 0.0: [0, 0, 0], 0.55: [-10, 8, -10], 1.15: [24, 24, -24], 1.65: [-10, 8, -8], 2.2: [0, 0, 0], catmullrom }
+    key ear_r_base__ear_l_petal.rotation { 0.0: [0, 0, 0], 0.55: [-10, -8, 10], 1.15: [24, -24, 24], 1.65: [-10, -8, 8], 2.2: [0, 0, 0], catmullrom }
+    // Stem-tail whips back & sweeps in dramatic counterbalance!
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.35: [10, 0, 0], 0.95: [18, 0, 0], 1.45: [8, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [12, 0, 0], 1.05: [16, 0, 0], 1.55: [-6, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.55: [14, 8, 0], 1.15: [14, -12, 0], 1.65: [-10, 6, 0], 2.2: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.60: [18, 12, 0], 1.20: [12, -16, 0], 1.70: [-12, 8, 0], 2.2: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.65: [20, 16, 0], 1.25: [10, -20, 0], 1.75: [-14, 10, 0], 2.2: [0, 0, 0], catmullrom }
+  }
+
+  // ===========================================================================
+  // 6. STARTLED_BLOOM_HOP: Startled defensive petal-ear bloom + crisp
+  //    in-place vertical escape hop (max|root_z| == 0.00u!), full-body S-wave!
+  // ===========================================================================
+  clip startled_bloom_hop {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    antagonist_bulge: 0.80, digit_grasp: 0.10
+    muscle_drive thorax_diaphragm: activation(peak=0.85, freq_hz=0.625, phase_deg=-40, baseline=0.14)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.28: [0, -1.0, 0], 0.72: [0, 5.4, 0], 1.22: [0, -0.6, 0], 1.6: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.28: [6, 0, 0], 0.72: [-14, 0, 0], 1.22: [5, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.28: [6, 0, 0], 0.72: [-10, 0, 0], 1.22: [5, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.28: [5, 0, 0], 0.72: [-8, 0, 0], 1.22: [4, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key neck.rotation { 0.0: [0, 0, 0], 0.28: [-6, 0, 0], 0.72: [-6, 0, 0], 1.22: [-4, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.28: [-4, 0, 0], 0.72: [10, 0, 0], 1.22: [-3, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.28: [0, 0, 0], 0.68: [24, 0, 0], 1.05: [2, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    // Forelimbs & hindlimbs coil cleanly ON floor (0.28s & 1.22s), tuck in air (0.72s)!
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.28: [-14, -4, -14], 0.72: [-34, 0, -18], 1.22: [-12, -2, -10], 1.6: [0, 0, 0], catmullrom }
+    key arm_r_upper.rotation { 0.0: [0, 0, 0], 0.28: [-14, 4, 14], 0.72: [-34, 0, 18], 1.22: [-12, 2, 10], 1.6: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.28: [-36, 0, 0], 0.72: [-30, 0, 0], 1.22: [-24, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [0, 0, 0], 0.28: [-36, 0, 0], 0.72: [-30, 0, 0], 1.22: [-24, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key paw_l.rotation { 0.0: [0, 0, 0], 0.28: [36, 0, 0], 0.72: [34, 0, 0], 1.22: [24, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key arm_r_upper__paw_l.rotation { 0.0: [0, 0, 0], 0.28: [36, 0, 0], 0.72: [34, 0, 0], 1.22: [24, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key leg_l_thigh.rotation { 0.0: [0, 0, 0], 0.28: [-18, 0, -10], 0.72: [24, 0, -16], 1.22: [-12, 0, -8], 1.6: [0, 0, 0], catmullrom }
+    key leg_r_thigh.rotation { 0.0: [0, 0, 0], 0.28: [-18, 0, 10], 0.72: [24, 0, 16], 1.22: [-12, 0, 8], 1.6: [0, 0, 0], catmullrom }
+    key leg_l_shin.rotation { 0.0: [0, 0, 0], 0.28: [24, 0, 0], 0.72: [26, 0, 0], 1.22: [16, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [0, 0, 0], 0.28: [24, 0, 0], 0.72: [26, 0, 0], 1.22: [16, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key foot_l.rotation { 0.0: [0, 0, 0], 0.28: [-6, 0, 0], 0.72: [26, 0, 0], 1.22: [-4, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    key leg_r_thigh__foot_l.rotation { 0.0: [0, 0, 0], 0.28: [-6, 0, 0], 0.72: [26, 0, 0], 1.22: [-4, 0, 0], 1.6: [0, 0, 0], catmullrom }
+    // Wide startled bellflower bloom OUTWARD (+Ry, -Rz on Left) clear of spine/waist/pelvis!
+    key ear_l_base.rotation { 0.0: [0, 0, 0], 0.28: [-8, 14, -12], 0.72: [12, 38, -40], 1.22: [-6, 16, -14], 1.6: [0, 0, 0], catmullrom }
+    key ear_r_base.rotation { 0.0: [0, 0, 0], 0.28: [-8, -14, 12], 0.72: [12, -38, 40], 1.22: [-6, -16, 14], 1.6: [0, 0, 0], catmullrom }
+    key ear_l_mid.rotation { 0.0: [0, 0, 0], 0.36: [-10, 10, -10], 0.82: [18, 22, -26], 1.32: [-10, 10, -10], 1.6: [0, 0, 0], catmullrom }
+    key ear_r_base__ear_l_mid.rotation { 0.0: [0, 0, 0], 0.36: [-10, -10, 10], 0.82: [18, -22, 26], 1.32: [-10, -10, 10], 1.6: [0, 0, 0], catmullrom }
+    key ear_l_petal.rotation { 0.0: [0, 0, 0], 0.44: [-14, 10, -10], 0.92: [26, 24, -28], 1.40: [-14, 10, -10], 1.6: [0, 0, 0], catmullrom }
+    key ear_r_base__ear_l_petal.rotation { 0.0: [0, 0, 0], 0.44: [-14, -10, 10], 0.92: [26, -24, 28], 1.40: [-14, -10, 10], 1.6: [0, 0, 0], catmullrom }
+    // Whipping S-wave stem-tail across all 5 segments with progressive phase lag!
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.28: [12, 0, 0], 0.72: [-12, 8, 0], 1.22: [14, -6, 0], 1.6: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.36: [14, 4, 0], 0.80: [-14, 12, 0], 1.30: [16, -10, 0], 1.6: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.44: [16, 8, 0], 0.88: [-12, 16, 0], 1.38: [18, -14, 0], 1.6: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.50: [18, 12, 0], 0.96: [-8, 20, 0], 1.44: [20, -16, 0], 1.6: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.56: [20, 14, 0], 1.04: [-4, 24, 0], 1.50: [22, -18, 0], 1.6: [0, 0, 0], catmullrom }
+  }
+}

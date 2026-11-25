@@ -1,0 +1,607 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  dsl_version: "4.1",
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@layout {
+  budget max_boxes = 48
+  envelope grounded = false
+}
+
+@palette {
+  olive_dorsal: ramp(base_lch=[0.46, 0.11, 118.0], steps=6, hue_shift=[-22.0, 20.0])
+  chartreuse_flank: ramp(base_lch=[0.66, 0.16, 112.0], steps=6, hue_shift=[-20.0, 18.0])
+  silver_belly: ramp(base_lch=[0.80, 0.03, 148.0], steps=6, hue_shift=[-18.0, 16.0])
+  fin_translucent: ramp(base_lch=[0.76, 0.04, 42.0], steps=5, hue_shift=[-16.0, 16.0])
+  eye_pearl: ramp(base_lch=[0.84, 0.02, 220.0], steps=5, hue_shift=[-14.0, 12.0])
+}
+
+@rig {
+  // Virid & Gravid Bowfin — Pass A2 Certified Animated Skeleton (Native carangiform swim {})
+  root bone body_mid {
+    pivot_local: [0, 8.5, 1.5]
+    sculpt_group: "body_core"
+
+    box body_mid_core {
+      size: [4.5, 4.5, 8.5],
+      material: chartreuse_flank
+    }
+
+    box body_mid_belly place(base_box=body_mid_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, 0]) {
+      size: [3.5, 2.0, 8.0],
+      material: silver_belly,
+      sculpt_group: "body_core"
+    }
+
+    // Paired mid-belly pelvic fins splayed OUTWARD (+Ry for -Z trailing edge, -Rz outward tilt!)
+    bone pelvic_fin_l attach(parent_box=body_mid_belly, anchor=[-1.0, -0.55, 0.05], align=[1, 1, 1], seat=0.05) mirror_x(pelvic_fin_r) {
+      bio_joint: fin_root
+      rest_euler: [12, 16, -34]
+      joint_limits: [[-24, 24], [-30, 30], [-28, 28]]
+      sculpt_group: "pelvic_l_sc"
+
+      box pelvic_fin_slab place(anchor=[0, 0, 0], align=[0, 1, 1], offset=[-0.10, 0.30, 0.25]) {
+        size: [0.5, 2.5, 3.5],
+        material: fin_translucent,
+        blend_with: [body_mid_belly, body_mid_core]
+      }
+    }
+
+    bone body_front attach(parent_box=body_mid_core, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.08) {
+      bio_joint: spine_vertebra
+      rest_euler: [2, 0, 0]
+      sculpt_group: "body_core"
+
+      box body_front_core {
+        size: [4.5, 4.5, 7.5],
+        material: chartreuse_flank,
+        blend_with: [body_mid_core, body_mid_belly]
+      }
+
+      box body_front_belly place(base_box=body_front_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, 0]) {
+        size: [3.5, 2.0, 7.0],
+        material: silver_belly,
+        sculpt_group: "body_core",
+        blend_with: [body_mid_belly]
+      }
+
+      // Paired pectoral fins behind gill operculum splayed cleanly OUTWARD
+      bone pec_fin_l attach(parent_box=body_front_belly, anchor=[-1.0, -0.35, 0.55], align=[1, 1, 1], seat=0.05) mirror_x(pec_fin_r) {
+        bio_joint: fin_root
+        rest_euler: [14, 22, -46]
+        joint_limits: [[-30, 30], [-42, 42], [-34, 34]]
+        sculpt_group: "pec_l_sc"
+
+        box pec_fin_slab place(anchor=[0, 0, 0], align=[0, 1, 1], offset=[-0.15, 0.35, 0.35]) {
+          size: [0.5, 3.0, 5.0],
+          material: fin_translucent,
+          blend_with: [body_front_belly, body_front_core]
+        }
+      }
+
+      bone head attach(parent_box=body_front_core, anchor=[0, 0.0, 1], align=[0, 0, -1], seat=0.10) {
+        bio_joint: head_atlas
+        rest_euler: [2, 0, 0]
+        sculpt_group: "head_sc"
+
+        box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.0, -0.35]) {
+          size: [4.5, 4.5, 3.0],
+          material: olive_dorsal,
+          blend_with: [body_front_core, body_front_belly]
+        }
+
+        box head_throat place(base_box=head_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, -0.15]) {
+          size: [3.5, 2.0, 2.5],
+          material: silver_belly,
+          sculpt_group: "head_sc",
+          blend_with: [body_front_belly]
+        }
+
+        box orbital_snout place(base_box=head_core, anchor=[0, 0.14, 1], align=[0, 0, -1], offset=[0, 0, -0.20]) {
+          size: [3.5, 3.5, 3.5],
+          rotate: [6, 0, 0],
+          material: olive_dorsal,
+          sculpt_group: "head_sc"
+        }
+
+        box eye_l place(base_box=orbital_snout, anchor=[-1, 0.18, 0.12], align=[1, 0, 0], offset=[0.12, 0.0, 0.0]) {
+          size: [0.5, 1.5, 1.5],
+          material: eye_pearl,
+          sculpt_group: "head_sc"
+        }
+
+        box eye_r place(base_box=orbital_snout, anchor=[1, 0.18, 0.12], align=[-1, 0, 0], offset=[-0.12, 0.0, 0.0]) {
+          size: [0.5, 1.5, 1.5],
+          material: eye_pearl,
+          sculpt_group: "head_sc"
+        }
+
+        bone jaw_lower attach(parent_box=head_throat, anchor=[0, -0.25, 0.70], align=[0, 0, -1], seat=0.10) {
+          bio_joint: jaw_hinge
+          rest_euler: [-8, 0, 0]
+          joint_limits: [[-4, 42], [-4, 4], [-4, 4]]
+          sculpt_group: "jaw_sc"
+
+          box jaw_core place(anchor=[0, 0, 0], align=[0, -1, -1], offset=[0, -0.15, -0.25]) {
+            size: [2.5, 1.5, 3.5],
+            material: silver_belly,
+            blend_with: [head_throat, head_core, orbital_snout]
+          }
+        }
+      }
+    }
+
+    bone tail_1 attach(parent_box=body_mid_core, anchor=[0, 0.12, -1], align=[0, 0, 1], seat=0.10) {
+      bio_joint: tail_vertebra
+      rest_euler: [1, 0, 0]
+      sculpt_group: "tail_1_sc"
+
+      box tail_1_core {
+        size: [3.5, 3.5, 6.0],
+        material: chartreuse_flank,
+        blend_with: [body_mid_core, body_mid_belly]
+      }
+
+      box tail_1_belly place(base_box=tail_1_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.75, 0.15]) {
+        size: [2.5, 1.5, 5.5],
+        material: silver_belly,
+        sculpt_group: "tail_1_sc",
+        blend_with: [body_mid_belly]
+      }
+
+      bone dorsal_fin attach(parent_box=tail_1_core, anchor=[0, 1, -0.05], align=[0, -1, 0], seat=0.12) {
+        bio_joint: fin_ray
+        rest_euler: [-10, 0, 0]
+        joint_limits: [[-22, 22], [-28, 28], [-24, 24]]
+        sculpt_group: "dorsal_fin_sc"
+
+        box dorsal_fin_slab place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+          size: [0.5, 2.5, 3.5],
+          material: fin_translucent,
+          blend_with: [tail_1_core]
+        }
+      }
+
+      bone anal_fin attach(parent_box=tail_1_belly, anchor=[0, -1, 0.0], align=[0, 1, 0], seat=0.12) {
+        bio_joint: fin_ray
+        rest_euler: [10, 0, 0]
+        joint_limits: [[-22, 22], [-28, 28], [-24, 24]]
+        sculpt_group: "anal_fin_sc"
+
+        box anal_fin_slab place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+          size: [0.5, 2.0, 3.0],
+          material: fin_translucent,
+          blend_with: [tail_1_belly, tail_1_core]
+        }
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.25, -1], align=[0, 0, 1], seat=0.12) {
+        bio_joint: tail_vertebra
+        rest_euler: [2, 0, 0]
+        sculpt_group: "tail_2_sc"
+
+        box tail_2_core {
+          size: [2.5, 2.5, 5.5],
+          material: olive_dorsal,
+          blend_with: [tail_1_core, tail_1_belly]
+        }
+
+        box caudal_ventral_base place(base_box=tail_2_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.75, 0.0]) {
+          size: [0.5, 4.0, 5.5],
+          material: fin_translucent,
+          sculpt_group: "tail_2_sc",
+          blend_with: [tail_1_belly, tail_3_lance, caudal_ventral_mid]
+        }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0.25, -1], align=[0, 0, 1], seat=0.14) {
+          bio_joint: tail_vertebra
+          rest_euler: [2, 0, 0]
+          sculpt_group: "tail_3_sc"
+
+          box tail_3_lance {
+            size: [1.5, 1.5, 5.0],
+            material: olive_dorsal,
+            blend_with: [tail_2_core, caudal_ventral_base]
+          }
+
+          box caudal_ventral_mid place(base_box=tail_3_lance, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.50, 0.0]) {
+            size: [0.5, 3.0, 5.0],
+            inflate: 0.03,
+            material: fin_translucent,
+            sculpt_group: "tail_3_sc",
+            blend_with: [tail_2_core, caudal_ventral_base, caudal_lance_tip]
+          }
+
+          bone caudal_fin attach(parent_box=tail_3_lance, anchor=[0, 0.10, -1], align=[0, 0, 1], seat=0.14) {
+            bio_joint: fin_ray
+            rest_euler: [1, 0, 0]
+            joint_limits: [[-20, 20], [-36, 36], [-20, 20]]
+            sculpt_group: "caudal_tip_sc"
+
+            box caudal_lance_tip place(anchor=[0, 0, 0], align=[0, 0.35, 1], offset=[0, 0.15, 0.30]) {
+              size: [0.5, 2.5, 5.0],
+              inflate: 0.06,
+              material: fin_translucent,
+              blend_with: [tail_3_lance, caudal_ventral_mid]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle body_myomere {
+    origin_bone: body_mid,
+    insertion_bone: body_front,
+    action_axis: y,
+    moment_arm_deg: 2.0,
+    belly_box: body_front_core,
+    scale_bulge: 0.045
+  }
+  muscle caudal_propulsor {
+    origin_bone: body_mid,
+    insertion_bone: tail_1,
+    action_axis: y,
+    moment_arm_deg: 2.5,
+    belly_box: tail_1_core,
+    scale_bulge: 0.05
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw_lower,
+    action_axis: x,
+    moment_arm_deg: 4.0,
+    belly_box: jaw_core,
+    scale_bulge: 0.02
+  }
+}
+
+@kinematics {
+  spring dorsal_fin { stiffness: 14.0, damping: 4.5 }
+  spring anal_fin { stiffness: 14.0, damping: 4.5 }
+  spring caudal_fin { stiffness: 10.0, damping: 3.6 }
+  spring pec_fin_l { stiffness: 15.0, damping: 4.8 }
+  spring pec_fin_r { stiffness: 15.0, damping: 4.8 }
+  spring pelvic_fin_l { stiffness: 16.0, damping: 5.0 }
+  spring pelvic_fin_r { stiffness: 16.0, damping: 5.0 }
+}
+
+@behavior {
+  // 1. Calm current-holding hover in mountain stream
+  clip idle_stream_hover {
+    duration_s: 2.0
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim hover {
+      mode: carangiform,
+      freq_hz: 0.5,
+      wave_amp_deg: 10.0,
+      wavelength_ratio: 0.90,
+      buoyancy_y: 2.4,
+      heave_amp_u: 0.55,
+      body_pitch_deg: -1.5,
+      roll_bank_deg: 2.0,
+      head_stabilize: 0.85,
+      limb_mode: none,
+      myomere_bulge: 0.55,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    track jaw_lower: wave(axis=x, amp_deg=3.0, freq_hz=0.5, phase_deg=0, bias_deg=3.0)
+    track pec_fin_l: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=0, bias_deg=4.0)
+    track pec_fin_r: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=0, bias_deg=-4.0)
+    track pec_fin_l: wave(axis=z, amp_deg=8.0, freq_hz=1.0, phase_deg=90)
+    track pec_fin_r: wave(axis=z, amp_deg=-8.0, freq_hz=1.0, phase_deg=90)
+    track pelvic_fin_l: wave(axis=z, amp_deg=6.0, freq_hz=1.0, phase_deg=45)
+    track pelvic_fin_r: wave(axis=z, amp_deg=-6.0, freq_hz=1.0, phase_deg=45)
+    track dorsal_fin: wave(axis=z, amp_deg=6.0, freq_hz=0.5, phase_deg=-40)
+    track anal_fin: wave(axis=z, amp_deg=6.0, freq_hz=0.5, phase_deg=-45)
+    track caudal_fin: wave(axis=y, amp_deg=14.0, freq_hz=0.5, phase_deg=-155)
+
+    muscle_drive body_myomere: activation(peak=0.45, freq_hz=0.5, phase_deg=0, baseline=0.10)
+    muscle_drive caudal_propulsor: activation(peak=0.55, freq_hz=0.5, phase_deg=60, baseline=0.12)
+  }
+
+  // 2. Smooth streamlined carangiform cruising glide
+  clip swim_cruising_glide {
+    duration_s: 1.6
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim cruise {
+      mode: carangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 17.5,
+      wavelength_ratio: 1.05,
+      buoyancy_y: 2.5,
+      heave_amp_u: 0.45,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 3.5,
+      head_stabilize: 0.88,
+      limb_mode: none,
+      myomere_bulge: 0.80,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    track jaw_lower: wave(axis=x, amp_deg=1.8, freq_hz=1.25, phase_deg=0, bias_deg=1.8)
+    track pec_fin_l: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=0, bias_deg=-6.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-7.0, freq_hz=1.25, phase_deg=0, bias_deg=6.0)
+    track pelvic_fin_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=45, bias_deg=-4.0)
+    track pelvic_fin_r: wave(axis=y, amp_deg=-5.0, freq_hz=1.25, phase_deg=45, bias_deg=4.0)
+    track dorsal_fin: wave(axis=z, amp_deg=10.0, freq_hz=1.25, phase_deg=-50)
+    track anal_fin: wave(axis=z, amp_deg=10.0, freq_hz=1.25, phase_deg=-55)
+    track caudal_fin: wave(axis=y, amp_deg=22.0, freq_hz=1.25, phase_deg=-170)
+
+    muscle_drive body_myomere: activation(peak=0.72, freq_hz=1.25, phase_deg=0, baseline=0.14)
+    muscle_drive caudal_propulsor: activation(peak=0.85, freq_hz=1.25, phase_deg=65, baseline=0.16)
+  }
+
+  // 3. High-speed predatory dart burst (pinned fins, rapid lance-tail whip!)
+  clip sprint_dart_burst {
+    duration_s: 1.2
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim dart {
+      mode: carangiform,
+      freq_hz: 1.6667,
+      wave_amp_deg: 21.5,
+      wavelength_ratio: 1.15,
+      buoyancy_y: 2.6,
+      heave_amp_u: 0.35,
+      body_pitch_deg: 1.5,
+      roll_bank_deg: 4.5,
+      head_stabilize: 0.90,
+      limb_mode: none,
+      myomere_bulge: 0.92,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    track jaw_lower: wave(axis=x, amp_deg=1.5, freq_hz=1.6667, phase_deg=0, bias_deg=1.5)
+    // Streamlined aft-tucked pectorals & pelvics (zero belly clip!)
+    track pec_fin_l: wave(axis=y, amp_deg=4.0, freq_hz=1.6667, phase_deg=0, bias_deg=-10.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-4.0, freq_hz=1.6667, phase_deg=0, bias_deg=10.0)
+    track pelvic_fin_l: wave(axis=y, amp_deg=3.0, freq_hz=1.6667, phase_deg=30, bias_deg=-6.0)
+    track pelvic_fin_r: wave(axis=y, amp_deg=-3.0, freq_hz=1.6667, phase_deg=30, bias_deg=6.0)
+    track dorsal_fin: wave(axis=z, amp_deg=12.0, freq_hz=1.6667, phase_deg=-60)
+    track anal_fin: wave(axis=z, amp_deg=12.0, freq_hz=1.6667, phase_deg=-65)
+    track caudal_fin: wave(axis=y, amp_deg=26.0, freq_hz=1.6667, phase_deg=-185)
+
+    muscle_drive body_myomere: activation(peak=0.88, freq_hz=1.6667, phase_deg=0, baseline=0.18)
+    muscle_drive caudal_propulsor: activation(peak=0.96, freq_hz=1.6667, phase_deg=70, baseline=0.20)
+  }
+
+  // 4. 4-Beat Surface Bait Snap (Coil -> Pitch-Up + Jaw Snap +34 deg! -> Clamp Brake -> Recover)
+  clip surface_bait_snap {
+    duration_s: 1.6
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim snap_swim {
+      mode: carangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 14.0,
+      wavelength_ratio: 1.0,
+      buoyancy_y: 3.4,
+      heave_amp_u: 0.40,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 2.0,
+      head_stabilize: 0.45,
+      limb_mode: none,
+      myomere_bulge: 0.78,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    key body_mid.position {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [0.0, -0.8, 0.0],
+      0.75: [0.0, 2.2, 0.0],
+      1.15: [0.0, 0.8, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [6.0, 0.0, 0.0],
+      0.75: [-16.0, 0.0, 0.0],
+      1.15: [-4.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [4.0, 0.0, 0.0],
+      0.75: [-8.0, 0.0, 0.0],
+      1.15: [-2.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [3.0, 0.0, 0.0],
+      0.75: [-7.0, 0.0, 0.0],
+      1.15: [2.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Signature wide predator bite snap (+34 deg!)
+    key jaw_lower.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [4.0, 0.0, 0.0],
+      0.65: [34.0, 0.0, 0.0],
+      0.85: [32.0, 0.0, 0.0],
+      1.05: [1.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Pectoral brake flare after clamp (stays smoothly outward, 0 operculum clip!)
+    key pec_fin_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [2.0, 6.0, -6.0],
+      0.75: [2.0, 4.0, -4.0],
+      1.05: [-6.0, 18.0, -14.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [2.0, -6.0, 6.0],
+      0.75: [2.0, -4.0, 4.0],
+      1.05: [-6.0, -18.0, 14.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    track pelvic_fin_l: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=30)
+    track pelvic_fin_r: wave(axis=z, amp_deg=-8.0, freq_hz=1.25, phase_deg=30)
+    track dorsal_fin: wave(axis=z, amp_deg=10.0, freq_hz=1.25, phase_deg=-45)
+    track anal_fin: wave(axis=z, amp_deg=10.0, freq_hz=1.25, phase_deg=-50)
+    track caudal_fin: wave(axis=y, amp_deg=24.0, freq_hz=1.25, phase_deg=-175)
+
+    muscle_drive mandible_depressor: activation(peak=0.90, freq_hz=0.625, phase_deg=110, baseline=0.05)
+    muscle_drive caudal_propulsor: activation(peak=0.88, freq_hz=1.25, phase_deg=45, baseline=0.14)
+  }
+
+  // 5. Territorial Lateral Fin Flare & Slow Threat Sweep
+  clip territorial_fin_flare {
+    duration_s: 2.0
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim threat {
+      mode: carangiform,
+      freq_hz: 0.5,
+      wave_amp_deg: 18.5,
+      wavelength_ratio: 0.85,
+      buoyancy_y: 2.8,
+      heave_amp_u: 0.65,
+      body_pitch_deg: -3.5,
+      roll_bank_deg: 8.5,
+      head_stabilize: 0.65,
+      limb_mode: none,
+      myomere_bulge: 0.85,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Wide territorial abduction flare on ALL paired fins + threat jaw gape!
+    track jaw_lower: wave(axis=x, amp_deg=8.0, freq_hz=0.5, phase_deg=0, bias_deg=12.0)
+    track pec_fin_l: wave(axis=y, amp_deg=10.0, freq_hz=0.5, phase_deg=0, bias_deg=16.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-10.0, freq_hz=0.5, phase_deg=0, bias_deg=-16.0)
+    track pec_fin_l: wave(axis=z, amp_deg=10.0, freq_hz=0.5, phase_deg=45, bias_deg=-12.0)
+    track pec_fin_r: wave(axis=z, amp_deg=-10.0, freq_hz=0.5, phase_deg=45, bias_deg=12.0)
+    track pelvic_fin_l: wave(axis=z, amp_deg=8.0, freq_hz=0.5, phase_deg=20, bias_deg=-10.0)
+    track pelvic_fin_r: wave(axis=z, amp_deg=-8.0, freq_hz=0.5, phase_deg=20, bias_deg=10.0)
+    track dorsal_fin: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=0, bias_deg=8.0)
+    track anal_fin: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=0, bias_deg=-8.0)
+    track caudal_fin: wave(axis=y, amp_deg=24.0, freq_hz=0.5, phase_deg=-160)
+
+    muscle_drive body_myomere: activation(peak=0.82, freq_hz=0.5, phase_deg=0, baseline=0.22)
+    muscle_drive caudal_propulsor: activation(peak=0.86, freq_hz=0.5, phase_deg=55, baseline=0.20)
+  }
+
+  // 6. Startled Mullet Surface Splash Flick (Capcom Concept Art: sudden jump arch -> caudal whip -> dive re-entry!)
+  clip startled_splash_flick {
+    duration_s: 1.6
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+
+    swim splash {
+      mode: carangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 20.0,
+      wavelength_ratio: 1.0,
+      buoyancy_y: 4.5,
+      heave_amp_u: 0.35,
+      body_pitch_deg: 0.0,
+      roll_bank_deg: 6.0,
+      head_stabilize: 0.35,
+      limb_mode: none,
+      myomere_bulge: 0.90,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Smooth parabolic leap crest (+4.2u above mid-water!) -> graceful arcing pitch -> re-entry!
+    key body_mid.position {
+      0.00: [0.0, 0.0, 0.0],
+      0.30: [0.0, -0.6, 0.0],
+      0.75: [0.0, 4.2, 0.0],
+      1.20: [0.0, 1.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [-24.0, 0.0, 0.0],
+      0.75: [-4.0, 0.0, 0.0],
+      1.15: [22.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-10.0, 0.0, 0.0],
+      0.80: [12.0, 0.0, 0.0],
+      1.20: [8.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [-12.0, 0.0, 0.0],
+      0.85: [14.0, 0.0, 0.0],
+      1.25: [6.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_3.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [-14.0, 0.0, 0.0],
+      0.90: [16.0, 0.0, 0.0],
+      1.30: [4.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    track jaw_lower: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=45, bias_deg=6.0)
+    track pec_fin_l: wave(axis=y, amp_deg=10.0, freq_hz=1.25, phase_deg=0, bias_deg=4.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-10.0, freq_hz=1.25, phase_deg=0, bias_deg=-4.0)
+    track pelvic_fin_l: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=20)
+    track pelvic_fin_r: wave(axis=z, amp_deg=-8.0, freq_hz=1.25, phase_deg=20)
+    track dorsal_fin: wave(axis=z, amp_deg=12.0, freq_hz=1.25, phase_deg=-55)
+    track anal_fin: wave(axis=z, amp_deg=12.0, freq_hz=1.25, phase_deg=-60)
+    track caudal_fin: wave(axis=y, amp_deg=26.0, freq_hz=1.25, phase_deg=-180)
+
+    muscle_drive body_myomere: activation(peak=0.90, freq_hz=1.25, phase_deg=0, baseline=0.15)
+    muscle_drive caudal_propulsor: activation(peak=0.96, freq_hz=1.25, phase_deg=65, baseline=0.18)
+  }
+}

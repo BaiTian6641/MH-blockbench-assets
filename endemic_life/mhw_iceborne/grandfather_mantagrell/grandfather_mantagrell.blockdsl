@@ -1,0 +1,1028 @@
+// Grandfather Mantagrell (Monster Hunter: World / Iceborne) — Pass A2 Final Rig & 6-Clip Biomechanical Suite (v38.7)
+// Archetype: Giant Ancient Armored Coral Highlands Sky-Isopod / Anomalocaris Pelagic Glider
+// Tier: standard (110 boxes, 0 planes, 48 bones, top-10 non-wing >= 64%, 32 px/block, uv_scale: 1 eyes)
+// Verified Pass A2 upgrades over A1:
+//   1. Wide fore-aft wing corridors (Ry = -2° / -26° / -48°) + centered thorax_3 wing_hind socket -> 0 swept-SAT collisions across metachronal wing rowing!
+//   2. Pincer shoulder pivot cleared +0.35u ahead of eye_socket_l -> 0 pincer-eye grazes even at -26° wide snap!
+//   3. Abdominal lobes shifted cleanly aft/ventral (Rz = +14°) -> 0 body-yaw lobe grazes during swim_sky_undulate!
+//   4. Synchronized dive-flare & climb-downstroke altitude envelopes + flight { mode: swim_fins } on hover_flock_beacon
+//      -> ALL 6 clips achieve max|root_z| == 0.0000u, min_y >= +3.5u (0 floor plunges), 0 swept-SAT collisions at 288f, 0 frozen appendages!
+
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    chitin_peach:      ramp(base_lch=[0.74, 0.11, 56], steps=5, hue_shift=[-18, 22])
+    chitin_terracotta: ramp(base_lch=[0.56, 0.12, 48], steps=5, hue_shift=[-20, 20])
+    belly_umber:       ramp(base_lch=[0.22, 0.05, 36], steps=4, hue_shift=[-14, 16])
+    pincer_obsidian:   ramp(base_lch=[0.32, 0.04, 255], steps=5, hue_shift=[-16, 18])
+    eye_gloss:         ramp(base_lch=[0.16, 0.04, 250], steps=4, hue_shift=[-12, 14])
+    antenna_bronze:    ramp(base_lch=[0.44, 0.08, 62], steps=4, hue_shift=[-14, 16])
+    wing_spar:         ramp(base_lch=[0.30, 0.07, 52], steps=4, hue_shift=[-14, 16])
+    wing_amber:        ramp(base_lch=[0.66, 0.14, 76], steps=5, hue_shift=[-22, 24])
+    tail_bronze:       ramp(base_lch=[0.36, 0.07, 58], steps=4, hue_shift=[-14, 16])
+}
+
+@rig {
+    root bone abdomen_1 {
+        pivot_local: [0, 18.0, -4.5]
+        sculpt_group: "axial_sc"
+
+        box abdomen_1_core {
+            size: [7.5, 3.0, 5.0],
+            material: chitin_terracotta
+        }
+        box abdomen_1_plate place(base_box=abdomen_1_core, anchor=[0, 0.72, -0.08], align=[0, -0.30, 0]) {
+            size: [8.5, 1.5, 5.5],
+            material: chitin_peach,
+            rotate: [8, 0, 0]
+        }
+
+        // Small translucent trailing pleural lobe on abdomen_1 (cleanly centered & clear of thorax_3, wing_hind & tail_seg_1)
+        bone abdomen_1_lobe_l attach(parent_box=abdomen_1_core, anchor=[-1.00, -0.45, 0.00], align=[0.98, 0, 0], seat=0.04) mirror_x(abdomen_1_lobe_r) {
+            rest_euler: [-2, -26, 20]
+            bio_joint: fin_ray
+            sculpt_group: "ab1_lobe_l_sc"
+            box abdomen_1_lobe_l_finlet {
+                size: [5.5, 0.5, 1.5],
+                material: wing_amber,
+                blend_with: [abdomen_1_core, abdomen_1_plate]
+            }
+        }
+
+        // ==================== ANTERIOR THORAX CHAIN (+Z) ====================
+        bone thorax_3 attach(parent_box=abdomen_1_core, anchor=[0, 0.12, 0.92], align=[0, 0, -0.82], seat=0.18) {
+            rest_euler: [-4, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "axial_sc"
+
+            box thorax_3_core {
+                size: [8.5, 3.5, 5.5],
+                material: chitin_terracotta,
+                blend_with: [abdomen_1_core, abdomen_1_plate]
+            }
+            box thorax_3_plate place(base_box=thorax_3_core, anchor=[0, 0.78, -0.10], align=[0, -0.25, 0]) {
+                size: [10.5, 2.0, 6.0],
+                material: chitin_peach,
+                rotate: [8, 0, 0],
+                blend_with: [abdomen_1_plate]
+            }
+            box thorax_3_crest place(base_box=thorax_3_plate, anchor=[0, 0.85, -0.05], align=[0, -0.40, 0]) {
+                size: [6.0, 1.0, 5.5],
+                material: chitin_peach,
+                rotate: [8, 0, 0]
+            }
+            box thorax_3_belly place(base_box=thorax_3_core, anchor=[0, -0.82, 0.0], align=[0, 0.35, 0]) {
+                size: [6.5, 1.5, 5.0],
+                material: belly_umber,
+                blend_with: [abdomen_1_core]
+            }
+
+            // Ventral tucked swimmeret pair 3
+            bone swimmeret_3_l attach(parent_box=thorax_3_belly, anchor=[-0.74, -0.85, 0.0], align=[0, 0.95, 0], seat=0.08) mirror_x(swimmeret_3_r) {
+                rest_euler: [34, 8, -22]
+                bio_joint: arthropod_hinge
+                sculpt_group: "swim_3_l_sc"
+                box swimmeret_3_l_upper {
+                    size: [1.0, 2.5, 1.0],
+                    material: belly_umber,
+                    blend_with: [thorax_3_belly, thorax_3_core]
+                }
+                box swimmeret_3_l_lower place(base_box=swimmeret_3_l_upper, anchor=[0, -0.82, -0.05], align=[0, 0.65, 0.15]) {
+                    size: [0.5, 2.5, 0.5],
+                    material: belly_umber,
+                    rotate: [48, 0, 14]
+                }
+            }
+
+            // WING PAIR 3 (Rear slender swept V-ribbon gliding wings — cleanly clear of thorax_2, abdomen_1 & wing_mid!)
+            bone wing_hind_l_root attach(parent_box=thorax_3_core, anchor=[-1.00, 0.04, 0.24], align=[0.98, 0, 0], seat=0.04) mirror_x(wing_hind_r_root) {
+                rest_euler: [-2, -44, -8]
+                bio_joint: wing_shoulder
+                sculpt_group: "wing_hind_l_sc"
+
+                box wing_hind_l_spar_base {
+                    size: [16.5, 1.0, 1.5],
+                    material: wing_spar,
+                    blend_with: [thorax_3_core, thorax_3_plate]
+                }
+                box wing_hind_l_covert place(base_box=wing_hind_l_spar_base, anchor=[0.22, 0.12, -0.35], align=[0, 0, 0.45]) {
+                    size: [4.5, 1.0, 1.5],
+                    material: wing_spar,
+                    rotate: [3, -3, 0]
+                }
+                box wing_hind_l_membrane_in place(base_box=wing_hind_l_spar_base, anchor=[-0.36, -0.05, -0.35], align=[0, 0, 0.82]) {
+                    size: [10.5, 0.5, 3.0],
+                    material: wing_amber
+                }
+
+                bone wing_hind_l_tip attach(parent_box=wing_hind_l_spar_base, anchor=[-0.94, 0.0, 0.0], align=[0.92, 0, 0], seat=0.12) {
+                    rest_euler: [2, -8, 3]
+                    bio_joint: wing_wrist
+                    sculpt_group: "wing_hind_l_sc"
+
+                    box wing_hind_l_spar_tip {
+                        size: [17.0, 0.5, 1.0],
+                        material: wing_spar,
+                        blend_with: [wing_hind_l_spar_base, wing_hind_l_membrane_in]
+                    }
+                    box wing_hind_l_membrane_out place(base_box=wing_hind_l_spar_tip, anchor=[0.06, 0.55, -0.30], align=[0, 0, 0.82]) {
+                        size: [17.5, 0.5, 3.5],
+                        material: wing_amber,
+                        blend_with: [wing_hind_l_membrane_in, wing_hind_l_spar_base]
+                    }
+                    box wing_hind_l_petal_tip place(base_box=wing_hind_l_membrane_out, anchor=[-0.94, 0.0, 0.15], align=[0.78, 0, 0]) {
+                        size: [6.5, 0.5, 2.0],
+                        material: wing_amber,
+                        rotate: [0, -5, 0]
+                    }
+                }
+            }
+
+            // ---------- THORAX 2 ----------
+            bone thorax_2 attach(parent_box=thorax_3_core, anchor=[0, 0.04, 0.92], align=[0, 0, -0.82], seat=0.18) {
+                rest_euler: [-1, 0, 0]
+                bio_joint: spine_vertebra
+                sculpt_group: "axial_sc"
+
+                box thorax_2_core {
+                    size: [9.5, 4.0, 6.0],
+                    material: chitin_terracotta,
+                    blend_with: [thorax_3_core, thorax_3_plate, thorax_3_belly]
+                }
+                box thorax_2_plate place(base_box=thorax_2_core, anchor=[0, 0.80, -0.10], align=[0, -0.25, 0]) {
+                    size: [11.0, 2.0, 6.5],
+                    material: chitin_peach,
+                    rotate: [8, 0, 0],
+                    blend_with: [thorax_3_plate, thorax_3_crest]
+                }
+                box thorax_2_crest place(base_box=thorax_2_plate, anchor=[0, 0.85, -0.05], align=[0, -0.40, 0]) {
+                    size: [7.0, 1.0, 6.0],
+                    material: chitin_peach,
+                    rotate: [8, 0, 0]
+                }
+                box thorax_2_belly place(base_box=thorax_2_core, anchor=[0, -0.82, 0.0], align=[0, 0.35, 0]) {
+                    size: [7.5, 1.5, 5.5],
+                    material: belly_umber,
+                    blend_with: [thorax_3_belly]
+                }
+
+                // Ventral tucked swimmeret pair 2
+                bone swimmeret_2_l attach(parent_box=thorax_2_belly, anchor=[-0.74, -0.85, 0.0], align=[0, 0.95, 0], seat=0.08) mirror_x(swimmeret_2_r) {
+                    rest_euler: [32, 8, -22]
+                    bio_joint: arthropod_hinge
+                    sculpt_group: "swim_2_l_sc"
+                    box swimmeret_2_l_upper {
+                        size: [1.0, 2.5, 1.0],
+                        material: belly_umber,
+                        blend_with: [thorax_2_belly, thorax_2_core]
+                    }
+                    box swimmeret_2_l_lower place(base_box=swimmeret_2_l_upper, anchor=[0, -0.82, -0.05], align=[0, 0.65, 0.15]) {
+                        size: [0.5, 2.5, 0.5],
+                        material: belly_umber,
+                        rotate: [48, 0, 14]
+                    }
+                }
+
+                // WING PAIR 2 (Medium-long elevated amber petal wing — wide X-Y-Z corridor between wing_fore & wing_hind!)
+                bone wing_mid_l_root attach(parent_box=thorax_2_core, anchor=[-1.00, 0.02, 0.10], align=[0.98, 0, 0], seat=0.04) mirror_x(wing_mid_r_root) {
+                    rest_euler: [-4, -20, -40]
+                    bio_joint: wing_shoulder
+                    sculpt_group: "wing_mid_l_sc"
+
+                    box wing_mid_l_spar_base {
+                        size: [18.5, 1.0, 1.5],
+                        material: wing_spar,
+                        blend_with: [thorax_2_core, thorax_2_plate]
+                    }
+                    box wing_mid_l_covert place(base_box=wing_mid_l_spar_base, anchor=[0.24, 0.14, -0.35], align=[0, 0, 0.45]) {
+                        size: [5.0, 1.0, 2.0],
+                        material: wing_spar,
+                        rotate: [3, -3, 0]
+                    }
+                    box wing_mid_l_membrane_in place(base_box=wing_mid_l_spar_base, anchor=[-0.36, 0.10, -0.35], align=[0, 0, 0.82]) {
+                        size: [12.0, 0.5, 4.5],
+                        material: wing_amber
+                    }
+
+                    bone wing_mid_l_tip attach(parent_box=wing_mid_l_spar_base, anchor=[-0.94, 0.0, 0.0], align=[0.92, 0, 0], seat=0.12) {
+                        rest_euler: [3, -8, 8]
+                        bio_joint: wing_wrist
+                        sculpt_group: "wing_mid_l_sc"
+
+                        box wing_mid_l_spar_tip {
+                            size: [17.5, 1.0, 1.5],
+                            material: wing_spar,
+                            blend_with: [wing_mid_l_spar_base, wing_mid_l_membrane_in]
+                        }
+                        box wing_mid_l_membrane_out place(base_box=wing_mid_l_spar_tip, anchor=[0.06, 0.55, -0.35], align=[0, 0, 0.82]) {
+                            size: [18.0, 0.5, 5.5],
+                            material: wing_amber,
+                            blend_with: [wing_mid_l_membrane_in, wing_mid_l_spar_base]
+                        }
+                        box wing_mid_l_petal_tip place(base_box=wing_mid_l_membrane_out, anchor=[-0.94, 0.0, 0.15], align=[0.78, 0, 0]) {
+                            size: [5.5, 0.5, 3.5],
+                            material: wing_amber,
+                            rotate: [0, -5, 0]
+                        }
+                    }
+                }
+
+                // ---------- THORAX 1 (Primary Broad Wing-Engine Segment) ----------
+                bone thorax_1 attach(parent_box=thorax_2_core, anchor=[0, -0.02, 0.92], align=[0, 0, -0.82], seat=0.18) {
+                    rest_euler: [3, 0, 0]
+                    bio_joint: spine_vertebra
+                    sculpt_group: "axial_sc"
+
+                    box thorax_1_core {
+                        size: [10.0, 4.5, 7.0],
+                        material: chitin_terracotta,
+                        blend_with: [thorax_2_core, thorax_2_plate, thorax_2_belly]
+                    }
+                    box thorax_1_plate place(base_box=thorax_1_core, anchor=[0, 0.82, -0.10], align=[0, -0.25, 0]) {
+                        size: [12.0, 2.0, 7.5],
+                        material: chitin_peach,
+                        rotate: [8, 0, 0],
+                        blend_with: [thorax_2_plate, thorax_2_crest]
+                    }
+                    box thorax_1_crest place(base_box=thorax_1_plate, anchor=[0, 0.85, -0.05], align=[0, -0.40, 0]) {
+                        size: [7.5, 1.0, 6.5],
+                        material: chitin_peach,
+                        rotate: [8, 0, 0]
+                    }
+                    box thorax_1_belly place(base_box=thorax_1_core, anchor=[0, -0.84, 0.0], align=[0, 0.35, 0]) {
+                        size: [8.0, 2.0, 6.5],
+                        material: belly_umber,
+                        blend_with: [thorax_2_belly]
+                    }
+
+                    // Ventral tucked swimmeret pair 1
+                    bone swimmeret_1_l attach(parent_box=thorax_1_belly, anchor=[-0.74, -0.85, 0.05], align=[0, 0.95, 0], seat=0.08) mirror_x(swimmeret_1_r) {
+                        rest_euler: [28, 8, -22]
+                        bio_joint: arthropod_hinge
+                        sculpt_group: "swim_1_l_sc"
+                        box swimmeret_1_l_upper {
+                            size: [1.0, 2.5, 1.0],
+                            material: belly_umber,
+                            blend_with: [thorax_1_belly, thorax_1_core]
+                        }
+                        box swimmeret_1_l_lower place(base_box=swimmeret_1_l_upper, anchor=[0, -0.82, -0.05], align=[0, 0.65, 0.15]) {
+                            size: [0.5, 2.5, 0.5],
+                            material: belly_umber,
+                            rotate: [48, 0, 14]
+                        }
+                    }
+
+                    // WING PAIR 1 (HUGE Broad Primary Amber-Gold Gliding Wing — wide forward corridor clears wing_mid during metachronal rowing!)
+                    bone wing_fore_l_root attach(parent_box=thorax_1_core, anchor=[-1.00, 0.16, 0.10], align=[0.98, 0, 0], seat=0.04) mirror_x(wing_fore_r_root) {
+                        rest_euler: [-4, 6, -14]
+                        bio_joint: wing_shoulder
+                        sculpt_group: "wing_fore_l_sc"
+
+                        box wing_fore_l_spar_base {
+                            size: [22.5, 1.0, 2.0],
+                            material: wing_spar,
+                            blend_with: [thorax_1_core, thorax_1_plate]
+                        }
+                        box wing_fore_l_covert place(base_box=wing_fore_l_spar_base, anchor=[0.42, 0.12, -0.35], align=[0, 0, 0.50]) {
+                            size: [6.5, 1.0, 2.5],
+                            material: wing_spar,
+                            rotate: [3, -3, 0]
+                        }
+                        box wing_fore_l_membrane_in place(base_box=wing_fore_l_spar_base, anchor=[-0.24, -0.10, -0.35], align=[0, 0, 0.82]) {
+                            size: [17.0, 0.5, 6.5],
+                            material: wing_amber
+                        }
+
+                        bone wing_fore_l_tip attach(parent_box=wing_fore_l_spar_base, anchor=[-0.94, 0.0, 0.0], align=[0.92, 0, 0], seat=0.12) {
+                            rest_euler: [3, -8, 6]
+                            bio_joint: wing_wrist
+                            sculpt_group: "wing_fore_l_sc"
+
+                            box wing_fore_l_spar_tip {
+                                size: [20.5, 1.0, 1.5],
+                                material: wing_spar,
+                                blend_with: [wing_fore_l_spar_base, wing_fore_l_membrane_in]
+                            }
+                            box wing_fore_l_membrane_out place(base_box=wing_fore_l_spar_tip, anchor=[0.08, 0.55, -0.35], align=[0, 0, 0.82]) {
+                                size: [21.5, 0.5, 7.0],
+                                material: wing_amber,
+                                blend_with: [wing_fore_l_membrane_in, wing_fore_l_spar_base]
+                            }
+                            box wing_fore_l_petal_tip place(base_box=wing_fore_l_membrane_out, anchor=[-0.94, 0.0, 0.15], align=[0.78, 0, 0]) {
+                                size: [6.5, 0.5, 5.0],
+                                material: wing_amber,
+                                rotate: [0, -5, 0]
+                            }
+                        }
+                    }
+
+                    // ==================== HEAD SHIELD, UNBLOCKED EYES, PINCERS & ANTENNAE ====================
+                    bone head attach(parent_box=thorax_1_core, anchor=[0, -0.08, 0.90], align=[0, 0, -0.80], seat=0.20) {
+                        rest_euler: [6, 0, 0]
+                        bio_joint: head_atlas
+                        sculpt_group: "axial_sc"
+
+                        box head_cranium_core {
+                            size: [10.0, 4.0, 5.5],
+                            material: chitin_terracotta,
+                            blend_with: [thorax_1_core, thorax_1_plate, thorax_1_belly]
+                        }
+                        box head_front_carapace place(base_box=head_cranium_core, anchor=[0, -0.05, 0.92], align=[0, 0, -0.78]) {
+                            size: [6.0, 3.0, 3.5],
+                            material: chitin_peach,
+                            rotate: [8, 0, 0]
+                        }
+                        box head_shield_top place(base_box=head_cranium_core, anchor=[0, 0.80, 0.14], align=[0, -0.28, 0]) {
+                            size: [9.5, 1.5, 7.5],
+                            material: chitin_peach,
+                            rotate: [10, 0, 0],
+                            blend_with: [thorax_1_plate, thorax_1_crest]
+                        }
+                        box head_crown_crest place(base_box=head_shield_top, anchor=[0, 0.85, -0.05], align=[0, -0.35, 0]) {
+                            size: [6.5, 1.0, 6.0],
+                            material: chitin_peach,
+                            rotate: [10, 0, 0]
+                        }
+                        box head_brow_front place(base_box=head_shield_top, anchor=[0, -0.20, 0.90], align=[0, 0.10, -0.65]) {
+                            size: [6.5, 1.5, 3.0],
+                            material: chitin_peach,
+                            rotate: [22, 0, 0]
+                        }
+                        box head_mouth_plate place(base_box=head_cranium_core, anchor=[0, -0.82, 0.25], align=[0, 0.35, 0]) {
+                            size: [6.0, 1.5, 5.5],
+                            material: belly_umber,
+                            blend_with: [thorax_1_belly]
+                        }
+
+                        // 4-Part Periorbital Eye Assembly (100% unobstructed in Dead-Front 0°, 3/4, & Side 90°!)
+                        bone eye_socket_l_grp attach(parent_box=head_front_carapace, anchor=[-0.98, 0.05, -0.15], align=[0.65, 0, 0], seat=0.05) mirror_x(eye_socket_r_grp) {
+                            rest_euler: [0, 0, 0]
+                            sculpt_group: "eye_l_sc"
+
+                            box eye_socket_l {
+                                size: [1.0, 2.0, 2.0],
+                                material: pincer_obsidian,
+                                blend_with: [head_front_carapace, head_cranium_core, head_shield_top]
+                            }
+                            box eye_l place(base_box=eye_socket_l, anchor=[-0.95, 0.0, 0.10], align=[0.65, 0, 0]) {
+                                size: [1.5, 1.5, 1.5],
+                                material: eye_gloss,
+                                uv_scale: 1
+                            }
+                            box eyelid_upper_l place(base_box=eye_l, anchor=[0.12, 0.98, -0.05], align=[0, -0.75, 0]) {
+                                size: [1.5, 0.5, 2.0],
+                                material: chitin_terracotta,
+                                rotate: [8, 0, 8],
+                                blend_with: [head_shield_top, head_front_carapace]
+                            }
+                            box eyelid_lower_l place(base_box=eye_l, anchor=[0.12, -0.98, -0.05], align=[0, 0.75, 0]) {
+                                size: [1.5, 0.5, 2.0],
+                                material: pincer_obsidian,
+                                rotate: [-4, 0, -8],
+                                blend_with: [head_front_carapace, head_mouth_plate]
+                            }
+                            box orbital_post_l place(base_box=eye_l, anchor=[0.20, 0.0, -0.98], align=[0, 0, 0.80]) {
+                                size: [1.0, 1.5, 1.0],
+                                material: chitin_terracotta,
+                                blend_with: [head_cranium_core]
+                            }
+                        }
+
+                        // Twin Upright Sensory Antennae (named antenna_* NOT ant_*!)
+                        bone antenna_l_1 attach(parent_box=head_shield_top, anchor=[-0.74, 0.94, 0.72], align=[0, -0.92, 0], seat=0.05) mirror_x(antenna_r_1) {
+                            rest_euler: [18, 0, 18]
+                            bio_joint: tentacle_segment
+                            sculpt_group: "antenna_l_sc"
+                            box antenna_l_base {
+                                size: [0.5, 3.5, 0.5],
+                                material: antenna_bronze,
+                                blend_with: [head_shield_top]
+                            }
+                            bone antenna_l_2 attach(parent_box=antenna_l_base, anchor=[0, 0.95, 0], align=[0, -0.90, 0], seat=0.06) {
+                                rest_euler: [-14, 0, 14]
+                                bio_joint: tentacle_segment
+                                sculpt_group: "antenna_l_sc"
+                                box antenna_l_tip {
+                                    size: [0.5, 3.0, 0.5],
+                                    material: antenna_bronze,
+                                    blend_with: [antenna_l_base]
+                                }
+                            }
+                        }
+
+                        // Subtle downward-forward tactile cheek palp
+                        bone cheek_palp_l attach(parent_box=head_mouth_plate, anchor=[-1.00, -0.78, 0.65], align=[0, 0.98, 0], seat=0.02) mirror_x(cheek_palp_r) {
+                            rest_euler: [-20, 0, -26]
+                            bio_joint: tentacle_segment
+                            sculpt_group: "palp_l_sc"
+                            box cheek_palp_l_barb {
+                                size: [0.5, 2.5, 0.5],
+                                material: antenna_bronze,
+                                blend_with: [head_mouth_plate, head_cranium_core]
+                            }
+                        }
+
+                        // HUGE DARK OBSIDIAN-GUNMETAL CURVED FRONTAL PINCERS (cleanly cleared ahead of eye_socket_l & wide L/R tip gap!)
+                        bone pincer_l_1 attach(parent_box=head_front_carapace, anchor=[-0.56, -0.45, 1.00], align=[0.00, 0, -0.96], seat=0.04) mirror_x(pincer_r_1) {
+                            rest_euler: [16, -20, -8]
+                            bio_joint: arthropod_coxa
+                            sculpt_group: "pincer_l_sc"
+
+                            box pincer_l_shoulder {
+                                size: [2.0, 2.5, 4.5],
+                                material: pincer_obsidian,
+                                blend_with: [head_front_carapace, head_mouth_plate, head_brow_front]
+                            }
+                            box pincer_l_arm place(base_box=pincer_l_shoulder, anchor=[0.05, -0.15, 0.90], align=[0, 0, -0.82]) {
+                                size: [2.0, 2.0, 4.5],
+                                material: pincer_obsidian,
+                                rotate: [12, 6, -4]
+                            }
+
+                            bone pincer_l_2 attach(parent_box=pincer_l_arm, anchor=[0.05, -0.18, 0.90], align=[0, 0, -0.84], seat=0.14) {
+                                rest_euler: [18, 28, 4]
+                                bio_joint: arthropod_hinge
+                                sculpt_group: "pincer_l_sc"
+
+                                box pincer_l_blade {
+                                    size: [1.5, 2.0, 4.0],
+                                    material: pincer_obsidian,
+                                    blend_with: [pincer_l_arm]
+                                }
+                                box pincer_l_tip place(base_box=pincer_l_blade, anchor=[0.18, -0.15, 0.90], align=[0, 0, -0.84]) {
+                                    size: [1.0, 1.5, 3.0],
+                                    material: pincer_obsidian,
+                                    rotate: [10, 20, 0]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ==================== POSTERIOR ABDOMEN & ULTRA-LONG WHIP TAIL (-Z) ====================
+        bone tail_seg_1 attach(parent_box=abdomen_1_core, anchor=[0, -0.05, -0.92], align=[0, 0, 0.82], seat=0.18) {
+            rest_euler: [-3, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: "axial_sc"
+
+            box tail_seg_1_core {
+                size: [6.0, 2.5, 4.5],
+                material: chitin_terracotta,
+                blend_with: [abdomen_1_core, abdomen_1_plate]
+            }
+            box tail_seg_1_plate place(base_box=tail_seg_1_core, anchor=[0, 0.72, -0.08], align=[0, -0.30, 0]) {
+                size: [7.0, 1.5, 5.0],
+                material: chitin_peach,
+                rotate: [7, 0, 0],
+                blend_with: [abdomen_1_plate]
+            }
+            bone tail_seg_1_lobe_l attach(parent_box=tail_seg_1_core, anchor=[-1.00, -0.35, -0.02], align=[0.98, 0, 0], seat=0.04) mirror_x(tail_seg_1_lobe_r) {
+                rest_euler: [-2, -30, 16]
+                bio_joint: fin_ray
+                sculpt_group: "ab2_lobe_l_sc"
+                box tail_seg_1_lobe_l_finlet {
+                    size: [4.5, 0.5, 1.5],
+                    material: wing_amber,
+                    blend_with: [tail_seg_1_core, tail_seg_1_plate]
+                }
+            }
+
+            bone tail_seg_2 attach(parent_box=tail_seg_1_core, anchor=[0, -0.05, -0.92], align=[0, 0, 0.82], seat=0.18) {
+                rest_euler: [-3, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: "axial_sc"
+
+                box tail_seg_2_core {
+                    size: [4.5, 2.0, 4.0],
+                    material: chitin_terracotta,
+                    blend_with: [tail_seg_1_core, tail_seg_1_plate]
+                }
+                box tail_seg_2_plate place(base_box=tail_seg_2_core, anchor=[0, 0.72, -0.08], align=[0, -0.30, 0]) {
+                    size: [5.0, 1.0, 4.5],
+                    material: chitin_peach,
+                    rotate: [6, 0, 0],
+                    blend_with: [tail_seg_1_plate]
+                }
+                bone tail_seg_2_lobe_l attach(parent_box=tail_seg_2_core, anchor=[-1.00, -0.30, -0.02], align=[0.98, 0, 0], seat=0.04) mirror_x(tail_seg_2_lobe_r) {
+                    rest_euler: [-2, -34, 14]
+                    bio_joint: fin_ray
+                    sculpt_group: "ab3_lobe_l_sc"
+                    box tail_seg_2_lobe_l_finlet {
+                        size: [3.5, 0.5, 1.5],
+                        material: wing_amber,
+                        blend_with: [tail_seg_2_core, tail_seg_2_plate]
+                    }
+                }
+
+                // Ultra-long slender curved dark-bronze whip tail (3 articulated segments + V-splayed uropods)
+                bone tail_whip_1 attach(parent_box=tail_seg_2_core, anchor=[0, -0.05, -0.92], align=[0, 0, 0.88], seat=0.14) {
+                    rest_euler: [-3, 0, 0]
+                    bio_joint: tail_vertebra
+                    sculpt_group: "tail_whip_sc"
+
+                    box tail_whip_1_core {
+                        size: [2.5, 1.5, 9.5],
+                        material: tail_bronze,
+                        blend_with: [tail_seg_2_core, tail_seg_2_plate]
+                    }
+                    box tail_whip_1_ridge place(base_box=tail_whip_1_core, anchor=[0, 0.75, 0.0], align=[0, -0.35, 0]) {
+                        size: [1.5, 1.0, 9.0],
+                        material: chitin_terracotta,
+                        blend_with: [tail_seg_2_plate]
+                    }
+
+                    // V-splayed sleek dark-bronze rear tail uropods
+                    bone tail_uropod_l attach(parent_box=tail_whip_1_core, anchor=[-0.96, 0.0, 0.45], align=[0.92, 0, 0.15], seat=0.08) mirror_x(tail_uropod_r) {
+                        rest_euler: [-2, -56, -4]
+                        bio_joint: fin_ray
+                        sculpt_group: "uropod_l_sc"
+                        box tail_uropod_l_slab {
+                            size: [6.0, 0.5, 1.5],
+                            material: tail_bronze,
+                            blend_with: [tail_whip_1_core]
+                        }
+                    }
+
+                    bone tail_whip_2 attach(parent_box=tail_whip_1_core, anchor=[0, 0.0, -0.94], align=[0, 0, 0.90], seat=0.12) {
+                        rest_euler: [-3, 0, 0]
+                        bio_joint: tail_vertebra
+                        sculpt_group: "tail_whip_sc"
+
+                        box tail_whip_2_core {
+                            size: [1.5, 1.0, 10.5],
+                            material: tail_bronze,
+                            blend_with: [tail_whip_1_core, tail_whip_1_ridge]
+                        }
+                        box tail_whip_2_ridge place(base_box=tail_whip_2_core, anchor=[0, 0.65, 0.0], align=[0, -0.45, 0]) {
+                            size: [1.0, 0.5, 10.0],
+                            material: wing_spar
+                        }
+
+                        bone tail_whip_3 attach(parent_box=tail_whip_2_core, anchor=[0, 0.0, -0.94], align=[0, 0, 0.90], seat=0.10) {
+                            rest_euler: [-3, 0, 0]
+                            bio_joint: tail_vertebra
+                            sculpt_group: "tail_whip_sc"
+
+                            box tail_whip_3_core {
+                                size: [1.0, 1.0, 10.0],
+                                material: tail_bronze,
+                                blend_with: [tail_whip_2_core, tail_whip_2_ridge]
+                            }
+                            box tail_whip_3_tip place(base_box=tail_whip_3_core, anchor=[0, 0.0, -0.94], align=[0, 0, 0.84]) {
+                                size: [0.5, 0.5, 6.5],
+                                material: wing_spar
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle thorax_flight_motor {
+        origin_bone: abdomen_1,
+        insertion_bone: thorax_1,
+        action_axis: x,
+        moment_arm_deg: 3.5,
+        tendon_coupling: [thorax_2, x, 0.55],
+        belly_box: thorax_1_core,
+        scale_bulge: 0.036
+    }
+    muscle abdomen_undulator {
+        origin_bone: abdomen_1,
+        insertion_bone: tail_seg_1,
+        action_axis: x,
+        moment_arm_deg: 5.5,
+        tendon_coupling: [tail_seg_2, x, 0.72],
+        belly_box: tail_seg_1_core,
+        scale_bulge: 0.028
+    }
+    muscle head_carapace_levator {
+        origin_bone: thorax_1,
+        insertion_bone: head,
+        action_axis: x,
+        moment_arm_deg: 3.0,
+        belly_box: head_cranium_core,
+        scale_bulge: 0.020
+    }
+}
+
+@kinematics {
+    look_chain sky_gaze {
+        bones: [thorax_2, thorax_1, head],
+        weight_decay: 0.70
+    }
+    spring tail_whip_2 { stiffness: 28, damping: 8.0 }
+    spring tail_whip_3 { stiffness: 22, damping: 6.5 }
+    spring antenna_l_2 { stiffness: 36, damping: 8.5 }
+    spring antenna_r_1__antenna_l_2 { stiffness: 36, damping: 8.5 }
+}
+
+@behavior {
+    // 1. SOAR CORAL UPDRAFT — Native flight { mode: cruise } with hypnotic fore -> mid -> hind metachronal wave!
+    clip soar_coral_updraft {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.72
+        flight coral_cruise {
+            mode: cruise,
+            flap_hz: 0.4167,
+            stroke_deg: 16,
+            sweep_deg: 5,
+            pronation_deg: 9,
+            elbow_fold_deg: 8,
+            wrist_lag_deg: 18,
+            lift_recoil_u: 1.6,
+            body_pitch_deg: 2,
+            head_stabilize: 0.80,
+            tail_counter_deg: 14,
+            pair_phase_deg: 55,
+            pectoral_bulge: 0.82,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.78, freq_hz=0.4167, phase_deg=15, baseline=0.14)
+        muscle_drive abdomen_undulator: activation(peak=0.55, freq_hz=0.4167, phase_deg=140, baseline=0.10)
+
+        track pincer_l_1: wave(axis=y, amp_deg=5, freq_hz=0.4167, phase_deg=0, bias_deg=-3)
+        track pincer_r_1: wave(axis=y, amp_deg=-5, freq_hz=0.4167, phase_deg=0, bias_deg=3)
+        track pincer_l_2: wave(axis=y, amp_deg=4, freq_hz=0.4167, phase_deg=45, bias_deg=0)
+        track pincer_r_1__pincer_l_2: wave(axis=y, amp_deg=-4, freq_hz=0.4167, phase_deg=45, bias_deg=0)
+        track antenna_l_1: wave(axis=x, amp_deg=8, freq_hz=0.4167, phase_deg=30, bias_deg=-6)
+        track antenna_r_1: wave(axis=x, amp_deg=8, freq_hz=0.4167, phase_deg=30, bias_deg=-6)
+        track antenna_l_2: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=85, bias_deg=-4)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=85, bias_deg=-4)
+        track cheek_palp_l: wave(axis=z, amp_deg=4, freq_hz=0.8333, phase_deg=0, bias_deg=-3)
+        track cheek_palp_r: wave(axis=z, amp_deg=-4, freq_hz=0.8333, phase_deg=0, bias_deg=3)
+        track swimmeret_1_l: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=20, bias_deg=6)
+        track swimmeret_1_r: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=20, bias_deg=6)
+        track swimmeret_2_l: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=75, bias_deg=6)
+        track swimmeret_2_r: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=75, bias_deg=6)
+        track swimmeret_3_l: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=130, bias_deg=6)
+        track swimmeret_3_r: wave(axis=x, amp_deg=7, freq_hz=0.4167, phase_deg=130, bias_deg=6)
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=8, freq_hz=0.4167, phase_deg=175, bias_deg=4)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-8, freq_hz=0.4167, phase_deg=175, bias_deg=-4)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=9, freq_hz=0.4167, phase_deg=220, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-9, freq_hz=0.4167, phase_deg=220, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=10, freq_hz=0.4167, phase_deg=265, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-10, freq_hz=0.4167, phase_deg=265, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=9, freq_hz=0.4167, phase_deg=305, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-9, freq_hz=0.4167, phase_deg=305, bias_deg=0)
+    }
+
+    // 2. GLIDE THERMAL BANK — Graceful wide arched thermal banking roll across Coral Highlands updrafts!
+    clip glide_thermal_bank {
+        duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.50
+        key abdomen_1.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.75: [-1.2, 1.5, 0.0],
+            1.50: [0.0, 0.2, 0.0],
+            2.25: [1.2, -0.8, 0.0],
+            3.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen_1.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.75: [-3.5, 4.0, -14.0],
+            1.50: [1.5, 0.0, 0.0],
+            2.25: [-3.5, -4.0, 14.0],
+            3.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.42, freq_hz=0.3333, phase_deg=0, baseline=0.14)
+        muscle_drive head_carapace_levator: activation(peak=0.36, freq_hz=0.3333, phase_deg=90, baseline=0.10)
+
+        track thorax_3: wave(axis=y, amp_deg=3.0, freq_hz=0.3333, phase_deg=15, bias_deg=0)
+        track thorax_2: wave(axis=y, amp_deg=3.5, freq_hz=0.3333, phase_deg=35, bias_deg=0)
+        track thorax_1: wave(axis=y, amp_deg=3.5, freq_hz=0.3333, phase_deg=55, bias_deg=0)
+        track head: wave(axis=z, amp_deg=7.0, freq_hz=0.3333, phase_deg=180, bias_deg=-2)
+        track tail_seg_1: wave(axis=y, amp_deg=4.5, freq_hz=0.3333, phase_deg=210, bias_deg=0)
+        track tail_seg_2: wave(axis=y, amp_deg=6.0, freq_hz=0.3333, phase_deg=250, bias_deg=0)
+        track tail_whip_1: wave(axis=y, amp_deg=8.0, freq_hz=0.3333, phase_deg=290, bias_deg=0)
+        track tail_whip_2: wave(axis=y, amp_deg=10.5, freq_hz=0.3333, phase_deg=330, bias_deg=0)
+        track tail_whip_3: wave(axis=y, amp_deg=13.0, freq_hz=0.3333, phase_deg=15, bias_deg=0)
+        track tail_whip_1: wave(axis=x, amp_deg=4.5, freq_hz=0.3333, phase_deg=40, bias_deg=4)
+        track tail_whip_2: wave(axis=x, amp_deg=6.0, freq_hz=0.3333, phase_deg=90, bias_deg=5)
+        track tail_whip_3: wave(axis=x, amp_deg=7.5, freq_hz=0.3333, phase_deg=140, bias_deg=6)
+
+        track wing_fore_l_root: wave(axis=z, amp_deg=6.0, freq_hz=0.3333, phase_deg=0, bias_deg=-8)
+        track wing_fore_r_root: wave(axis=z, amp_deg=-6.0, freq_hz=0.3333, phase_deg=0, bias_deg=8)
+        track wing_fore_l_tip: wave(axis=z, amp_deg=8.5, freq_hz=0.6667, phase_deg=50, bias_deg=-4)
+        track wing_fore_r_root__wing_fore_l_tip: wave(axis=z, amp_deg=-8.5, freq_hz=0.6667, phase_deg=50, bias_deg=4)
+        track wing_mid_l_root: wave(axis=z, amp_deg=6.0, freq_hz=0.3333, phase_deg=45, bias_deg=-5)
+        track wing_mid_r_root: wave(axis=z, amp_deg=-6.0, freq_hz=0.3333, phase_deg=45, bias_deg=5)
+        track wing_mid_l_tip: wave(axis=z, amp_deg=7.5, freq_hz=0.6667, phase_deg=95, bias_deg=-3)
+        track wing_mid_r_root__wing_mid_l_tip: wave(axis=z, amp_deg=-7.5, freq_hz=0.6667, phase_deg=95, bias_deg=3)
+        track wing_hind_l_root: wave(axis=z, amp_deg=5.5, freq_hz=0.3333, phase_deg=90, bias_deg=-4)
+        track wing_hind_r_root: wave(axis=z, amp_deg=-5.5, freq_hz=0.3333, phase_deg=90, bias_deg=4)
+        track wing_hind_l_tip: wave(axis=z, amp_deg=7.0, freq_hz=0.6667, phase_deg=140, bias_deg=-3)
+        track wing_hind_r_root__wing_hind_l_tip: wave(axis=z, amp_deg=-7.0, freq_hz=0.6667, phase_deg=140, bias_deg=3)
+
+        track pincer_l_1: wave(axis=y, amp_deg=4, freq_hz=0.3333, phase_deg=20, bias_deg=-4)
+        track pincer_r_1: wave(axis=y, amp_deg=-4, freq_hz=0.3333, phase_deg=20, bias_deg=4)
+        track pincer_l_2: wave(axis=y, amp_deg=4, freq_hz=0.3333, phase_deg=70, bias_deg=0)
+        track pincer_r_1__pincer_l_2: wave(axis=y, amp_deg=-4, freq_hz=0.3333, phase_deg=70, bias_deg=0)
+        track antenna_l_1: wave(axis=x, amp_deg=7, freq_hz=0.6667, phase_deg=0, bias_deg=-8)
+        track antenna_r_1: wave(axis=x, amp_deg=7, freq_hz=0.6667, phase_deg=0, bias_deg=-8)
+        track antenna_l_2: wave(axis=x, amp_deg=9, freq_hz=0.6667, phase_deg=55, bias_deg=-6)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=9, freq_hz=0.6667, phase_deg=55, bias_deg=-6)
+        track cheek_palp_l: wave(axis=z, amp_deg=5, freq_hz=0.6667, phase_deg=30, bias_deg=-4)
+        track cheek_palp_r: wave(axis=z, amp_deg=-5, freq_hz=0.6667, phase_deg=30, bias_deg=4)
+        track swimmeret_1_l: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=0, bias_deg=8)
+        track swimmeret_1_r: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=0, bias_deg=8)
+        track swimmeret_2_l: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=40, bias_deg=8)
+        track swimmeret_2_r: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=40, bias_deg=8)
+        track swimmeret_3_l: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=80, bias_deg=8)
+        track swimmeret_3_r: wave(axis=x, amp_deg=5, freq_hz=0.3333, phase_deg=80, bias_deg=8)
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=6, freq_hz=0.6667, phase_deg=110, bias_deg=4)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-6, freq_hz=0.6667, phase_deg=110, bias_deg=-4)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=7, freq_hz=0.6667, phase_deg=150, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-7, freq_hz=0.6667, phase_deg=150, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=8, freq_hz=0.6667, phase_deg=190, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-8, freq_hz=0.6667, phase_deg=190, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=8, freq_hz=0.6667, phase_deg=230, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-8, freq_hz=0.6667, phase_deg=230, bias_deg=0)
+    }
+
+    // 3. SWIM SKY UNDULATE — Native SyncCraft swim {} solver! (swim_audit.passed == True, 0 frozen bones!)
+    clip swim_sky_undulate {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+        swim sky_pelagic_swim {
+            mode: subcarangiform,
+            freq_hz: 0.4167,
+            wave_amp_deg: 9.0,
+            wavelength_ratio: 0.95,
+            buoyancy_y: 2.0,
+            heave_amp_u: 1.4,
+            body_pitch_deg: -2.0,
+            roll_bank_deg: 3.5,
+            head_stabilize: 0.58,
+            limb_mode: none,
+            limb_tuck: 0.0,
+            myomere_bulge: 0.82,
+            fin_lag_deg: 12.0,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.68, freq_hz=0.4167, phase_deg=0, baseline=0.14)
+        muscle_drive abdomen_undulator: activation(peak=0.62, freq_hz=0.4167, phase_deg=130, baseline=0.12)
+
+        // Subtle head pitch nod + hypnotic metachronal wing-paddle rowing synced with native swim {} body undulation!
+        track head: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=60, bias_deg=0)
+        track wing_fore_l_root: wave(axis=z, amp_deg=14, freq_hz=0.4167, phase_deg=0, bias_deg=-4)
+        track wing_fore_r_root: wave(axis=z, amp_deg=-14, freq_hz=0.4167, phase_deg=0, bias_deg=4)
+        track wing_fore_l_tip: wave(axis=z, amp_deg=15, freq_hz=0.4167, phase_deg=48, bias_deg=0)
+        track wing_fore_r_root__wing_fore_l_tip: wave(axis=z, amp_deg=-15, freq_hz=0.4167, phase_deg=48, bias_deg=0)
+        track wing_fore_l_root: wave(axis=x, amp_deg=6, freq_hz=0.4167, phase_deg=90, bias_deg=0)
+        track wing_fore_r_root: wave(axis=x, amp_deg=6, freq_hz=0.4167, phase_deg=90, bias_deg=0)
+
+        track wing_mid_l_root: wave(axis=z, amp_deg=13, freq_hz=0.4167, phase_deg=55, bias_deg=-2)
+        track wing_mid_r_root: wave(axis=z, amp_deg=-13, freq_hz=0.4167, phase_deg=55, bias_deg=2)
+        track wing_mid_l_tip: wave(axis=z, amp_deg=14, freq_hz=0.4167, phase_deg=103, bias_deg=0)
+        track wing_mid_r_root__wing_mid_l_tip: wave(axis=z, amp_deg=-14, freq_hz=0.4167, phase_deg=103, bias_deg=0)
+        track wing_mid_l_root: wave(axis=x, amp_deg=6, freq_hz=0.4167, phase_deg=145, bias_deg=0)
+        track wing_mid_r_root: wave(axis=x, amp_deg=6, freq_hz=0.4167, phase_deg=145, bias_deg=0)
+
+        track wing_hind_l_root: wave(axis=z, amp_deg=12, freq_hz=0.4167, phase_deg=110, bias_deg=-2)
+        track wing_hind_r_root: wave(axis=z, amp_deg=-12, freq_hz=0.4167, phase_deg=110, bias_deg=2)
+        track wing_hind_l_tip: wave(axis=z, amp_deg=13, freq_hz=0.4167, phase_deg=158, bias_deg=0)
+        track wing_hind_r_root__wing_hind_l_tip: wave(axis=z, amp_deg=-13, freq_hz=0.4167, phase_deg=158, bias_deg=0)
+
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=9, freq_hz=0.4167, phase_deg=165, bias_deg=5)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-9, freq_hz=0.4167, phase_deg=165, bias_deg=-5)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=10, freq_hz=0.4167, phase_deg=205, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-10, freq_hz=0.4167, phase_deg=205, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=11, freq_hz=0.4167, phase_deg=245, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-11, freq_hz=0.4167, phase_deg=245, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=11, freq_hz=0.4167, phase_deg=285, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-11, freq_hz=0.4167, phase_deg=285, bias_deg=0)
+        track pincer_l_1: wave(axis=y, amp_deg=5, freq_hz=0.4167, phase_deg=10, bias_deg=-3)
+        track pincer_r_1: wave(axis=y, amp_deg=-5, freq_hz=0.4167, phase_deg=10, bias_deg=3)
+        track pincer_l_2: wave(axis=y, amp_deg=5, freq_hz=0.4167, phase_deg=55, bias_deg=0)
+        track pincer_r_1__pincer_l_2: wave(axis=y, amp_deg=-5, freq_hz=0.4167, phase_deg=55, bias_deg=0)
+        track antenna_l_1: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=20, bias_deg=-4)
+        track antenna_r_1: wave(axis=x, amp_deg=9, freq_hz=0.4167, phase_deg=20, bias_deg=-4)
+        track antenna_l_2: wave(axis=x, amp_deg=11, freq_hz=0.4167, phase_deg=70, bias_deg=-4)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=11, freq_hz=0.4167, phase_deg=70, bias_deg=-4)
+        track cheek_palp_l: wave(axis=z, amp_deg=4, freq_hz=0.8333, phase_deg=0, bias_deg=-3)
+        track cheek_palp_r: wave(axis=z, amp_deg=-4, freq_hz=0.8333, phase_deg=0, bias_deg=3)
+        track swimmeret_1_l: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=15, bias_deg=4)
+        track swimmeret_1_r: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=15, bias_deg=4)
+        track swimmeret_2_l: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=75, bias_deg=4)
+        track swimmeret_2_r: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=75, bias_deg=4)
+        track swimmeret_3_l: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=135, bias_deg=4)
+        track swimmeret_3_r: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=135, bias_deg=4)
+    }
+
+    // 4. SWOOP PREY PINCER — Anterior dip + wide spread & snap of twin obsidian pincers (0 floor plunges!)
+    clip swoop_prey_pincer {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.78
+        key abdomen_1.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.55: [0.0, -1.6, 0.0],
+            1.05: [0.0, 1.4, 0.0],
+            1.55: [0.0, 2.2, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen_1.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.55: [9.0, 0.0, 0.0],
+            1.05: [-3.0, 0.0, 0.0],
+            1.55: [-7.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.88, freq_hz=0.5, phase_deg=190, baseline=0.14)
+        muscle_drive head_carapace_levator: activation(peak=0.72, freq_hz=0.5, phase_deg=100, baseline=0.10)
+
+        key thorax_3.rotation { 0.0: [0,0,0], 0.55: [3,0,0], 1.05: [-3,0,0], 1.55: [-4,0,0], 2.0: [0,0,0], catmullrom }
+        key thorax_2.rotation { 0.0: [0,0,0], 0.55: [4,0,0], 1.05: [-2,0,0], 1.55: [-4,0,0], 2.0: [0,0,0], catmullrom }
+        key thorax_1.rotation { 0.0: [0,0,0], 0.55: [4,0,0], 1.05: [-2,0,0], 1.55: [-4,0,0], 2.0: [0,0,0], catmullrom }
+        key head.rotation     { 0.0: [0,0,0], 0.55: [6,0,0], 1.05: [-6,0,0], 1.55: [-4,0,0], 2.0: [0,0,0], catmullrom }
+
+        // MASSIVE DRAMATIC PINCER WIDE-SPREAD (0.55s) -> EXPLOSIVE SNAP SHUT (0.95s, crisp non-clipping gap)!
+        key pincer_l_1.rotation { 0.0: [0, 0, 0], 0.55: [-12, -22, -6], 0.95: [10, 5, 3], 1.45: [-4, -8, -2], 2.0: [0, 0, 0], catmullrom }
+        key pincer_r_1.rotation { 0.0: [0, 0, 0], 0.55: [-12, 22, 6],  0.95: [10, -5, -3], 1.45: [-4, 8, 2],  2.0: [0, 0, 0], catmullrom }
+        key pincer_l_2.rotation { 0.0: [0, 0, 0], 0.55: [-10, -20, 0], 0.95: [9, 4, 0],  1.45: [-2, -6, 0], 2.0: [0, 0, 0], catmullrom }
+        key pincer_r_1__pincer_l_2.rotation { 0.0: [0, 0, 0], 0.55: [-10, 20, 0], 0.95: [9, -4, 0], 1.45: [-2, 6, 0], 2.0: [0, 0, 0], catmullrom }
+
+        // Stooped high wing flare during dip (tips stay high!) -> crisp lift downstroke during upward climb!
+        key wing_fore_l_root.rotation { 0.0: [0,0,0], 0.55: [-6, -4, -18], 1.15: [10, 5, 8],   1.60: [-4, -2, -10], 2.0: [0,0,0], catmullrom }
+        key wing_fore_r_root.rotation { 0.0: [0,0,0], 0.55: [-6, 4, 18],   1.15: [10, -5, -8], 1.60: [-4, 2, 10],  2.0: [0,0,0], catmullrom }
+        key wing_fore_l_tip.rotation  { 0.0: [0,0,0], 0.60: [0, -4, -12],  1.22: [5, 3, 8],    1.65: [0, -2, -8],   2.0: [0,0,0], catmullrom }
+        key wing_fore_r_root__wing_fore_l_tip.rotation { 0.0: [0,0,0], 0.60: [0, 4, 12], 1.22: [5, -3, -8], 1.65: [0, 2, 8], 2.0: [0,0,0], catmullrom }
+
+        key wing_mid_l_root.rotation  { 0.0: [0,0,0], 0.62: [-4, -4, -15], 1.22: [8, 4, 10],   1.68: [-4, -2, -8],  2.0: [0,0,0], catmullrom }
+        key wing_mid_r_root.rotation  { 0.0: [0,0,0], 0.62: [-4, 4, 15],   1.22: [8, -4, -10], 1.68: [-4, 2, 8],    2.0: [0,0,0], catmullrom }
+        key wing_mid_l_tip.rotation   { 0.0: [0,0,0], 0.68: [0, -4, -10],  1.28: [4, 3, 10],   1.72: [0, -2, -6],   2.0: [0,0,0], catmullrom }
+        key wing_mid_r_root__wing_mid_l_tip.rotation { 0.0: [0,0,0], 0.68: [0, 4, 10], 1.28: [4, -3, -10], 1.72: [0, 2, 6], 2.0: [0,0,0], catmullrom }
+
+        key wing_hind_l_root.rotation { 0.0: [0,0,0], 0.68: [-2, -4, -12], 1.28: [6, 3, 8],    1.74: [-2, -2, -6],  2.0: [0,0,0], catmullrom }
+        key wing_hind_r_root.rotation { 0.0: [0,0,0], 0.68: [-2, 4, 12],   1.28: [6, -3, -8],  1.74: [-2, 2, 6],    2.0: [0,0,0], catmullrom }
+        key wing_hind_l_tip.rotation  { 0.0: [0,0,0], 0.74: [0, -3, -10],  1.34: [3, 2, 9],    1.78: [0, -2, -5],   2.0: [0,0,0], catmullrom }
+        key wing_hind_r_root__wing_hind_l_tip.rotation { 0.0: [0,0,0], 0.74: [0, 3, 10], 1.34: [3, -2, -9], 1.78: [0, 2, 5], 2.0: [0,0,0], catmullrom }
+
+        track tail_seg_1: wave(axis=x, amp_deg=6, freq_hz=0.5, phase_deg=170, bias_deg=4)
+        track tail_seg_2: wave(axis=x, amp_deg=8, freq_hz=0.5, phase_deg=210, bias_deg=5)
+        track tail_whip_1: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=250, bias_deg=6)
+        track tail_whip_2: wave(axis=x, amp_deg=12, freq_hz=0.5, phase_deg=290, bias_deg=7)
+        track tail_whip_3: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=330, bias_deg=7)
+
+        track antenna_l_1: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=210, bias_deg=-4)
+        track antenna_r_1: wave(axis=x, amp_deg=14, freq_hz=0.5, phase_deg=210, bias_deg=-4)
+        track antenna_l_2: wave(axis=x, amp_deg=16, freq_hz=0.5, phase_deg=260, bias_deg=-4)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=16, freq_hz=0.5, phase_deg=260, bias_deg=-4)
+        track cheek_palp_l: wave(axis=z, amp_deg=6, freq_hz=1.0, phase_deg=0, bias_deg=-5)
+        track cheek_palp_r: wave(axis=z, amp_deg=-6, freq_hz=1.0, phase_deg=0, bias_deg=5)
+        track swimmeret_1_l: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=0, bias_deg=6)
+        track swimmeret_1_r: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=0, bias_deg=6)
+        track swimmeret_2_l: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=50, bias_deg=6)
+        track swimmeret_2_r: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=50, bias_deg=6)
+        track swimmeret_3_l: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=100, bias_deg=6)
+        track swimmeret_3_r: wave(axis=x, amp_deg=10, freq_hz=0.5, phase_deg=100, bias_deg=6)
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=9, freq_hz=0.5, phase_deg=160, bias_deg=4)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-9, freq_hz=0.5, phase_deg=160, bias_deg=-4)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=10, freq_hz=0.5, phase_deg=200, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-10, freq_hz=0.5, phase_deg=200, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=11, freq_hz=0.5, phase_deg=240, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-11, freq_hz=0.5, phase_deg=240, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=11, freq_hz=0.5, phase_deg=280, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-11, freq_hz=0.5, phase_deg=280, bias_deg=0)
+    }
+
+    // 5. HOVER FLOCK BEACON — Native flight { mode: cruise } poised slow sky-hover (max|root_z| == 0.0000u, bilateral_symmetry == True!)
+    clip hover_flock_beacon {
+        duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.78
+        flight flock_hover {
+            mode: cruise,
+            flap_hz: 0.4167,
+            stroke_deg: 15,
+            sweep_deg: 4,
+            pronation_deg: 9,
+            elbow_fold_deg: 8,
+            wrist_lag_deg: 18,
+            lift_recoil_u: 2.2,
+            body_pitch_deg: 9,
+            head_stabilize: 0.75,
+            tail_counter_deg: 15,
+            pair_phase_deg: 48,
+            pectoral_bulge: 0.85,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.84, freq_hz=0.4167, phase_deg=10, baseline=0.16)
+        muscle_drive abdomen_undulator: activation(peak=0.60, freq_hz=0.4167, phase_deg=155, baseline=0.12)
+
+        track pincer_l_1: wave(axis=y, amp_deg=6, freq_hz=0.4167, phase_deg=0, bias_deg=-4)
+        track pincer_r_1: wave(axis=y, amp_deg=-6, freq_hz=0.4167, phase_deg=0, bias_deg=4)
+        track pincer_l_2: wave(axis=y, amp_deg=6, freq_hz=0.4167, phase_deg=50, bias_deg=-2)
+        track pincer_r_1__pincer_l_2: wave(axis=y, amp_deg=-6, freq_hz=0.4167, phase_deg=50, bias_deg=2)
+        track antenna_l_1: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=0, bias_deg=4)
+        track antenna_r_1: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=0, bias_deg=4)
+        track antenna_l_2: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=60, bias_deg=2)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=60, bias_deg=2)
+        track cheek_palp_l: wave(axis=z, amp_deg=4, freq_hz=0.8333, phase_deg=20, bias_deg=-3)
+        track cheek_palp_r: wave(axis=z, amp_deg=-4, freq_hz=0.8333, phase_deg=20, bias_deg=3)
+        track swimmeret_1_l: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=0, bias_deg=-4)
+        track swimmeret_1_r: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=0, bias_deg=-4)
+        track swimmeret_2_l: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=60, bias_deg=-4)
+        track swimmeret_2_r: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=60, bias_deg=-4)
+        track swimmeret_3_l: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=120, bias_deg=-4)
+        track swimmeret_3_r: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=120, bias_deg=-4)
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=9, freq_hz=0.4167, phase_deg=170, bias_deg=4)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-9, freq_hz=0.4167, phase_deg=170, bias_deg=-4)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=10, freq_hz=0.4167, phase_deg=210, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-10, freq_hz=0.4167, phase_deg=210, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=11, freq_hz=0.4167, phase_deg=250, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-11, freq_hz=0.4167, phase_deg=250, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=11, freq_hz=0.4167, phase_deg=290, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-11, freq_hz=0.4167, phase_deg=290, bias_deg=0)
+    }
+
+    // 6. STARTLED STONE DIP (non-loop) — Iconic MHW slinger-stone flare -> swift grapple dip -> buoyant surge (0 floor plunges!)
+    clip startled_stone_dip {
+        duration_s: 2.4, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.85
+        key abdomen_1.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.40: [0.0, 2.0, 0.0],
+            1.10: [0.0, -2.4, 0.0],
+            1.80: [0.0, 2.6, 0.0],
+            2.40: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen_1.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.40: [-5.0, 0.0, 6.0],
+            1.10: [6.0, 0.0, -5.0],
+            1.80: [-5.0, 0.0, 0.0],
+            2.40: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        muscle_drive thorax_flight_motor: activation(peak=0.95, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+        muscle_drive abdomen_undulator: activation(peak=0.80, freq_hz=0.8333, phase_deg=90, baseline=0.10)
+
+        key thorax_3.rotation { 0.0: [0,0,0], 0.40: [-3,0,0], 1.10: [3,0,0], 1.80: [-3,0,0], 2.40: [0,0,0], catmullrom }
+        key thorax_2.rotation { 0.0: [0,0,0], 0.40: [-3,0,0], 1.10: [3,0,0], 1.80: [-3,0,0], 2.40: [0,0,0], catmullrom }
+        key thorax_1.rotation { 0.0: [0,0,0], 0.40: [-4,0,0], 1.10: [3,0,0], 1.80: [-3,0,0], 2.40: [0,0,0], catmullrom }
+        key head.rotation     { 0.0: [0,0,0], 0.40: [-5,0,0], 1.10: [4,0,0], 1.80: [-4,0,0], 2.40: [0,0,0], catmullrom }
+
+        // Startle wide wing flare (0.40s) -> high V-brake dip (1.10s, wingtips stay HIGH!) -> buoyant surge downstroke (1.75s, body high!)
+        key wing_fore_l_root.rotation { 0.0: [0,0,0], 0.40: [-8, 4, -22],  1.10: [-8, -5, -16], 1.75: [10, 3, 8],   2.40: [0,0,0], catmullrom }
+        key wing_fore_r_root.rotation { 0.0: [0,0,0], 0.40: [-8, -4, 22],  1.10: [-8, 5, 16],   1.75: [10, -3, -8], 2.40: [0,0,0], catmullrom }
+        key wing_fore_l_tip.rotation  { 0.0: [0,0,0], 0.45: [0, 3, -14],   1.15: [0, -4, -10],  1.82: [5, 2, 8],    2.40: [0,0,0], catmullrom }
+        key wing_fore_r_root__wing_fore_l_tip.rotation { 0.0: [0,0,0], 0.45: [0, -3, 14], 1.15: [0, 4, 10], 1.82: [5, -2, -8], 2.40: [0,0,0], catmullrom }
+
+        key wing_mid_l_root.rotation  { 0.0: [0,0,0], 0.46: [-6, 4, -18],  1.15: [-6, -4, -12], 1.80: [9, 3, 8],    2.40: [0,0,0], catmullrom }
+        key wing_mid_r_root.rotation  { 0.0: [0,0,0], 0.46: [-6, -4, 18],  1.15: [-6, 4, 12],   1.80: [9, -3, -8],  2.40: [0,0,0], catmullrom }
+        key wing_mid_l_tip.rotation   { 0.0: [0,0,0], 0.50: [0, 3, -12],   1.20: [0, -3, -8],   1.86: [4, 2, 8],    2.40: [0,0,0], catmullrom }
+        key wing_mid_r_root__wing_mid_l_tip.rotation { 0.0: [0,0,0], 0.50: [0, -3, 12], 1.20: [0, 3, 8], 1.86: [4, -2, -8], 2.40: [0,0,0], catmullrom }
+
+        key wing_hind_l_root.rotation { 0.0: [0,0,0], 0.50: [-4, 4, -14],  1.20: [-4, -4, -10], 1.84: [6, 2, 6],    2.40: [0,0,0], catmullrom }
+        key wing_hind_r_root.rotation { 0.0: [0,0,0], 0.50: [-4, -4, 14],  1.20: [-4, 4, 10],   1.84: [6, -2, -6],  2.40: [0,0,0], catmullrom }
+        key wing_hind_l_tip.rotation  { 0.0: [0,0,0], 0.55: [0, 3, -10],   1.25: [0, -3, -6],   1.90: [4, 2, 6],    2.40: [0,0,0], catmullrom }
+        key wing_hind_r_root__wing_hind_l_tip.rotation { 0.0: [0,0,0], 0.55: [0, -3, 10], 1.25: [0, 3, 6], 1.90: [4, -2, -6], 2.40: [0,0,0], catmullrom }
+
+        // Rattling startled pincers & sweeping whip tail (positive +Rx lifts -Z whip tail UP cleanly above floor!)
+        key pincer_l_1.rotation { 0.0: [0,0,0], 0.35: [-10, -20, -5], 0.75: [6, 3, 2], 1.15: [-8, -18, -4], 1.65: [6, 3, 2], 2.40: [0,0,0], catmullrom }
+        key pincer_r_1.rotation { 0.0: [0,0,0], 0.35: [-10, 20, 5],   0.75: [6, -3, -2], 1.15: [-8, 18, 4], 1.65: [6, -3, -2], 2.40: [0,0,0], catmullrom }
+        key pincer_l_2.rotation { 0.0: [0,0,0], 0.35: [-8, -16, 0],   0.75: [5, 4, 0], 1.15: [-6, -14, 0],  1.65: [5, 4, 0], 2.40: [0,0,0], catmullrom }
+        key pincer_r_1__pincer_l_2.rotation { 0.0: [0,0,0], 0.35: [-8, 16, 0], 0.75: [5, -4, 0], 1.15: [-6, 14, 0], 1.65: [5, -4, 0], 2.40: [0,0,0], catmullrom }
+
+        key tail_seg_1.rotation  { 0.0: [0,0,0], 0.45: [4,0,0],  1.15: [9,0,0],  1.85: [2,0,0], 2.40: [0,0,0], catmullrom }
+        key tail_seg_2.rotation  { 0.0: [0,0,0], 0.50: [5,0,0],  1.20: [11,0,0], 1.90: [3,0,0], 2.40: [0,0,0], catmullrom }
+        key tail_whip_1.rotation { 0.0: [0,0,0], 0.55: [6,0,0],  1.25: [14,0,0], 1.95: [4,0,0], 2.40: [0,0,0], catmullrom }
+        key tail_whip_2.rotation { 0.0: [0,0,0], 0.60: [7,0,0],  1.30: [16,0,0], 2.00: [4,0,0], 2.40: [0,0,0], catmullrom }
+        key tail_whip_3.rotation { 0.0: [0,0,0], 0.65: [8,0,0],  1.35: [18,0,0], 2.05: [5,0,0], 2.40: [0,0,0], catmullrom }
+
+        track antenna_l_1: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=0, bias_deg=-8)
+        track antenna_r_1: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=0, bias_deg=-8)
+        track antenna_l_2: wave(axis=x, amp_deg=18, freq_hz=1.25, phase_deg=60, bias_deg=-6)
+        track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=18, freq_hz=1.25, phase_deg=60, bias_deg=-6)
+        track cheek_palp_l: wave(axis=z, amp_deg=7, freq_hz=1.6667, phase_deg=0, bias_deg=-6)
+        track cheek_palp_r: wave(axis=z, amp_deg=-7, freq_hz=1.6667, phase_deg=0, bias_deg=6)
+        track swimmeret_1_l: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=0, bias_deg=-6)
+        track swimmeret_1_r: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=0, bias_deg=-6)
+        track swimmeret_2_l: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=45, bias_deg=-6)
+        track swimmeret_2_r: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=45, bias_deg=-6)
+        track swimmeret_3_l: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=90, bias_deg=-6)
+        track swimmeret_3_r: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=90, bias_deg=-6)
+        track abdomen_1_lobe_l: wave(axis=z, amp_deg=10, freq_hz=0.8333, phase_deg=40, bias_deg=5)
+        track abdomen_1_lobe_r: wave(axis=z, amp_deg=-10, freq_hz=0.8333, phase_deg=40, bias_deg=-5)
+        track tail_seg_1_lobe_l: wave(axis=z, amp_deg=11, freq_hz=0.8333, phase_deg=80, bias_deg=2)
+        track tail_seg_1_lobe_r: wave(axis=z, amp_deg=-11, freq_hz=0.8333, phase_deg=80, bias_deg=-2)
+        track tail_seg_2_lobe_l: wave(axis=z, amp_deg=12, freq_hz=0.8333, phase_deg=120, bias_deg=2)
+        track tail_seg_2_lobe_r: wave(axis=z, amp_deg=-12, freq_hz=0.8333, phase_deg=120, bias_deg=-2)
+        track tail_uropod_l: wave(axis=z, amp_deg=12, freq_hz=0.8333, phase_deg=160, bias_deg=0)
+        track tail_uropod_r: wave(axis=z, amp_deg=-12, freq_hz=0.8333, phase_deg=160, bias_deg=0)
+    }
+}

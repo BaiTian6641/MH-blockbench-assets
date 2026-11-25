@@ -1,0 +1,520 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, dsl_version: "4.1", size_step: 0.5, audit_profile: sculpted }
+
+@palette {
+  emerald_scale: ramp(base_lch=[0.42, 0.08, 158], steps=5, hue_shift=[-18, 24])
+  belly_cream:   ramp(base_lch=[0.84, 0.08, 92],  steps=5, hue_shift=[-14, 16])
+  hood_spectacle: ramp(base_lch=[0.48, 0.09, 152], steps=5, hue_shift=[-20, 26])
+  hood_outer:    ramp(base_lch=[0.38, 0.07, 162], steps=5, hue_shift=[-18, 22])
+  horn_gold:     ramp(base_lch=[0.68, 0.12, 82],  steps=5, hue_shift=[-16, 18])
+  eye_amber:     ramp(base_lch=[0.68, 0.18, 56],  steps=4, hue_shift=[-12, 16])
+  mouth_violet:  ramp(base_lch=[0.46, 0.12, 326], steps=4, hue_shift=[-12, 12])
+  tongue_crimson: ramp(base_lch=[0.50, 0.17, 8],  steps=4, hue_shift=[-10, 10])
+}
+
+@rig {
+  // =========================================================================
+  // GROUNDED LOWER COBRA COIL ROOT (flush y_min == 0.000u!)
+  // =========================================================================
+  root bone body_root {
+    pivot_local: [0, 2, 0]
+    sculpt_group: body_sc
+
+    box belly_base { size: [5.5, 4, 7.5], material: emerald_scale }
+    box belly_dorsal inset_carve(base_box=belly_base, anchor=[0, 1, 0], protrude=0.55) { size: [4, 1.5, 7], material: emerald_scale }
+    box belly_flank_l inset_carve(base_box=belly_base, anchor=[-1, 0, 0], protrude=0.4, offset=[0, 0.25, 0]) { size: [1.5, 2.5, 6.5], material: emerald_scale, rotate: [0, 0, 14] }
+    box belly_flank_r inset_carve(base_box=belly_base, anchor=[1, 0, 0], protrude=0.4, offset=[0, 0.25, 0]) { size: [1.5, 2.5, 6.5], material: emerald_scale, rotate: [0, 0, -14] }
+
+    // =======================================================================
+    // ANTERIOR REARED COBRA S-COLUMN: spine_1 -> spine_2 -> neck_1 -> neck_2 -> head
+    // Graceful Capcom S-curve: -28 - 42 - 24 (= -94 slight proud arch-back) + 38 (= -56) + 64 = +8 deg glare!
+    // =======================================================================
+    bone spine_1 attach(parent_box=belly_base, anchor=[0, 0.15, 0.90], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [-28, 0, 0]
+      bio_joint: serpent_vertebra
+      sculpt_group: spine1_sc
+
+      box spine_1_core { size: [5, 4, 6.5], material: emerald_scale, blend_with: [belly_base, belly_dorsal, belly_flank_l, belly_flank_r] }
+      box spine_1_belly inset_carve(base_box=spine_1_core, anchor=[0, -1, 0], protrude=0.45) { size: [4, 1.5, 6], material: belly_cream, blend_with: [belly_base] }
+      box spine_1_ridge inset_carve(base_box=spine_1_core, anchor=[0, 1, 0], protrude=0.4) { size: [3.5, 1.5, 6], material: emerald_scale, blend_with: [belly_dorsal] }
+
+      bone spine_2 attach(parent_box=spine_1_core, anchor=[0, 0, 0.90], align=[0, 0, -1], seat=0.28) {
+        rest_euler: [-42, 0, 0]
+        bio_joint: serpent_vertebra
+        sculpt_group: spine2_sc
+
+        box spine_2_core { size: [5, 4, 6.5], material: emerald_scale, blend_with: [spine_1_core, spine_1_belly, spine_1_ridge] }
+        box spine_2_belly inset_carve(base_box=spine_2_core, anchor=[0, -1, 0], protrude=0.5) { size: [4, 1.5, 6], material: belly_cream, blend_with: [spine_1_belly] }
+        box spine_2_ridge inset_carve(base_box=spine_2_core, anchor=[0, 1, 0], protrude=0.4) { size: [3.5, 1.5, 6], material: emerald_scale, blend_with: [spine_1_ridge] }
+
+        // PROUD VERTICAL/SLIGHT-BACK-ARCH HOOD CORE (world_rx = -94 deg: +Z local = UP, +Y local = DORSAL BACK, -Y local = VENTRAL FRONT!)
+        bone neck_1 attach(parent_box=spine_2_core, anchor=[0, 0, 0.90], align=[0, 0, -1], seat=0.26) {
+          rest_euler: [-24, 0, 0]
+          bio_joint: neck_vertebra
+          sculpt_group: neck1_sc
+
+          box neck_1_core { size: [5.5, 4, 7], material: emerald_scale, blend_with: [spine_2_core, spine_2_belly, spine_2_ridge] }
+          box neck_1_belly inset_carve(base_box=neck_1_core, anchor=[0, -1, 0], protrude=0.55) { size: [4.5, 1.5, 6.5], material: belly_cream, blend_with: [spine_2_belly] }
+          box neck_1_dorsal inset_carve(base_box=neck_1_core, anchor=[0, 1, 0], protrude=0.25) { size: [4.5, 1, 6.5], material: hood_spectacle, blend_with: [spine_2_ridge] }
+
+          // =================================================================
+          // ARTICULATED DUAL-SIDED SPECTACLE COBRA HOOD (0.5u ZERO-BLINK SLABS!)
+          // Right-handed sign on neck_1 (+Z local = UP, -X local = LEFT):
+          //   Ry(+theta) tilts TOP (+Z) INWARD (+X) -> sloped cobra shoulder!
+          //   Ry(-theta) tilts BOTTOM (-Z) INWARD (+X) -> tapered lower heart lobe!
+          // =================================================================
+          bone hood_l attach(parent_box=neck_1_core, anchor=[-0.85, 0.05, 0.0], align=[1, 0, 0], seat=0.32) mirror_x(hood_r) {
+            rest_euler: [0, 0, 4]
+            joint_limits: [[-22, 22], [-18, 18], [-58, 30]]
+            sculpt_group: hood_in_sc
+
+            // Structural cervical rib deeply buried into neck_1_core (recessed flush dorsally!)
+            box hood_rib_l { size: [3, 2, 5.5], material: emerald_scale, blend_with: [neck_1_core, neck_1_belly, neck_1_dorsal, spine_2_core, spine_2_ridge, neck_2_core, neck_2_dorsal, neck_2_belly] }
+            // Upper-cervical sloped shoulder taper bridging cleanly behind cheekbones (Ry=+26 tilts TOP inward!)
+            box hood_neck_sail_l place(base_box=hood_rib_l, anchor=[-0.20, 0.45, 0.85], align=[0.20, 0, -0.30], offset=[0.2, 0.10, 0.4]) { size: [4.5, 0.5, 5.5], material: hood_spectacle, rotate: [0, 26, 0], blend_with: [neck_1_core, neck_1_dorsal, neck_1_belly, neck_2_core, neck_2_dorsal, neck_2_belly, cranium_core] }
+            // Broad inner spectacle slabs (staggered 0.50u along local Y -> ZERO Z-fighting!)
+            box hood_upper_sail_l place(base_box=hood_rib_l, anchor=[-0.55, 0.85, 0.30], align=[0.25, 0, 0], offset=[-0.4, 0.05, 0.35]) { size: [5, 0.5, 7], material: hood_spectacle, rotate: [0, 14, 0], blend_with: [neck_1_core, neck_1_dorsal, neck_1_belly, neck_2_core, neck_2_dorsal, neck_2_belly, spine_2_core, spine_2_ridge] }
+            box hood_lower_sail_l place(base_box=hood_rib_l, anchor=[-0.45, 0.32, -0.58], align=[0.25, 0, 0], offset=[-0.2, 0.05, -0.35]) { size: [5, 0.5, 6.5], material: hood_spectacle, rotate: [0, -18, 0], blend_with: [neck_1_core, neck_1_dorsal, neck_1_belly, spine_2_core, spine_2_ridge, spine_2_belly] }
+
+            // Articulated outer scalloped hood lobe (gentle +10 deg cup; lush rounded spade/heart contour!)
+            bone hood_outer_l attach(parent_box=hood_upper_sail_l, anchor=[-0.74, -0.95, 0.0], align=[1, 0, 0], seat=0.22) {
+              rest_euler: [0, 0, 10]
+              joint_limits: [[-20, 20], [-18, 18], [-50, 30]]
+              sculpt_group: hood_out_sc
+
+              box hood_outer_top_sail_l { size: [4.5, 0.5, 7.5], material: hood_outer, rotate: [0, 18, 0], blend_with: [hood_rib_l, hood_neck_sail_l, hood_upper_sail_l, hood_lower_sail_l] }
+              box hood_outer_bot_sail_l place(base_box=hood_outer_top_sail_l, anchor=[0.18, -1, -0.50], align=[0, 1, 0], offset=[0.20, 0.02, -0.40]) { size: [4.5, 0.5, 6.5], material: hood_outer, rotate: [0, -20, 0], blend_with: [hood_rib_l, hood_upper_sail_l, hood_lower_sail_l] }
+            }
+          }
+
+          // UPPER ARCHING COBRA NECK (curves forward from vertical hood toward skull!)
+          bone neck_2 attach(parent_box=neck_1_core, anchor=[0, 0.04, 0.90], align=[0, 0, -1], seat=0.22) {
+            rest_euler: [38, 0, 0]
+            bio_joint: neck_vertebra
+            sculpt_group: neck2_sc
+
+            box neck_2_core { size: [5, 3.5, 5.5], material: emerald_scale, blend_with: [neck_1_core, neck_1_belly, neck_1_dorsal] }
+            box neck_2_belly inset_carve(base_box=neck_2_core, anchor=[0, -1, 0], protrude=0.45) { size: [4, 1.5, 5], material: belly_cream, blend_with: [neck_1_belly] }
+            box neck_2_dorsal inset_carve(base_box=neck_2_core, anchor=[0, 1, 0], protrude=0.35) { size: [4.5, 1, 5], material: hood_spectacle, blend_with: [neck_1_dorsal] }
+
+            // ===============================================================
+            // HORNED VIPER HEAD (world_rx = +8 deg glare, head_h_core = 4.5u < 6u!)
+            // True hollow 3D oral chamber between snout palate and lower jaw!
+            // ===============================================================
+            bone head attach(parent_box=neck_2_core, anchor=[0, 0.14, 0.92], align=[0, 0, -1], seat=0.22) {
+              rest_euler: [64, 0, 0]
+              bio_joint: head_atlas
+              sculpt_group: head_sc
+
+              // Broad viper braincase (x in [-3.0, +3.0], y in [-1.75, +1.75], z in [-0.75, +3.25])
+              box cranium_core { size: [6, 3.5, 4], material: emerald_scale, blend_with: [neck_2_core, neck_2_belly, neck_2_dorsal] }
+              box crown_plate inset_carve(base_box=cranium_core, anchor=[0, 1, -0.05], protrude=0.55) { size: [5, 1, 3.5], material: emerald_scale, rotate: [4, 0, 0] }
+              // Compact tapered snout stages (snout_front overhangs lip flush-closed; hollow rear chamber!)
+              box snout_rear place(base_box=cranium_core, anchor=[0, 0.36, 0.88], align=[0, 0, -0.82]) { size: [3.5, 2, 2.5], material: emerald_scale, rotate: [4, 0, 0] }
+              box snout_front place(base_box=snout_rear, anchor=[0, -0.32, 0.85], align=[0, 0, -0.82]) { size: [3, 2, 2], material: emerald_scale, rotate: [8, 0, 0] }
+
+              // V-converging viper maxilla cheek rails (Left Ry=+18 deg tapers INWARD -> G2 PASS!)
+              box maxilla_l place(base_box=snout_rear, anchor=[-0.88, -0.88, 0.05], align=[0.35, 0.10, 0]) { size: [1.5, 1.5, 3.5], material: emerald_scale, rotate: [4, 18, -8] }
+              box maxilla_r place(base_box=snout_rear, anchor=[0.88, -0.88, 0.05], align=[-0.35, 0.10, 0]) { size: [1.5, 1.5, 3.5], material: emerald_scale, rotate: [4, -18, 8] }
+
+              // Proud sleek supraorbital brow framing directly above eyes (lifted cleanly for full front eye visibility!)
+              box brow_l place(base_box=cranium_core, anchor=[-0.72, 0.94, 0.90], align=[0.30, -0.15, -0.75]) { size: [1.5, 1, 2.5], material: emerald_scale, rotate: [6, 16, -8] }
+              box brow_r place(base_box=cranium_core, anchor=[0.72, 0.94, 0.90], align=[-0.30, -0.15, -0.75]) { size: [1.5, 1, 2.5], material: emerald_scale, rotate: [6, -16, 8] }
+
+              // Native 32x (uv_scale: 1) Amber Viper Eyes — strictly inside cranium_half_w (3.0u) & 0% overlap!
+              box eye_l place(base_box=snout_rear, anchor=[-1.0, 0.22, -0.20], align=[0.88, 0, 0], offset=[-0.08, 0.0, 0.05]) { size: [1, 1, 1.5], material: eye_amber, rotate: [0, 24, 0] }
+              box eye_r place(base_box=snout_rear, anchor=[1.0, 0.22, -0.20], align=[-0.88, 0, 0], offset=[0.08, 0.0, 0.05]) { size: [1, 1, 1.5], material: eye_amber, rotate: [0, -24, 0] }
+
+              // Sealed dark violet rear oral pharynx backing (protruding cleanly into hollow throat chamber!)
+              box mouth_back inset_carve(base_box=cranium_core, anchor=[0, -0.35, 1.0], protrude=0.45) { size: [2.5, 1.5, 1], material: mouth_violet }
+
+              // TWIN LONG SWEPT GOLDEN-TAN VIPER HEAD HORNS (clean burial + dynamic flexion headroom!)
+              bone horn_l attach(parent_box=cranium_core, anchor=[-0.96, 0.78, -0.15], align=[0.95, 0, 0], seat=0.08) mirror_x(horn_r) {
+                rest_euler: [0, -16, -26]
+                joint_limits: [[-18, 18], [-22, 22], [-22, 22]]
+                sculpt_group: horn_sc
+
+                box horn_base_l { size: [3.5, 1, 1.5], material: horn_gold, blend_with: [cranium_core, crown_plate, brow_l, neck_2_core, neck_2_dorsal] }
+                box horn_mid_l place(base_box=horn_base_l, anchor=[-0.92, 0, 0], align=[0.85, 0, 0]) { size: [3.5, 1, 1], material: horn_gold, rotate: [0, 2, -2] }
+                box horn_tip_l place(base_box=horn_mid_l, anchor=[-0.92, 0, 0], align=[0.85, 0, 0]) { size: [3, 0.5, 0.5], material: horn_gold, rotate: [0, 2, -2] }
+                box horn_barb_l place(base_box=horn_base_l, anchor=[-0.55, 0.55, 0], align=[0.45, -0.4, 0]) { size: [2, 0.5, 0.5], material: horn_gold, rotate: [0, -2, -10] }
+              }
+
+              // FLUSH-CLOSED ARTICULATED LOWER JAW (bio_joint: jaw_hinge -> opens +38 deg!)
+              bone jaw attach(parent_box=cranium_core, anchor=[0, -0.94, 0.45], align=[0, 0.65, -0.75], offset=[0, -0.10, 0], seat=0.18) {
+                rest_euler: [0, 0, 0]
+                bio_joint: jaw_hinge
+                sculpt_group: jaw_sc
+
+                box jaw_rear { size: [4.5, 1, 3], material: belly_cream, blend_with: [cranium_core, snout_rear, maxilla_l, maxilla_r, mouth_back, neck_2_core, neck_2_belly] }
+                box jaw_front place(base_box=jaw_rear, anchor=[0, 0.05, 0.85], align=[0, 0, -0.82]) { size: [3, 1, 2.5], material: belly_cream, rotate: [-2, 0, 0], blend_with: [snout_rear, snout_front, maxilla_l, maxilla_r] }
+                box jaw_interior inset_carve(base_box=jaw_rear, anchor=[0, 1, 0.25], protrude=0.25) { size: [2.5, 0.5, 2.5], material: mouth_violet, blend_with: [jaw_front, mouth_back] }
+
+                // FORKED CRIMSON-MAGENTA TONGUE (0 mutual prong overlap; 100% free & concealed at rest!)
+                bone tongue attach(parent_box=jaw_interior, anchor=[0, 0.72, 0.32], align=[0, -0.90, -0.82], seat=0.06) {
+                  rest_euler: [0, 0, 0]
+                  joint_limits: [[-35, 45], [-35, 35], [-15, 15]]
+                  sculpt_group: tongue_sc
+
+                  box tongue_stem { size: [0.5, 0.5, 1.5], material: tongue_crimson, blend_with: [jaw_rear, jaw_interior, jaw_front, snout_front] }
+                  box tongue_fork_l place(base_box=tongue_stem, anchor=[-0.90, 0, 0.90], align=[0.48, 0, -0.85]) { size: [0.5, 0.5, 1], material: tongue_crimson, rotate: [0, -16, 0], blend_with: [snout_front] }
+                  box tongue_fork_r place(base_box=tongue_stem, anchor=[0.90, 0, 0.90], align=[-0.48, 0, -0.85]) { size: [0.5, 0.5, 1], material: tongue_crimson, rotate: [0, 16, 0], blend_with: [snout_front] }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // =======================================================================
+    // GROUNDED TAPERING SINUOUS TAIL + 3-PRONGED GOLDEN TRIDENT TIP (EXACT y_min == 0.000u!)
+    // =======================================================================
+    bone tail_1 attach(parent_box=belly_base, anchor=[0, 0, -0.92], align=[0, 0, 1], offset=[0, -0.25, 0], seat=0.25) {
+      rest_euler: [0, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: tail1_sc
+
+      box tail_1_core { size: [4.5, 3.5, 6], material: emerald_scale, blend_with: [belly_base, belly_dorsal, belly_flank_l, belly_flank_r] }
+      box tail_1_ridge inset_carve(base_box=tail_1_core, anchor=[0, 1, 0], protrude=0.45) { size: [3, 1, 5.5], material: emerald_scale, blend_with: [belly_dorsal] }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -0.92], align=[0, 0, 1], offset=[0, -0.25, 0], seat=0.25) {
+        rest_euler: [0, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail2_sc
+
+        box tail_2_core { size: [3.5, 3, 5.5], material: emerald_scale, blend_with: [tail_1_core, tail_1_ridge] }
+        box tail_2_ridge inset_carve(base_box=tail_2_core, anchor=[0, 1, 0], protrude=0.45) { size: [2.5, 1, 5], material: emerald_scale, blend_with: [tail_1_ridge] }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -0.92], align=[0, 0, 1], offset=[0, -0.25, 0], seat=0.25) {
+          rest_euler: [0, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail3_sc
+
+          box tail_3_core { size: [2.5, 2.5, 5], material: emerald_scale, blend_with: [tail_2_core, tail_2_ridge] }
+          box tail_3_ridge inset_carve(base_box=tail_3_core, anchor=[0, 1, 0], protrude=0.45) { size: [1.5, 1, 4.5], material: emerald_scale, blend_with: [tail_2_ridge] }
+
+          bone tail_tip attach(parent_box=tail_3_core, anchor=[0, 0, -0.90], align=[0, 0, 1], offset=[0, -0.25, 0], seat=0.25) {
+            rest_euler: [0, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: tailtip_sc
+
+            box tail_tip_base { size: [2, 2, 3], material: emerald_scale, blend_with: [tail_3_core, tail_3_ridge] }
+            box tail_tip_spear place(base_box=tail_tip_base, anchor=[0, -0.25, -0.88], align=[0, 0, 0.85]) { size: [1.5, 1.5, 3], material: emerald_scale }
+
+            // TWIN BACKWARD-OUTWARD GOLDEN TAIL SPURS (clean burial -> 0 L/R crossing, 0 contact violations, 1 component!)
+            bone tail_spur_l attach(parent_box=tail_tip_base, anchor=[-0.92, 0.05, -0.15], align=[0.84, 0, 0.45], seat=0.16) mirror_x(tail_spur_r) {
+              rest_euler: [0, 44, 0]
+              joint_limits: [[-15, 15], [-22, 22], [-15, 15]]
+              sculpt_group: spur_sc
+
+              box spur_base_l { size: [1, 1, 2.5], material: horn_gold, blend_with: [tail_tip_base, tail_tip_spear, tail_3_core] }
+              box spur_tip_l place(base_box=spur_base_l, anchor=[0, 0, -0.88], align=[0, 0, 0.85]) { size: [0.5, 0.5, 2], material: horn_gold }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@materials {
+  emerald_scale: process(family=keratin_scales, roughness=0.38, scale=1.0, seed=101)
+  belly_cream: process(family=keratin_scales, roughness=0.45, scale=1.0, seed=102)
+  hood_spectacle: process(family=patterned_skin, roughness=0.36, scale=1.0, seed=103)
+  hood_outer: process(family=keratin_scales, roughness=0.40, scale=1.0, seed=104)
+  horn_gold: process(family=weathered_stone, roughness=0.32, scale=1.0, seed=105)
+  eye_amber: process(family=polymer_dielectric, roughness=0.12, scale=1.0, seed=106)
+  mouth_violet: process(family=patterned_skin, roughness=0.25, scale=1.0, seed=107)
+  tongue_crimson: process(family=patterned_skin, roughness=0.22, scale=1.0, seed=108)
+}
+
+@style { target_encoding: vanilla, quantize_ramp: false, bevel_highlight: 0.08 }
+
+@muscles {
+  muscle cervical_hood_swell {
+    origin_bone: spine_2,
+    insertion_bone: neck_1,
+    action_axis: x,
+    moment_arm_deg: -5.0,
+    belly_box: neck_1_core,
+    scale_bulge: 0.085
+  }
+  muscle thorax_breath {
+    origin_bone: spine_1,
+    insertion_bone: spine_2,
+    action_axis: x,
+    moment_arm_deg: -4.0,
+    belly_box: spine_2_core,
+    scale_bulge: 0.055
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 22.0,
+    tendon_coupling: [tongue, x, 0.14]
+  }
+}
+
+@kinematics {
+  look_chain cobra_gaze { bones: [neck_1, neck_2, head], weight_decay: 0.72 }
+  spring tail_3 { stiffness: 36, damping: 6.5 }
+  spring tail_tip { stiffness: 28, damping: 5.5 }
+  spring hood_outer_l { stiffness: 46, damping: 7.5 }
+  spring hood_r__hood_outer_l { stiffness: 46, damping: 7.5 }
+  prismatic_joint tongue { axis: z, limits: [0.0, 2.2] }
+}
+
+@behavior {
+  // -------------------------------------------------------------------------
+  // 1. IDLE COBRA SWAY: Reared alert cobra swaying rhythmically side-to-side,
+  //    tongue flicking, tail tip gently pulsing, lower coil grounded at y=0.0u!
+  // -------------------------------------------------------------------------
+  clip idle_cobra_sway {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.45
+    key body_root.rotation { 0.0: [0, 0, 0], 0.6: [0, 4, 0], 1.2: [0, 0, 0], 1.8: [0, -4, 0], 2.4: [0, 0, 0] }
+    muscle_drive thorax_breath: activation(peak=0.55, freq_hz=0.4167, baseline=0.10)
+    muscle_drive cervical_hood_swell: activation(peak=0.35, freq_hz=0.4167, phase_deg=35, baseline=0.08)
+
+    // Progressive rhythmic cobra sway up the reared spine & neck
+    track spine_1: wave(axis=y, amp_deg=9, freq_hz=0.4167, phase_deg=0)
+    track spine_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=0)
+    track spine_2: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=35)
+    track spine_2: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=40)
+    track neck_1: wave(axis=y, amp_deg=13, freq_hz=0.4167, phase_deg=70)
+    track neck_1: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=90)
+    track neck_2: wave(axis=y, amp_deg=10, freq_hz=0.4167, phase_deg=110)
+    track neck_2: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=100, bias_deg=-3)
+    // Alert counter-stabilized viper gaze
+    track head: wave(axis=y, amp_deg=-14, freq_hz=0.4167, phase_deg=95)
+    track head: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=135, bias_deg=-2)
+    track head: wave(axis=z, amp_deg=6, freq_hz=0.4167, phase_deg=45)
+
+    // Gentle living cobra hood pulse & alert horn motion
+    track hood_l: wave(axis=z, amp_deg=7, freq_hz=0.4167, phase_deg=20, bias_deg=3)
+    track hood_r: wave(axis=z, amp_deg=-7, freq_hz=0.4167, phase_deg=20, bias_deg=-3)
+    track hood_outer_l: wave(axis=z, amp_deg=10, freq_hz=0.4167, phase_deg=60, bias_deg=2)
+    track hood_r__hood_outer_l: wave(axis=z, amp_deg=-10, freq_hz=0.4167, phase_deg=60, bias_deg=-2)
+    track horn_l: wave(axis=z, amp_deg=6, freq_hz=0.8333, phase_deg=30)
+    track horn_r: wave(axis=z, amp_deg=-6, freq_hz=0.8333, phase_deg=30)
+
+    // Quick scent-testing forked crimson tongue flick (jaw opens +18 deg before slide -> 0 snout clip!)
+    key jaw.rotation { 0.0: [0, 0, 0], 0.78: [0, 0, 0], 0.94: [19, 0, 0], 1.28: [19, 0, 0], 1.44: [0, 0, 0], 2.4: [0, 0, 0] }
+    key tongue.position { 0.0: [0, 0, 0], 0.90: [0, 0, 0], 1.02: [0, 0, 1.9], 1.20: [0, 0, 2.0], 1.32: [0, 0, 0], 2.4: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.92: [2, 0, 0], 1.04: [10, 6, 0], 1.14: [2, -6, 0], 1.24: [10, 4, 0], 1.36: [0, 0, 0], 2.4: [0, 0, 0] }
+
+    // Dynamic full-chain grounded tail wave (Ry horizontal + Rx >= 0 lift!) & spur pulse
+    track tail_1: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=180)
+    track tail_2: wave(axis=y, amp_deg=18, freq_hz=0.4167, phase_deg=218)
+    track tail_3: wave(axis=y, amp_deg=24, freq_hz=0.4167, phase_deg=256)
+    track tail_3: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=30, bias_deg=5)
+    track tail_tip: wave(axis=y, amp_deg=28, freq_hz=0.4167, phase_deg=294)
+    track tail_tip: wave(axis=x, amp_deg=7, freq_hz=0.8333, phase_deg=70, bias_deg=8)
+    track tail_spur_l: wave(axis=y, amp_deg=8, freq_hz=0.8333, phase_deg=110)
+    track tail_spur_r: wave(axis=y, amp_deg=-8, freq_hz=0.8333, phase_deg=110)
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. SLITHER SERPENTINE GLIDE: Smooth in_place traveling horizontal S-wave
+  //    across spine & tail with sleekly folded hood & stabilized forward head!
+  // -------------------------------------------------------------------------
+  clip slither_serpentine_glide {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.55
+    gait serpent_glide {
+      pattern: serpentine_wave,
+      froude: 0.30,
+      spine_wave_deg: 16,
+      tail_lag: 0.22,
+      heave_ratio: 0.0,
+      pitch_deg: 0.0,
+      head_stabilize: 0.78,
+      in_place: true,
+      auto_bio_limits: true,
+      antagonist_bulge: 0.55
+    }
+    muscle_drive thorax_breath: activation(peak=0.45, freq_hz=1.0, baseline=0.12)
+
+    // Sleek streamlined slither pitch (lowers hood slightly forward while keeping head dead-level ahead!)
+    key spine_1.rotation { 0.0: [8, 0, 0], 1.0: [10, 0, 0], 2.0: [8, 0, 0] }
+    key spine_2.rotation { 0.0: [8, 0, 0], 1.0: [10, 0, 0], 2.0: [8, 0, 0] }
+    key neck_2.rotation { 0.0: [-6, 0, 0], 1.0: [-8, 0, 0], 2.0: [-6, 0, 0] }
+    key head.rotation { 0.0: [-10, 0, 0], 1.0: [-12, 0, 0], 2.0: [-10, 0, 0] }
+
+    // Sleekly folded cobra hood swept BACK (-Rz on Left, +Rz on Right!) with subtle flow flutter
+    track hood_l: wave(axis=z, amp_deg=6, freq_hz=1.0, phase_deg=30, bias_deg=-32)
+    track hood_r: wave(axis=z, amp_deg=-6, freq_hz=1.0, phase_deg=30, bias_deg=32)
+    track hood_outer_l: wave(axis=z, amp_deg=8, freq_hz=1.0, phase_deg=70, bias_deg=-24)
+    track hood_r__hood_outer_l: wave(axis=z, amp_deg=-8, freq_hz=1.0, phase_deg=70, bias_deg=24)
+
+    // Swept-back aerodynamic viper horns & vibrant traveling tail wave (y >= 0.0u!)
+    track horn_l: wave(axis=y, amp_deg=4, freq_hz=1.0, phase_deg=45, bias_deg=-6)
+    track horn_r: wave(axis=y, amp_deg=-4, freq_hz=1.0, phase_deg=45, bias_deg=6)
+    track tail_1: wave(axis=y, amp_deg=18, freq_hz=1.0, phase_deg=120)
+    track tail_2: wave(axis=y, amp_deg=24, freq_hz=1.0, phase_deg=165)
+    track tail_3: wave(axis=y, amp_deg=28, freq_hz=1.0, phase_deg=210)
+    track tail_tip: wave(axis=y, amp_deg=32, freq_hz=1.0, phase_deg=255)
+    track tail_tip: wave(axis=x, amp_deg=4, freq_hz=1.0, phase_deg=90, bias_deg=5)
+    track tail_spur_l: wave(axis=y, amp_deg=10, freq_hz=1.0, phase_deg=290)
+    track tail_spur_r: wave(axis=y, amp_deg=-10, freq_hz=1.0, phase_deg=290)
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. HOOD FLARE ANTIDOTE: Flares hood_l/r wide open, swells anterior neck via
+  //    Sim(3) scale_bulge, tilts horned head proudly & vibrates trident tail tip!
+  // -------------------------------------------------------------------------
+  clip hood_flare_antidote {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.72
+    key body_root.position { 0.0: [0, 0, 0], 0.8: [0, 0.35, 0], 1.5: [0, 0.35, 0], 2.4: [0, 0, 0] }
+    muscle_drive cervical_hood_swell: activation(peak=1.0, freq_hz=0.4167, phase_deg=-45, baseline=0.25)
+    muscle_drive thorax_breath: activation(peak=0.95, freq_hz=0.4167, phase_deg=-30, baseline=0.20)
+
+    // Proud tall rearing cobra posture with regal chest swell & clear neck-head arch
+    key spine_1.rotation { 0.0: [-2, 0, 0], 0.65: [-10, 0, 0], 1.55: [-10, 0, 0], 2.4: [-2, 0, 0] }
+    key spine_2.rotation { 0.0: [-2, 0, 0], 0.70: [-10, 0, 0], 1.60: [-10, 0, 0], 2.4: [-2, 0, 0] }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.75: [-4, 0, 0], 1.60: [-4, 0, 0], 2.4: [0, 0, 0] }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.75: [4, 0, 0], 1.60: [4, 0, 0], 2.4: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.75: [2, 0, 0], 1.15: [-2, 12, 7], 1.60: [-2, -12, -7], 2.4: [0, 0, 0] }
+
+    // Maximum wide open cobra spectacle hood flare (+Rz Left / -Rz Right cups boldly wide forward!)
+    key hood_l.rotation { 0.0: [0, 0, 4], 0.55: [0, 0, 18], 1.05: [0, 4, 20], 1.55: [0, -4, 18], 2.4: [0, 0, 4] }
+    key hood_r.rotation { 0.0: [0, 0, -4], 0.55: [0, 0, -18], 1.05: [0, -4, -20], 1.55: [0, 4, -18], 2.4: [0, 0, -4] }
+    key hood_outer_l.rotation { 0.0: [0, 0, 2], 0.60: [0, 0, 16], 1.15: [0, 6, 18], 1.60: [0, -4, 16], 2.4: [0, 0, 2] }
+    key hood_r__hood_outer_l.rotation { 0.0: [0, 0, -2], 0.60: [0, 0, -16], 1.15: [0, -6, -18], 1.60: [0, 4, -16], 2.4: [0, 0, -2] }
+
+    // Proud sweeping head-horns & antidote mist exhalation jaw opening (jaw opens +22 deg cleanly!)
+    key horn_l.rotation { 0.0: [0, 0, 0], 0.70: [0, 5, -7], 1.60: [0, 5, -7], 2.4: [0, 0, 0] }
+    key horn_r.rotation { 0.0: [0, 0, 0], 0.70: [0, -5, 7], 1.60: [0, -5, 7], 2.4: [0, 0, 0] }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.55: [22, 0, 0], 1.65: [22, 0, 0], 2.4: [0, 0, 0] }
+    key tongue.position { 0.0: [0, 0, 0], 0.68: [0, 0, 0], 0.85: [0, 0, 1.5], 1.45: [0, 0, 1.5], 1.60: [0, 0, 0], 2.4: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.80: [6, 0, 0], 1.00: [12, 6, 0], 1.20: [4, -6, 0], 1.45: [10, 4, 0], 1.65: [0, 0, 0], 2.4: [0, 0, 0] }
+
+    // Raised & rapidly vibrating 3-pronged trident tail tip rattle! (Rx >= 0 strictly!)
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.8333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=14, freq_hz=0.8333, phase_deg=45)
+    key tail_2.rotation { 0.0: [4, 0, 0], 0.65: [10, 0, 0], 1.65: [10, 0, 0], 2.4: [4, 0, 0] }
+    key tail_3.rotation { 0.0: [6, 0, 0], 0.65: [16, 0, 0], 1.65: [16, 0, 0], 2.4: [6, 0, 0] }
+    track tail_3: wave(axis=y, amp_deg=14, freq_hz=2.5, phase_deg=0)
+    key tail_tip.rotation { 0.0: [8, 0, 0], 0.65: [22, 0, 0], 1.65: [22, 0, 0], 2.4: [8, 0, 0] }
+    track tail_tip: wave(axis=y, amp_deg=22, freq_hz=2.5, phase_deg=45)
+    track tail_spur_l: wave(axis=y, amp_deg=14, freq_hz=2.5, phase_deg=90)
+    track tail_spur_r: wave(axis=y, amp_deg=-14, freq_hz=2.5, phase_deg=90)
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. VIPER HISS STRIKE: Coils neck tightly aft -> lunges cleanly forward
+  //    opening jaw +38 deg with flicking crimson forked tongue & wide hood flare!
+  // -------------------------------------------------------------------------
+  clip viper_hiss_strike {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.78
+    key body_root.position { 0.0: [0, 0, 0], 0.45: [0, 0.15, 0], 0.85: [0, 0.25, 0], 1.35: [0, 0.20, 0], 2.0: [0, 0, 0] }
+    muscle_drive cervical_hood_swell: activation(peak=0.95, freq_hz=0.5, phase_deg=40, baseline=0.15)
+    muscle_drive mandible_depressor: activation(peak=0.95, freq_hz=0.5, phase_deg=15, baseline=0.0)
+
+    // 4-Beat Strike Choreography: Rest -> Coil Aft (0.45s) -> Explosive Strike Forward (0.85s) -> Hiss Hold (1.35s) -> Recover (2.0s)
+    key spine_1.rotation { 0.0: [0, 0, 0], 0.45: [-12, 0, 0], 0.85: [15, 0, 0], 1.35: [12, 0, 0], 2.0: [0, 0, 0] }
+    key spine_2.rotation { 0.0: [0, 0, 0], 0.45: [-14, 0, 0], 0.85: [16, 0, 0], 1.35: [14, 0, 0], 2.0: [0, 0, 0] }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.45: [-8, 0, 0], 0.85: [14, 0, 0], 1.35: [10, 0, 0], 2.0: [0, 0, 0] }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.45: [10, 0, 0], 0.85: [-24, 0, 0], 1.35: [-20, 0, 0], 2.0: [0, 0, 0] }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [8, 0, 0], 0.85: [-16, 0, 0], 1.10: [-14, 8, 5], 1.35: [-14, -8, -5], 2.0: [0, 0, 0] }
+
+    // Dramatic wide hood flare on wind-up & strike peak!
+    key hood_l.rotation { 0.0: [0, 0, 0], 0.45: [0, 0, 14], 0.85: [0, 0, 22], 1.35: [0, 0, 20], 2.0: [0, 0, 0] }
+    key hood_r.rotation { 0.0: [0, 0, 0], 0.45: [0, 0, -14], 0.85: [0, 0, -22], 1.35: [0, 0, -20], 2.0: [0, 0, 0] }
+    key hood_outer_l.rotation { 0.0: [0, 0, 0], 0.45: [0, 0, 12], 0.85: [0, 0, 18], 1.35: [0, 0, 16], 2.0: [0, 0, 0] }
+    key hood_r__hood_outer_l.rotation { 0.0: [0, 0, 0], 0.45: [0, 0, -12], 0.85: [0, 0, -18], 1.35: [0, 0, -16], 2.0: [0, 0, 0] }
+
+    // Authentic +38 deg wide viper hiss gape (22 deg muscle + 16 deg key = +38 deg!) & lunging flicking tongue!
+    key jaw.rotation { 0.0: [0, 0, 0], 0.42: [6, 0, 0], 0.80: [18, 0, 0], 1.30: [18, 0, 0], 1.70: [2, 0, 0], 2.0: [0, 0, 0] }
+    key tongue.position { 0.0: [0, 0, 0], 0.50: [0, 0, 0.2], 0.82: [0, 0, 2.1], 1.30: [0, 0, 2.0], 1.60: [0, 0, 0], 2.0: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 0.80: [4, 8, 0], 0.98: [14, -8, 0], 1.15: [2, 8, 0], 1.32: [12, -6, 0], 1.62: [0, 0, 0], 2.0: [0, 0, 0] }
+    key horn_l.rotation { 0.0: [0, 0, 0], 0.45: [0, -6, -6], 0.85: [0, 6, -8], 1.35: [0, 5, -7], 2.0: [0, 0, 0] }
+    key horn_r.rotation { 0.0: [0, 0, 0], 0.45: [0, 6, 6], 0.85: [0, -6, 8], 1.35: [0, -5, 7], 2.0: [0, 0, 0] }
+
+    // Counter-whipping tail bracing the explosive lunge (Rx >= 0 strictly!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.45: [2, -14, 0], 0.85: [4, 16, 0], 1.35: [2, 12, 0], 2.0: [0, 0, 0] }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.45: [4, -20, 0], 0.85: [8, 22, 0], 1.35: [6, 16, 0], 2.0: [0, 0, 0] }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.45: [8, -24, 0], 0.85: [14, 26, 0], 1.35: [12, 20, 0], 2.0: [0, 0, 0] }
+    key tail_tip.rotation { 0.0: [0, 0, 0], 0.45: [14, -28, 0], 0.85: [20, 30, 0], 1.35: [16, 22, 0], 2.0: [0, 0, 0] }
+    track tail_spur_l: wave(axis=y, amp_deg=14, freq_hz=2.0, phase_deg=0)
+    track tail_spur_r: wave(axis=y, amp_deg=-14, freq_hz=2.0, phase_deg=0)
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. CURIOUS HEAD WEAVE: Hypnotic figure-8 cobra head-and-neck sway
+  //    with inquisitive head tilt, fluttering hood & counter-curving tail!
+  // -------------------------------------------------------------------------
+  clip curious_head_weave {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.48
+    key body_root.rotation { 0.0: [0, 0, 0], 0.7: [0, 6, 0], 1.4: [0, 0, 0], 2.1: [0, -6, 0], 2.8: [0, 0, 0] }
+    muscle_drive thorax_breath: activation(peak=0.48, freq_hz=0.7143, baseline=0.10)
+
+    // True Figure-8 Lissajous weave: 1x horizontal sway (0.3571 Hz) + 2x vertical nod (0.7143 Hz) in quadrature!
+    track spine_1: wave(axis=y, amp_deg=12, freq_hz=0.3571, phase_deg=0)
+    track spine_1: wave(axis=x, amp_deg=5, freq_hz=0.7143, phase_deg=0)
+    track spine_2: wave(axis=y, amp_deg=16, freq_hz=0.3571, phase_deg=35)
+    track spine_2: wave(axis=x, amp_deg=7, freq_hz=0.7143, phase_deg=45)
+    track neck_1: wave(axis=y, amp_deg=18, freq_hz=0.3571, phase_deg=75)
+    track neck_1: wave(axis=z, amp_deg=12, freq_hz=0.3571, phase_deg=90)
+    track neck_2: wave(axis=y, amp_deg=12, freq_hz=0.3571, phase_deg=115)
+    track neck_2: wave(axis=x, amp_deg=5, freq_hz=0.7143, phase_deg=90, bias_deg=-4)
+    track head: wave(axis=y, amp_deg=-16, freq_hz=0.3571, phase_deg=105)
+    track head: wave(axis=x, amp_deg=-6, freq_hz=0.7143, phase_deg=120, bias_deg=-2)
+    track head: wave(axis=z, amp_deg=12, freq_hz=0.3571, phase_deg=15)
+
+    // Expressive fluttering hood wings & curious horn bob + clean scent-flick (jaw opens +20 deg first!)
+    track hood_l: wave(axis=z, amp_deg=11, freq_hz=0.7143, phase_deg=20, bias_deg=4)
+    track hood_r: wave(axis=z, amp_deg=-11, freq_hz=0.7143, phase_deg=20, bias_deg=-4)
+    track hood_outer_l: wave(axis=z, amp_deg=14, freq_hz=0.7143, phase_deg=65, bias_deg=2)
+    track hood_r__hood_outer_l: wave(axis=z, amp_deg=-14, freq_hz=0.7143, phase_deg=65, bias_deg=-2)
+    track horn_l: wave(axis=z, amp_deg=7, freq_hz=0.7143, phase_deg=40)
+    track horn_r: wave(axis=z, amp_deg=-7, freq_hz=0.7143, phase_deg=40)
+    key jaw.rotation { 0.0: [0, 0, 0], 1.10: [0, 0, 0], 1.28: [20, 0, 0], 1.62: [20, 0, 0], 1.80: [0, 0, 0], 2.8: [0, 0, 0] }
+    key tongue.position { 0.0: [0, 0, 0], 1.26: [0, 0, 0], 1.38: [0, 0, 1.8], 1.54: [0, 0, 1.9], 1.64: [0, 0, 0], 2.8: [0, 0, 0] }
+    key tongue.rotation { 0.0: [0, 0, 0], 1.28: [4, 0, 0], 1.40: [12, 5, 0], 1.52: [4, -5, 0], 1.64: [0, 0, 0], 2.8: [0, 0, 0] }
+
+    // Smooth counter-curving tail wave (100% grounded y >= 0.0u!)
+    track tail_1: wave(axis=y, amp_deg=15, freq_hz=0.3571, phase_deg=180)
+    track tail_2: wave(axis=y, amp_deg=22, freq_hz=0.3571, phase_deg=220)
+    track tail_3: wave(axis=y, amp_deg=26, freq_hz=0.3571, phase_deg=260)
+    track tail_3: wave(axis=x, amp_deg=5, freq_hz=0.7143, phase_deg=40, bias_deg=6)
+    track tail_tip: wave(axis=y, amp_deg=30, freq_hz=0.3571, phase_deg=300)
+    track tail_tip: wave(axis=x, amp_deg=7, freq_hz=0.7143, phase_deg=80, bias_deg=9)
+    track tail_spur_l: wave(axis=y, amp_deg=10, freq_hz=0.7143, phase_deg=120)
+    track tail_spur_r: wave(axis=y, amp_deg=-10, freq_hz=0.7143, phase_deg=120)
+  }
+
+  // -------------------------------------------------------------------------
+  // 6. DEFENSIVE COIL HUNKER: Lowers hood snugly over tightened ground coil,
+  //    sweeps horns cleanly aft & tucks tail WITHOUT plunging below y=0.0u!
+  // -------------------------------------------------------------------------
+  clip defensive_coil_hunker {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, antagonist_bulge: 0.55
+    key body_root.rotation { 0.0: [0, 0, 0], 0.7: [0, -8, 0], 1.7: [0, -8, 0], 2.4: [0, 0, 0] }
+    muscle_drive thorax_breath: activation(peak=0.65, freq_hz=0.4167, baseline=0.18)
+    muscle_drive cervical_hood_swell: activation(peak=0.55, freq_hz=0.4167, phase_deg=20, baseline=0.15)
+
+    // Crouches reared torso snugly down & forward into tight defensive arch (strictly above y=0!)
+    key spine_1.rotation { 0.0: [4, 0, 0], 0.75: [14, 6, 0], 1.65: [14, 6, 0], 2.4: [4, 0, 0] }
+    key spine_2.rotation { 0.0: [4, 0, 0], 0.75: [14, 8, 0], 1.65: [14, 8, 0], 2.4: [4, 0, 0] }
+    key neck_1.rotation { 0.0: [2, 0, 0], 0.75: [8, 4, 0], 1.65: [8, 4, 0], 2.4: [2, 0, 0] }
+    key neck_2.rotation { 0.0: [-6, 0, 0], 0.75: [-18, -6, 0], 1.65: [-18, -6, 0], 2.4: [-6, 0, 0] }
+    key head.rotation { 0.0: [-4, 0, 0], 0.75: [-12, -6, 0], 1.20: [-10, -8, 4], 1.65: [-12, -6, 0], 2.4: [-4, 0, 0] }
+
+    // Sweeps hood snugly compact into protective collar; horns sweep cleanly aft ABOVE hood sails!
+    key hood_l.rotation { 0.0: [0, 0, -4], 0.75: [0, 0, -20], 1.65: [0, 0, -20], 2.4: [0, 0, -4] }
+    key hood_r.rotation { 0.0: [0, 0, 4], 0.75: [0, 0, 20], 1.65: [0, 0, 20], 2.4: [0, 0, 4] }
+    key hood_outer_l.rotation { 0.0: [0, 0, -4], 0.75: [0, 0, -18], 1.65: [0, 0, -18], 2.4: [0, 0, -4] }
+    key hood_r__hood_outer_l.rotation { 0.0: [0, 0, 4], 0.75: [0, 0, 18], 1.65: [0, 0, 18], 2.4: [0, 0, 4] }
+    key horn_l.rotation { 0.0: [0, -2, -2], 0.75: [0, -8, -6], 1.65: [0, -8, -6], 2.4: [0, -2, -2] }
+    key horn_r.rotation { 0.0: [0, 2, 2], 0.75: [0, 8, 6], 1.65: [0, 8, 6], 2.4: [0, 2, 2] }
+
+    // Tight protective ground coil tuck on tail_1..tail_tip (pure horizontal Ry + subtle tip lift -> y >= 0.0u!)
+    key tail_1.rotation { 0.0: [0, 6, 0], 0.75: [0, 22, 0], 1.65: [0, 22, 0], 2.4: [0, 6, 0] }
+    key tail_2.rotation { 0.0: [0, 8, 0], 0.75: [0, 28, 0], 1.65: [0, 28, 0], 2.4: [0, 8, 0] }
+    key tail_3.rotation { 0.0: [0, 10, 0], 0.75: [2, 30, 0], 1.65: [2, 30, 0], 2.4: [0, 10, 0] }
+    key tail_tip.rotation { 0.0: [2, 10, 0], 0.75: [6, 28, 0], 1.65: [6, 28, 0], 2.4: [2, 10, 0] }
+    track tail_spur_l: wave(axis=y, amp_deg=9, freq_hz=0.8333, phase_deg=0)
+    track tail_spur_r: wave(axis=y, amp_deg=-9, freq_hz=0.8333, phase_deg=0)
+  }
+}
+

@@ -1,0 +1,1130 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  fur_gold: ramp(base_lch=[0.76, 0.11, 82], steps=5, hue_shift=[-24, 22])
+  fur_cream: ramp(base_lch=[0.86, 0.04, 86], steps=4, hue_shift=[-18, 16])
+  fur_dark: ramp(base_lch=[0.36, 0.05, 46], steps=5, hue_shift=[-24, 20])
+  wing_spar: ramp(base_lch=[0.38, 0.06, 42], steps=4, hue_shift=[-22, 18])
+  wing_mem: ramp(base_lch=[0.58, 0.17, 34], steps=5, hue_shift=[-25, 24])
+  ear_inner: ramp(base_lch=[0.46, 0.09, 24], steps=4, hue_shift=[-22, 18])
+  eye_bat: ramp(base_lch=[0.24, 0.05, 48], steps=4, hue_shift=[-16, 18])
+  tail_brush: ramp(base_lch=[0.30, 0.04, 42], steps=5, hue_shift=[-24, 20])
+  claw_dark: ramp(base_lch=[0.26, 0.04, 38], steps=4, hue_shift=[-20, 18])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 15.5, 0]
+    sculpt_group: torso_sc
+
+    box chest_core {
+      size: [4.5, 4.0, 6.0],
+      material: fur_gold,
+      sculpt_group: torso_sc
+    }
+
+    box chest_ruff place(base_box=chest_core, anchor=[0, 0.46, 0.44], align=[0, -0.15, 0]) {
+      size: [5.0, 3.0, 3.0],
+      rotate: [-12, 0, 0],
+      material: fur_gold,
+      sculpt_group: torso_sc
+    }
+
+    box chest_belly place(base_box=chest_core, anchor=[0, -0.82, 0.05], align=[0, 0.35, 0]) {
+      size: [3.5, 1.5, 5.0],
+      rotate: [-8, 0, 0],
+      material: fur_cream,
+      sculpt_group: torso_sc
+    }
+
+    bone pelvis attach(parent_box=chest_core, anchor=[0, -0.12, -0.84], align=[0, 0, 1], seat=0.20) {
+      rest_euler: [-18, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: torso_sc
+
+      box pelvis_core {
+        size: [3.5, 3.5, 6.0],
+        material: fur_dark,
+        sculpt_group: torso_sc,
+        blend_with: [chest_core, chest_belly]
+      }
+
+      bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.84, -0.55, -0.40], align=[0, 0.85, 0]) mirror_x(leg_r_thigh) {
+        rest_euler: [34, 0, -20]
+        bio_joint: ball_hip
+        sculpt_group: leg_l_sc
+
+        box thigh_l {
+          size: [1.0, 3.0, 1.5],
+          material: fur_dark,
+          sculpt_group: leg_l_sc,
+          blend_with: [pelvis_core]
+        }
+
+        bone leg_l_foot attach(parent_box=thigh_l, anchor=[0, -0.85, 0], align=[0, 0.85, 0]) {
+          rest_euler: [18, 0, 8]
+          bio_joint: hinge_knee
+          sculpt_group: leg_l_sc
+
+          box shin_l {
+            size: [1.0, 2.5, 1.0],
+            material: claw_dark,
+            sculpt_group: leg_l_sc,
+            blend_with: [thigh_l]
+          }
+
+          box claws_l place(base_box=shin_l, anchor=[0, -0.90, 0.15], align=[0, 0.80, 0]) {
+            size: [1.5, 1.0, 1.0],
+            rotate: [22, 0, 0],
+            material: claw_dark,
+            sculpt_group: leg_l_sc
+          }
+        }
+      }
+
+      bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.05, -0.88], align=[0, 0, 0.90]) {
+        rest_euler: [-16, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+
+        box tail_stem {
+          size: [1.5, 1.5, 4.0],
+          material: tail_brush,
+          sculpt_group: tail_sc,
+          blend_with: [pelvis_core]
+        }
+
+        bone tail_tip attach(parent_box=tail_stem, anchor=[0, 0, -0.85], align=[0, 0, 0.90]) {
+          rest_euler: [-6, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_sc
+
+          box tail_brush_core {
+            size: [1.5, 1.5, 4.5],
+            material: tail_brush,
+            sculpt_group: tail_sc,
+            blend_with: [tail_stem]
+          }
+
+          box tail_brush_fin place(base_box=tail_brush_core, anchor=[0, 0, -0.35], align=[0, 0, 0]) {
+            size: [3.5, 0.5, 6.5],
+            material: tail_brush,
+            sculpt_group: tail_sc
+          }
+
+          bone tail_plume_l attach(parent_box=tail_brush_core, anchor=[-0.78, 0.42, 0.42], align=[0.96, 0, 0.80]) mirror_x(tail_plume_r) {
+            rest_euler: [0, 8, -4]
+            bio_joint: tail_vertebra
+            sculpt_group: tail_sc
+
+            box tail_plume_l_slab {
+              size: [2.5, 0.5, 5.5],
+              material: tail_brush,
+              sculpt_group: tail_sc,
+              blend_with: [tail_brush_core, tail_brush_fin, tail_stem]
+            }
+          }
+        }
+      }
+    }
+
+    bone neck attach(parent_box=chest_core, anchor=[0, 0.34, 0.92], align=[0, 0, -1], seat=0.12) {
+      rest_euler: [-16, 0, 0]
+      bio_joint: neck_vertebra
+      sculpt_group: neck_sc
+
+      box neck_core {
+        size: [3.5, 3.0, 3.0],
+        material: fur_gold,
+        sculpt_group: neck_sc,
+        blend_with: [chest_core, chest_ruff, chest_belly]
+      }
+
+      bone head attach(parent_box=neck_core, anchor=[0, 0.28, 0.88], align=[0, -0.10, -1], seat=0.10) {
+        rest_euler: [18, 0, 0]
+        bio_joint: head_atlas
+        sculpt_group: head_sc
+
+        box cranium_core {
+          size: [4.5, 4.5, 4.0],
+          material: fur_gold,
+          sculpt_group: head_sc,
+          blend_with: [neck_core]
+        }
+
+        box cheek_tuft_l place(base_box=cranium_core, anchor=[-0.86, -0.44, -0.08], align=[0.30, 0.20, 0.0]) {
+          size: [1.0, 1.5, 2.0],
+          rotate: [0, -16, 12],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box cheek_tuft_r place(base_box=cranium_core, anchor=[0.86, -0.44, -0.08], align=[-0.30, 0.20, 0.0]) {
+          size: [1.0, 1.5, 2.0],
+          rotate: [0, 16, -12],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box snout_base place(base_box=cranium_core, anchor=[0, -0.14, 0.88], align=[0, 0, -1]) {
+          size: [2.5, 2.0, 2.0],
+          rotate: [8, 0, 0],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box maxilla_l place(base_box=snout_base, anchor=[-0.68, -0.10, 0.05], align=[0, 0, 0]) {
+          size: [1.0, 1.5, 2.0],
+          rotate: [6, 20, -6],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box maxilla_r place(base_box=snout_base, anchor=[0.68, -0.10, 0.05], align=[0, 0, 0]) {
+          size: [1.0, 1.5, 2.0],
+          rotate: [6, -20, 6],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box snout_tip place(base_box=snout_base, anchor=[0, -0.05, 0.72], align=[0, 0, -1]) {
+          size: [1.5, 1.0, 1.5],
+          rotate: [14, 0, 0],
+          material: fur_gold,
+          sculpt_group: head_sc
+        }
+
+        box eye_l place(base_box=cranium_core, anchor=[-0.76, 0.16, 0.95], align=[0, 0, -0.40]) {
+          size: [1.0, 1.0, 0.5],
+          material: eye_bat,
+          sculpt_group: head_sc
+        }
+
+        box eye_r place(base_box=cranium_core, anchor=[0.76, 0.16, 0.95], align=[0, 0, -0.40]) {
+          size: [1.0, 1.0, 0.5],
+          material: eye_bat,
+          sculpt_group: head_sc
+        }
+
+        bone jaw attach(parent_box=cranium_core, anchor=[0, -0.78, 0.30], align=[0, 0.80, -1]) {
+          rest_euler: [0, 0, 0]
+          bio_joint: jaw_hinge
+          sculpt_group: jaw_sc
+
+          box jaw_core {
+            size: [1.5, 1.0, 2.0],
+            material: fur_cream,
+            sculpt_group: jaw_sc,
+            blend_with: [cranium_core, snout_base, snout_tip, maxilla_l, maxilla_r, cheek_tuft_l, cheek_tuft_r]
+          }
+        }
+
+        bone ear_l attach(parent_box=cranium_core, anchor=[-0.78, 0.76, -0.22], align=[0.25, -0.88, 0]) mirror_x(ear_r) {
+          rest_euler: [8, -18, 22]
+          bio_joint: ear_pinna
+          sculpt_group: ear_l_sc
+
+          box ear_l_cup {
+            size: [3.5, 5.5, 0.5],
+            material: ear_inner,
+            sculpt_group: ear_l_sc,
+            blend_with: [cranium_core]
+          }
+
+          box ear_l_rim place(base_box=ear_l_cup, anchor=[-0.86, -0.05, 0.55], align=[0, 0, -0.45]) {
+            size: [1.0, 4.0, 1.0],
+            rotate: [0, 20, -6],
+            material: fur_gold,
+            sculpt_group: ear_l_sc
+          }
+
+          box ear_l_tragus place(base_box=ear_l_cup, anchor=[0.38, -0.52, 0.80], align=[0, -0.58, -1]) {
+            size: [0.5, 2.0, 0.5],
+            rotate: [4, -10, -4],
+            material: fur_dark,
+            sculpt_group: ear_l_sc,
+            blend_with: [cranium_core]
+          }
+        }
+      }
+    }
+
+    bone wing_l_arm attach(parent_box=chest_core, anchor=[-0.92, 0.22, 0.04], align=[0.94, 0, 0]) mirror_x(wing_r_arm) {
+      rest_euler: [-2, -22, -20]
+      bio_joint: wing_shoulder
+      sculpt_group: wing_l_sc
+
+      box wing_arm_spar_l {
+        size: [4.5, 1.0, 1.0],
+        material: wing_spar,
+        sculpt_group: wing_l_sc,
+        blend_with: [chest_core, chest_ruff]
+      }
+
+      box wing_arm_ruff_l place(base_box=wing_arm_spar_l, anchor=[0.52, 0.05, 0.0], align=[0, 0, 0]) {
+        size: [2.5, 1.5, 2.0],
+        material: fur_gold,
+        sculpt_group: wing_l_sc,
+        blend_with: [chest_core, chest_ruff]
+      }
+
+      box wing_bay_inner_l place(base_box=wing_arm_spar_l, anchor=[-0.68, -0.10, -0.52], align=[0, 0, 0.88]) {
+        size: [4.5, 0.5, 6.5],
+        rotate: [-4, 22, 0],
+        material: wing_mem,
+        sculpt_group: wing_l_sc,
+        blend_with: [chest_core, pelvis_core, wing_arm_spar_l, wing_arm_ruff_l]
+      }
+
+      bone wing_l_forearm attach(parent_box=wing_arm_spar_l, anchor=[-0.92, 0.0, 0.0], align=[0.90, 0, 0]) {
+        rest_euler: [-4, 44, -14]
+        bio_joint: wing_elbow
+        sculpt_group: wing_l_sc
+
+        box wing_fore_spar_l {
+          size: [5.0, 1.0, 1.0],
+          material: wing_spar,
+          sculpt_group: wing_l_sc,
+          blend_with: [wing_arm_spar_l]
+        }
+
+        box wing_bay_mid_l place(base_box=wing_fore_spar_l, anchor=[0.24, -0.55, -0.55], align=[0, 0, 0.88]) {
+          size: [8.5, 0.5, 11.5],
+          rotate: [-2, 0, 0],
+          material: wing_mem,
+          sculpt_group: wing_l_sc,
+          blend_with: [wing_arm_spar_l, wing_bay_inner_l, wing_fore_spar_l]
+        }
+
+        bone wing_l_hand attach(parent_box=wing_fore_spar_l, anchor=[-0.92, 0.0, 0.0], align=[0.85, 0, 0]) {
+          rest_euler: [6, -30, 28]
+          bio_joint: wing_wrist
+          sculpt_group: wing_l_sc
+
+          box wing_wrist_hub_l {
+            size: [1.5, 1.0, 1.5],
+            material: wing_spar,
+            sculpt_group: wing_l_sc,
+            blend_with: [wing_fore_spar_l]
+          }
+
+          box wing_thumb_l place(base_box=wing_wrist_hub_l, anchor=[0.0, 0.25, 0.72], align=[0, 0, -0.82]) {
+            size: [0.5, 1.0, 2.0],
+            rotate: [-24, 18, 0],
+            material: claw_dark,
+            sculpt_group: wing_l_sc
+          }
+
+          box wing_f2_spar_l place(base_box=wing_wrist_hub_l, anchor=[-0.80, 0.0, 0.10], align=[0.95, 0, 0]) {
+            size: [5.5, 1.0, 1.0],
+            material: wing_spar,
+            sculpt_group: wing_l_sc
+          }
+
+          box wing_f3_spar_l place(base_box=wing_wrist_hub_l, anchor=[-0.40, 0.15, -0.30], align=[0.50, 0, 0.50], offset=[-1.2, 0.0, -1.5]) {
+            size: [6.5, 0.5, 0.5],
+            rotate: [0, -34, 0],
+            material: wing_spar,
+            sculpt_group: wing_l_sc
+          }
+
+          box wing_f4_spar_l place(base_box=wing_wrist_hub_l, anchor=[-0.20, 0.15, -0.50], align=[0.25, 0, 0.65], offset=[-0.5, 0.0, -2.2]) {
+            size: [6.5, 0.5, 0.5],
+            rotate: [0, -62, 0],
+            material: wing_spar,
+            sculpt_group: wing_l_sc
+          }
+
+          box wing_bay_outer_l place(base_box=wing_f2_spar_l, anchor=[0.14, 0.0, -0.55], align=[0, 0, 0.88]) {
+            size: [7.5, 0.5, 11.5],
+            material: wing_mem,
+            sculpt_group: wing_l_sc,
+            blend_with: [wing_fore_spar_l, wing_bay_mid_l, wing_f2_spar_l, wing_f3_spar_l, wing_f4_spar_l]
+          }
+
+          bone wing_l_tip attach(parent_box=wing_f2_spar_l, anchor=[-0.92, 0.0, 0.0], align=[0.90, 0, 0]) {
+            rest_euler: [2, -14, 10]
+            bio_joint: wing_finger
+            sculpt_group: wing_l_sc
+
+            box wing_tip_spar_l {
+              size: [4.5, 0.5, 1.0],
+              material: wing_spar,
+              sculpt_group: wing_l_sc,
+              blend_with: [wing_f2_spar_l]
+            }
+
+            box wing_bay_tip_l place(base_box=wing_tip_spar_l, anchor=[0.15, -0.55, -0.55], align=[0, 0, 0.86]) {
+              size: [6.0, 0.5, 7.5],
+              material: wing_mem,
+              sculpt_group: wing_l_sc,
+              blend_with: [wing_f2_spar_l, wing_bay_outer_l, wing_tip_spar_l]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: thorax_root,
+    insertion_bone: pelvis,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    belly_box: chest_core,
+    scale_bulge: 0.032
+  }
+
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 30.0,
+    belly_box: jaw_core,
+    scale_bulge: 0.022
+  }
+
+  muscle tail_whip_flexor {
+    origin_bone: pelvis,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: 14.0,
+    belly_box: tail_stem,
+    scale_bulge: 0.025
+  }
+}
+
+@kinematics {
+  spring tail_tip { stiffness: 28, damping: 6.5 }
+  spring ear_l { stiffness: 36, damping: 7.5 }
+  spring ear_r { stiffness: 36, damping: 7.5 }
+  spring wing_l_tip { stiffness: 34, damping: 7.0 }
+  spring wing_r_arm__wing_l_tip { stiffness: 34, damping: 7.0 }
+}
+
+@behavior {
+  // 1. Crisp rhythmic bat-wing hovering, radar-twitching cupped ears & trailing brush tail sway
+  clip idle_echo_hover {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.72,
+    flight echo_hover_beat {
+      mode: hover,
+      flap_hz: 1.5,
+      stroke_deg: 26,
+      sweep_deg: 10,
+      pronation_deg: 12,
+      elbow_fold_deg: 14,
+      wrist_lag_deg: 22,
+      finger_fan_deg: 15,
+      lift_recoil_u: 1.2,
+      body_pitch_deg: -8,
+      head_stabilize: 0.72,
+      tail_counter_deg: 16,
+      limb_tuck: 0.35,
+      pectoral_bulge: 0.78,
+      ground_clearance: true,
+      in_place: true
+    }
+    track ear_l: wave(axis=y, amp_deg=14, freq_hz=1.0, phase_deg=0)
+    track ear_r: wave(axis=y, amp_deg=14, freq_hz=1.0, phase_deg=140)
+    track ear_l: wave(axis=x, amp_deg=8, freq_hz=1.5, phase_deg=45)
+    track ear_r: wave(axis=x, amp_deg=8, freq_hz=1.5, phase_deg=210)
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.5, phase_deg=0)
+    track tail_tip: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=38)
+    track tail_tip: wave(axis=x, amp_deg=14, freq_hz=1.5, phase_deg=40)
+    key tail_plume_l.rotation {
+      0.0: [0, 2, 0],
+      0.5: [4, 14, -3],
+      1.0: [0, 4, 0],
+      1.5: [-4, 14, -3],
+      2.0: [0, 2, 0],
+      catmullrom
+    }
+    key tail_plume_r.rotation {
+      0.0: [0, -2, 0],
+      0.5: [4, -14, 3],
+      1.0: [0, -4, 0],
+      1.5: [-4, -14, 3],
+      2.0: [0, -2, 0],
+      catmullrom
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.68, freq_hz=1.5, phase_deg=20, baseline=0.14)
+    muscle_drive mandible_depressor: activation(peak=0.22, freq_hz=0.5, phase_deg=90, baseline=0.0)
+    muscle_drive tail_whip_flexor: activation(peak=0.45, freq_hz=1.5, phase_deg=35, baseline=0.10)
+  }
+
+  // 2. Powerful forward chiropteran wingbeats with lively wrist flexion & streamlined tail
+  clip cruise_cavern_flight {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.85,
+    flight cavern_cruise_beat {
+      mode: cruise,
+      flap_hz: 1.875,
+      stroke_deg: 32,
+      sweep_deg: 12,
+      pronation_deg: 15,
+      elbow_fold_deg: 18,
+      wrist_lag_deg: 24,
+      finger_fan_deg: 17,
+      lift_recoil_u: 0.9,
+      body_pitch_deg: 8,
+      head_stabilize: 0.78,
+      tail_counter_deg: 18,
+      limb_tuck: 0.52,
+      pectoral_bulge: 0.88,
+      ground_clearance: true,
+      in_place: true
+    }
+    key ear_l.rotation {
+      0.0: [-10, -8, -4],
+      0.8: [-14, 6, -8],
+      1.6: [-10, -8, -4],
+      catmullrom
+    }
+    key ear_r.rotation {
+      0.0: [-10, 8, 4],
+      0.8: [-14, -6, 8],
+      1.6: [-10, 8, 4],
+      catmullrom
+    }
+    track tail_1: wave(axis=x, amp_deg=12, freq_hz=1.875, phase_deg=30)
+    track tail_tip: wave(axis=x, amp_deg=20, freq_hz=1.875, phase_deg=70)
+    track tail_tip: wave(axis=y, amp_deg=12, freq_hz=0.625, phase_deg=40)
+    track tail_plume_l: wave(axis=x, amp_deg=10, freq_hz=1.875, phase_deg=95)
+    track tail_plume_r: wave(axis=x, amp_deg=10, freq_hz=1.875, phase_deg=95)
+    muscle_drive thorax_diaphragm: activation(peak=0.82, freq_hz=1.875, phase_deg=15, baseline=0.16)
+    muscle_drive tail_whip_flexor: activation(peak=0.58, freq_hz=1.875, phase_deg=45, baseline=0.12)
+  }
+
+  // 3. Signature Sunbreak Blast-Scale Scatter: sharp forward-back wing clap + wide flared brush tail + ultrasonic shriek!
+  clip sonic_blast_scatter {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.92,
+    key thorax_root.position {
+      0.00: [0, 0.0, 0],
+      0.40: [0, 1.5, 0],
+      0.82: [0, -0.8, 0],
+      1.25: [0, 1.1, 0],
+      1.65: [0, -0.3, 0],
+      2.00: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [-4, 0, 0],
+      0.40: [-16, 0, 0],
+      0.82: [14, 0, 0],
+      1.25: [-8, 0, 0],
+      1.65: [4, 0, 0],
+      2.00: [-4, 0, 0],
+      catmullrom
+    }
+    key pelvis.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-10, 0, 0],
+      0.82: [16, 0, 0],
+      1.25: [-6, 0, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-10, 0, 0],
+      0.82: [8, 0, 0],
+      1.30: [-6, 0, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-14, 0, 0],
+      0.82: [6, 0, 0],
+      1.25: [-8, 0, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Wide alert radar ears pinning back on sonic burst
+    key ear_l.rotation {
+      0.00: [0, 0, 0],
+      0.40: [12, -16, 16],
+      0.82: [-14, 18, -10],
+      1.30: [8, -12, 12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key ear_r.rotation {
+      0.00: [0, 0, 0],
+      0.40: [12, 16, -16],
+      0.82: [-14, -18, 10],
+      1.30: [8, 12, -12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Left Wing: Wind-up HIGH & BACK -> Explosive FORWARD-DOWN Clap -> Elastic Rebound
+    key wing_l_arm.rotation {
+      0.00: [0, 0, -4],
+      0.40: [-10, -20, -34],
+      0.82: [16, 36, 26],
+      1.22: [-8, -14, -22],
+      1.60: [6, 12, 10],
+      2.00: [0, 0, -4],
+      catmullrom
+    }
+    key wing_l_forearm.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-6, -12, -14],
+      0.82: [10, 18, 16],
+      1.25: [-8, -10, -10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-8, -10, -18],
+      0.88: [12, 16, 24],
+      1.32: [-6, -8, -12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_l_tip.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-6, -8, -20],
+      0.94: [10, 14, 24],
+      1.40: [-6, -6, -12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Right Wing (exact bilateral mirror: invert Ry & Rz!)
+    key wing_r_arm.rotation {
+      0.00: [0, 0, 4],
+      0.40: [-10, 20, 34],
+      0.82: [16, -36, -26],
+      1.22: [-8, 14, 22],
+      1.60: [6, -12, -10],
+      2.00: [0, 0, 4],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_forearm.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-6, 12, 14],
+      0.82: [10, -18, -16],
+      1.25: [-8, 10, 10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-8, 10, 18],
+      0.88: [12, -16, -24],
+      1.32: [-6, 8, 12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_tip.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-6, 8, 20],
+      0.94: [10, -14, -24],
+      1.40: [-6, 6, 12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Hind legs tuck up during clap recoil
+    key leg_l_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.45: [12, 0, -6],
+      0.85: [-14, 0, -12],
+      1.35: [8, 0, -4],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [0, 0, 0],
+      0.45: [12, 0, 6],
+      0.85: [-14, 0, 12],
+      1.35: [8, 0, 4],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Signature Flaring Dark Brush Tail Scatter (ref_02 concept art!)
+    key tail_1.rotation {
+      0.00: [0, 0, 0],
+      0.40: [-14, 0, 0],
+      0.82: [24, 16, 0],
+      1.15: [14, -18, 0],
+      1.50: [18, 14, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key tail_tip.rotation {
+      0.00: [0, 0, 0],
+      0.46: [-18, -8, 0],
+      0.90: [28, 24, 0],
+      1.22: [16, -26, 0],
+      1.58: [12, 20, 0],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key tail_plume_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, 6, 0],
+      0.82: [6, 36, -8],
+      1.22: [-4, 30, -6],
+      1.58: [4, 22, -4],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key tail_plume_r.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, -6, 0],
+      0.82: [6, -36, 8],
+      1.22: [-4, -30, 6],
+      1.58: [4, -22, 4],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=1.0, phase_deg=110, baseline=0.18)
+    muscle_drive mandible_depressor: activation(peak=0.95, freq_hz=0.5, phase_deg=120, baseline=0.05)
+    muscle_drive tail_whip_flexor: activation(peak=0.88, freq_hz=1.0, phase_deg=130, baseline=0.15)
+  }
+
+  // 4. Buoyant hover tilting head & swiveling large cupped radar ears rapidly left-right scanning cavern
+  clip echolocation_head_scan {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.70,
+    key thorax_root.position {
+      0.0: [0, 0.0, 0],
+      0.4: [0, 0.9, 0],
+      0.8: [0, -0.5, 0],
+      1.2: [0, 0.8, 0],
+      1.6: [0, -0.5, 0],
+      2.0: [0, 0.9, 0],
+      2.4: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [-6, 0, 0],
+      0.6: [-10, 6, 4],
+      1.2: [-6, 0, 0],
+      1.8: [-10, -6, -4],
+      2.4: [-6, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-6, 14, 6],
+      1.20: [4, 0, 0],
+      1.80: [-6, -14, -6],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-10, 26, 14],
+      1.05: [8, 12, 4],
+      1.75: [-10, -26, -14],
+      2.15: [6, -10, -4],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    // Rapid independent anti-phase radar ear swivels!
+    key ear_l.rotation {
+      0.00: [0, 0, 0],
+      0.35: [14, -26, 14],
+      0.75: [-12, 22, -8],
+      1.20: [10, -18, 12],
+      1.65: [-14, 24, -10],
+      2.05: [12, -22, 14],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key ear_r.rotation {
+      0.00: [0, 0, 0],
+      0.35: [-12, -22, 8],
+      0.75: [14, 26, -14],
+      1.20: [-10, -18, 10],
+      1.65: [14, 24, -14],
+      2.05: [-12, -20, 8],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    // Steady crisp hovering wingbeats (3 cycles in 2.4s = 1.25 Hz)
+    track wing_l_arm: wave(axis=z, amp_deg=24, freq_hz=1.25, phase_deg=0)
+    track wing_l_arm: wave(axis=y, amp_deg=10, freq_hz=1.25, phase_deg=70)
+    track wing_l_forearm: wave(axis=z, amp_deg=14, freq_hz=1.25, phase_deg=35)
+    track wing_l_hand: wave(axis=z, amp_deg=18, freq_hz=1.25, phase_deg=75)
+    track wing_l_tip: wave(axis=z, amp_deg=20, freq_hz=1.25, phase_deg=110)
+    track wing_r_arm: wave(axis=z, amp_deg=-24, freq_hz=1.25, phase_deg=0)
+    track wing_r_arm: wave(axis=y, amp_deg=-10, freq_hz=1.25, phase_deg=70)
+    track wing_r_arm__wing_l_forearm: wave(axis=z, amp_deg=-14, freq_hz=1.25, phase_deg=35)
+    track wing_r_arm__wing_l_hand: wave(axis=z, amp_deg=-18, freq_hz=1.25, phase_deg=75)
+    track wing_r_arm__wing_l_tip: wave(axis=z, amp_deg=-20, freq_hz=1.25, phase_deg=110)
+    // Counterbalancing brush tail wave (positive flare range on plumes -> zero midline cross!)
+    track tail_1: wave(axis=y, amp_deg=-16, freq_hz=0.4167, phase_deg=20)
+    track tail_1: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=30)
+    track tail_tip: wave(axis=y, amp_deg=-24, freq_hz=0.4167, phase_deg=60)
+    track tail_tip: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=70)
+    key tail_plume_l.rotation {
+      0.0: [0, 4, 0],
+      0.6: [4, 18, -4],
+      1.2: [-2, 6, 0],
+      1.8: [4, 18, -4],
+      2.4: [0, 4, 0],
+      catmullrom
+    }
+    key tail_plume_r.rotation {
+      0.0: [0, -4, 0],
+      0.6: [4, -18, 4],
+      1.2: [-2, -6, 0],
+      1.8: [4, -18, 4],
+      2.4: [0, -4, 0],
+      catmullrom
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.65, freq_hz=1.25, phase_deg=20, baseline=0.14)
+    muscle_drive mandible_depressor: activation(peak=0.48, freq_hz=1.25, phase_deg=0, baseline=0.0)
+    muscle_drive tail_whip_flexor: activation(peak=0.45, freq_hz=1.25, phase_deg=40, baseline=0.10)
+  }
+
+  // 5. Steep banked cave-dodge tucking inside wing slightly & sweeping brush tail as aerial rudder
+  clip agile_dive_bank {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.85,
+    key thorax_root.position {
+      0.00: [0, 0.0, 0],
+      0.50: [-1.4, -1.6, 0],
+      1.00: [0, 0.4, 0],
+      1.50: [1.4, 1.4, 0],
+      2.00: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [0, 0, 0],
+      0.50: [18, 12, 30],
+      1.00: [2, 0, 0],
+      1.50: [-14, -12, -30],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key pelvis.rotation {
+      0.00: [0, 0, 0],
+      0.50: [8, 12, 8],
+      1.00: [0, 0, 0],
+      1.50: [-8, -12, -8],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-8, 10, -10],
+      1.00: [0, 0, 0],
+      1.50: [8, -10, 10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-10, 16, -18],
+      1.00: [0, 0, 0],
+      1.50: [10, -16, 18],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key ear_l.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-14, 12, -10],
+      1.00: [4, -6, 6],
+      1.50: [-12, -16, 10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key ear_r.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-12, 16, -10],
+      1.00: [4, 6, -6],
+      1.50: [-14, -12, 10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Asymmetric banking wings: inside wing tucks sleekly up-back clear of flanks while outside wing reaches high & wide!
+    key wing_l_arm.rotation {
+      0.00: [0, 0, 0],
+      0.50: [6, -12, -18],
+      1.00: [-4, 0, -12],
+      1.50: [-8, -8, -26],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_l_forearm.rotation {
+      0.00: [0, 0, 0],
+      0.50: [4, -8, 10],
+      1.00: [0, 2, -4],
+      1.50: [-6, 4, -12],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.00: [0, 0, 0],
+      0.50: [6, -10, 18],
+      1.00: [0, 0, 0],
+      1.50: [-8, 6, -16],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_l_tip.rotation {
+      0.00: [0, 0, 0],
+      0.55: [8, -10, 18],
+      1.05: [0, 0, -4],
+      1.55: [-8, 6, -18],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-8, 8, 26],
+      1.00: [-4, 0, 12],
+      1.50: [6, 12, 18],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_forearm.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-6, -4, 12],
+      1.00: [0, -2, 4],
+      1.50: [4, 8, -10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-8, -6, 16],
+      1.00: [0, 0, 0],
+      1.50: [6, 10, -18],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_tip.rotation {
+      0.00: [0, 0, 0],
+      0.55: [-8, -6, 18],
+      1.05: [0, 0, 4],
+      1.55: [8, 10, -18],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    // Brush tail sweeping boldly as an aerial rudder!
+    key tail_1.rotation {
+      0.00: [0, 0, 0],
+      0.50: [12, 18, 8],
+      1.00: [4, 0, 0],
+      1.50: [-12, -18, -8],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key tail_tip.rotation {
+      0.00: [0, 0, 0],
+      0.58: [16, 24, 10],
+      1.08: [6, 0, 0],
+      1.58: [-16, -24, -10],
+      2.00: [0, 0, 0],
+      catmullrom
+    }
+    key tail_plume_l.rotation {
+      0.00: [0, 2, 0],
+      0.55: [0, 18, -4],
+      1.05: [0, 6, 0],
+      1.55: [0, 12, -2],
+      2.00: [0, 2, 0],
+      catmullrom
+    }
+    key tail_plume_r.rotation {
+      0.00: [0, -2, 0],
+      0.55: [0, -12, 2],
+      1.05: [0, -6, 0],
+      1.55: [0, -18, 4],
+      2.00: [0, -2, 0],
+      catmullrom
+    }
+    key leg_l_thigh.rotation {
+      0.00: [-4, 0, -14],
+      0.50: [-8, 0, -28],
+      1.50: [-6, 0, -24],
+      2.00: [-4, 0, -14],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.00: [-4, 0, 14],
+      0.50: [-6, 0, 24],
+      1.50: [-8, 0, 28],
+      2.00: [-4, 0, 14],
+      catmullrom
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.78, freq_hz=1.0, phase_deg=40, baseline=0.18)
+    muscle_drive tail_whip_flexor: activation(peak=0.72, freq_hz=1.0, phase_deg=60, baseline=0.14)
+  }
+
+  // 6. Wide outstretched bat-wing dihedral glide riding volcanic updrafts with gentle wingtip flex
+  clip gliding_thermal_soar {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.55,
+    key thorax_root.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 1.3, 0],
+      1.2: [0, 0.2, 0],
+      1.8: [0, -0.8, 0],
+      2.4: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [-4, 0, 0],
+      0.6: [-10, 4, 8],
+      1.2: [-2, 0, 0],
+      1.8: [4, -4, -8],
+      2.4: [-4, 0, 0],
+      catmullrom
+    }
+    key neck.rotation {
+      0.0: [2, 0, 0],
+      0.6: [6, -4, -4],
+      1.8: [-2, 4, 4],
+      2.4: [2, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [2, 0, 0],
+      0.6: [6, -6, -6],
+      1.8: [-2, 6, 6],
+      2.4: [2, 0, 0],
+      catmullrom
+    }
+    // Wide majestic outstretched bat wings with gentle thermal wingtip flex!
+    key wing_l_arm.rotation {
+      0.0: [-6, 6, -16],
+      0.6: [-10, 10, -22],
+      1.2: [-6, 6, -14],
+      1.8: [-2, 4, -10],
+      2.4: [-6, 6, -16],
+      catmullrom
+    }
+    key wing_l_forearm.rotation {
+      0.0: [-2, 6, -6],
+      0.7: [-4, 8, -10],
+      1.4: [-2, 4, -4],
+      1.9: [0, 4, -2],
+      2.4: [-2, 6, -6],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [0, 4, -10],
+      0.8: [-6, 6, -18],
+      1.6: [4, 2, -4],
+      2.4: [0, 4, -10],
+      catmullrom
+    }
+    key wing_l_tip.rotation {
+      0.0: [0, 2, -8],
+      0.9: [-8, 6, -22],
+      1.7: [6, -2, 2],
+      2.4: [0, 2, -8],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [-6, -6, 16],
+      0.6: [-10, -10, 22],
+      1.2: [-6, -6, 14],
+      1.8: [-2, -4, 10],
+      2.4: [-6, -6, 16],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_forearm.rotation {
+      0.0: [-2, -6, 6],
+      0.7: [-4, -8, 10],
+      1.4: [-2, -4, 4],
+      1.9: [0, -4, 2],
+      2.4: [-2, -6, 6],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [0, -4, 10],
+      0.8: [-6, -6, 18],
+      1.6: [4, -2, 4],
+      2.4: [0, -4, 10],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_tip.rotation {
+      0.0: [0, -2, 8],
+      0.9: [-8, -6, 22],
+      1.7: [6, 2, -2],
+      2.4: [0, -2, 8],
+      catmullrom
+    }
+    // Cupped ears sampling thermal updrafts
+    track ear_l: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=0)
+    track ear_r: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=120)
+    track ear_l: wave(axis=x, amp_deg=8, freq_hz=0.8333, phase_deg=30)
+    track ear_r: wave(axis=x, amp_deg=8, freq_hz=0.8333, phase_deg=150)
+    // Streamlined undulating brush tail wave (positive flare range on plumes + abducted hind legs!)
+    track tail_1: wave(axis=x, amp_deg=10, freq_hz=0.4167, phase_deg=0)
+    track tail_1: wave(axis=y, amp_deg=12, freq_hz=0.4167, phase_deg=20)
+    track tail_tip: wave(axis=x, amp_deg=18, freq_hz=0.4167, phase_deg=40)
+    track tail_tip: wave(axis=y, amp_deg=20, freq_hz=0.4167, phase_deg=60)
+    key tail_plume_l.rotation {
+      0.0: [0, 4, 0],
+      0.6: [4, 16, -3],
+      1.2: [0, 6, 0],
+      1.8: [-4, 16, -3],
+      2.4: [0, 4, 0],
+      catmullrom
+    }
+    key tail_plume_r.rotation {
+      0.0: [0, -4, 0],
+      0.6: [4, -16, 3],
+      1.2: [0, -6, 0],
+      1.8: [-4, -16, 3],
+      2.4: [0, -4, 0],
+      catmullrom
+    }
+    key leg_l_thigh.rotation {
+      0.0: [6, 0, -12],
+      1.2: [12, 0, -18],
+      2.4: [6, 0, -12],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.0: [6, 0, 12],
+      1.2: [12, 0, 18],
+      2.4: [6, 0, 12],
+      catmullrom
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.52, freq_hz=0.4167, phase_deg=0, baseline=0.14)
+    muscle_drive tail_whip_flexor: activation(peak=0.42, freq_hz=0.4167, phase_deg=35, baseline=0.10)
+  }
+}

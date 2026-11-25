@@ -1,0 +1,816 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    dsl_version: "3.2",
+    size_step: 0.5,
+    audit_profile: "sculpted",
+    units_per_block: 16
+}
+
+@palette {
+    skin_plum: ramp(base_lch=[0.42, 0.08, 325], steps=5, hue_shift=[-22, 24])
+    skin_mauve: ramp(base_lch=[0.54, 0.07, 330], steps=5, hue_shift=[-20, 24])
+    belly_putty: ramp(base_lch=[0.78, 0.04, 72], steps=5, hue_shift=[-18, 22])
+    chin_ochre: ramp(base_lch=[0.66, 0.05, 65], steps=5, hue_shift=[-18, 22])
+    fin_plum: ramp(base_lch=[0.45, 0.08, 325], steps=5, hue_shift=[-20, 22])
+    fin_membrane: ramp(base_lch=[0.58, 0.05, 340], steps=5, hue_shift=[-18, 22])
+    crest_ochre: ramp(base_lch=[0.66, 0.07, 74], steps=5, hue_shift=[-18, 24])
+    thorn_bone: ramp(base_lch=[0.80, 0.05, 82], steps=4, hue_shift=[-16, 20])
+    fang_ivory: ramp(base_lch=[0.92, 0.03, 88], steps=4, hue_shift=[-12, 16])
+    oral_dark: ramp(base_lch=[0.18, 0.04, 310], steps=4, hue_shift=[-14, 18])
+    tongue_plum: ramp(base_lch=[0.32, 0.09, 348], steps=4, hue_shift=[-16, 20])
+    eye_gold: ramp(base_lch=[0.88, 0.18, 92], steps=4, hue_shift=[-18, 18], emissive=true)
+    lure_stalk: ramp(base_lch=[0.44, 0.09, 334], steps=5, hue_shift=[-20, 22])
+    lure_collar: ramp(base_lch=[0.62, 0.18, 44], steps=4, hue_shift=[-16, 18], emissive=true)
+    lure_glow: ramp(base_lch=[0.90, 0.19, 88], steps=5, hue_shift=[-24, 18], emissive=true)
+}
+
+@rig {
+    root bone body_root {
+        pivot_local: [0, 4.75, -1.0]
+        sculpt_group: body_sc
+
+        box body_core {
+            size: [10.5, 8.5, 9.5],
+            material: skin_plum,
+            sculpt_group: body_sc
+        }
+        box belly_pad place(base_box=body_core, anchor=[0, -1, 0], align=[0, -1, 0], offset=[0, -0.5, 0.4]) {
+            size: [8.5, 2.0, 8.0],
+            material: belly_putty,
+            sculpt_group: body_sc
+        }
+        box body_dorsal_hump place(base_box=body_core, anchor=[0, 1, 0], align=[0, 1, 0], offset=[0, 1.0, 0.0]) {
+            size: [7.5, 2.0, 7.5],
+            material: skin_mauve,
+            sculpt_group: body_sc
+        }
+        box dorsal_fin_slab place(base_box=body_dorsal_hump, anchor=[0, 1, -0.15], align=[0, -1, 0], offset=[0, -0.55, -0.45]) {
+            size: [0.5, 3.0, 6.5],
+            material: crest_ochre,
+            rotate: [-12, 0, 0],
+            sculpt_group: body_sc
+        }
+
+        // Anterior bulbous anglerfish head
+        bone head attach(parent_box=body_core, anchor=[0, 0.08, 0.68], align=[0, 0, 0]) {
+            rest_euler: [0, 0, 0]
+            bio_joint: head_atlas
+            sculpt_group: head_sc
+
+            box head_core place(anchor=[0, 0, 0], align=[0, 0, -0.55], offset=[0, 0.1, 0.0]) {
+                size: [10.0, 7.5, 6.5],
+                material: skin_plum,
+                sculpt_group: head_sc,
+                blend_with: [body_core, belly_pad, body_dorsal_hump]
+            }
+            box forehead_dome place(base_box=head_core, anchor=[0, 1, 0.15], align=[0, 1, 0], offset=[0, 0.85, 0.25]) {
+                size: [8.0, 2.0, 5.5],
+                material: skin_mauve,
+                rotate: [16, 0, 0],
+                sculpt_group: head_sc,
+                blend_with: [body_dorsal_hump]
+            }
+            box snout_upper place(base_box=head_core, anchor=[0, 0.45, 1], align=[0, 0, -0.45], offset=[0, 0.05, 0.15]) {
+                size: [7.0, 2.5, 3.5],
+                material: skin_mauve,
+                rotate: [12, 0, 0],
+                sculpt_group: head_sc
+            }
+            box mouth_cavity place(base_box=head_core, anchor=[0, -0.15, 0.96], align=[0, 0, -0.15], offset=[0, 0.0, 0.0]) {
+                size: [6.0, 3.0, 1.5],
+                material: oral_dark,
+                sculpt_group: head_sc
+            }
+            box upper_fang_front place(base_box=snout_upper, anchor=[0, -1, 0.85], align=[0, 1, 0], offset=[0, 0.72, -0.22]) {
+                size: [5.5, 1.0, 0.5],
+                material: fang_ivory,
+                rotate: [8, 0, 0],
+                sculpt_group: head_sc
+            }
+
+            // Left orbital socket, tiny pinpoint golden eye, spiky brow ridge & smooth cheek bolster
+            bone brow_l attach(parent_box=head_core, anchor=[-0.72, 0.40, 0.72], align=[0, 0, 0]) mirror_x(brow_r) {
+                rest_euler: [0, 0, 0]
+                sculpt_group: head_sc
+
+                box eye_socket_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.05, 0.30, 0.95]) {
+                    size: [1.5, 2.0, 2.0],
+                    material: skin_plum,
+                    rotate: [0, 22, 0],
+                    sculpt_group: head_sc
+                }
+                box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.58, 0.30, 1.32]) {
+                    size: [1.0, 1.5, 1.5],
+                    material: eye_gold,
+                    uv_scale: 1,
+                    rotate: [0, 22, 0],
+                    sculpt_group: head_sc
+                }
+                box brow_ridge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.08, 1.32, 0.30]) {
+                    size: [1.5, 1.0, 3.0],
+                    material: skin_mauve,
+                    rotate: [10, 14, -14],
+                    sculpt_group: head_sc
+                }
+                box brow_thorn_1_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.28, 1.72, 0.75]) {
+                    size: [1.0, 1.5, 1.0],
+                    material: thorn_bone,
+                    rotate: [-14, 14, -22],
+                    sculpt_group: head_sc
+                }
+                box brow_thorn_2_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.50, 1.88, -0.05]) {
+                    size: [1.0, 2.0, 1.0],
+                    material: thorn_bone,
+                    rotate: [-18, 16, -24],
+                    sculpt_group: head_sc
+                }
+                box brow_thorn_3_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.66, 1.72, -0.85]) {
+                    size: [1.0, 1.5, 1.0],
+                    material: thorn_bone,
+                    rotate: [-20, 16, -24],
+                    sculpt_group: head_sc
+                }
+                box cheek_gusset_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.60, -1.65, -2.15]) {
+                    size: [2.0, 4.5, 4.5],
+                    material: skin_plum,
+                    rotate: [0, 14, -6],
+                    sculpt_group: head_sc,
+                    blend_with: [body_core, belly_pad, jaw_chin_core]
+                }
+            }
+
+            // Articulated huge upturned putty-ochre underbite jaw + alpha-notched needle fang slabs
+            bone jaw attach(parent_box=head_core, anchor=[0, -0.78, 0.40], align=[0, 0, 0], offset=[0, 0.15, 0.0]) {
+                rest_euler: [-24, 0, 0]
+                bio_joint: jaw_hinge
+                sculpt_group: jaw_sc
+
+                box jaw_chin_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.45, 0.2]) {
+                    size: [8.0, 3.0, 6.0],
+                    material: chin_ochre,
+                    sculpt_group: jaw_sc,
+                    blend_with: [head_core, belly_pad]
+                }
+                box jaw_lip_front place(base_box=jaw_chin_core, anchor=[0, 0.25, 1], align=[0, 0, -0.15], offset=[0, 0.05, -0.30]) {
+                    size: [7.5, 2.5, 2.0],
+                    material: belly_putty,
+                    rotate: [-12, 0, 0],
+                    sculpt_group: jaw_sc
+                }
+                box jaw_tongue place(base_box=jaw_chin_core, anchor=[0, 1, 0.0], align=[0, -1, 0], offset=[0, -0.68, -0.45]) {
+                    size: [5.0, 1.0, 3.0],
+                    material: tongue_plum,
+                    sculpt_group: jaw_sc
+                }
+                box jaw_fang_front place(base_box=jaw_lip_front, anchor=[0, 1, 0.60], align=[0, -1, 0], offset=[0, -0.50, 0.25]) {
+                    size: [6.0, 2.0, 0.5],
+                    material: fang_ivory,
+                    rotate: [22, 0, 0],
+                    sculpt_group: jaw_sc
+                }
+
+                bone jaw_side_l attach(parent_box=jaw_chin_core, anchor=[-0.98, 0.15, 0.28], align=[0, 0, 0]) mirror_x(jaw_side_r) {
+                    rest_euler: [0, 0, 0]
+                    sculpt_group: jaw_sc
+
+                    box jaw_cheek_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.12, -0.25, 0.30]) {
+                        size: [1.5, 2.5, 4.0],
+                        material: chin_ochre,
+                        rotate: [0, -8, 6],
+                        sculpt_group: jaw_sc,
+                        blend_with: [head_core, cheek_gusset_l]
+                    }
+                    box jaw_fang_l place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[-0.22, 0.48, 1.85]) {
+                        size: [0.5, 2.0, 2.5],
+                        material: fang_ivory,
+                        rotate: [18, -6, -6],
+                        sculpt_group: jaw_sc
+                    }
+                }
+            }
+
+            // Towering CONCAVE_DOWN curved bioluminescent fishing lure rod (illicium -> hanging pear esca lantern!)
+            bone lure_1 attach(parent_box=forehead_dome, anchor=[0, 0.85, 0.45], align=[0, 0, 0]) {
+                rest_euler: [4, 0, 0]
+                bio_joint: tentacle_segment
+                sculpt_group: lure_sc
+
+                box lure_base_collar place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                    size: [2.0, 1.5, 2.0],
+                    material: lure_stalk,
+                    sculpt_group: lure_sc,
+                    blend_with: [forehead_dome, head_core, snout_upper]
+                }
+                box lure_stalk_1 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.55, 0]) {
+                    size: [1.5, 5.0, 1.5],
+                    material: lure_stalk,
+                    sculpt_group: lure_sc
+                }
+
+                bone lure_2 attach(parent_box=lure_stalk_1, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, 0]) {
+                    rest_euler: [24, 0, 0]
+                    bio_joint: tentacle_segment
+                    sculpt_group: lure_sc
+
+                    box lure_stalk_2 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0]) {
+                        size: [1.0, 4.5, 1.0],
+                        material: lure_stalk,
+                        sculpt_group: lure_sc
+                    }
+
+                    bone lure_3 attach(parent_box=lure_stalk_2, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, 0]) {
+                        rest_euler: [56, 0, 0]
+                        bio_joint: tentacle_segment
+                        sculpt_group: lure_sc
+
+                        box lure_stalk_3 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0]) {
+                            size: [1.0, 3.5, 1.0],
+                            material: lure_stalk,
+                            sculpt_group: lure_sc
+                        }
+
+                        bone lure_bulb attach(parent_box=lure_stalk_3, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.25, 0]) {
+                            rest_euler: [76, 0, 0]
+                            bio_joint: tentacle_segment
+                            sculpt_group: lure_sc
+
+                            box lure_bulb_collar place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.1, 0]) {
+                                size: [1.5, 1.0, 1.5],
+                                material: lure_collar,
+                                sculpt_group: lure_sc
+                            }
+                            box lure_bulb_core place(base_box=lure_bulb_collar, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+                                size: [2.5, 3.0, 2.5],
+                                material: lure_glow,
+                                sculpt_group: lure_sc
+                            }
+                            box lure_bulb_tip place(base_box=lure_bulb_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                                size: [2.0, 1.0, 2.0],
+                                material: lure_glow,
+                                sculpt_group: lure_sc
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Wide amphibious pectoral wing-fins (grounded palms at y = 0.00u, clean clearance behind head_core!)
+        bone fin_l_1 attach(parent_box=body_core, anchor=[-0.96, -0.56, -0.24], align=[0, 0, 0], offset=[0.1, 0.0, 0.0]) mirror_x(fin_r_1) {
+            rest_euler: [0, -12, 18]
+            bio_joint: fin_root
+            sculpt_group: fin_l_sc
+
+            box fin_l_arm place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.7, 0.0, 0.0]) {
+                size: [4.0, 2.5, 3.5],
+                material: fin_plum,
+                sculpt_group: fin_l_sc,
+                blend_with: [body_core, belly_pad]
+            }
+
+            bone fin_l_2 attach(parent_box=fin_l_arm, anchor=[-1, -0.2, 0], align=[0, 0, 0], offset=[0.5, 0.0, 0.0]) {
+                rest_euler: [0, -8, -18]
+                bio_joint: fin_ray
+                sculpt_group: fin_l_sc
+
+                box fin_l_palm place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.6, -0.42, 0.0]) {
+                    size: [3.5, 1.5, 3.0],
+                    material: fin_plum,
+                    sculpt_group: fin_l_sc
+                }
+                box fin_l_blade place(base_box=fin_l_palm, anchor=[-0.55, 0.0, -0.1], align=[1, 0, 0], offset=[1.0, 0.30, -0.2]) {
+                    size: [7.0, 0.5, 5.5],
+                    material: fin_membrane,
+                    rotate: [4, -8, -4],
+                    sculpt_group: fin_l_sc
+                }
+            }
+        }
+
+        // Tapered muscular caudal tail, rear pelvic fin lobes (cleanly aft on tail_1!), & notched caudal tail fin
+        bone tail_1 attach(parent_box=body_core, anchor=[0, -0.1, -0.76], align=[0, 0, 0]) {
+            rest_euler: [-5, 0, 0]
+            bio_joint: tail_vertebra
+            sculpt_group: tail_1_sc
+
+            box tail_1_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0.0, 0.8]) {
+                size: [6.5, 5.5, 4.5],
+                material: skin_plum,
+                sculpt_group: tail_1_sc,
+                blend_with: [body_core, belly_pad, body_dorsal_hump]
+            }
+            box tail_1_belly place(base_box=tail_1_core, anchor=[0, -1, 0], align=[0, -1, 0], offset=[0, -0.25, 0.2]) {
+                size: [5.0, 1.5, 3.5],
+                material: belly_putty,
+                sculpt_group: tail_1_sc,
+                blend_with: [belly_pad]
+            }
+
+            // Rear ventral pelvic fin lobes seated authentically aft on tail_1_core (zero body_core or pectoral fin interference!)
+            bone pelvic_l attach(parent_box=tail_1_core, anchor=[-0.88, -0.62, -0.82], align=[0, 0, 0]) mirror_x(pelvic_r) {
+                rest_euler: [0, -28, 12]
+                bio_joint: fin_ray
+                sculpt_group: pelvic_l_sc
+
+                box pelvic_l_fin place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.1, 0.0, -0.3]) {
+                    size: [1.5, 1.0, 2.0],
+                    material: fin_plum,
+                    sculpt_group: pelvic_l_sc,
+                    blend_with: [tail_1_core, tail_1_belly, tail_2_core]
+                }
+            }
+
+            bone tail_2 attach(parent_box=tail_1_core, anchor=[0, -0.08, -0.72], align=[0, 0, 0]) {
+                rest_euler: [4, 0, 0]
+                bio_joint: tail_vertebra
+                sculpt_group: tail_2_sc
+
+                box tail_2_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0.0, 0.6]) {
+                    size: [4.0, 3.5, 4.0],
+                    material: skin_plum,
+                    sculpt_group: tail_2_sc,
+                    blend_with: [tail_1_core, tail_1_belly]
+                }
+                box anal_fin_slab place(base_box=tail_2_core, anchor=[0, -1, -0.1], align=[0, 1, 0], offset=[0, 0.65, -0.2]) {
+                    size: [0.5, 1.5, 2.5],
+                    material: crest_ochre,
+                    rotate: [10, 0, 0],
+                    sculpt_group: tail_2_sc
+                }
+
+                bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0.0, -0.72], align=[0, 0, 0]) {
+                    rest_euler: [4, 0, 0]
+                    bio_joint: tail_vertebra
+                    sculpt_group: tail_3_sc
+
+                    box tail_3_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0.0, 0.4]) {
+                        size: [2.0, 2.0, 2.5],
+                        material: skin_plum,
+                        sculpt_group: tail_3_sc,
+                        blend_with: [tail_2_core]
+                    }
+                    box tail_fin_blade place(base_box=tail_3_core, anchor=[0, 0.15, -1], align=[0, 0, 1], offset=[0, 0.0, 1.0]) {
+                        size: [0.5, 5.5, 5.0],
+                        material: crest_ochre,
+                        rotate: [4, 0, 0],
+                        sculpt_group: tail_3_sc
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle gill_breathe {
+        origin_bone: body_root,
+        insertion_bone: head,
+        action_axis: x,
+        moment_arm_deg: -2.0,
+        belly_box: body_core,
+        scale_bulge: 0.042
+    }
+    muscle jaw_depressor {
+        origin_bone: head,
+        insertion_bone: jaw,
+        action_axis: x,
+        moment_arm_deg: 8.0,
+        scale_bulge: 0.020
+    }
+}
+
+@kinematics {
+    spring lure_2 { stiffness: 30, damping: 6.5 }
+    spring lure_3 { stiffness: 24, damping: 5.5 }
+    spring lure_bulb { stiffness: 20, damping: 5.0 }
+    spring tail_2 { stiffness: 32, damping: 7.0 }
+    spring tail_3 { stiffness: 26, damping: 6.0 }
+}
+
+@behavior {
+    // 1. Squat reef-bed ambush idle: slow gill breathing + hypnotic figure-8 lantern pendulum + subtle fin/tail sculling
+    clip idle_lure_dangle {
+        duration_s: 3.2,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.45
+
+        key body_root.position {
+            0.0: [0.0, 0.25, 0.0],
+            1.6: [0.0, 0.50, 0.0],
+            3.2: [0.0, 0.25, 0.0]
+        }
+        key body_root.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.8: [-1.2, 1.0, 0.5],
+            1.6: [-1.8, 0.0, 0.0],
+            2.4: [-1.2, -1.0, -0.5],
+            3.2: [0.0, 0.0, 0.0]
+        }
+        muscle_drive gill_breathe: activation(peak=0.72, freq_hz=0.3125, baseline=0.14)
+        track head: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=15)
+        track jaw: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=40, bias_deg=4.5)
+
+        // Progressive hypnotic figure-8 lure sway
+        track lure_1: wave(axis=y, amp_deg=12.0, freq_hz=0.3125, phase_deg=0)
+        track lure_1: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=20)
+        track lure_2: wave(axis=y, amp_deg=16.0, freq_hz=0.3125, phase_deg=-38)
+        track lure_2: wave(axis=x, amp_deg=8.0, freq_hz=0.625, phase_deg=-25)
+        track lure_3: wave(axis=y, amp_deg=18.0, freq_hz=0.3125, phase_deg=-76)
+        track lure_3: wave(axis=x, amp_deg=10.0, freq_hz=0.625, phase_deg=-65)
+        track lure_bulb: wave(axis=y, amp_deg=22.0, freq_hz=0.3125, phase_deg=-115)
+        track lure_bulb: wave(axis=z, amp_deg=14.0, freq_hz=0.3125, phase_deg=-90)
+
+        // Subtle resting tail & pelvic sculling
+        track tail_1: wave(axis=y, amp_deg=5.0, freq_hz=0.3125, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=9.0, freq_hz=0.3125, phase_deg=-38)
+        track tail_3: wave(axis=y, amp_deg=14.0, freq_hz=0.3125, phase_deg=-76)
+        track pelvic_l: wave(axis=z, amp_deg=5.0, freq_hz=0.625, phase_deg=0, bias_deg=-3.0)
+        track pelvic_r: wave(axis=z, amp_deg=5.0, freq_hz=0.625, phase_deg=180, bias_deg=3.0)
+    }
+
+    // 2. Native SyncCraft underwater subcarangiform cavern cruise!
+    clip swim_cavern_cruise {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true
+
+        swim cavern_subcarangiform {
+            mode: subcarangiform,
+            freq_hz: 1.0,
+            wave_amp_deg: 16.0,
+            wavelength_ratio: 0.90,
+            buoyancy_y: 8.0,
+            heave_amp_u: 1.4,
+            body_pitch_deg: -4.0,
+            roll_bank_deg: 4.0,
+            head_stabilize: 0.72,
+            limb_mode: paddle_row,
+            limb_tuck: 0.72,
+            myomere_bulge: 0.85,
+            fin_lag_deg: 12.0,
+            digit_articulation: 0.80,
+            ground_clearance: true,
+            in_place: true
+        }
+        muscle_drive gill_breathe: activation(peak=0.62, freq_hz=0.5, baseline=0.12)
+        // Streamlined trailing lure rod arching backward in current!
+        track lure_1: wave(axis=x, amp_deg=5.0, freq_hz=1.0, phase_deg=0, bias_deg=-16.0)
+        track lure_2: wave(axis=x, amp_deg=7.0, freq_hz=1.0, phase_deg=-45, bias_deg=-14.0)
+        track lure_3: wave(axis=x, amp_deg=9.0, freq_hz=1.0, phase_deg=-90, bias_deg=-10.0)
+        track lure_bulb: wave(axis=x, amp_deg=11.0, freq_hz=1.0, phase_deg=-130, bias_deg=-6.0)
+        track lure_bulb: wave(axis=y, amp_deg=14.0, freq_hz=1.0, phase_deg=-110)
+        track jaw: wave(axis=x, amp_deg=4.0, freq_hz=0.5, phase_deg=30, bias_deg=5.0)
+        track pelvic_l: wave(axis=y, amp_deg=8.0, freq_hz=1.0, phase_deg=0, bias_deg=-4.0)
+        track pelvic_r: wave(axis=y, amp_deg=8.0, freq_hz=1.0, phase_deg=0, bias_deg=4.0)
+    }
+
+    // 3. Frogfish-style amphibious reef bottom-walk (true alternating pectoral rowing + counterbalance tail!)
+    clip crawl_reef_waddle {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.55
+
+        key body_root.position {
+            0.0:  [0.0,  0.45, 0.0],
+            0.4:  [-0.75, 1.00, 0.0],
+            0.8:  [0.0,  0.45, 0.0],
+            1.2:  [0.75, 1.00, 0.0],
+            1.6:  [0.0,  0.45, 0.0]
+        }
+        key body_root.rotation {
+            0.0:  [-3.0,  0.0,  0.0],
+            0.4:  [-5.5,  6.5, -5.5],
+            0.8:  [-3.0,  0.0,  0.0],
+            1.2:  [-5.5, -6.5,  5.5],
+            1.6:  [-3.0,  0.0,  0.0]
+        }
+        muscle_drive gill_breathe: activation(peak=0.55, freq_hz=0.625, baseline=0.15)
+        track head: wave(axis=y, amp_deg=4.5, freq_hz=0.625, phase_deg=180)
+        track jaw: wave(axis=x, amp_deg=3.5, freq_hz=1.25, phase_deg=20, bias_deg=5.0)
+
+        // True anti-phase frogfish bottom-walk strokes (L lifts+reaches while R plants+pushes, mirrored cleanly!)
+        track fin_l_1: wave(axis=y, amp_deg=14.0, freq_hz=0.625, phase_deg=0, bias_deg=-2.0)
+        track fin_l_1: wave(axis=z, amp_deg=10.0, freq_hz=0.625, phase_deg=90, bias_deg=-12.0)
+        track fin_l_2: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=-40)
+        track fin_l_2: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=50, bias_deg=-4.0)
+
+        track fin_r_1: wave(axis=y, amp_deg=14.0, freq_hz=0.625, phase_deg=0, bias_deg=2.0)
+        track fin_r_1: wave(axis=z, amp_deg=10.0, freq_hz=0.625, phase_deg=270, bias_deg=12.0)
+        track fin_r_1__fin_l_2: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=-40)
+        track fin_r_1__fin_l_2: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=230, bias_deg=4.0)
+
+        track pelvic_l: wave(axis=y, amp_deg=8.0, freq_hz=0.625, phase_deg=160)
+        track pelvic_r: wave(axis=y, amp_deg=8.0, freq_hz=0.625, phase_deg=160)
+
+        // Counterbalance caudal sweep
+        track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=170)
+        track tail_2: wave(axis=y, amp_deg=16.0, freq_hz=0.625, phase_deg=130)
+        track tail_3: wave(axis=y, amp_deg=22.0, freq_hz=0.625, phase_deg=90)
+
+        // Lively bobbing lure rod
+        track lure_1: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=-20)
+        track lure_1: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=-25)
+        track lure_2: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-60)
+        track lure_3: wave(axis=x, amp_deg=13.0, freq_hz=1.25, phase_deg=-100)
+        track lure_bulb: wave(axis=x, amp_deg=15.0, freq_hz=1.25, phase_deg=-140)
+        track lure_bulb: wave(axis=z, amp_deg=12.0, freq_hz=0.625, phase_deg=-80)
+    }
+
+    // 4. Signature Ambush Gulp Snap (lure tease -> +42 deg gaping upward suction lunge -> instant snap gulp!)
+    clip ambush_gulp_snap {
+        duration_s: 1.8,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.75
+
+        key body_root.position {
+            0.00: [0.0, 0.20, 0.0],
+            0.40: [0.0, 0.45, 0.0],
+            0.78: [0.0, 4.00, 0.0],
+            1.02: [0.0, 3.30, 0.0],
+            1.35: [0.0, 0.95, 0.0],
+            1.80: [0.0, 0.15, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [0.0,   0.0,  0.0],
+            0.40: [2.0,  -4.0,  0.0],
+            0.78: [-15.0, 0.0,  0.0],
+            1.02: [-8.0,  0.0,  0.0],
+            1.35: [-2.0,  2.0,  0.0],
+            1.80: [0.0,   0.0,  0.0]
+        }
+        key body_root.scale {
+            0.00: [1.00, 1.00, 1.00],
+            0.78: [0.96, 1.02, 1.04],
+            1.04: [1.09, 1.06, 0.93],
+            1.40: [1.03, 1.02, 0.98],
+            1.80: [1.00, 1.00, 1.00]
+        }
+        key head.rotation {
+            0.00: [0.0,  0.0, 0.0],
+            0.40: [3.0,  2.5, 0.0],
+            0.78: [-8.0, 0.0, 0.0],
+            1.04: [3.0,  0.0, 0.0],
+            1.45: [0.0,  0.0, 0.0],
+            1.80: [0.0,  0.0, 0.0]
+        }
+        // Massive +42 deg jaw gape revealing white needle fangs -> instant snap shut!
+        key jaw.rotation {
+            0.00: [2.0,  0.0, 0.0],
+            0.40: [9.0,  0.0, 0.0],
+            0.78: [42.0, 0.0, 0.0],
+            0.98: [1.5,  0.0, 0.0],
+            1.15: [7.0,  0.0, 0.0],
+            1.45: [2.0,  0.0, 0.0],
+            1.80: [1.0,  0.0, 0.0]
+        }
+        // Teasing lure dip -> whip back clear of strike -> inertial snap forward!
+        key lure_1.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.38: [12.0, -14.0, 0.0],
+            0.78: [-22.0, 0.0, 0.0],
+            1.06: [14.0,  4.0, 0.0],
+            1.45: [-4.0,  0.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        key lure_2.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.38: [14.0, -18.0, 0.0],
+            0.78: [-20.0, 0.0, 0.0],
+            1.10: [18.0,  6.0, 0.0],
+            1.48: [-5.0,  0.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        key lure_3.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.38: [10.0, -18.0, 0.0],
+            0.78: [-18.0, 0.0, 0.0],
+            1.14: [16.0,  8.0, 0.0],
+            1.50: [-4.0,  0.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        key lure_bulb.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.38: [12.0, -20.0, -10.0],
+            0.78: [-16.0, 0.0,  0.0],
+            1.16: [20.0,  10.0, 8.0],
+            1.52: [-4.0,  0.0,  0.0],
+            1.80: [0.0,   0.0,  0.0]
+        }
+        // Pectoral fins flare wide then row cleanly aft (zero body_core or head_core clip!)
+        key fin_l_1.rotation {
+            0.00: [0.0,   0.0,  -3.0],
+            0.40: [0.0,   8.0,  -9.0],
+            0.78: [0.0,  -18.0, -16.0],
+            1.04: [0.0,  -10.0, -10.0],
+            1.80: [0.0,   0.0,  -3.0]
+        }
+        key fin_l_2.rotation {
+            0.00: [0.0,   0.0,   0.0],
+            0.40: [0.0,   8.0,  -6.0],
+            0.78: [0.0,  -10.0, -8.0],
+            1.04: [0.0,  -4.0,  -4.0],
+            1.80: [0.0,   0.0,   0.0]
+        }
+        key fin_r_1.rotation {
+            0.00: [0.0,   0.0,   3.0],
+            0.40: [0.0,  -8.0,   9.0],
+            0.78: [0.0,   18.0,  16.0],
+            1.04: [0.0,   10.0,  10.0],
+            1.80: [0.0,   0.0,   3.0]
+        }
+        key fin_r_1__fin_l_2.rotation {
+            0.00: [0.0,   0.0,   0.0],
+            0.40: [0.0,  -8.0,   6.0],
+            0.78: [0.0,   10.0,  8.0],
+            1.04: [0.0,   4.0,   4.0],
+            1.80: [0.0,   0.0,   0.0]
+        }
+        // Tail whips forcefully to launch the lunge!
+        key tail_1.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.40: [0.0,  -12.0, 0.0],
+            0.78: [12.0,  16.0, 0.0],
+            1.08: [4.0,  -10.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        key tail_2.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.40: [0.0,  -18.0, 0.0],
+            0.78: [14.0,  22.0, 0.0],
+            1.12: [4.0,  -14.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        key tail_3.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.40: [0.0,  -22.0, 0.0],
+            0.78: [14.0,  28.0, 0.0],
+            1.16: [4.0,  -18.0, 0.0],
+            1.80: [0.0,   0.0, 0.0]
+        }
+        muscle_drive gill_breathe: activation(peak=0.88, freq_hz=0.555, baseline=0.10)
+    }
+
+    // 5. Glowing Bait Beacon Display (tall lure rod whipping golden bulb in wide enticing arcs!)
+    clip lure_beacon_wave {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.50
+
+        key body_root.position {
+            0.0: [0.0, 0.60, 0.0],
+            1.0: [0.0, 1.00, 0.0],
+            2.0: [0.0, 0.60, 0.0]
+        }
+        key body_root.rotation {
+            0.0: [-5.0,  0.0,  0.0],
+            0.5: [-6.5, -5.0,  3.5],
+            1.0: [-5.0,  0.0,  0.0],
+            1.5: [-6.5,  5.0, -3.5],
+            2.0: [-5.0,  0.0,  0.0]
+        }
+        muscle_drive gill_breathe: activation(peak=0.68, freq_hz=0.5, baseline=0.18)
+        track head: wave(axis=y, amp_deg=5.0, freq_hz=0.5, phase_deg=0)
+        track jaw: wave(axis=x, amp_deg=4.5, freq_hz=1.0, phase_deg=25, bias_deg=13.0)
+
+        // Broad dramatic beacon whip along entire lure chain
+        track lure_1: wave(axis=y, amp_deg=20.0, freq_hz=0.5, phase_deg=0)
+        track lure_1: wave(axis=x, amp_deg=7.0, freq_hz=1.0, phase_deg=0, bias_deg=-10.0)
+        track lure_2: wave(axis=y, amp_deg=26.0, freq_hz=0.5, phase_deg=-35)
+        track lure_2: wave(axis=z, amp_deg=10.0, freq_hz=0.5, phase_deg=-20)
+        track lure_3: wave(axis=y, amp_deg=30.0, freq_hz=0.5, phase_deg=-70)
+        track lure_3: wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=-60)
+        track lure_bulb: wave(axis=y, amp_deg=32.0, freq_hz=0.5, phase_deg=-105)
+        track lure_bulb: wave(axis=z, amp_deg=18.0, freq_hz=0.5, phase_deg=-90)
+
+        // Alert bracing fins & rhythmic tail fan
+        track fin_l_1: wave(axis=z, amp_deg=7.0, freq_hz=1.0, phase_deg=0, bias_deg=-10.0)
+        track fin_l_2: wave(axis=y, amp_deg=10.0, freq_hz=0.5, phase_deg=-30)
+        track fin_r_1: wave(axis=z, amp_deg=7.0, freq_hz=1.0, phase_deg=180, bias_deg=10.0)
+        track fin_r_1__fin_l_2: wave(axis=y, amp_deg=10.0, freq_hz=0.5, phase_deg=-30)
+        track tail_1: wave(axis=y, amp_deg=9.0, freq_hz=0.5, phase_deg=180)
+        track tail_2: wave(axis=y, amp_deg=15.0, freq_hz=0.5, phase_deg=140)
+        track tail_3: wave(axis=y, amp_deg=22.0, freq_hz=0.5, phase_deg=100)
+    }
+
+    // 6. Startled Puff & Rapid Dart (Sim(3) puff recoil -> rapid tail-whip surge upward -> drop flat to hide!)
+    clip startled_puff_dart {
+        duration_s: 1.6,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.85
+
+        key body_root.position {
+            0.00: [0.0, 0.20, 0.0],
+            0.28: [0.0, 1.50, 0.0],
+            0.72: [0.0, 6.80, 0.0],
+            1.12: [0.0, 3.20, 0.0],
+            1.42: [0.0, 0.35, 0.0],
+            1.60: [0.0, 0.15, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [0.0,   0.0,  0.0],
+            0.28: [-6.0,  0.0,  0.0],
+            0.68: [-18.0, 8.0, -7.0],
+            0.96: [-10.0,-8.0,  7.0],
+            1.35: [4.0,   0.0,  0.0],
+            1.60: [0.0,   0.0,  0.0]
+        }
+        // Startled defensive Sim(3) puff-up!
+        key body_root.scale {
+            0.00: [1.00, 1.00, 1.00],
+            0.26: [1.14, 1.12, 1.05],
+            0.60: [1.08, 1.06, 0.96],
+            1.15: [0.97, 0.98, 1.02],
+            1.60: [1.00, 1.00, 1.00]
+        }
+        key jaw.rotation {
+            0.00: [1.5,  0.0, 0.0],
+            0.26: [22.0, 0.0, 0.0],
+            0.65: [8.0,  0.0, 0.0],
+            1.25: [2.5,  0.0, 0.0],
+            1.60: [1.5,  0.0, 0.0]
+        }
+        // Lure streams hard backward during dart surge then rebounds forward!
+        key lure_1.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.30: [-14.0, 0.0, 0.0],
+            0.75: [-30.0, 10.0, 0.0],
+            1.25: [10.0, -6.0, 0.0],
+            1.60: [0.0,   0.0, 0.0]
+        }
+        key lure_2.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.30: [-12.0, 0.0, 0.0],
+            0.78: [-24.0, 12.0, 0.0],
+            1.28: [12.0, -8.0, 0.0],
+            1.60: [0.0,   0.0, 0.0]
+        }
+        key lure_3.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.30: [-10.0, 0.0, 0.0],
+            0.80: [-18.0, 14.0, 0.0],
+            1.32: [12.0, -8.0, 0.0],
+            1.60: [0.0,   0.0, 0.0]
+        }
+        key lure_bulb.rotation {
+            0.00: [0.0,   0.0, 0.0],
+            0.30: [-8.0,  0.0, 0.0],
+            0.82: [-14.0, 16.0, 10.0],
+            1.35: [14.0, -10.0, -8.0],
+            1.60: [0.0,   0.0, 0.0]
+        }
+        // Pectoral fins flare on puff, row smoothly back clear of body_core on dart, settle on hide!
+        key fin_l_1.rotation {
+            0.00: [0.0,   0.0,  -3.0],
+            0.26: [0.0,   8.0,  -18.0],
+            0.70: [0.0,  -20.0, -14.0],
+            1.18: [0.0,  -6.0,  -10.0],
+            1.60: [0.0,   0.0,  -3.0]
+        }
+        key fin_l_2.rotation {
+            0.00: [0.0,   0.0,   0.0],
+            0.26: [0.0,   8.0,  -10.0],
+            0.72: [0.0,  -10.0, -8.0],
+            1.20: [0.0,  -4.0,  -4.0],
+            1.60: [0.0,   0.0,   0.0]
+        }
+        key fin_r_1.rotation {
+            0.00: [0.0,   0.0,   3.0],
+            0.26: [0.0,  -8.0,   18.0],
+            0.70: [0.0,   20.0,  14.0],
+            1.18: [0.0,   6.0,   10.0],
+            1.60: [0.0,   0.0,   3.0]
+        }
+        key fin_r_1__fin_l_2.rotation {
+            0.00: [0.0,   0.0,   0.0],
+            0.26: [0.0,  -8.0,   10.0],
+            0.72: [0.0,   10.0,  8.0],
+            1.20: [0.0,   4.0,   4.0],
+            1.60: [0.0,   0.0,   0.0]
+        }
+        // Rapid startled caudal whip propulsion!
+        track tail_1: wave(axis=y, amp_deg=15.0, freq_hz=2.5, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=28.0, freq_hz=2.5, phase_deg=-45)
+        track tail_3: wave(axis=y, amp_deg=36.0, freq_hz=2.5, phase_deg=-90)
+        muscle_drive gill_breathe: activation(peak=0.90, freq_hz=1.25, baseline=0.10)
+    }
+}

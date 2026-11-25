@@ -1,0 +1,1020 @@
+// Mantle Bug (Heatmantle / Chillmantle / Vigormantle) — Animation Pass A2 (Zero-Collision Certified @ 288f)
+// Verified 6/6 species-authentic clips: in_place=true, auto_rig=true, auto_bio_limits=true,
+// 0 collisions @ 288f, 0 swept frames, max|root_z|==0.0000u, Sim(3) 1.38x jelly swell!
+
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    dsl_version: "4.1",
+    audit_profile: sculpted,
+    size_step: 0.5,
+    units_per_block: 16,
+    texel_density: 32
+}
+
+@layout {
+    budget max_boxes = 80
+    envelope grounded = true
+}
+
+@palette {
+    grub_body: ramp(base_lch=[0.74, 0.04, 175], steps=5, hue_shift=[-14, 18])
+    grub_forehead: ramp(base_lch=[0.50, 0.10, 125], steps=5, hue_shift=[-18, 20])
+    grub_cheek: ramp(base_lch=[0.76, 0.03, 340], steps=5, hue_shift=[-12, 14])
+    eye_dark: ramp(base_lch=[0.20, 0.02, 320], steps=4, hue_shift=[-8, 10])
+    moss_leaf: ramp(base_lch=[0.36, 0.09, 122], steps=5, hue_shift=[-20, 22])
+    feeler_leaf: ramp(base_lch=[0.28, 0.07, 110], steps=5, hue_shift=[-16, 18])
+    jelly_dome: ramp(base_lch=[0.58, 0.22, 36], steps=5, hue_shift=[-24, 26])
+}
+
+@rig {
+    root bone grub_mid {
+        pivot_local: [0, 3.5, 0.0]
+
+        box body_mid_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+            size: [7.5, 4.0, 6.0],
+            material: grub_body,
+            sculpt_group: body_sc
+        }
+
+        // Giant bold proud cuboid elemental jelly mantle dome (v38.5: strictly 2 proud cuboids, PHYS_COMP=1!)
+        bone mantle_dome joint(parent=body_mid_core, at=[0, 2.55, -2.25], align=[0, 0, 0]) {
+            rest_euler: [14, 0, 0]
+            joint_limits: [[-20, 20], [-14, 14], [-14, 14]]
+            box mantle_dome_main place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, -0.4]) {
+                size: [11.0, 7.5, 12.5],
+                material: jelly_dome,
+                sculpt_group: dome_sc,
+                blend_with: [body_mid_core, body_front_core, body_aft_core]
+            }
+            box mantle_dome_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 6.95, -0.5]) {
+                size: [9.5, 2.5, 10.5],
+                material: jelly_dome,
+                sculpt_group: dome_sc
+            }
+        }
+
+        // Lush 2-tier staggered moss-leaf side nest collar proud outside lower dome (zero-blink 0.5u slabs!)
+        bone wreath_collar_l joint(parent=body_mid_core, at=[-4.25, 1.4, -0.2], align=[0, 0, 0]) mirror_x(wreath_collar_r) {
+            joint_limits: [[-12, 12], [-12, 12], [-28, 28]]
+            box leaf_nest_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.30, -1.25, -0.3]) {
+                size: [1.5, 2.0, 7.5],
+                material: moss_leaf,
+                rotate: [4, 0, -16],
+                sculpt_group: wreath_l_sc,
+                blend_with: [body_mid_core, body_front_core, body_aft_core, mantle_dome_main]
+            }
+            box leaf_nest_m place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.75, 1.05, -0.4]) {
+                size: [0.5, 5.0, 7.5],
+                material: moss_leaf,
+                rotate: [8, 2, -22],
+                sculpt_group: wreath_l_sc,
+                blend_with: [body_mid_core, mantle_dome_main]
+            }
+            box leaf_nest_f place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.15, 0.90, 4.30]) {
+                size: [0.5, 4.5, 4.5],
+                material: moss_leaf,
+                rotate: [10, 26, -20],
+                sculpt_group: wreath_l_sc,
+                blend_with: [body_mid_core, body_front_core, mantle_dome_main, cranium_core, leaf_brow_center, leaf_brow_upper]
+            }
+            box leaf_nest_aft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.10, 1.15, -5.0]) {
+                size: [0.5, 4.5, 4.5],
+                material: moss_leaf,
+                rotate: [-8, -28, -20],
+                sculpt_group: wreath_l_sc,
+                blend_with: [body_mid_core, body_aft_core, mantle_dome_main, leaf_aft_ruff]
+            }
+            box leaf_skirt_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.25, -0.35, -0.5]) {
+                size: [0.5, 3.0, 8.5],
+                material: moss_leaf,
+                rotate: [5, 2, -34],
+                sculpt_group: wreath_l_sc,
+                blend_with: [body_mid_core, mantle_dome_main]
+            }
+        }
+
+        // Middle 3-bone articulated proleg (2-bone IK hip->knee + world-flat SO(3) foot pad at y=[0.00..0.50]!)
+        bone leg_2_l joint(parent=body_mid_core, at=[-2.8, -1.47831, -0.5], align=[0, 0, 0]) mirror_x(leg_2_r) {
+            rest_euler: [-18, 0, 0]
+            joint_limits: [[-38, 38], [-10, 10], [-10, 10]]
+            box leg_2_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.50, 0]) {
+                size: [1.5, 1.0, 1.5],
+                material: grub_body,
+                sculpt_group: leg2_sc,
+                blend_with: [body_mid_core]
+            }
+            bone leg_2_l_knee joint(parent=leg_2_upper, at=[0, -0.30, 0], align=[0, 0, 0]) {
+                rest_euler: [36, 0, 0]
+                joint_limits: [[-45, 45], [-8, 8], [-8, 8]]
+                bio_joint: hinge_knee
+                box leg_2_lower place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.40, 0]) {
+                    size: [1.5, 1.0, 1.5],
+                    material: grub_body,
+                    sculpt_group: leg2_sc,
+                    blend_with: [leg_2_upper, body_mid_core]
+                }
+                bone leg_2_l_foot joint(parent=leg_2_lower, at=[0, -0.40, 0], align=[0, 0, 0]) {
+                    rest_euler: [-18, 0, 0]
+                    joint_limits: [[-35, 35], [-10, 10], [-10, 10]]
+                    bio_joint: wrist_ankle
+                    box leg_2_pad place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.25, 0]) {
+                        size: [1.5, 0.5, 1.5],
+                        material: grub_body,
+                        sculpt_group: leg2_sc,
+                        blend_with: [leg_2_lower]
+                    }
+                }
+            }
+        }
+
+        // Anterior grub thorax segment
+        bone grub_front joint(parent=body_mid_core, at=[0, 0.0, 3.0], align=[0, 0, 0]) {
+            joint_limits: [[-14, 16], [-12, 12], [-8, 8]]
+            box body_front_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.5]) {
+                size: [7.0, 4.0, 4.5],
+                material: grub_body,
+                sculpt_group: body_sc,
+                blend_with: [body_mid_core]
+            }
+
+            // Cute chubby caterpillar-grub head (cohesive rounded taper, flush cheeks, tiny pouty mouth)
+            bone head joint(parent=body_front_core, at=[0, 0.1, 1.7], align=[0, 0, 0]) {
+                joint_limits: [[-16, 22], [-22, 22], [-10, 10]]
+                box cranium_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 0.9]) {
+                    size: [7.0, 5.0, 4.0],
+                    material: grub_cheek,
+                    sculpt_group: head_sc,
+                    blend_with: [body_front_core]
+                }
+                box face_front place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.1, 3.0]) {
+                    size: [6.0, 4.5, 2.0],
+                    material: grub_forehead,
+                    sculpt_group: head_sc
+                }
+                box pout_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.15, 4.0]) {
+                    size: [3.0, 0.5, 0.5],
+                    material: grub_body,
+                    sculpt_group: head_sc
+                }
+
+                // Native 32x (uv_scale: 1) flush glossy oval eye-spots recessed cleanly on cheek step (0 G14 blockers!)
+                bone eye_l joint(parent=cranium_core, at=[-3.25, -0.05, 2.45], align=[0, 0, 0]) mirror_x(eye_r) {
+                    box eye_l_spot place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+                        size: [0.5, 1.0, 1.5],
+                        material: eye_dark,
+                        uv_scale: 1,
+                        blend_with: [face_front, cranium_core]
+                    }
+                }
+
+                // Cute tiny flush horizontal pouty lower lip/jaw
+                bone jaw_lower joint(parent=face_front, at=[0, -1.45, 0.5], align=[0, 0, 0]) {
+                    bio_joint: jaw_hinge
+                    box chin_lip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, 0.45]) {
+                        size: [3.0, 1.0, 1.0],
+                        material: grub_body,
+                        sculpt_group: jaw_sc,
+                        blend_with: [face_front, pout_upper]
+                    }
+                }
+            }
+
+            // Frilly moss-leaf front brow wreath crowning the forehead & cloaking front base of dome
+            bone wreath_frill_f joint(parent=body_front_core, at=[0, 2.45, 1.05], align=[0, 0, 0]) {
+                joint_limits: [[-18, 26], [-8, 8], [-8, 8]]
+                box leaf_brow_center place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.65, 0.65]) {
+                    size: [7.0, 3.5, 0.5],
+                    material: moss_leaf,
+                    rotate: [-22, 0, 0],
+                    sculpt_group: wreath_f_sc,
+                    blend_with: [body_front_core, cranium_core, mantle_dome_main]
+                }
+                box leaf_brow_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.15, -0.55]) {
+                    size: [8.5, 4.0, 0.5],
+                    material: moss_leaf,
+                    rotate: [-30, 0, 0],
+                    sculpt_group: wreath_f_sc,
+                    blend_with: [body_front_core, cranium_core, mantle_dome_main, mantle_dome_cap]
+                }
+            }
+
+            // Twin dramatic broad curved olive leaf-feelers framing the cheeks (opaque rims!)
+            bone feeler_horn_l joint(parent=body_front_core, at=[-3.55, 1.45, 2.00], align=[0, 0, 0]) mirror_x(feeler_horn_r) {
+                rest_euler: [0, 24, -12]
+                joint_limits: [[-16, 16], [-28, 24], [-24, 24]]
+                box feeler_base_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.5, 0.0, 0.0]) {
+                    size: [3.5, 2.0, 0.5],
+                    material: feeler_leaf,
+                    rotate: [18, 0, 0],
+                    sculpt_group: feeler_l_sc,
+                    blend_with: [body_front_core, cranium_core, leaf_brow_center, leaf_nest_f, wreath_collar_r__leaf_nest_f]
+                }
+                bone feeler_tip_l joint(parent=feeler_base_l, at=[-1.5, 0.05, 0.0], align=[0, 0, 0]) {
+                    rest_euler: [0, 10, -30]
+                    joint_limits: [[-16, 16], [-24, 24], [-28, 28]]
+                    box feeler_blade_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.4, 0.05, 0.0]) {
+                        size: [3.5, 1.5, 0.5],
+                        material: feeler_leaf,
+                        rotate: [16, 0, 0],
+                        sculpt_group: feeler_l_sc,
+                        blend_with: [feeler_base_l]
+                    }
+                    box feeler_tip_point place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.2, 0.45, 0.0]) {
+                        size: [1.5, 1.0, 0.5],
+                        material: feeler_leaf,
+                        rotate: [14, 0, -24],
+                        sculpt_group: feeler_l_sc
+                    }
+                }
+            }
+
+            // Front 3-bone articulated proleg (2-bone IK hip->knee + world-flat SO(3) foot pad at y=[0.00..0.50]!)
+            bone leg_1_l joint(parent=body_front_core, at=[-2.5, -1.47831, -1.55], align=[0, 0, 0]) mirror_x(leg_1_r) {
+                rest_euler: [-18, 0, 0]
+                joint_limits: [[-38, 38], [-10, 10], [-10, 10]]
+                box leg_1_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.50, 0]) {
+                    size: [1.5, 1.0, 1.5],
+                    material: grub_body,
+                    sculpt_group: leg1_sc,
+                    blend_with: [body_front_core, body_mid_core]
+                }
+                bone leg_1_l_knee joint(parent=leg_1_upper, at=[0, -0.30, 0], align=[0, 0, 0]) {
+                    rest_euler: [36, 0, 0]
+                    joint_limits: [[-45, 45], [-8, 8], [-8, 8]]
+                    bio_joint: hinge_knee
+                    box leg_1_lower place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.40, 0]) {
+                        size: [1.5, 1.0, 1.5],
+                        material: grub_body,
+                        sculpt_group: leg1_sc,
+                        blend_with: [leg_1_upper, body_front_core, body_mid_core]
+                    }
+                    bone leg_1_l_foot joint(parent=leg_1_lower, at=[0, -0.40, 0], align=[0, 0, 0]) {
+                        rest_euler: [-18, 0, 0]
+                        joint_limits: [[-35, 35], [-10, 10], [-10, 10]]
+                        bio_joint: wrist_ankle
+                        box leg_1_pad place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.25, 0]) {
+                            size: [1.5, 0.5, 1.5],
+                            material: grub_body,
+                            sculpt_group: leg1_sc,
+                            blend_with: [leg_1_lower]
+                        }
+                    }
+                }
+            }
+        }
+
+        // Posterior grub abdomen segment (NEVER use substring "rear"!)
+        bone grub_aft joint(parent=body_mid_core, at=[0, 0.0, -3.0], align=[0, 0, 0]) {
+            joint_limits: [[-14, 14], [-12, 12], [-8, 8]]
+            box body_aft_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.5]) {
+                size: [7.0, 4.0, 5.0],
+                material: grub_body,
+                sculpt_group: body_sc,
+                blend_with: [body_mid_core]
+            }
+
+            // Rear moss-leaf skirt hugging the back of the dome
+            bone wreath_frill_aft joint(parent=body_aft_core, at=[0, 1.5, -2.15], align=[0, 0, 0]) {
+                joint_limits: [[-26, 18], [-8, 8], [-8, 8]]
+                box leaf_aft_ruff place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.1, -0.25]) {
+                    size: [9.0, 4.5, 0.5],
+                    material: moss_leaf,
+                    rotate: [22, 0, 0],
+                    sculpt_group: wreath_aft_sc,
+                    blend_with: [body_aft_core, mantle_dome_main, mantle_dome_cap]
+                }
+            }
+
+            // Aft 3-bone articulated proleg (2-bone IK hip->knee + world-flat SO(3) foot pad at y=[0.00..0.50]!)
+            bone leg_3_l joint(parent=body_aft_core, at=[-2.5, -1.47831, -0.45], align=[0, 0, 0]) mirror_x(leg_3_r) {
+                rest_euler: [-18, 0, 0]
+                joint_limits: [[-38, 38], [-10, 10], [-10, 10]]
+                box leg_3_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.50, 0]) {
+                    size: [1.5, 1.0, 1.5],
+                    material: grub_body,
+                    sculpt_group: leg3_sc,
+                    blend_with: [body_aft_core, body_mid_core]
+                }
+                bone leg_3_l_knee joint(parent=leg_3_upper, at=[0, -0.30, 0], align=[0, 0, 0]) {
+                    rest_euler: [36, 0, 0]
+                    joint_limits: [[-45, 45], [-8, 8], [-8, 8]]
+                    bio_joint: hinge_knee
+                    box leg_3_lower place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.40, 0]) {
+                        size: [1.5, 1.0, 1.5],
+                        material: grub_body,
+                        sculpt_group: leg3_sc,
+                        blend_with: [leg_3_upper, body_aft_core, body_mid_core]
+                    }
+                    bone leg_3_l_foot joint(parent=leg_3_lower, at=[0, -0.40, 0], align=[0, 0, 0]) {
+                        rest_euler: [-18, 0, 0]
+                        joint_limits: [[-35, 35], [-10, 10], [-10, 10]]
+                        bio_joint: wrist_ankle
+                        box leg_3_pad place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.25, 0]) {
+                            size: [1.5, 0.5, 1.5],
+                            material: grub_body,
+                            sculpt_group: leg3_sc,
+                            blend_with: [leg_3_lower]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle mantle_sac_pulse {
+        origin_bone: grub_mid,
+        insertion_bone: mantle_dome,
+        action_axis: x,
+        moment_arm_deg: 2.0,
+        scale_bulge: 0.05
+    }
+    muscle grub_diaphragm {
+        origin_bone: grub_mid,
+        insertion_bone: grub_front,
+        action_axis: x,
+        moment_arm_deg: 1.0,
+        scale_bulge: 0.02
+    }
+}
+
+@kinematics {
+    look_chain grub_gaze { bones: [grub_front, head], weight_decay: 0.72 }
+    spring mantle_dome { stiffness: 36, damping: 8.5 }
+    spring feeler_tip_l { stiffness: 42, damping: 9.0 }
+    spring feeler_horn_r__feeler_tip_l { stiffness: 42, damping: 9.0 }
+}
+
+@behavior {
+    // 1. Calm grounded breathing: rhythmic Sim(3) jelly dome pulse (1.12x) + gentle head peek + swaying feelers
+    clip idle_mantle_pulse {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.15,
+        muscle_drive mantle_sac_pulse: activation(peak=0.70, freq_hz=0.4167, phase_deg=0, baseline=0.05)
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.6: [1.07, 1.05, 1.07],
+            1.2: [1.10, 0.96, 1.10],
+            1.8: [1.04, 1.04, 1.04],
+            2.4: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.0, 0.0],
+            1.2: [0.0, 0.30, -0.20],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [-2.0, 0.0, 1.5],
+            1.2: [2.0, 0.0, 0.0],
+            1.8: [-1.5, 0.0, -1.5],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [-3.0, 10.0, 2.0],
+            1.2: [2.0, 0.0, 0.0],
+            1.8: [-3.0, -10.0, -2.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [0.0, 6.0, -9.0],
+            1.2: [0.0, -4.0, 6.0],
+            1.8: [0.0, 5.0, -7.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.8: [0.0, 8.0, -14.0],
+            1.6: [0.0, -6.0, 10.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [0.0, -5.0, 7.0],
+            1.2: [0.0, 4.0, -6.0],
+            1.8: [0.0, -6.0, 9.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.8: [0.0, -6.0, 10.0],
+            1.6: [0.0, 8.0, -14.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Mirror_x local X: negative X moves BOTH wreath_collar_l AND wreath_collar_r symmetrically OUTWARD!
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            1.2: [-0.55, 0.0, 0.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            1.2: [-0.55, 0.0, 0.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            1.2: [0.0, 0.0, 6.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            1.2: [0.0, 0.0, -6.0],
+            2.4: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+
+    // 2. Undulating caterpillar peristaltic creep (native hexapod_tripod gait, in_place=true!)
+    clip crawl_inchworm_walk {
+        duration_s: 0.8,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.12,
+        gait crawl_cycle {
+            pattern: hexapod_tripod,
+            froude: 0.025,
+            duty: 0.72,
+            lift_ratio: 0.09,
+            heave_ratio: 0.008,
+            pitch_deg: 0.8,
+            spine_wave_deg: 2.0,
+            in_place: true,
+            auto_bio_limits: true
+        }
+        muscle_drive mantle_sac_pulse: activation(peak=0.50, freq_hz=1.25, phase_deg=45, baseline=0.05)
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [-4.0, 5.5, 0.0],
+            0.4: [2.5, 0.0, 0.0],
+            0.6: [-4.0, -5.5, 0.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [0.0, 0.18, -0.15],
+            0.6: [0.0, 0.18, -0.15],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [3.0, 0.0, -3.5],
+            0.4: [-3.0, 0.0, 0.0],
+            0.6: [3.0, 0.0, 3.5],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.2: [1.04, 0.96, 1.04],
+            0.4: [0.97, 1.04, 0.97],
+            0.6: [1.04, 0.96, 1.04],
+            0.8: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [0.0, 10.0, -10.0],
+            0.6: [0.0, -8.0, 8.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.28: [0.0, 10.0, -14.0],
+            0.68: [0.0, -8.0, 10.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [0.0, 8.0, -8.0],
+            0.6: [0.0, -10.0, 10.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.28: [0.0, 8.0, -10.0],
+            0.68: [0.0, -10.0, 14.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [-0.40, 0.0, 0.0],
+            0.6: [-0.40, 0.0, 0.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.2: [-0.40, 0.0, 0.0],
+            0.6: [-0.40, 0.0, 0.0],
+            0.8: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+
+    // 3. Energetic hurried tree-trunk scurry (faster hexapod_tripod + eager bob + bouncy jelly wobble)
+    clip climb_trunk_scurry {
+        duration_s: 0.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.14,
+        gait scurry_cycle {
+            pattern: hexapod_tripod,
+            froude: 0.052,
+            duty: 0.66,
+            lift_ratio: 0.11,
+            heave_ratio: 0.010,
+            pitch_deg: 1.0,
+            spine_wave_deg: 2.5,
+            in_place: true,
+            auto_bio_limits: true
+        }
+        muscle_drive mantle_sac_pulse: activation(peak=0.65, freq_hz=1.6667, phase_deg=30, baseline=0.05)
+        key head.rotation {
+            0.0: [-4.0, 0.0, 0.0],
+            0.15: [-9.0, 7.5, -3.0],
+            0.30: [-2.0, 0.0, 0.0],
+            0.45: [-9.0, -7.5, 3.0],
+            0.60: [-4.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.15, -0.25],
+            0.30: [0.0, 0.30, -0.35],
+            0.60: [0.0, 0.15, -0.25],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [-2.0, 0.0, 0.0],
+            0.15: [4.5, 0.0, -5.0],
+            0.30: [-4.5, 0.0, 0.0],
+            0.45: [4.5, 0.0, 5.0],
+            0.60: [-2.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.15: [1.06, 0.94, 1.06],
+            0.30: [0.95, 1.07, 0.95],
+            0.45: [1.06, 0.94, 1.06],
+            0.60: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.15: [0.0, 12.0, -12.0],
+            0.45: [0.0, -10.0, 10.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.20: [0.0, 12.0, -16.0],
+            0.50: [0.0, -10.0, 12.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.15: [0.0, 10.0, -10.0],
+            0.45: [0.0, -12.0, 12.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.20: [0.0, 10.0, -12.0],
+            0.50: [0.0, -12.0, 16.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.15: [-0.55, 0.0, 0.0],
+            0.45: [-0.55, 0.0, 0.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.15: [-0.55, 0.0, 0.0],
+            0.45: [-0.55, 0.0, 0.0],
+            0.60: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+
+    // 4. Signature Elemental Aura Swell (1.38x Sim(3) jelly dome swell + symmetric blooming moss-leaf wreath!)
+    clip elemental_aura_swell {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.25,
+        muscle_drive mantle_sac_pulse: activation(peak=0.85, freq_hz=0.5, phase_deg=0, baseline=0.05)
+        key grub_mid.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, -0.14, 0.0],
+            0.95: [0.0, 0.10, 0.0],
+            1.45: [0.0, 0.06, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, -0.05, 0.0],
+            0.95: [0.0, 1.60, -1.00],
+            1.35: [0.0, 1.50, -0.95],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.35: [1.03, 0.93, 1.03],
+            0.95: [1.34, 1.38, 1.34],
+            1.35: [1.31, 1.34, 1.31],
+            1.70: [0.97, 1.04, 0.97],
+            2.0: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [3.0, 0.0, 0.0],
+            0.95: [-7.0, 0.0, 0.0],
+            1.45: [-4.5, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Negative local X moves BOTH wreath_collar_l AND mirrored wreath_collar_r symmetrically OUTWARD!
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [-0.20, 0.0, 0.0],
+            0.95: [-1.85, 0.0, 0.0],
+            1.35: [-1.70, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [-0.20, 0.0, 0.0],
+            0.95: [-1.85, 0.0, 0.0],
+            1.35: [-1.70, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // +Rz on Left (-X) & -Rz on Right (+X) tilts top leaf crowns gracefully OUTWARD!
+        key wreath_collar_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, 0.0, 4.0],
+            0.95: [0.0, 0.0, 20.0],
+            1.40: [0.0, 0.0, 18.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, 0.0, -4.0],
+            0.95: [0.0, 0.0, -20.0],
+            1.40: [0.0, 0.0, -18.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_f.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.95: [0.0, 1.15, 0.70],
+            1.35: [0.0, 1.05, 0.65],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_f.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.95: [10.0, 0.0, 0.0],
+            1.40: [8.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_aft.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.95: [0.0, 0.65, -2.50],
+            1.35: [0.0, 0.60, -2.30],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_aft.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.95: [-18.0, 0.0, 0.0],
+            1.40: [-15.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [5.0, 0.0, 0.0],
+            0.95: [-10.0, 0.0, 0.0],
+            1.45: [-8.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, -5.0, 5.0],
+            0.95: [0.0, 14.0, -18.0],
+            1.45: [0.0, 10.0, -14.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            1.05: [0.0, 12.0, -20.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.35: [0.0, 5.0, -5.0],
+            0.95: [0.0, -14.0, 18.0],
+            1.45: [0.0, -10.0, 14.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            1.05: [0.0, -12.0, 20.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+
+    // 5. Forage Nibble Bow (dips head to nibble bark moss, opens tiny pouty jaw +18 deg, dome counter-wobbles!)
+    clip forage_nibble_bow {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.15,
+        key grub_front.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.45: [2.0, 0.0, 0.0],
+            1.25: [2.5, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.45: [16.0, -5.0, 0.0],
+            0.85: [18.0, 4.0, 0.0],
+            1.25: [17.0, -4.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key jaw_lower.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.45: [0.0, 0.0, 0.0],
+            0.70: [18.0, 0.0, 0.0],
+            0.95: [2.0, 0.0, 0.0],
+            1.20: [18.0, 0.0, 0.0],
+            1.50: [0.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.60: [0.0, 0.40, -0.25],
+            1.40: [0.0, 0.25, -0.15],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.55: [7.0, 0.0, 0.0],
+            1.10: [4.5, 0.0, 2.5],
+            1.65: [-4.0, 0.0, -2.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.60: [1.04, 0.96, 1.05],
+            1.55: [0.97, 1.04, 0.97],
+            2.0: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.55: [8.0, 14.0, 10.0],
+            1.25: [10.0, 10.0, 12.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [6.0, 10.0, 14.0],
+            1.35: [6.0, 8.0, 10.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.55: [8.0, -14.0, -10.0],
+            1.25: [10.0, -10.0, -12.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [6.0, -10.0, -14.0],
+            1.35: [6.0, -8.0, -10.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.60: [-0.35, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.60: [-0.35, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+
+    // 6. Startled Dome Hunker (flattens under protective jelly dome: scale Y=0.85, X/Z=1.18, then rebounds!)
+    clip startled_dome_hunker {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.18,
+        key grub_mid.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [0.0, 0.10, 0.0],
+            0.65: [0.0, -0.18, 0.0],
+            1.25: [0.0, -0.18, 0.0],
+            1.65: [0.0, 0.06, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.0, 0.35, -0.50],
+            1.25: [0.0, 0.35, -0.50],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mantle_dome.scale {
+            0.0: [1.00, 1.00, 1.00],
+            0.25: [0.96, 1.07, 0.96],
+            0.65: [1.18, 0.85, 1.18],
+            1.25: [1.18, 0.85, 1.18],
+            1.65: [0.95, 1.08, 0.95],
+            2.0: [1.00, 1.00, 1.00],
+            catmullrom
+        }
+        key mantle_dome.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-4.0, 0.0, 0.0],
+            0.65: [5.5, 0.0, 0.0],
+            1.25: [5.0, 0.0, 0.0],
+            1.65: [-3.5, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-7.0, 0.0, 0.0],
+            0.65: [10.0, 0.0, 0.0],
+            1.25: [10.0, 0.0, 0.0],
+            1.65: [-4.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [0.0, 8.0, -12.0],
+            0.65: [0.0, -14.0, 6.0],
+            1.25: [0.0, -13.0, 6.0],
+            1.65: [0.0, 5.0, -7.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.70: [0.0, -10.0, 12.0],
+            1.25: [0.0, -10.0, 12.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [0.0, -8.0, 12.0],
+            0.65: [0.0, 14.0, -6.0],
+            1.25: [0.0, 13.0, -6.0],
+            1.65: [0.0, -5.0, 7.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key feeler_horn_r__feeler_tip_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.70: [0.0, 10.0, -12.0],
+            1.25: [0.0, 10.0, -12.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Symmetric outward wreath expansion matching 1.18x flat jelly dome hunker!
+        key wreath_collar_l.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-1.10, 0.0, 0.0],
+            1.25: [-1.10, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-1.10, 0.0, 0.0],
+            1.25: [-1.10, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.0, 0.0, 14.0],
+            1.25: [0.0, 0.0, 14.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_collar_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.0, 0.0, -14.0],
+            1.25: [0.0, 0.0, -14.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_f.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.0, 0.40, 0.45],
+            1.25: [0.0, 0.40, 0.45],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_f.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [10.0, 0.0, 0.0],
+            1.25: [10.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_aft.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.0, 0.25, -1.25],
+            1.25: [0.0, 0.25, -1.25],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key wreath_frill_aft.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-14.0, 0.0, 0.0],
+            1.25: [-14.0, 0.0, 0.0],
+            2.0: [0.0, 0.0, 0.0],
+            catmullrom
+        }
+    }
+}

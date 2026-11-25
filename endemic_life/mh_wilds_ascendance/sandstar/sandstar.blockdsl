@@ -1,0 +1,1040 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    fur_slate: ramp(base_lch=[0.52, 0.11, 248], steps=5, hue_shift=[-18, 22])
+    fur_glow: ramp(base_lch=[0.84, 0.14, 206], steps=5, hue_shift=[-12, 16], emissive=true)
+    ear_inner: ramp(base_lch=[0.74, 0.08, 48], steps=4, hue_shift=[-10, 12])
+    skin_pink: ramp(base_lch=[0.66, 0.09, 40], steps=4, hue_shift=[-10, 10])
+    leg_brown: ramp(base_lch=[0.36, 0.07, 52], steps=4, hue_shift=[-10, 10])
+    eye_star: ramp(base_lch=[0.20, 0.09, 260], steps=4, hue_shift=[-12, 18], emissive=true)
+}
+
+@rig {
+    root bone pelvis_root {
+        pivot_local: [0, 11.397, -0.8]
+        sculpt_group: "torso_sc"
+
+        // Lower-rear puffball mass + signature adorable rounded lower rump lobe
+        box pelvis_core {
+            size: [8.5, 4.5, 6.5],
+            material: fur_slate,
+            rotate: [6, 0, 0] // subtle agile forward lean
+        }
+        box rump_puff place(base_box=pelvis_core, anchor=[0, -0.05, -0.78], align=[0, 0, 0.30]) {
+            size: [7.5, 4.5, 4.5],
+            material: fur_slate,
+            rotate: [-16, 0, 0] // rounded rear rump lobe matching ref_01/ref_02
+        }
+        box belly_puff_bot place(base_box=pelvis_core, anchor=[0, -0.88, 0.46], align=[0, 0.35, 0]) {
+            size: [3.0, 2.0, 3.5],
+            material: fur_slate,
+            rotate: [12, 0, 0] // ventral spherical taper with full dynamic hip/shin hop clearance!
+        }
+        // Lower shaggy front chest/belly hem spikes (cleanly below tucked forepaws!)
+        plane fur_chest_hem place(base_box=belly_puff_bot, anchor=[0, 0.10, 0.92], align=[0, 0.25, 0]) {
+            size: [8.5, 2.5, 0],
+            normal: z,
+            material: fur_slate,
+            rotate: [20, 0, 0] // shaggy spiky front-belly fur fringe
+        }
+        // Shaggy radiating rump fur plane (side & rear silhouette spikes!)
+        plane fur_rump_tuft place(base_box=rump_puff, anchor=[0, 0.05, -0.95], align=[0, 0, 0.50]) {
+            size: [6.0, 5.5, 0],
+            normal: z,
+            material: fur_slate,
+            rotate: [-18, 0, 0] // shaggy rear silhouette ruff
+        }
+
+        // Upper chest puffball sphere (plump & slightly wider than tall like ref_02 front!)
+        bone chest_puff attach(parent_box=pelvis_core, anchor=[0, 0.50, 0.25], align=[0, -0.58, 0], seat=0.20) {
+            rest_euler: [-4, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "torso_sc"
+
+            box chest_core {
+                size: [10.0, 4.0, 7.5],
+                material: fur_slate,
+                blend_with: [pelvis_core, rump_puff, belly_puff_bot]
+            }
+            box chest_front_puff place(base_box=chest_core, anchor=[0, -0.22, 0.84], align=[0, 0, -0.30]) {
+                size: [8.5, 4.0, 3.0],
+                material: fur_slate,
+                rotate: [14, 0, 0], // proud spherical chest puff
+                blend_with: [pelvis_core, belly_puff_bot]
+            }
+            box chest_dorsal_puff place(base_box=chest_core, anchor=[0, 0.52, -0.62], align=[0, -0.15, 0.25]) {
+                size: [8.0, 2.5, 4.5],
+                material: fur_slate,
+                rotate: [-18, 0, 0], // smooth upper-back dome into rump
+                blend_with: [rump_puff, pelvis_core]
+            }
+
+            // Faceted spherical flank puffs + radiating lateral spiky fur tufts (mirrored!)
+            bone ruff_flank_l attach(parent_box=chest_core, anchor=[-0.92, -0.16, 0.05], align=[0.42, 0, 0], seat=0.16) mirror_x(ruff_flank_r) {
+                rest_euler: [0, -14, 16] // spherical lateral flank chamfer
+                sculpt_group: "torso_sc"
+                box chest_flank_l {
+                    size: [2.5, 4.0, 6.0],
+                    material: fur_slate,
+                    blend_with: [chest_core, chest_front_puff, pelvis_core, rump_puff]
+                }
+                plane fur_flank_front_l place(base_box=chest_flank_l, anchor=[-0.65, -0.10, 0.10], align=[0.55, 0, 0]) {
+                    size: [3.5, 5.5, 0],
+                    normal: z,
+                    material: fur_slate,
+                    rotate: [0, -18, 8] // radiating lateral spiky fur silhouette in Dead Front & Rear!
+                }
+                plane fur_flank_side_l place(base_box=chest_flank_l, anchor=[-0.85, -0.10, -0.10], align=[0, 0, 0]) {
+                    size: [0, 5.0, 6.5],
+                    normal: x,
+                    material: fur_slate,
+                    rotate: [6, 0, 12] // bristling side-profile fur spikes!
+                }
+            }
+
+            // Head puffball: domed crown + shaggy brow bangs + 4-part recessed starry eyes + tapered shrew snout
+            bone head_puff attach(parent_box=chest_core, anchor=[0, 0.98, 0.14], align=[0, -0.68, 0], seat=0.14) {
+                rest_euler: [4, 0, 0]
+                bio_joint: head_atlas
+                sculpt_group: "torso_sc"
+
+                box cranium_core {
+                    size: [8.5, 4.5, 6.5],
+                    material: fur_slate,
+                    blend_with: [chest_core, chest_dorsal_puff, chest_front_puff]
+                }
+                box crown_puff_top place(base_box=cranium_core, anchor=[0, 0.80, -0.05], align=[0, -0.32, 0]) {
+                    size: [6.5, 2.0, 5.0],
+                    material: fur_slate,
+                    rotate: [-10, 0, 0] // shaggy domed crown between huge ears
+                }
+                box brow_bangs_mid place(base_box=cranium_core, anchor=[0, 0.72, 0.92], align=[0, 0, -0.48]) {
+                    size: [6.0, 1.5, 2.0],
+                    material: fur_slate,
+                    rotate: [-12, 0, 0] // overhanging shaggy slate-cyan brow fringe (Pole A!)
+                }
+                // Shaggy spiky brow bangs fringe plane hanging softly right above snout & eyes!
+                plane fur_brow_fringe place(base_box=brow_bangs_mid, anchor=[0, -0.10, 0.96], align=[0, 0.35, -0.10]) {
+                    size: [8.0, 1.5, 0],
+                    normal: z,
+                    material: fur_slate,
+                    rotate: [-18, 0, 0] // jagged overhanging brow fur fringe matching ref_02 front!
+                }
+                // Spiky shaggy crown crest tuft between ears!
+                plane fur_crown_tuft place(base_box=crown_puff_top, anchor=[0, 0.85, 0.10], align=[0, -0.50, 0]) {
+                    size: [6.5, 2.5, 0],
+                    normal: z,
+                    material: fur_slate,
+                    rotate: [-8, 0, 0] // bristling crown spikes between ears!
+                }
+
+                // 4-part recessed periorbital eye socket + shy starry eye (uv_scale: 2 = 64x!)
+                bone orbital_l attach(parent_box=cranium_core, anchor=[-0.54, 0.36, 0.96], align=[0, 0, -0.40], seat=0.10) mirror_x(orbital_r) {
+                    rest_euler: [0, 0, 0]
+                    sculpt_group: "head_sc"
+
+                    box brow_bangs_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.55, 0.82, 0.68]) {
+                        size: [2.5, 1.0, 2.0],
+                        material: fur_slate,
+                        rotate: [-10, -18, 12], // curved shaggy brow hood (Pole A gentle!)
+                        blend_with: [cranium_core, brow_bangs_mid]
+                    }
+                    box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.26, -0.02, 0.65]) {
+                        size: [1.0, 1.5, 1.5],
+                        material: eye_star,
+                        rotate: [4, -22, 0], // shy binocular glossy dark starry eye peeking under bangs!
+                        uv_scale: 2,
+                        blend_with: [cranium_core, brow_bangs_mid]
+                    }
+                    box eyelid_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.28, -0.68, 0.78]) {
+                        size: [2.0, 0.5, 1.5],
+                        material: fur_slate,
+                        rotate: [8, -18, -6], // lower periorbital lid cradle
+                        blend_with: [cranium_core]
+                    }
+                    box cheek_puff_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, -0.82, -0.40]) {
+                        size: [2.5, 3.0, 3.0],
+                        material: fur_slate,
+                        rotate: [6, -16, 12], // fluffy post-orbital cheek framing the face
+                        blend_with: [cranium_core, chest_core, chest_front_puff, chest_flank_l, ruff_flank_r__chest_flank_l]
+                    }
+                }
+
+                // Tapered Hairless Pinkish-Tan Shrew Snout + Twin Nostrils (can twitch in animation!)
+                bone snout attach(parent_box=cranium_core, anchor=[0, 0.04, 0.98], align=[0, 0, -1], seat=0.10) {
+                    rest_euler: [10, 0, 0] // cute slight downward shrew-snout tilt
+                    sculpt_group: "head_sc"
+
+                    box snout_core {
+                        size: [1.5, 1.0, 3.5],
+                        material: skin_pink,
+                        blend_with: [cranium_core, brow_bangs_mid]
+                    }
+                    box rhinarium_tip place(base_box=snout_core, anchor=[0, 0.05, 1], align=[0, 0, -0.78]) {
+                        size: [1.0, 1.0, 1.0],
+                        material: skin_pink,
+                        uv_scale: 2 // 64x focal nosepad (4x4 px) for crisp twin shrew nostrils!
+                    }
+                    bone snout_side_l attach(parent_box=snout_core, anchor=[-0.88, -0.02, -0.20], align=[0.65, 0, 0], seat=0.06) mirror_x(snout_side_r) {
+                        rest_euler: [0, 16, 0] // converging shrew muzzle cone (satisfies G2 V-rail!)
+                        sculpt_group: "head_sc"
+                        box maxilla_taper_l {
+                            size: [0.5, 1.0, 2.0],
+                            material: skin_pink,
+                            blend_with: [snout_core, cranium_core]
+                        }
+                    }
+                }
+
+                // HUGE 2-Bone Cupped Fennec/Bat Radar Ears (raised root for full 360-deg radar swivel clearance!)
+                bone ear_l_base attach(parent_box=cranium_core, anchor=[-0.72, 0.94, -0.02], align=[0, -0.95, 0], seat=0.10) mirror_x(ear_r_base) {
+                    rest_euler: [-34.04, -15.66, 46.66] // exact SO(3): sweeps up-out-back, cups peach bowl forward-outward!
+                    bio_joint: ear_pinna
+                    sculpt_group: "ear_l_sc"
+
+                    box ear_l_outer {
+                        size: [5.5, 5.5, 1.0],
+                        material: fur_slate,
+                        blend_with: [cranium_core, crown_puff_top, chest_dorsal_puff]
+                    }
+                    box ear_l_bowl place(base_box=ear_l_outer, anchor=[0, 0.04, 0.96], align=[0, 0, -0.60]) {
+                        size: [4.0, 4.5, 0.5],
+                        material: ear_inner // warm peach-pink concave inner ear skin!
+                    }
+                    box ear_l_rim_front place(base_box=ear_l_outer, anchor=[0.88, 0.08, 0.58], align=[-0.35, 0, -0.45]) {
+                        size: [1.0, 4.5, 1.5],
+                        material: fur_slate,
+                        rotate: [0, -28, 0] // 3D cupped medial/front hairy ear rim
+                    }
+                    box ear_l_rim_rear place(base_box=ear_l_outer, anchor=[-0.88, 0.14, 0.58], align=[0.35, 0, -0.45]) {
+                        size: [1.0, 4.5, 1.5],
+                        material: fur_slate,
+                        rotate: [0, 28, 0] // 3D cupped outer/rear hairy ear rim
+                    }
+                    plane fur_ear_rim_l place(base_box=ear_l_outer, anchor=[-0.92, 0.34, -0.10], align=[0.55, -0.10, 0]) {
+                        size: [2.0, 5.0, 0],
+                        normal: z,
+                        material: fur_glow,
+                        rotate: [0, 12, 0] // bioluminescent icy-cyan outer ear-rim fur fringe!
+                    }
+
+                    bone ear_l_tip attach(parent_box=ear_l_outer, anchor=[0, 0.86, 0], align=[0, -1, 0], seat=0.14) {
+                        rest_euler: [1.23, 0.00, -19.65] // exact SO(3): CONCAVE_INWARD crescent leaf-point hook!
+                        bio_joint: ear_pinna
+                        sculpt_group: "ear_l_sc"
+
+                        box ear_l_upper {
+                            size: [5.0, 3.5, 1.0],
+                            material: fur_slate,
+                            blend_with: [ear_l_outer, ear_l_bowl, ear_l_rim_front, ear_l_rim_rear]
+                        }
+                        box ear_l_bowl_up place(base_box=ear_l_upper, anchor=[0, -0.05, 0.96], align=[0, 0, -0.60]) {
+                            size: [3.5, 3.0, 0.5],
+                            material: ear_inner,
+                            blend_with: [ear_l_bowl]
+                        }
+                        box ear_l_point place(base_box=ear_l_upper, anchor=[0, 0.90, 0], align=[0, -0.78, 0]) {
+                            size: [2.5, 2.5, 1.0],
+                            material: fur_slate
+                        }
+                    }
+                }
+            }
+
+            // Tiny Hairless Pinkish-Tan Tucked Chest Forepaws (arm_l/r — biped vestigial stress-test!)
+            bone arm_l_upper attach(parent_box=chest_front_puff, anchor=[-0.48, -0.10, 0.94], align=[0, 1, -0.70], seat=0.14) mirror_x(arm_r_upper) {
+                rest_euler: [-22, 14, -10]
+                bio_joint: ball_shoulder
+                sculpt_group: "arm_l_sc"
+
+                box arm_l_hum {
+                    size: [1.0, 1.0, 1.0],
+                    material: skin_pink,
+                    blend_with: [chest_front_puff, chest_core]
+                }
+                bone arm_l_paw attach(parent_box=arm_l_hum, anchor=[0, -0.90, 0], align=[0, 1, 0], seat=0.14) {
+                    rest_euler: [42, 22, -8] // dainty curled mouse-mitten hand tucked on chest
+                    bio_joint: wrist_ankle
+                    sculpt_group: "arm_l_sc"
+                    box arm_l_hand {
+                        size: [1.0, 1.5, 1.0],
+                        material: skin_pink,
+                        blend_with: [arm_l_hum, chest_front_puff]
+                    }
+                }
+            }
+        }
+
+        // Long Slender 3-Segment Digitigrade Bipedal Jerboa Hind Legs + 3 Splayed Articulated Toes (y = 0.000u!)
+        bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.60, -0.94, 0.02], align=[0, 1, 0], seat=0.14) mirror_x(leg_r_thigh) {
+            rest_euler: [-26, 0, -4] // thigh angles forward-down
+            bio_joint: ball_hip
+            sculpt_group: "leg_l_sc"
+
+            box thigh_l_core {
+                size: [1.5, 2.5, 1.5],
+                material: leg_brown,
+                blend_with: [pelvis_core, belly_puff_bot, rump_puff]
+            }
+
+            bone leg_l_shin attach(parent_box=thigh_l_core, anchor=[0, -0.92, 0], align=[0, 1, 0], seat=0.14) {
+                rest_euler: [68, 0, 12] // shin kicks sharply backward & slightly inward (ref_02 front hourglass!)
+                bio_joint: hinge_knee
+                joint_limits: [[-56, 48], [-10, 10], [-10, 10]]
+                sculpt_group: "leg_l_sc"
+
+                box shin_l_core {
+                    size: [1.0, 4.0, 1.0],
+                    material: leg_brown,
+                    blend_with: [thigh_l_core]
+                }
+
+                bone leg_l_meta attach(parent_box=shin_l_core, anchor=[0, -0.92, 0], align=[0, 1, 0], seat=0.14) {
+                    rest_euler: [-72, 0, -16] // long slender jerboa metatarsus forward-down & flared outward!
+                    bio_joint: hinge_hock
+                    joint_limits: [[-36, 58], [-10, 10], [-10, 10]]
+                    sculpt_group: "leg_l_sc"
+
+                    box meta_l_core {
+                        size: [1.0, 5.0, 1.0],
+                        material: leg_brown,
+                        blend_with: [shin_l_core]
+                    }
+
+                    bone foot_l attach(parent_box=meta_l_core, anchor=[0, -0.96, 0], align=[0, 1, -0.35], seat=0.14) {
+                        rest_euler: [34.10, -26.39, -10.76] // exact SO(3) flat sole with -12 deg outward toe-out!
+                        bio_joint: wrist_ankle
+                        joint_limits: [[-32, 42], [-18, 18], [-16, 16]]
+                        sculpt_group: "leg_l_sc"
+
+                        box foot_l_pad {
+                            size: [1.5, 1.0, 1.5],
+                            material: leg_brown,
+                            blend_with: [meta_l_core]
+                        }
+
+                        // 3 Splayed Articulated Jerboa Toes grounded FLUSH at y = 0.000u!
+                        bone toe_l_in attach(parent_box=foot_l_pad, anchor=[0.52, -1.00, 0.85], align=[0, -1.0, -1], seat=0.0) {
+                            rest_euler: [0, 18, 0] // inner splayed toe (+18 deg yaw)
+                            bio_joint: finger_proximal
+                            sculpt_group: "leg_l_sc"
+                            box toe_l_in_seg {
+                                size: [0.5, 0.5, 1.5],
+                                material: leg_brown,
+                                blend_with: [foot_l_pad]
+                            }
+                        }
+                        bone toe_l_mid attach(parent_box=foot_l_pad, anchor=[0, -1.00, 0.88], align=[0, -1.0, -1], seat=0.0) {
+                            rest_euler: [0, 0, 0] // longest central jerboa toe
+                            bio_joint: finger_proximal
+                            sculpt_group: "leg_l_sc"
+                            box toe_l_mid_seg {
+                                size: [0.5, 0.5, 2.0],
+                                material: leg_brown,
+                                blend_with: [foot_l_pad]
+                            }
+                        }
+                        bone toe_l_out attach(parent_box=foot_l_pad, anchor=[-0.52, -1.00, 0.85], align=[0, -1.0, -1], seat=0.0) {
+                            rest_euler: [0, -18, 0] // outer splayed toe (-18 deg yaw, 36 deg total splay!)
+                            bio_joint: finger_proximal
+                            sculpt_group: "leg_l_sc"
+                            box toe_l_out_seg {
+                                size: [0.5, 0.5, 1.5],
+                                material: leg_brown,
+                                blend_with: [foot_l_pad]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Ultra-Long (~2.4x body) 6-Segment S_INFLECTION Whip Tail + Broad Feathered Glowing Teardrop Leaf Plume!
+        // Supple relative joint_limits allow full responsive whip-rudder amplification down tail_1 -> tail_6!
+        bone tail_1 attach(parent_box=rump_puff, anchor=[0, -0.10, -0.95], align=[0, 0, 1], seat=0.10) {
+            rest_euler: [34, 0, 0] // rises gracefully out of rump (+34 deg)
+            bio_joint: tail_vertebra
+            joint_limits: [[-30, 14], [-30, 30], [-14, 14]]
+            sculpt_group: "tail_sc"
+
+            box tail_1_core {
+                size: [1.0, 1.0, 4.5],
+                material: leg_brown,
+                blend_with: [rump_puff, pelvis_core]
+            }
+            bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.14) {
+                rest_euler: [14, 0, 0] // rising arch (+48 world)
+                bio_joint: tail_vertebra
+                joint_limits: [[-34, 34], [-36, 36], [-18, 18]]
+                sculpt_group: "tail_sc"
+                box tail_2_core {
+                    size: [1.0, 1.0, 4.5],
+                    material: leg_brown,
+                    blend_with: [tail_1_core]
+                }
+                bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.14) {
+                    rest_euler: [-20, 0, 0] // CONCAVE_DOWN arch crest (+28 world)
+                    bio_joint: tail_vertebra
+                    joint_limits: [[-36, 36], [-38, 38], [-18, 18]]
+                    sculpt_group: "tail_sc"
+                    box tail_3_core {
+                        size: [1.0, 1.0, 4.5],
+                        material: leg_brown,
+                        blend_with: [tail_2_core]
+                    }
+                    bone tail_4 attach(parent_box=tail_3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.12) {
+                        rest_euler: [-26, 0, 0] // graceful arch apex (+2 world)
+                        bio_joint: tail_vertebra
+                        joint_limits: [[-38, 38], [-40, 40], [-20, 20]]
+                        sculpt_group: "tail_sc"
+                        box tail_4_core {
+                            size: [0.5, 0.5, 4.5],
+                            material: leg_brown,
+                            blend_with: [tail_3_core]
+                        }
+                        bone tail_5 attach(parent_box=tail_4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.12) {
+                            rest_euler: [-18, 0, 0] // pre-plume dip (-16 world)
+                            bio_joint: tail_vertebra
+                            joint_limits: [[-40, 40], [-42, 42], [-22, 22]]
+                            sculpt_group: "tail_sc"
+                            box tail_5_core {
+                                size: [0.5, 0.5, 4.5],
+                                material: leg_brown,
+                                blend_with: [tail_4_core]
+                            }
+                            bone tail_6 attach(parent_box=tail_5_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.12) {
+                                rest_euler: [44, 0, 0] // CONCAVE_UP shooting-star leaf plume (+28 world!)
+                                bio_joint: tail_vertebra
+                                joint_limits: [[-42, 42], [-44, 44], [-24, 24]]
+                                sculpt_group: "tail_sc"
+                                box plume_base {
+                                    size: [1.5, 1.0, 2.5],
+                                    material: fur_glow,
+                                    blend_with: [tail_5_core]
+                                }
+                                box plume_mid place(base_box=plume_base, anchor=[0, 0, -0.82], align=[0, 0, 1]) {
+                                    size: [3.0, 1.0, 3.0],
+                                    material: fur_glow
+                                }
+                                box plume_tip place(base_box=plume_mid, anchor=[0, 0, -0.82], align=[0, 0, 1]) {
+                                    size: [1.5, 0.5, 2.5],
+                                    material: fur_glow
+                                }
+                                // Broad Feathered Teardrop Star-Leaf Alpha Plume Planes (top + 3D dihedral fins!)
+                                plane plume_leaf_flat place(base_box=plume_mid, anchor=[0, 0.15, -0.10], align=[0, 0, 0]) {
+                                    size: [5.5, 0, 8.5],
+                                    normal: y,
+                                    material: fur_glow
+                                }
+                                plane plume_leaf_l place(base_box=plume_mid, anchor=[-0.25, 0.0, -0.10], align=[0, 0, 0]) {
+                                    size: [4.5, 0, 8.0],
+                                    normal: y,
+                                    material: fur_glow,
+                                    rotate: [0, 0, 28] // feathered 3D dihedral winglet L
+                                }
+                                plane plume_leaf_r place(base_box=plume_mid, anchor=[0.25, 0.0, -0.10], align=[0, 0, 0]) {
+                                    size: [4.5, 0, 8.0],
+                                    normal: y,
+                                    material: fur_glow,
+                                    rotate: [0, 0, -28] // feathered 3D dihedral winglet R
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    // Sim(3) volume-preserving puffball breathing swell (det(S)=1.0, exported as scale channels!)
+    muscle puff_breath {
+        origin_bone: pelvis_root,
+        insertion_bone: chest_puff,
+        action_axis: x,
+        moment_arm_deg: 2.0,
+        scale_bulge: 0.048,
+        tendon_coupling: [tail_1, x, 0.35]
+    }
+    // Star-plume bioluminescent breathing shimmer lift
+    muscle plume_lift {
+        origin_bone: tail_4,
+        insertion_bone: tail_6,
+        action_axis: x,
+        moment_arm_deg: 6.5,
+        scale_bulge: 0.032
+    }
+}
+
+@kinematics {
+    look_chain star_gaze { bones: [chest_puff, head_puff], weight_decay: 0.45 }
+    // NOTE (v38.1 root-cause fix): Removed stiff k=24..32 `spring` declarations on `tail_5/6` and `ear_l/r_tip`
+    // because `_integrate_spring_follow_through` low-pass-filtered high-frequency whip/ear tracks by ~78%
+    // and ignored authored `pelvis_root.position` jump acceleration (`d_root==0`). Instead, ALL 6 clips
+    // explicitly drive progressive phase-lagged inertial waves (-35 to -50 deg/seg) across ALL 6 tail
+    // bones (`tail_1..tail_6`) AND both ear segments (`ear_l/r_base -> ear_l/r_tip`)!
+}
+
+@behavior {
+    // 1. Alert Nocturnal Star-Stand: grounded 2-foot Standing IK + Sim(3) breath + sinuous traveling S-wave tail!
+    clip idle_star_alert {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: [hind_l, hind_r],
+        antagonist_bulge: 0.48,
+        muscle_drive puff_breath: activation(peak=0.84, freq_hz=0.4167, baseline=0.12)
+        muscle_drive plume_lift: activation(peak=0.72, freq_hz=0.4167, phase_deg=45, baseline=0.12)
+        key pelvis_root.position {
+            0.0: [0,  0.00, 0],
+            0.6: [0,  0.30, 0],
+            1.2: [0, -0.22, 0],
+            1.8: [0,  0.26, 0],
+            2.4: [0,  0.00, 0],
+            catmullrom
+        }
+        key pelvis_root.rotation {
+            0.0: [ 0.0,  0.0,  0.0],
+            0.6: [-2.5,  3.5,  1.5],
+            1.2: [ 2.0,  0.0,  0.0],
+            1.8: [-2.0, -3.5, -1.5],
+            2.4: [ 0.0,  0.0,  0.0],
+            catmullrom
+        }
+        track chest_puff: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=-20)
+        track chest_puff: wave(axis=y, amp_deg=3.5, freq_hz=0.4167, phase_deg=10)
+        track head_puff: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=20)
+        track head_puff: wave(axis=z, amp_deg=5.0, freq_hz=0.4167, phase_deg=85)
+        track head_puff: wave(axis=x, amp_deg=2.5, freq_hz=0.8333, phase_deg=-30)
+        track snout: wave(axis=x, amp_deg=7.0, freq_hz=1.6667, phase_deg=0)
+        track snout: wave(axis=y, amp_deg=6.0, freq_hz=0.8333, phase_deg=40)
+        track ear_l_base: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=0)
+        track ear_r_base: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=140)
+        track ear_l_base: wave(axis=z, amp_deg=5.0, freq_hz=0.4167, phase_deg=30)
+        track ear_r_base: wave(axis=z, amp_deg=5.0, freq_hz=0.4167, phase_deg=210)
+        track ear_l_tip: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=-45)
+        track ear_r_base__ear_l_tip: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=95)
+        track arm_l_upper: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=20)
+        track arm_r_upper: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=45)
+        track arm_l_paw: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-15)
+        track arm_r_upper__arm_l_paw: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=25)
+        // Lively sinuous figure-8 traveling S-wave cascading ALL the way down tail_1 -> tail_6!
+        track tail_1: wave(axis=x, amp_deg=6.0,  freq_hz=0.4167, phase_deg=0)
+        track tail_1: wave(axis=y, amp_deg=6.5,  freq_hz=0.4167, phase_deg=0)
+        track tail_2: wave(axis=x, amp_deg=8.0,  freq_hz=0.4167, phase_deg=-42)
+        track tail_2: wave(axis=y, amp_deg=9.0,  freq_hz=0.4167, phase_deg=-42)
+        track tail_3: wave(axis=x, amp_deg=10.0, freq_hz=0.4167, phase_deg=-84)
+        track tail_3: wave(axis=y, amp_deg=11.5, freq_hz=0.4167, phase_deg=-84)
+        track tail_4: wave(axis=x, amp_deg=12.0, freq_hz=0.4167, phase_deg=-126)
+        track tail_4: wave(axis=y, amp_deg=13.5, freq_hz=0.4167, phase_deg=-126)
+        track tail_5: wave(axis=x, amp_deg=14.0, freq_hz=0.4167, phase_deg=-168)
+        track tail_5: wave(axis=y, amp_deg=15.5, freq_hz=0.4167, phase_deg=-168)
+        track tail_6: wave(axis=x, amp_deg=16.5, freq_hz=0.4167, phase_deg=-210)
+        track tail_6: wave(axis=y, amp_deg=17.5, freq_hz=0.4167, phase_deg=-210)
+    }
+
+    // 2. Signature Saltatorial Bipedal Jerboa Hop (Newtonian Pitch-Rudder Whip Tail + Full-Body Ballistic Leap!)
+    clip hop_bipedal_bound {
+        duration_s: 0.9,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.76,
+        muscle_drive puff_breath: activation(peak=0.92, freq_hz=1.1111, phase_deg=45, baseline=0.15)
+        muscle_drive plume_lift: activation(peak=0.88, freq_hz=1.1111, phase_deg=200, baseline=0.12)
+        // Exact vertical parabolic leap (local COM bounce, foot_y >= 0.00u every frame, root_z == 0.00u in-place!)
+        key pelvis_root.position {
+            0.00: [0, -0.78, 0],
+            0.18: [0,  3.60, 0],
+            0.45: [0,  6.00, 0],
+            0.72: [0,  1.25, 0],
+            0.90: [0, -0.78, 0],
+            catmullrom
+        }
+        key pelvis_root.rotation {
+            0.00: [ 12, 0, 0],
+            0.18: [-12, 0, 0],
+            0.45: [  3, 0, 0],
+            0.72: [ 14, 0, 0],
+            0.90: [ 12, 0, 0],
+            catmullrom
+        }
+        key chest_puff.rotation {
+            0.00: [  5, 0, 0],
+            0.18: [ -8, 0, 0],
+            0.45: [ -3, 0, 0],
+            0.72: [  5, 0, 0],
+            0.90: [  5, 0, 0],
+            catmullrom
+        }
+        key head_puff.rotation {
+            0.00: [ -7, 0, 0],
+            0.18: [  1, 0, 0],
+            0.45: [ -5, 0, 0],
+            0.72: [-10, 0, 0],
+            0.90: [ -7, 0, 0],
+            catmullrom
+        }
+        // Alert braced snout & chest-hugged forepaws responding to launch/apex/landing G-forces!
+        key snout.rotation {
+            0.00: [ 4, 0, 0],
+            0.18: [-6, 0, 0],
+            0.45: [-2, 0, 0],
+            0.72: [ 6, 0, 0],
+            0.90: [ 4, 0, 0],
+            catmullrom
+        }
+        key arm_l_upper.rotation { 0.00: [10, 4, -2], 0.18: [-14, 8, -4], 0.45: [-20, 12, -6], 0.72: [ 6, 2, 0], 0.90: [10, 4, -2], catmullrom }
+        key arm_r_upper.rotation { 0.00: [10,-4,  2], 0.18: [-14,-8,  4], 0.45: [-20,-12,  6], 0.72: [ 6,-2, 0], 0.90: [10,-4,  2], catmullrom }
+        key arm_l_paw.rotation   { 0.00: [-8, 0, 0],  0.18: [ 14, 0, 0],  0.45: [ 18, 0, 0],   0.72: [-6, 0, 0], 0.90: [-8, 0, 0], catmullrom }
+        key arm_r_upper__arm_l_paw.rotation { 0.00: [-8, 0, 0], 0.18: [14, 0, 0], 0.45: [18, 0, 0], 0.72: [-6, 0, 0], 0.90: [-8, 0, 0], catmullrom }
+        // Synchronized Left & Right Z-fold Jerboa Hind Leg Spring Cycle (slight knee abduction at squat!)
+        key leg_l_thigh.rotation {
+            0.00: [-22, 0, -5],
+            0.18: [ 22, 0,  0],
+            0.45: [-14, 0, -3],
+            0.72: [-12, 0, -2],
+            0.90: [-22, 0, -5],
+            catmullrom
+        }
+        key leg_r_thigh.rotation {
+            0.00: [-22, 0,  5],
+            0.18: [ 22, 0,  0],
+            0.45: [-14, 0,  3],
+            0.72: [-12, 0,  2],
+            0.90: [-22, 0,  5],
+            catmullrom
+        }
+        key leg_l_shin.rotation {
+            0.00: [ 26, 0, 0],
+            0.18: [-30, 0, 0],
+            0.45: [ 18, 0, 0],
+            0.72: [ -6, 0, 0],
+            0.90: [ 26, 0, 0],
+            catmullrom
+        }
+        key leg_r_thigh__leg_l_shin.rotation {
+            0.00: [ 26, 0, 0],
+            0.18: [-30, 0, 0],
+            0.45: [ 18, 0, 0],
+            0.72: [ -6, 0, 0],
+            0.90: [ 26, 0, 0],
+            catmullrom
+        }
+        key leg_l_meta.rotation {
+            0.00: [-18, 0, 0],
+            0.18: [ 24, 0, 0],
+            0.45: [-12, 0, 0],
+            0.72: [ 12, 0, 0],
+            0.90: [-18, 0, 0],
+            catmullrom
+        }
+        key leg_r_thigh__leg_l_meta.rotation {
+            0.00: [-18, 0, 0],
+            0.18: [ 24, 0, 0],
+            0.45: [-12, 0, 0],
+            0.72: [ 12, 0, 0],
+            0.90: [-18, 0, 0],
+            catmullrom
+        }
+        key foot_l.rotation {
+            0.00: [ 12, 0, 0],
+            0.18: [ 24, 0, 0],
+            0.45: [ 22, 0, 0],
+            0.72: [ -6, 0, 0],
+            0.90: [ 12, 0, 0],
+            catmullrom
+        }
+        key leg_r_thigh__foot_l.rotation {
+            0.00: [ 12, 0, 0],
+            0.18: [ 24, 0, 0],
+            0.45: [ 22, 0, 0],
+            0.72: [ -6, 0, 0],
+            0.90: [ 12, 0, 0],
+            catmullrom
+        }
+        // Articulated 3-toe curl in mid-air & flat splay at landing!
+        key toe_l_mid.rotation { 0.00: [0,0,0], 0.18: [16,0,0], 0.45: [24,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        key toe_l_in.rotation  { 0.00: [0,0,0], 0.18: [14,0,0], 0.45: [22,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        key toe_l_out.rotation { 0.00: [0,0,0], 0.18: [14,0,0], 0.45: [22,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        key leg_r_thigh__toe_l_mid.rotation { 0.00: [0,0,0], 0.18: [16,0,0], 0.45: [24,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        key leg_r_thigh__toe_l_in.rotation  { 0.00: [0,0,0], 0.18: [14,0,0], 0.45: [22,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        key leg_r_thigh__toe_l_out.rotation { 0.00: [0,0,0], 0.18: [14,0,0], 0.45: [22,0,0], 0.72: [4,0,0], 0.90: [0,0,0], catmullrom }
+        // Aerodynamic radar ears: base sweeps back on launch, tips whip with inertial phase lag!
+        key ear_l_base.rotation { 0.00: [8, 4, -4], 0.18: [-6, -6, 2], 0.45: [-8, -8, 3], 0.72: [4, 2, -2], 0.90: [8, 4, -4], catmullrom }
+        key ear_r_base.rotation { 0.00: [8,-4,  4], 0.18: [-6,  6,-2], 0.45: [-8,  8,-3], 0.72: [4,-2,  2], 0.90: [8,-4,  4], catmullrom }
+        key ear_l_tip.rotation  { 0.00: [12, 0, -6], 0.18: [-8, 0, 4], 0.36: [-20, 0, 10], 0.62: [-6, 0, 2], 0.80: [14, 0, -6], 0.90: [12, 0, -6], catmullrom }
+        key ear_r_base__ear_l_tip.rotation { 0.00: [12, 0, 6], 0.18: [-8, 0, -4], 0.36: [-20, 0, -10], 0.62: [-6, 0, -2], 0.80: [14, 0, 6], 0.90: [12, 0, 6], catmullrom }
+        // TRUE INERTIAL WHIP-TAIL COUNTERBALANCE (Progressive 38-deg phase lag + whip amplification tail_1 -> tail_6!)
+        // Crouch(0.0): proximal arches UP, Launch(0.18): proximal whips sharply DOWN (-Rx), Apex(0.45): wave sweeps
+        // into distal plume (-Rx trail) while base rises into S-wave, Landing(0.72): distal tail whips HIGH UP in overshoot!
+        track tail_1: wave(axis=x, amp_deg=15.0, freq_hz=1.1111, phase_deg=115, bias_deg=-7.0)
+        track tail_2: wave(axis=x, amp_deg=18.0, freq_hz=1.1111, phase_deg=77,  bias_deg=-4.0)
+        track tail_3: wave(axis=x, amp_deg=20.0, freq_hz=1.1111, phase_deg=39,  bias_deg=0.0)
+        track tail_4: wave(axis=x, amp_deg=22.0, freq_hz=1.1111, phase_deg=1,   bias_deg=2.0)
+        track tail_5: wave(axis=x, amp_deg=25.0, freq_hz=1.1111, phase_deg=-37, bias_deg=3.0)
+        track tail_6: wave(axis=x, amp_deg=28.0, freq_hz=1.1111, phase_deg=-75, bias_deg=4.0)
+        // Subtle stabilizing yaw flutter along distal shooting-star plume!
+        track tail_4: wave(axis=y, amp_deg=6.0,  freq_hz=1.1111, phase_deg=20)
+        track tail_5: wave(axis=y, amp_deg=9.0,  freq_hz=1.1111, phase_deg=-25)
+        track tail_6: wave(axis=y, amp_deg=12.0, freq_hz=1.1111, phase_deg=-70)
+    }
+
+    // 3. Explosive Nocturnal "Shooting Star" Desert Sprint Bolt (Fast Dual-Axis Comet Whip Tail + Streaming Ears!)
+    clip sprint_desert_bolt {
+        duration_s: 0.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.80,
+        muscle_drive puff_breath: activation(peak=0.95, freq_hz=1.6667, phase_deg=30, baseline=0.22)
+        muscle_drive plume_lift: activation(peak=0.92, freq_hz=1.6667, phase_deg=150, baseline=0.20)
+        key pelvis_root.position {
+            0.00: [0,  0.02, 0],
+            0.15: [0,  3.95, 0],
+            0.32: [0,  4.85, 0],
+            0.48: [0,  1.25, 0],
+            0.60: [0,  0.02, 0],
+            catmullrom
+        }
+        // Aerodynamic forward shooting-star torpedo lean + subtle lateral hip drive!
+        key pelvis_root.rotation {
+            0.00: [18,  4, -2],
+            0.15: [ 5,  0,  0],
+            0.32: [14, -4,  2],
+            0.48: [21,  0,  0],
+            0.60: [18,  4, -2],
+            catmullrom
+        }
+        key chest_puff.rotation {
+            0.00: [ 4, -3, 0],
+            0.15: [-6,  0, 0],
+            0.32: [ 2,  3, 0],
+            0.48: [ 5,  0, 0],
+            0.60: [ 4, -3, 0],
+            catmullrom
+        }
+        key head_puff.rotation {
+            0.00: [-10, -2, 0],
+            0.15: [ -3,  0, 0],
+            0.32: [ -8,  2, 0],
+            0.48: [-12,  0, 0],
+            0.60: [-10, -2, 0],
+            catmullrom
+        }
+        track snout: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=-40)
+        // Tucked aerodynamic forepaws pumping tightly against chest!
+        key arm_l_upper.rotation { 0.00: [-10, 8, -4], 0.30: [-22, 12, -6], 0.60: [-10, 8, -4], catmullrom }
+        key arm_r_upper.rotation { 0.00: [-10,-8,  4], 0.30: [-22,-12,  6], 0.60: [-10,-8,  4], catmullrom }
+        key arm_l_paw.rotation   { 0.00: [ 10, 0, 0],  0.30: [ 22, 0, 0],   0.60: [ 10, 0, 0],  catmullrom }
+        key arm_r_upper__arm_l_paw.rotation { 0.00: [10, 0, 0], 0.30: [22, 0, 0], 0.60: [10, 0, 0], catmullrom }
+        // Fast alternating-offset rocket push!
+        key leg_l_thigh.rotation { 0.00: [-18, 0, -5], 0.15: [ 26, 0, 0], 0.32: [-12, 0, -3], 0.48: [-16, 0, -4], 0.60: [-18, 0, -5], catmullrom }
+        key leg_r_thigh.rotation { 0.00: [-14, 0,  5], 0.15: [ 24, 0, 0], 0.32: [-16, 0,  3], 0.48: [-14, 0,  4], 0.60: [-14, 0,  5], catmullrom }
+        key leg_l_shin.rotation  { 0.00: [ 22, 0, 0], 0.15: [-34, 0, 0], 0.32: [ 20, 0, 0], 0.48: [ -2, 0, 0], 0.60: [ 22, 0, 0], catmullrom }
+        key leg_r_thigh__leg_l_shin.rotation { 0.00: [ 18, 0, 0], 0.15: [-32, 0, 0], 0.32: [ 22, 0, 0], 0.48: [  2, 0, 0], 0.60: [ 18, 0, 0], catmullrom }
+        key leg_l_meta.rotation  { 0.00: [-14, 0, 0], 0.15: [ 28, 0, 0], 0.32: [-14, 0, 0], 0.48: [  8, 0, 0], 0.60: [-14, 0, 0], catmullrom }
+        key leg_r_thigh__leg_l_meta.rotation { 0.00: [-12, 0, 0], 0.15: [ 26, 0, 0], 0.32: [-16, 0, 0], 0.48: [  6, 0, 0], 0.60: [-12, 0, 0], catmullrom }
+        key foot_l.rotation      { 0.00: [  8, 0, 0], 0.15: [ 26, 0, 0], 0.32: [ 24, 0, 0], 0.48: [ -4, 0, 0], 0.60: [  8, 0, 0], catmullrom }
+        key leg_r_thigh__foot_l.rotation { 0.00: [  8, 0, 0], 0.15: [ 26, 0, 0], 0.32: [ 24, 0, 0], 0.48: [ -4, 0, 0], 0.60: [  8, 0, 0], catmullrom }
+        key toe_l_mid.rotation { 0.00: [2,0,0], 0.15: [20,0,0], 0.32: [26,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        key toe_l_in.rotation  { 0.00: [2,0,0], 0.15: [18,0,0], 0.32: [24,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        key toe_l_out.rotation { 0.00: [2,0,0], 0.15: [18,0,0], 0.32: [24,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        key leg_r_thigh__toe_l_mid.rotation { 0.00: [2,0,0], 0.15: [20,0,0], 0.32: [26,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        key leg_r_thigh__toe_l_in.rotation  { 0.00: [2,0,0], 0.15: [18,0,0], 0.32: [24,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        key leg_r_thigh__toe_l_out.rotation { 0.00: [2,0,0], 0.15: [18,0,0], 0.32: [24,0,0], 0.48: [4,0,0], 0.60: [2,0,0], catmullrom }
+        // Ears swept aerodynamically back with lively high-speed wind flutter on tips!
+        key ear_l_base.rotation { 0.00: [-3, -6, 1], 0.25: [-9, -12, 4], 0.60: [-3, -6, 1], catmullrom }
+        key ear_r_base.rotation { 0.00: [-3,  6,-1], 0.25: [-9,  12,-4], 0.60: [-3,  6,-1], catmullrom }
+        key ear_l_tip.rotation  { 0.00: [-8, 0, 2],  0.20: [-20, 0, 8],  0.42: [-12, 0, 4], 0.60: [-8, 0, 2], catmullrom }
+        key ear_r_base__ear_l_tip.rotation { 0.00: [-8, 0, -2], 0.20: [-20, 0, -8], 0.42: [-12, 0, -4], 0.60: [-8, 0, -2], catmullrom }
+        // HIGH-ENERGY DUAL-AXIS SHOOTING-STAR WHIP TAIL (Vertical bounce-lag Rx + Lateral snaking Ry, tail_1 -> tail_6!)
+        track tail_1: wave(axis=x, amp_deg=9.0,  freq_hz=1.6667, phase_deg=110, bias_deg=-16.0)
+        track tail_2: wave(axis=x, amp_deg=12.0, freq_hz=1.6667, phase_deg=65,  bias_deg=-8.0)
+        track tail_3: wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=20,  bias_deg=4.0)
+        track tail_4: wave(axis=x, amp_deg=16.0, freq_hz=1.6667, phase_deg=-25, bias_deg=10.0)
+        track tail_5: wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=-70, bias_deg=8.0)
+        track tail_6: wave(axis=x, amp_deg=20.0, freq_hz=1.6667, phase_deg=-115, bias_deg=0.0)
+        track tail_1: wave(axis=y, amp_deg=8.0,  freq_hz=1.6667, phase_deg=180)
+        track tail_2: wave(axis=y, amp_deg=11.0, freq_hz=1.6667, phase_deg=135)
+        track tail_3: wave(axis=y, amp_deg=14.0, freq_hz=1.6667, phase_deg=90)
+        track tail_4: wave(axis=y, amp_deg=17.0, freq_hz=1.6667, phase_deg=45)
+        track tail_5: wave(axis=y, amp_deg=20.0, freq_hz=1.6667, phase_deg=0)
+        track tail_6: wave(axis=y, amp_deg=24.0, freq_hz=1.6667, phase_deg=-45)
+    }
+
+    // 4. Independent Acoustic Ear-Radar Scan (Grounded 2-Foot Standing IK + Independent Ears + Counterbalancing Tail Flick!)
+    clip ear_radar_listen {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: [hind_l, hind_r],
+        antagonist_bulge: 0.46,
+        muscle_drive puff_breath: activation(peak=0.74, freq_hz=0.4167, baseline=0.14)
+        muscle_drive plume_lift: activation(peak=0.68, freq_hz=0.8333, phase_deg=30, baseline=0.10)
+        key pelvis_root.position {
+            0.0: [0,  0.00, 0],
+            0.6: [0,  0.48, 0],
+            1.2: [0, -0.22, 0],
+            1.8: [0,  0.52, 0],
+            2.4: [0,  0.00, 0],
+            catmullrom
+        }
+        key pelvis_root.rotation {
+            0.0: [ 0,  0,  0],
+            0.6: [-3,  6,  3],
+            1.2: [ 2,  0,  0],
+            1.8: [-3, -6, -3],
+            2.4: [ 0,  0,  0],
+            catmullrom
+        }
+        key chest_puff.rotation {
+            0.0: [ 0,  0,  0],
+            0.6: [-2,  6,  3],
+            1.2: [ 2,  0,  0],
+            1.8: [-2, -6, -3],
+            2.4: [ 0,  0,  0],
+            catmullrom
+        }
+        key head_puff.rotation {
+            0.0: [ -2,   0,  0],
+            0.6: [ -6,  16,  8],
+            1.2: [ -2,   0,  0],
+            1.8: [ -6, -16, -8],
+            2.4: [ -2,   0,  0],
+            catmullrom
+        }
+        // Independent acoustic dish rotation across BOTH base + flexible tip cup!
+        key ear_l_base.rotation {
+            0.0: [  0,   0,  0],
+            0.5: [ 10,  18, -8],
+            1.2: [ -4, -14,  2],
+            1.8: [  8,  16, -6],
+            2.4: [  0,   0,  0],
+            catmullrom
+        }
+        key ear_r_base.rotation {
+            0.0: [  0,   0,  0],
+            0.5: [ -4,  14, -2],
+            1.2: [ 10, -18,  8],
+            1.8: [ -4,  14, -2],
+            2.4: [  0,   0,  0],
+            catmullrom
+        }
+        key ear_l_tip.rotation {
+            0.0: [  0, 0,  0],
+            0.6: [ 12, 6, -6],
+            1.3: [-10,-4,  6],
+            1.9: [ 10, 4, -4],
+            2.4: [  0, 0,  0],
+            catmullrom
+        }
+        key ear_r_base__ear_l_tip.rotation {
+            0.0: [  0, 0,  0],
+            0.6: [-10, 4, -6],
+            1.3: [ 12,-6,  6],
+            1.9: [-10, 4, -4],
+            2.4: [  0, 0,  0],
+            catmullrom
+        }
+        // Attentive chest forepaw fidgets + rapid nose sniffs
+        track arm_l_upper: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=0)
+        track arm_r_upper: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=90)
+        track arm_l_paw: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=30)
+        track arm_r_upper__arm_l_paw: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=150)
+        track snout: wave(axis=x, amp_deg=8.0, freq_hz=2.5, phase_deg=0)
+        track snout: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=45)
+        // Counterbalancing S-coil tail flick opposite head scan cascading tail_1 -> tail_6!
+        track tail_1: wave(axis=x, amp_deg=7.0,  freq_hz=0.8333, phase_deg=10)
+        track tail_1: wave(axis=y, amp_deg=9.0,  freq_hz=0.4167, phase_deg=180)
+        track tail_2: wave(axis=x, amp_deg=9.5,  freq_hz=0.8333, phase_deg=-35)
+        track tail_2: wave(axis=y, amp_deg=12.0, freq_hz=0.4167, phase_deg=140)
+        track tail_3: wave(axis=x, amp_deg=11.5, freq_hz=0.8333, phase_deg=-80)
+        track tail_3: wave(axis=y, amp_deg=15.0, freq_hz=0.4167, phase_deg=100)
+        track tail_4: wave(axis=x, amp_deg=13.5, freq_hz=0.8333, phase_deg=-125)
+        track tail_4: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=60)
+        track tail_5: wave(axis=x, amp_deg=15.5, freq_hz=0.8333, phase_deg=-170)
+        track tail_5: wave(axis=y, amp_deg=21.0, freq_hz=0.4167, phase_deg=20)
+        track tail_6: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=-215)
+        track tail_6: wave(axis=y, amp_deg=24.0, freq_hz=0.4167, phase_deg=-20)
+    }
+
+    // 5. MH Wilds Screamer-Pod Startle Pop & Whip-Cracking Shockwave Tail + Dizzy Ear Shudder!
+    clip startled_screamer_stun {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.82,
+        muscle_drive puff_breath: activation(peak=0.95, freq_hz=1.875, baseline=0.18)
+        muscle_drive plume_lift: activation(peak=0.95, freq_hz=1.25, phase_deg=60, baseline=0.14)
+        // Explosive vertical shock-pop (0.20s) -> crouched dizzy ground stun (0.50..1.20s, foot_y >= 0.00u!) -> recover!
+        key pelvis_root.position {
+            0.00: [0,  0.00, 0],
+            0.20: [0,  4.40, 0],
+            0.50: [0, -0.42, 0],
+            0.85: [0, -0.56, 0],
+            1.20: [0, -0.42, 0],
+            1.60: [0,  0.00, 0],
+            catmullrom
+        }
+        key pelvis_root.rotation {
+            0.00: [  0,  0,  0],
+            0.20: [-14,  0,  0],
+            0.55: [  8,  7, -5],
+            0.85: [ 10, -7,  5],
+            1.15: [  6,  5, -4],
+            1.60: [  0,  0,  0],
+            catmullrom
+        }
+        key chest_puff.rotation {
+            0.00: [ 0,  0,  0],
+            0.20: [-7,  0,  0],
+            0.55: [ 4, -5,  3],
+            0.85: [ 5,  5, -3],
+            1.15: [ 3, -3,  2],
+            1.60: [ 0,  0,  0],
+            catmullrom
+        }
+        key head_puff.rotation {
+            0.00: [  0,   0,  0],
+            0.20: [-10,   0,  0],
+            0.55: [ -2, -13,  7],
+            0.85: [ -2,  13, -7],
+            1.15: [ -2,  -9,  5],
+            1.60: [  0,   0,  0],
+            catmullrom
+        }
+        track snout: wave(axis=x, amp_deg=9.0, freq_hz=3.125, phase_deg=0)
+        // Startled leg splay in air -> deep trembling crouch on ground (zero floor penetration!)
+        key leg_l_thigh.rotation { 0.00: [0,0,0], 0.20: [18,0,-8], 0.50: [-20,0,-5], 0.85: [-22,0,-5], 1.20: [-16,0,-4], 1.60: [0,0,0], catmullrom }
+        key leg_r_thigh.rotation { 0.00: [0,0,0], 0.20: [18,0, 8], 0.50: [-20,0, 5], 0.85: [-22,0, 5], 1.20: [-16,0, 4], 1.60: [0,0,0], catmullrom }
+        key leg_l_shin.rotation  { 0.00: [0,0,0], 0.20: [-24,0,0], 0.50: [ 24,0,0], 0.85: [ 26,0,0], 1.20: [ 18,0,0], 1.60: [0,0,0], catmullrom }
+        key leg_r_thigh__leg_l_shin.rotation { 0.00: [0,0,0], 0.20: [-24,0,0], 0.50: [ 24,0,0], 0.85: [ 26,0,0], 1.20: [ 18,0,0], 1.60: [0,0,0], catmullrom }
+        key leg_l_meta.rotation  { 0.00: [0,0,0], 0.20: [ 20,0,0], 0.50: [-16,0,0], 0.85: [-18,0,0], 1.20: [-12,0,0], 1.60: [0,0,0], catmullrom }
+        key leg_r_thigh__leg_l_meta.rotation { 0.00: [0,0,0], 0.20: [ 20,0,0], 0.50: [-16,0,0], 0.85: [-18,0,0], 1.20: [-12,0,0], 1.60: [0,0,0], catmullrom }
+        key foot_l.rotation      { 0.00: [0,0,0], 0.20: [ 22,0,0], 0.50: [ 12,0,0], 0.85: [ 12,0,0], 1.20: [  8,0,0], 1.60: [0,0,0], catmullrom }
+        key leg_r_thigh__foot_l.rotation { 0.00: [0,0,0], 0.20: [ 22,0,0], 0.50: [ 12,0,0], 0.85: [ 12,0,0], 1.20: [  8,0,0], 1.60: [0,0,0], catmullrom }
+        key toe_l_mid.rotation { 0.00: [0,0,0], 0.20: [24,0,0], 0.50: [0,0,0], 0.85: [0,0,0], 1.60: [0,0,0], catmullrom }
+        key leg_r_thigh__toe_l_mid.rotation { 0.00: [0,0,0], 0.20: [24,0,0], 0.50: [0,0,0], 0.85: [0,0,0], 1.60: [0,0,0], catmullrom }
+        // Ears shoot upright on pop -> droop sharply across base+tip against the sonic shockwave!
+        key ear_l_base.rotation { 0.00: [0,0,0], 0.20: [16, 12, -12], 0.55: [-1, -8, 1], 0.90: [-2, -6, 2], 1.25: [-1, -4, 1], 1.60: [0,0,0], catmullrom }
+        key ear_r_base.rotation { 0.00: [0,0,0], 0.20: [16,-12,  12], 0.55: [-1,  8,-1], 0.90: [-2,  6,-2], 1.25: [-1,  4,-1], 1.60: [0,0,0], catmullrom }
+        key ear_l_tip.rotation  { 0.00: [0,0,0], 0.20: [14, 0, -10], 0.55: [-18, 0, 14], 0.90: [-20, 0, 16], 1.25: [-12, 0, 8], 1.60: [0,0,0], catmullrom }
+        key ear_r_base__ear_l_tip.rotation { 0.00: [0,0,0], 0.20: [14, 0, 10], 0.55: [-18, 0, -14], 0.90: [-20, 0, -16], 1.25: [-12, 0, -8], 1.60: [0,0,0], catmullrom }
+        // Startled tiny forepaw flinch + frantic wrist shake!
+        key arm_l_upper.rotation { 0.00: [0,0,0], 0.20: [-28, -18, 12], 0.65: [8, 8, -4], 1.60: [0,0,0], catmullrom }
+        key arm_r_upper.rotation { 0.00: [0,0,0], 0.20: [-28,  18,-12], 0.65: [8,-8,  4], 1.60: [0,0,0], catmullrom }
+        key arm_l_paw.rotation   { 0.00: [0,0,0], 0.20: [-18, 0, 0],    0.65: [16, 0, 0], 1.10: [-10, 0, 0], 1.60: [0,0,0], catmullrom }
+        key arm_r_upper__arm_l_paw.rotation { 0.00: [0,0,0], 0.20: [-18, 0, 0], 0.65: [16, 0, 0], 1.10: [-10, 0, 0], 1.60: [0,0,0], catmullrom }
+        // WHIP-CRACKING SHOCKWAVE CASCADING SEQUENTIALLY FROM tail_1 -> tail_6 (clear of ears & ground TAIL_min >= +4u!)
+        key tail_1.rotation { 0.00: [0,0,0], 0.18: [-10,  0, 0], 0.45: [  8,  14, 0], 0.85: [ -3, -14, 0], 1.25: [  5,  10, 0], 1.60: [0,0,0], catmullrom }
+        key tail_2.rotation { 0.00: [0,0,0], 0.24: [ -8,  0, 0], 0.52: [ 12,  18, 0], 0.92: [ -4, -18, 0], 1.30: [  8,  12, 0], 1.60: [0,0,0], catmullrom }
+        key tail_3.rotation { 0.00: [0,0,0], 0.30: [ -6,  0, 0], 0.58: [ 15,  22, 0], 0.98: [ -3, -22, 0], 1.34: [ 10,  14, 0], 1.60: [0,0,0], catmullrom }
+        key tail_4.rotation { 0.00: [0,0,0], 0.36: [ -4,  0, 0], 0.64: [ 18,  26, 0], 1.04: [ -2, -26, 0], 1.38: [ 12,  16, 0], 1.60: [0,0,0], catmullrom }
+        key tail_5.rotation { 0.00: [0,0,0], 0.42: [ -2,  0, 0], 0.70: [ 20,  28, 0], 1.10: [  0, -28, 0], 1.42: [ 14,  18, 0], 1.60: [0,0,0], catmullrom }
+        key tail_6.rotation { 0.00: [0,0,0], 0.48: [ -2,  0, 0], 0.76: [ 24,  32, 0], 1.16: [  2, -32, 0], 1.46: [ 16,  20, 0], 1.60: [0,0,0], catmullrom }
+    }
+
+    // 6. Adorable Two-Paw Snout & Whisker Grooming (Grounded 2-Foot Standing IK + Cozy Curling Wagging Tail!)
+    clip groom_forepaw_preen {
+        duration_s: 2.2,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: [hind_l, hind_r],
+        antagonist_bulge: 0.50,
+        muscle_drive puff_breath: activation(peak=0.78, freq_hz=0.9091, baseline=0.14)
+        muscle_drive plume_lift: activation(peak=0.72, freq_hz=0.9091, phase_deg=90, baseline=0.14)
+        key pelvis_root.position {
+            0.00: [0,  0.00, 0],
+            0.55: [0, -0.75, 0],
+            1.10: [0, -0.85, 0],
+            1.65: [0, -0.70, 0],
+            2.20: [0,  0.00, 0],
+            catmullrom
+        }
+        key pelvis_root.rotation {
+            0.00: [0,  0,  0],
+            0.55: [4,  4, -2],
+            1.10: [5, -4,  2],
+            1.65: [4,  3, -2],
+            2.20: [0,  0,  0],
+            catmullrom
+        }
+        key chest_puff.rotation {
+            0.00: [0,  0, 0],
+            0.55: [5,  3, 0],
+            1.10: [6, -3, 0],
+            1.65: [4,  2, 0],
+            2.20: [0,  0, 0],
+            catmullrom
+        }
+        key head_puff.rotation {
+            0.00: [ 0,  0,  0],
+            0.55: [-3,  6,  5],
+            1.10: [-2, -6, -5],
+            1.65: [-3,  5,  4],
+            2.20: [ 0,  0,  0],
+            catmullrom
+        }
+        // Rapid cute two-paw face/whisker preening strokes!
+        key arm_l_upper.rotation {
+            0.00: [  0,  0,  0],
+            0.35: [-34, 14, -6],
+            0.70: [-22,  8, -4],
+            1.05: [-36, 16, -6],
+            1.45: [-24,  8, -4],
+            1.80: [-32, 12, -5],
+            2.20: [  0,  0,  0],
+            catmullrom
+        }
+        key arm_r_upper.rotation {
+            0.00: [  0,   0,  0],
+            0.35: [-24,  -8,  4],
+            0.70: [-36, -16,  6],
+            1.05: [-22,  -8,  4],
+            1.45: [-34, -14,  6],
+            1.80: [-24,  -8,  4],
+            2.20: [  0,   0,  0],
+            catmullrom
+        }
+        track arm_l_paw: wave(axis=x, amp_deg=14, freq_hz=2.7273, phase_deg=0)
+        track arm_r_upper__arm_l_paw: wave(axis=x, amp_deg=14, freq_hz=2.7273, phase_deg=180)
+        track snout: wave(axis=x, amp_deg=7, freq_hz=2.7273, phase_deg=90)
+        // Relaxed ears bobbing softly while grooming (base upright + tip relaxed bob!)
+        track ear_l_base: wave(axis=x, amp_deg=5, freq_hz=0.9091, phase_deg=0, bias_deg=2)
+        track ear_r_base: wave(axis=x, amp_deg=5, freq_hz=0.9091, phase_deg=35, bias_deg=2)
+        track ear_l_tip: wave(axis=x, amp_deg=9, freq_hz=0.9091, phase_deg=-40, bias_deg=-8)
+        track ear_r_base__ear_l_tip: wave(axis=x, amp_deg=9, freq_hz=0.9091, phase_deg=-5, bias_deg=-8)
+        // Relaxed curling tail wrapping gently side-to-side with soft playful tip wag across ALL 6 segments!
+        track tail_1: wave(axis=x, amp_deg=6.0,  freq_hz=0.4545, phase_deg=0,   bias_deg=-4.0)
+        track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.4545, phase_deg=0,   bias_deg=6.0)
+        track tail_2: wave(axis=x, amp_deg=8.0,  freq_hz=0.4545, phase_deg=-38, bias_deg=2.0)
+        track tail_2: wave(axis=y, amp_deg=13.0, freq_hz=0.4545, phase_deg=-38, bias_deg=8.0)
+        track tail_3: wave(axis=x, amp_deg=10.0, freq_hz=0.4545, phase_deg=-76, bias_deg=4.0)
+        track tail_3: wave(axis=y, amp_deg=16.0, freq_hz=0.4545, phase_deg=-76, bias_deg=10.0)
+        track tail_4: wave(axis=x, amp_deg=12.0, freq_hz=0.4545, phase_deg=-114, bias_deg=4.0)
+        track tail_4: wave(axis=y, amp_deg=19.0, freq_hz=0.4545, phase_deg=-114, bias_deg=10.0)
+        track tail_5: wave(axis=x, amp_deg=14.0, freq_hz=0.9091, phase_deg=-152, bias_deg=4.0)
+        track tail_5: wave(axis=y, amp_deg=21.0, freq_hz=0.4545, phase_deg=-152, bias_deg=8.0)
+        track tail_6: wave(axis=x, amp_deg=18.0, freq_hz=0.9091, phase_deg=-190, bias_deg=6.0)
+        track tail_6: wave(axis=y, amp_deg=24.0, freq_hz=0.4545, phase_deg=-190, bias_deg=6.0)
+    }
+}

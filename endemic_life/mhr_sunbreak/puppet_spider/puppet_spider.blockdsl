@@ -1,0 +1,1174 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    dsl_version: "4.1",
+    audit_profile: sculpted,
+    size_step: 0.5,
+    units_per_block: 16,
+    texel_density: 32
+}
+
+@layout {
+    budget max_boxes = 160
+    envelope grounded = true
+}
+
+@palette {
+    charcoal_chitin: ramp(base_lch=[0.22, 0.025, 38], steps=5, hue_shift=[15, -10])
+    dark_fur:        ramp(base_lch=[0.28, 0.032, 42], steps=5, hue_shift=[16, -12])
+    cream_fur:       ramp(base_lch=[0.88, 0.030, 88], steps=5, hue_shift=[10, -14])
+    claw_tip:        ramp(base_lch=[0.18, 0.015, 280], steps=4, hue_shift=[10, -8])
+    fang_pale:       ramp(base_lch=[0.78, 0.018, 82], steps=4, hue_shift=[8, -10])
+    palp_taupe:      ramp(base_lch=[0.54, 0.032, 58], steps=4, hue_shift=[12, -12])
+    gold_abdomen:    ramp(base_lch=[0.82, 0.175, 88], steps=5, hue_shift=[16, -24])
+    chevron_brown:   ramp(base_lch=[0.42, 0.095, 58], steps=4, hue_shift=[12, -16])
+    eye_gold:        ramp(base_lch=[0.90, 0.190, 98], steps=4, hue_shift=[8, -14], emissive=true)
+}
+
+@rig {
+    root bone cephalothorax {
+        pivot_local: [0, 12.2048, 0]
+        sculpt_group: cephalo_sc
+
+        // Primary dark charcoal cephalothorax carapace & ventral sternum
+        box cephalo_core {
+            size: [11.5, 6.5, 14.5],
+            material: charcoal_chitin,
+            sculpt_group: cephalo_sc,
+            prism_group: cephalo_pg
+        }
+        box cephalo_sternum place(base_box=cephalo_core, anchor=[0, -1, 0], align=[0, -0.35, 0]) {
+            size: [8.5, 2.5, 11.5],
+            material: charcoal_chitin,
+            sculpt_group: cephalo_sc,
+            prism_group: cephalo_pg
+        }
+        box cephalo_dorsal place(base_box=cephalo_core, anchor=[0, 1, -0.08], align=[0, -0.45, 0]) {
+            size: [9.0, 2.5, 11.0],
+            material: dark_fur,
+            rotate: [-8, 0, 0], // smooth dorsal slope into abdomen pedicel
+            sculpt_group: cephalo_sc,
+            prism_group: cephalo_pg
+        }
+
+        // === COMPACT DARK-CHARCOAL PROSOMA HEAD + 6 LUMINOUS GOLDEN EYES (uv_scale: 2 = 64x) ===
+        bone head attach(parent_box=cephalo_core, anchor=[0, 0.05, 1], align=[0, 0, -0.84], seat=0.14) {
+            rest_euler: [5, 0, 0] // alert cute-fierce forward gaze
+            bio_joint: head_atlas
+            sculpt_group: head_sc
+
+            box head_core {
+                size: [9.5, 7.0, 6.5],
+                material: dark_fur,
+                sculpt_group: head_sc,
+                prism_group: head_pg,
+                blend_with: [cephalo_core, cephalo_dorsal, cephalo_sternum]
+            }
+            box head_crown place(base_box=head_core, anchor=[0, 1, -0.15], align=[0, -0.50, 0]) {
+                size: [7.5, 2.5, 5.0],
+                material: dark_fur,
+                rotate: [14, 0, 0], // sloped furry forehead dome
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            // 4-part periorbital framing: raised dark brow hood + lower cheek cradle
+            box brow_bezel place(base_box=head_core, anchor=[0, 0.62, 0.94], align=[0, -0.10, -0.15]) {
+                size: [9.0, 1.5, 1.5],
+                material: dark_fur,
+                rotate: [14, 0, 0], // overhanging dark brow hood clear above the 2 big eyes
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box orbital_cradle place(base_box=head_core, anchor=[0, -0.62, 0.94], align=[0, 0.10, -0.15]) {
+                size: [8.5, 1.5, 1.5],
+                material: charcoal_chitin,
+                rotate: [-10, 0, 0], // lower orbital cheek rim framing eyes & fangs
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            // Wispy dark crown fur crest between twin ear-tufts (hard-alpha plane)
+            plane head_crown_tuft place(base_box=head_crown, anchor=[0, 1, 0.10], align=[0, -0.80, 0]) {
+                size: [4.5, 2.5],
+                normal: z,
+                layer: 1,
+                edge: spikes,
+                material: dark_fur,
+                rotate: [-12, 0, 0], // windswept spiky crown fur tuft
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            // 6 Glowing Golden Eyes — crisp dark-fur separation between ALL 6 orbs, uv_scale: 2 (64x)!
+            box eye_main_l place(base_box=head_core, anchor=[-0.80, 0.02, 0.98], align=[0, 0, -0.25]) {
+                size: [2.5, 2.5, 1.5],
+                material: eye_gold,
+                uv_scale: 2,
+                rotate: [0, 18, 0], // outward-angled large outer arachnid orb
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box eye_main_r place(base_box=head_core, anchor=[0.80, 0.02, 0.98], align=[0, 0, -0.25]) {
+                size: [2.5, 2.5, 1.5],
+                material: eye_gold,
+                uv_scale: 2,
+                rotate: [0, -18, 0], // mirrored large outer arachnid orb
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box eye_mid_outer_l place(base_box=head_core, anchor=[-0.36, -0.22, 1.0], align=[0, 0, -0.20]) {
+                size: [1.0, 1.0, 0.5],
+                material: eye_gold,
+                uv_scale: 2,
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box eye_mid_inner_l place(base_box=head_core, anchor=[-0.12, -0.22, 1.0], align=[0, 0, -0.20]) {
+                size: [1.0, 1.0, 0.5],
+                material: eye_gold,
+                uv_scale: 2,
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box eye_mid_inner_r place(base_box=head_core, anchor=[0.12, -0.22, 1.0], align=[0, 0, -0.20]) {
+                size: [1.0, 1.0, 0.5],
+                material: eye_gold,
+                uv_scale: 2,
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+            box eye_mid_outer_r place(base_box=head_core, anchor=[0.36, -0.22, 1.0], align=[0, 0, -0.20]) {
+                size: [1.0, 1.0, 0.5],
+                material: eye_gold,
+                uv_scale: 2,
+                sculpt_group: head_sc,
+                prism_group: head_pg
+            }
+
+            // Twin tall sharp dark-charcoal ear-tuft crests on head crown (mirrored)
+            bone ear_crest_l attach(parent_box=head_crown, anchor=[-0.86, 1, -0.05], align=[0, -0.82, 0], seat=0.10) mirror_x(ear_crest_r) {
+                rest_euler: [-14, 10, 14] // bold cat/moth-ear flare upward, slightly back & out
+                bio_joint: ear_pinna
+                sculpt_group: ear_sc
+
+                box ear_base {
+                    size: [2.5, 4.0, 2.0],
+                    material: dark_fur,
+                    sculpt_group: ear_sc,
+                    prism_group: ear_pg,
+                    blend_with: [head_crown, head_core]
+                }
+                box ear_mid place(base_box=ear_base, anchor=[0, 1, 0], align=[0, -0.70, 0]) {
+                    size: [1.5, 2.5, 1.5],
+                    material: dark_fur,
+                    sculpt_group: ear_sc,
+                    prism_group: ear_pg
+                }
+                box ear_tip place(base_box=ear_mid, anchor=[0, 1, 0], align=[0, -0.72, 0]) {
+                    size: [1.0, 2.0, 1.0],
+                    material: charcoal_chitin,
+                    sculpt_group: ear_sc,
+                    prism_group: ear_pg
+                }
+            }
+
+            // Articulated inner pale ash-white chelicerae fangs (chunky conical pair under small eyes)
+            bone chelicera_l attach(parent_box=head_core, anchor=[-0.31, -0.88, 0.90], align=[0, 0.72, -0.25], seat=0.12) mirror_x(chelicera_r) {
+                rest_euler: [-6, -2, -4] // points down & slightly inward with clean bilateral clearance
+                joint_limits: [[-34, 24], [-24, 24], [-26, 26]]
+                sculpt_group: mouth_sc
+
+                box chel_base {
+                    size: [2.0, 2.5, 2.0],
+                    material: fang_pale,
+                    sculpt_group: mouth_sc,
+                    prism_group: mouth_pg,
+                    blend_with: [head_core, orbital_cradle]
+                }
+                box chel_tip place(base_box=chel_base, anchor=[0, -1, 0], align=[0, 0.70, 0]) {
+                    size: [1.5, 2.0, 1.5],
+                    material: fang_pale,
+                    rotate: [0, 0, -8], // tapered conical fang point
+                    sculpt_group: mouth_sc,
+                    prism_group: mouth_pg
+                }
+            }
+
+            // Articulated outer curved darker-rooted pedipalps hooking INWARD around the fangs (`( \/ )`)
+            bone pedipalp_l attach(parent_box=head_core, anchor=[-0.96, -0.86, 0.76], align=[0.66, 0.74, -0.58], seat=0.08) mirror_x(pedipalp_r) {
+                rest_euler: [-14, 18, 12] // emerges cleanly from cheek corner with zero excessive overlap
+                joint_limits: [[-34, 24], [-24, 24], [-26, 26]]
+                sculpt_group: palp_sc
+
+                box palp_base {
+                    size: [2.0, 2.0, 2.5],
+                    material: palp_taupe,
+                    sculpt_group: palp_sc,
+                    prism_group: palp_pg,
+                    blend_with: [head_core, orbital_cradle]
+                }
+                box palp_tip place(base_box=palp_base, anchor=[0.25, -0.85, 0.72], align=[-0.25, 0.65, -0.45]) {
+                    size: [1.5, 2.5, 1.5],
+                    material: fang_pale,
+                    rotate: [20, -22, -26], // hooks cleanly INWARD & DOWNWARD without grazing chel_base!
+                    sculpt_group: palp_sc,
+                    prism_group: palp_pg
+                }
+            }
+        }
+
+        // === 2-SEGMENT PLUMP GOLDEN-YELLOW OVOID ABDOMEN + V-PLUMED SPIKY WHITE FUR CROWN ===
+        bone abdomen_base attach(parent_box=cephalo_core, anchor=[0, 0.45, -1], align=[0, 0, 0.88], seat=0.14) {
+            rest_euler: [48, 0, 0] // Rx(+48) tilts -Z ovoid abdomen steeply upward (ref_01 match!)
+            bio_joint: spine_vertebra
+            sculpt_group: abd_sc
+
+            box abd_pedicel {
+                size: [7.5, 5.5, 4.5],
+                material: charcoal_chitin,
+                sculpt_group: abd_sc,
+                prism_group: abd_pg,
+                blend_with: [cephalo_core, cephalo_dorsal, cephalo_sternum]
+            }
+            box abd_core place(base_box=abd_pedicel, anchor=[0, 0.08, -1], align=[0, 0, 0.76]) {
+                size: [15.5, 13.0, 11.5],
+                material: gold_abdomen,
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            box abd_dorsal_dome place(base_box=abd_core, anchor=[0, 1, 0], align=[0, -0.35, 0]) {
+                size: [12.5, 3.0, 10.0],
+                material: gold_abdomen,
+                rotate: [-6, 0, 0], // smooth upper-anterior golden back curve
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            box abd_belly place(base_box=abd_core, anchor=[0, -1, 0.05], align=[0, 0.40, 0]) {
+                size: [12.0, 3.5, 9.5],
+                material: charcoal_chitin,
+                rotate: [10, 0, 0], // rounded dark ventral abdomen curve
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            // Lower flanking spiky cream fur wall bolsters hugging left/right sides of abdomen_base
+            box plume_low_l place(base_box=abd_core, anchor=[-1, 0.08, -0.05], align=[0.38, 0, 0]) {
+                size: [4.0, 10.5, 10.5],
+                material: cream_fur,
+                rotate: [8, 12, 16], // flares smoothly outward & upward along abdomen curve
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            box plume_low_r place(base_box=abd_core, anchor=[1, 0.08, -0.05], align=[-0.38, 0, 0]) {
+                size: [4.0, 10.5, 10.5],
+                material: cream_fur,
+                rotate: [8, -12, -16], // exact mirror
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            plane plume_fringe_low_l place(base_box=plume_low_l, anchor=[-0.85, 0.15, -0.10], align=[0, 0, 0]) {
+                size: [10.0, 12.0],
+                normal: x,
+                layer: -1,
+                edge: spikes,
+                material: cream_fur,
+                rotate: [8, 14, 18], // outer spiky cream fur fringe silhouette
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+            plane plume_fringe_low_r place(base_box=plume_low_r, anchor=[0.85, 0.15, -0.10], align=[0, 0, 0]) {
+                size: [10.0, 12.0],
+                normal: x,
+                layer: 1,
+                edge: spikes,
+                material: cream_fur,
+                rotate: [8, -14, -18], // exact mirror
+                sculpt_group: abd_sc,
+                prism_group: abd_pg
+            }
+
+            bone abdomen_crown attach(parent_box=abd_core, anchor=[0, 0.05, -1], align=[0, 0, 0.74], seat=0.20) {
+                rest_euler: [8, 0, 0] // smooth ovoid upward taper toward crown apex (~56 deg total)
+                bio_joint: spine_vertebra
+                sculpt_group: abd_sc
+
+                box abd_upper {
+                    size: [13.5, 11.5, 9.5],
+                    material: gold_abdomen,
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg,
+                    blend_with: [abd_core, abd_dorsal_dome, abd_belly, plume_low_l, plume_low_r]
+                }
+                box abd_upper_dome place(base_box=abd_upper, anchor=[0, 1, 0.05], align=[0, -0.35, 0]) {
+                    size: [10.5, 2.5, 8.0],
+                    material: gold_abdomen,
+                    rotate: [14, 0, 0], // smooth golden apex dome
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg
+                }
+                box abd_apex place(base_box=abd_upper, anchor=[0, -0.05, -1], align=[0, 0, 0.58]) {
+                    size: [10.0, 8.5, 5.5],
+                    material: cream_fur,
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg
+                }
+                // Tucked subtle rear-ventral spinneret cleanly underneath rear apex
+                box abd_spinneret place(base_box=abd_apex, anchor=[0, -0.76, -0.60], align=[0, 0.25, 0.45]) {
+                    size: [3.5, 2.5, 2.0],
+                    material: charcoal_chitin,
+                    rotate: [-18, 0, 0],
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg
+                }
+                // Mid flanking fur wall sweeping smoothly upward past the yellow flanks
+                box plume_mid_l place(base_box=abd_upper, anchor=[-1, 0.15, -0.10], align=[0.36, 0, 0]) {
+                    size: [4.5, 10.5, 10.0],
+                    material: cream_fur,
+                    rotate: [10, 6, 12], // tall sweeping white fur wall framing golden dome
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg,
+                    blend_with: [plume_low_l, plume_fringe_low_l]
+                }
+                box plume_mid_r place(base_box=abd_upper, anchor=[1, 0.15, -0.10], align=[-0.36, 0, 0]) {
+                    size: [4.5, 10.5, 10.0],
+                    material: cream_fur,
+                    rotate: [10, -6, -12], // exact mirror
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg,
+                    blend_with: [plume_low_r, plume_fringe_low_r]
+                }
+                plane plume_fringe_mid_l place(base_box=plume_mid_l, anchor=[-0.78, 0.25, -0.15], align=[0, 0, 0]) {
+                    size: [11.0, 12.0],
+                    normal: x,
+                    layer: -2,
+                    edge: spikes,
+                    material: cream_fur,
+                    rotate: [10, 8, 14], // spiky feathered side crest
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg,
+                    blend_with: [plume_low_l, plume_fringe_low_l]
+                }
+                plane plume_fringe_mid_r place(base_box=plume_mid_r, anchor=[0.78, 0.25, -0.15], align=[0, 0, 0]) {
+                    size: [11.0, 12.0],
+                    normal: x,
+                    layer: 2,
+                    edge: spikes,
+                    material: cream_fur,
+                    rotate: [10, -8, -14], // exact mirror
+                    sculpt_group: abd_sc,
+                    prism_group: abd_upper_pg,
+                    blend_with: [plume_low_r, plume_fringe_low_r]
+                }
+
+                // Centerline 3rd follow-through crown bone carrying the towering twin V-notched fur spires!
+                bone abdomen_plumes attach(parent_box=abd_apex, anchor=[0, 0.15, -0.30], align=[0, 0, 0.35], seat=0.18) {
+                    rest_euler: [4, 0, 0]
+                    bio_joint: spine_vertebra
+                    sculpt_group: abd_sc
+
+                    // Upper-outer sweeping fur wall tiers hugging abd_apex tightly
+                    box plume_high_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.8, 0.8, -1.2]) {
+                        size: [4.0, 8.5, 8.5],
+                        material: cream_fur,
+                        rotate: [10, -10, -6], // sweeps upward curving gently inward
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, abd_upper, plume_mid_l, plume_fringe_mid_l]
+                    }
+                    box plume_high_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.8, 0.8, -1.2]) {
+                        size: [4.0, 8.5, 8.5],
+                        material: cream_fur,
+                        rotate: [10, 10, 6], // exact mirror
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, abd_upper, plume_mid_r, plume_fringe_mid_r]
+                    }
+                    // Towering twin peaks framing a CRISP OPEN CENTRAL V-NOTCH SKY CLEFT!
+                    box plume_peak_l place(base_box=plume_high_l, anchor=[0.22, 0.35, -1], align=[0, 0, 0.55]) {
+                        size: [3.0, 5.5, 6.0],
+                        material: cream_fur,
+                        rotate: [8, -14, -8], // stays cleanly OPEN ~2.5u apart in crisp V-notch!
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, plume_mid_l]
+                    }
+                    box plume_peak_r place(base_box=plume_high_r, anchor=[-0.22, 0.35, -1], align=[0, 0, 0.55]) {
+                        size: [3.0, 5.5, 6.0],
+                        material: cream_fur,
+                        rotate: [8, 14, 8], // exact mirror
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, plume_mid_r]
+                    }
+                    // Jagged hard-alpha spire tip planes giving razor spiky V-plumed crown tips!
+                    plane plume_spire_l place(base_box=plume_peak_l, anchor=[0, 0.20, -0.70], align=[0, 0, 0.45]) {
+                        size: [7.0, 7.0],
+                        normal: x,
+                        layer: -3,
+                        edge: spikes,
+                        material: cream_fur,
+                        rotate: [8, -16, -8], // spiky crowning fur blade left
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, plume_mid_l, plume_fringe_mid_l]
+                    }
+                    plane plume_spire_r place(base_box=plume_peak_r, anchor=[0, 0.20, -0.70], align=[0, 0, 0.45]) {
+                        size: [7.0, 7.0],
+                        normal: x,
+                        layer: 3,
+                        edge: spikes,
+                        material: cream_fur,
+                        rotate: [8, 16, 8], // exact mirror right
+                        sculpt_group: abd_sc,
+                        prism_group: plume_pg,
+                        blend_with: [abd_apex, plume_mid_r, plume_fringe_mid_r]
+                    }
+                }
+            }
+        }
+
+        // === PAIR 1: MASSIVE FLUFFY RAISED FRONT ARMS (leg_f1_l / leg_f1_r) ===
+        // Elevated shoulder mount clears head, ear-tufts, cephalothorax, AND walking leg m1 across ALL 6 clips!
+        bone leg_f1_l attach(parent_box=cephalo_core, anchor=[-1, 0.88, 0.56], align=[0.90, 0, 0], seat=0.08) mirror_x(leg_f1_r) {
+            rest_euler: [0, 44, 0] // sweeps forward-outward framing face with dynamic articulation margin!
+            bio_joint: arthropod_coxa
+            sculpt_group: f1_sc
+
+            box f1_coxa {
+                size: [5.5, 3.0, 3.0],
+                material: charcoal_chitin,
+                sculpt_group: f1_sc,
+                prism_group: f1_c_pg,
+                blend_with: [cephalo_core, cephalo_dorsal]
+            }
+
+            bone leg_f1_femur_l attach(parent_box=f1_coxa, anchor=[-1, 0.14, 0], align=[0.96, 0, 0], seat=0.04) {
+                rest_euler: [0, 0, -56] // steep heroic marionette raise clearing m1 & ear_crest!
+                bio_joint: arthropod_hinge
+                sculpt_group: f1_sc
+
+                box f1_femur {
+                    size: [9.5, 6.0, 6.0],
+                    material: cream_fur,
+                    sculpt_group: f1_sc,
+                    prism_group: f1_f_pg,
+                    blend_with: [f1_coxa]
+                }
+                box f1_femur_fluff place(base_box=f1_femur, anchor=[-0.18, 1, 0], align=[0, -0.35, 0]) {
+                    size: [7.5, 2.5, 5.0],
+                    material: cream_fur,
+                    rotate: [0, 0, -8], // thick sculpted upper-arm fur swell
+                    sculpt_group: f1_sc,
+                    prism_group: f1_f_pg
+                }
+
+                bone leg_f1_tibia_l attach(parent_box=f1_femur, anchor=[-1, 0.05, 0], align=[0.84, 0, 0], seat=0.14) {
+                    rest_euler: [0, -14, 16] // arches gracefully up-forward-outward
+                    bio_joint: arthropod_hinge
+                    sculpt_group: f1_sc
+
+                    box f1_tibia {
+                        size: [10.0, 7.0, 6.5],
+                        material: cream_fur,
+                        sculpt_group: f1_sc,
+                        prism_group: f1_t_pg,
+                        blend_with: [f1_femur, f1_femur_fluff]
+                    }
+                    box f1_tibia_fluff place(base_box=f1_tibia, anchor=[0.10, -1, 0], align=[0, 0.35, 0]) {
+                        size: [8.0, 2.5, 5.5],
+                        material: cream_fur,
+                        rotate: [0, 0, -10], // plump lower fluffy club curve
+                        sculpt_group: f1_sc,
+                        prism_group: f1_t_pg
+                    }
+                    // Smooth conical dark charcoal tip transition
+                    box f1_wrist_dark place(base_box=f1_tibia, anchor=[-1, 0.05, 0], align=[0.62, 0, 0]) {
+                        size: [4.5, 5.0, 5.0],
+                        material: dark_fur,
+                        sculpt_group: f1_sc,
+                        prism_group: f1_t_pg
+                    }
+                    box f1_claw_tip place(base_box=f1_wrist_dark, anchor=[-1, 0.05, 0], align=[0.66, 0, 0]) {
+                        size: [3.0, 2.5, 2.5],
+                        material: claw_tip,
+                        sculpt_group: f1_sc,
+                        prism_group: f1_t_pg
+                    }
+                    plane f1_fur_tuft place(base_box=f1_tibia, anchor=[0.15, -1, 0], align=[0, 0.70, 0]) {
+                        size: [8.5, 3.0],
+                        normal: z,
+                        layer: 1,
+                        edge: spikes,
+                        material: cream_fur,
+                        rotate: [0, 0, -6], // shaggy lower forearm fur spikes
+                        sculpt_group: f1_sc,
+                        prism_group: f1_t_pg
+                    }
+                }
+            }
+        }
+
+        // === PAIR 2: FRONT WALKING LEGS (leg_m1_l / leg_m1_r — chunky fluffy pair) ===
+        bone leg_m1_l attach(parent_box=cephalo_core, anchor=[-1, -0.52, 0.20], align=[0.88, 0, 0], seat=0.10) mirror_x(leg_m1_r) {
+            rest_euler: [0, 12, 0] // pure horizontal radial yaw +12 deg (generous clearance to m2 & Pair 1!)
+            bio_joint: arthropod_coxa
+            sculpt_group: m1_sc
+
+            box m1_coxa {
+                size: [4.0, 2.5, 2.5],
+                material: charcoal_chitin,
+                sculpt_group: m1_sc,
+                prism_group: m1_c_pg,
+                blend_with: [cephalo_core, cephalo_sternum]
+            }
+
+            bone leg_m1_femur_l attach(parent_box=m1_coxa, anchor=[-1, 0, 0], align=[0.90, 0, 0], seat=0.08) {
+                rest_euler: [0, 0, -30] // crisp spider knee arch cleanly beneath Pair 1
+                bio_joint: arthropod_hinge
+                sculpt_group: m1_sc
+
+                box m1_femur {
+                    size: [9.5, 4.0, 4.0],
+                    material: cream_fur,
+                    sculpt_group: m1_sc,
+                    prism_group: m1_f_pg,
+                    blend_with: [m1_coxa]
+                }
+                box m1_knee_cap place(base_box=m1_femur, anchor=[-0.80, 1, 0], align=[0, -0.35, 0]) {
+                    size: [4.0, 2.0, 3.5],
+                    material: cream_fur,
+                    rotate: [0, 0, 18],
+                    sculpt_group: m1_sc,
+                    prism_group: m1_f_pg
+                }
+
+                bone leg_m1_tibia_l attach(parent_box=m1_femur, anchor=[-1, 0, 0], align=[0.84, 0, 0], seat=0.14) {
+                    rest_euler: [0, 0, 102] // net +72 deg steep downward plunge to y = 0.000u
+                    bio_joint: arthropod_hinge
+                    sculpt_group: m1_sc
+
+                    box m1_tibia {
+                        size: [8.5, 4.5, 4.5],
+                        material: cream_fur,
+                        sculpt_group: m1_sc,
+                        prism_group: m1_t_pg,
+                        blend_with: [m1_femur, m1_knee_cap]
+                    }
+                    box m1_tarsus place(base_box=m1_tibia, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [5.5, 3.0, 3.0],
+                        material: dark_fur,
+                        sculpt_group: m1_sc,
+                        prism_group: m1_t_pg
+                    }
+                    box m1_claw place(base_box=m1_tarsus, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [3.0, 1.5, 1.5],
+                        material: claw_tip,
+                        sculpt_group: m1_sc,
+                        prism_group: m1_t_pg
+                    }
+                }
+            }
+        }
+
+        // === PAIR 3: MIDDLE WALKING LEGS (leg_m2_l / leg_m2_r) ===
+        bone leg_m2_l attach(parent_box=cephalo_core, anchor=[-1, -0.52, -0.26], align=[0.88, 0, 0], seat=0.10) mirror_x(leg_m2_r) {
+            rest_euler: [0, -12, 0] // pure horizontal radial yaw -12 deg
+            bio_joint: arthropod_coxa
+            sculpt_group: m2_sc
+
+            box m2_coxa {
+                size: [4.0, 2.5, 2.5],
+                material: charcoal_chitin,
+                sculpt_group: m2_sc,
+                prism_group: m2_c_pg,
+                blend_with: [cephalo_core, cephalo_sternum]
+            }
+
+            bone leg_m2_femur_l attach(parent_box=m2_coxa, anchor=[-1, 0, 0], align=[0.90, 0, 0], seat=0.08) {
+                rest_euler: [0, 0, -30]
+                bio_joint: arthropod_hinge
+                sculpt_group: m2_sc
+
+                box m2_femur {
+                    size: [9.5, 3.5, 3.5],
+                    material: cream_fur,
+                    sculpt_group: m2_sc,
+                    prism_group: m2_f_pg,
+                    blend_with: [m2_coxa]
+                }
+                box m2_knee_cap place(base_box=m2_femur, anchor=[-0.80, 1, 0], align=[0, -0.35, 0]) {
+                    size: [3.5, 2.0, 3.0],
+                    material: cream_fur,
+                    rotate: [0, 0, 18],
+                    sculpt_group: m2_sc,
+                    prism_group: m2_f_pg
+                }
+
+                bone leg_m2_tibia_l attach(parent_box=m2_femur, anchor=[-1, 0, 0], align=[0.84, 0, 0], seat=0.14) {
+                    rest_euler: [0, 0, 102]
+                    bio_joint: arthropod_hinge
+                    sculpt_group: m2_sc
+
+                    box m2_tibia {
+                        size: [8.5, 4.0, 4.0],
+                        material: cream_fur,
+                        sculpt_group: m2_sc,
+                        prism_group: m2_t_pg,
+                        blend_with: [m2_femur, m2_knee_cap]
+                    }
+                    box m2_tarsus place(base_box=m2_tibia, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [5.5, 2.5, 2.5],
+                        material: dark_fur,
+                        sculpt_group: m2_sc,
+                        prism_group: m2_t_pg
+                    }
+                    box m2_claw place(base_box=m2_tarsus, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [3.0, 1.5, 1.5],
+                        material: claw_tip,
+                        sculpt_group: m2_sc,
+                        prism_group: m2_t_pg
+                    }
+                }
+            }
+        }
+
+        // === PAIR 4: REAR WALKING LEGS (leg_r1_l / leg_r1_r) ===
+        bone leg_r1_l attach(parent_box=cephalo_core, anchor=[-1, -0.52, -0.74], align=[0.88, 0, 0], seat=0.10) mirror_x(leg_r1_r) {
+            rest_euler: [0, -30, 0] // pure horizontal radial yaw -30 deg clearing abdomen & plumes!
+            bio_joint: arthropod_coxa
+            sculpt_group: r1_sc
+
+            box r1_coxa {
+                size: [4.0, 2.5, 2.5],
+                material: charcoal_chitin,
+                sculpt_group: r1_sc,
+                prism_group: r1_c_pg,
+                blend_with: [cephalo_core, cephalo_sternum]
+            }
+
+            bone leg_r1_femur_l attach(parent_box=r1_coxa, anchor=[-1, 0, 0], align=[0.90, 0, 0], seat=0.08) {
+                rest_euler: [0, 0, -30]
+                bio_joint: arthropod_hinge
+                sculpt_group: r1_sc
+
+                box r1_femur {
+                    size: [9.5, 3.5, 3.5],
+                    material: cream_fur,
+                    sculpt_group: r1_sc,
+                    prism_group: r1_f_pg,
+                    blend_with: [r1_coxa]
+                }
+                box r1_knee_cap place(base_box=r1_femur, anchor=[-0.80, 1, 0], align=[0, -0.35, 0]) {
+                    size: [3.5, 1.5, 3.0],
+                    material: cream_fur,
+                    rotate: [0, 0, 18],
+                    sculpt_group: r1_sc,
+                    prism_group: r1_f_pg
+                }
+
+                bone leg_r1_tibia_l attach(parent_box=r1_femur, anchor=[-1, 0, 0], align=[0.84, 0, 0], seat=0.14) {
+                    rest_euler: [0, 0, 102]
+                    bio_joint: arthropod_hinge
+                    sculpt_group: r1_sc
+
+                    box r1_tibia {
+                        size: [8.5, 3.5, 3.5],
+                        material: cream_fur,
+                        sculpt_group: r1_sc,
+                        prism_group: r1_t_pg,
+                        blend_with: [r1_femur, r1_knee_cap]
+                    }
+                    box r1_tarsus place(base_box=r1_tibia, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [5.5, 2.5, 2.5],
+                        material: dark_fur,
+                        sculpt_group: r1_sc,
+                        prism_group: r1_t_pg
+                    }
+                    box r1_claw place(base_box=r1_tarsus, anchor=[-1, 0, 0], align=[0.78, 0, 0]) {
+                        size: [3.0, 1.5, 1.5],
+                        material: claw_tip,
+                        sculpt_group: r1_sc,
+                        prism_group: r1_t_pg
+                    }
+                }
+            }
+        }
+    }
+}
+
+@kinematics {
+    ik_chain walk_m1_l { bones: [leg_m1_l, leg_m1_femur_l, leg_m1_tibia_l], effector: [-15.385, -0.750, -0.000], hinge_axis: z, pole: [-16.913, 38.684, 3.800], plane: sprawled }
+    ik_chain walk_m1_r { bones: [leg_m1_r, leg_m1_r__leg_m1_femur_l, leg_m1_r__leg_m1_tibia_l], effector: [15.385, -0.750, -0.000], hinge_axis: z, pole: [16.913, 38.684, 3.800], plane: sprawled }
+    ik_chain walk_m2_l { bones: [leg_m2_l, leg_m2_femur_l, leg_m2_tibia_l], effector: [-15.385, -0.750, 0.000], hinge_axis: z, pole: [-16.913, 38.684, -4.191], plane: sprawled }
+    ik_chain walk_m2_r { bones: [leg_m2_r, leg_m2_r__leg_m2_femur_l, leg_m2_r__leg_m2_tibia_l], effector: [15.385, -0.750, 0.000], hinge_axis: z, pole: [16.913, 38.684, -4.191], plane: sprawled }
+    ik_chain walk_r1_l { bones: [leg_r1_l, leg_r1_femur_l, leg_r1_tibia_l], effector: [-15.385, -0.750, -0.000], hinge_axis: z, pole: [-15.567, 38.684, -10.828], plane: sprawled }
+    ik_chain walk_r1_r { bones: [leg_r1_r, leg_r1_r__leg_r1_femur_l, leg_r1_r__leg_r1_tibia_l], effector: [15.385, -0.750, -0.000], hinge_axis: z, pole: [15.567, 38.684, -10.828], plane: sprawled }
+    look_chain gaze { bones: [head], weight_decay: 0.7 }
+    spring abdomen_plumes { stiffness: 28.0, damping: 6.5 }
+}
+
+@muscles {
+    muscle abdomen_breath {
+        origin_bone: cephalothorax,
+        insertion_bone: abdomen_base,
+        action_axis: x,
+        moment_arm_deg: 4.5,
+        belly_box: abd_core,
+        scale_bulge: 0.022
+    }
+    muscle chelicera_flex_l {
+        origin_bone: head,
+        insertion_bone: chelicera_l,
+        action_axis: x,
+        moment_arm_deg: 8.0,
+        tendon_coupling: [pedipalp_l, x, 0.55]
+    }
+    muscle chelicera_flex_r {
+        origin_bone: head,
+        insertion_bone: chelicera_r,
+        action_axis: x,
+        moment_arm_deg: 8.0,
+        tendon_coupling: [pedipalp_r, x, 0.55]
+    }
+}
+
+@behavior {
+    // 1. IDLE MARIONETTE POISE: ground-locked alert breathing, chittering fangs, swaying fluffy front arms
+    clip idle_marionette_poise {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        head_stabilize: 0.35,
+        key cephalothorax.position {
+            0.00: [0, 0.0, 0],
+            0.60: [0, 0.45, 0],
+            1.20: [0, 0.0, 0],
+            1.80: [0, -0.45, 0],
+            2.40: [0, 0.0, 0]
+        }
+        key cephalothorax.rotation {
+            0.00: [0, 0, 0],
+            0.60: [1.5, 0, 0],
+            1.20: [0, 0, 0],
+            1.80: [-1.5, 0, 0],
+            2.40: [0, 0, 0]
+        }
+        muscle_drive abdomen_breath: activation(peak=0.62, freq_hz=0.4167, phase_deg=35, baseline=0.14)
+        track abdomen_base: wave(axis=x, amp_deg=3.5, freq_hz=0.4167, phase_deg=40)
+        track abdomen_crown: wave(axis=x, amp_deg=2.8, freq_hz=0.4167, phase_deg=85)
+        // Alert head scan & ear-tuft twitch (yaw bounded cleanly clear of f1_coxa!)
+        track head: wave(axis=y, amp_deg=2.8, freq_hz=0.4167, phase_deg=15)
+        track head: wave(axis=x, amp_deg=2.0, freq_hz=0.8333, phase_deg=0)
+        track ear_crest_l: wave(axis=z, amp_deg=4.0, freq_hz=0.8333, phase_deg=20)
+        track ear_crest_r: wave(axis=z, amp_deg=4.0, freq_hz=0.8333, phase_deg=200)
+        // Expressive alternating fang & outward-open pedipalp chittering!
+        track chelicera_l: wave(axis=x, amp_deg=5.5, freq_hz=1.25, phase_deg=0, bias_deg=-3.5)
+        track chelicera_r: wave(axis=x, amp_deg=5.5, freq_hz=1.25, phase_deg=180, bias_deg=-3.5)
+        track pedipalp_l: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=30, bias_deg=-7.0)
+        track pedipalp_r: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=210, bias_deg=-7.0)
+        track pedipalp_l: wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=0, bias_deg=-5.0)
+        track pedipalp_r: wave(axis=y, amp_deg=3.0, freq_hz=0.8333, phase_deg=180, bias_deg=5.0)
+        // Massive fluffy Pair 1 front arms gently swaying UP-and-forward in poised marionette readiness!
+        track leg_f1_femur_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=25, bias_deg=-6.0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=205, bias_deg=6.0)
+        track leg_f1_femur_l: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=180)
+        track leg_f1_tibia_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=70)
+        track leg_f1_r__leg_f1_tibia_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=250)
+    }
+
+    // 2. SCUTTLE ARACHNID WALK: crisp 6-leg alternating tripod gait (0.0000u slip, 0 collisions!)
+    clip scuttle_arachnid_walk {
+        duration_s: 1.0,
+        loop: true,
+        in_place: true,
+        auto_bio_limits: true,
+        head_stabilize: 0.40,
+        gait arachnid_tripod {
+            pattern: hexapod_tripod,
+            froude: 0.010,
+            duty: 0.64,
+            lift_ratio: 0.14,
+            heave_ratio: 0.022,
+            in_place: true
+        }
+        track abdomen_base: wave(axis=x, amp_deg=3.5, freq_hz=2.0, phase_deg=30)
+        track abdomen_base: wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=0)
+        track abdomen_crown: wave(axis=x, amp_deg=2.8, freq_hz=2.0, phase_deg=90)
+        track chelicera_l: wave(axis=x, amp_deg=4.5, freq_hz=2.0, phase_deg=0, bias_deg=-3.0)
+        track chelicera_r: wave(axis=x, amp_deg=4.5, freq_hz=2.0, phase_deg=180, bias_deg=-3.0)
+        track pedipalp_l: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=0, bias_deg=-8.0)
+        track pedipalp_r: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=180, bias_deg=-8.0)
+        track pedipalp_l: wave(axis=y, amp_deg=2.5, freq_hz=1.0, phase_deg=0, bias_deg=-7.0)
+        track pedipalp_r: wave(axis=y, amp_deg=2.5, freq_hz=1.0, phase_deg=180, bias_deg=7.0)
+        // Alternating fluffy front-arm counter-sway lifted cleanly above m1 & clear of ears!
+        track leg_f1_femur_l: wave(axis=z, amp_deg=4.0, freq_hz=1.0, phase_deg=20, bias_deg=-4.0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=z, amp_deg=4.0, freq_hz=1.0, phase_deg=20, bias_deg=4.0)
+        track leg_f1_femur_l: wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=0, bias_deg=-2.0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=y, amp_deg=4.5, freq_hz=1.0, phase_deg=0, bias_deg=2.0)
+        track leg_f1_tibia_l: wave(axis=z, amp_deg=5.5, freq_hz=1.0, phase_deg=65)
+        track leg_f1_r__leg_f1_tibia_l: wave(axis=z, amp_deg=5.5, freq_hz=1.0, phase_deg=65)
+    }
+
+    // 3. DASH SPIDER SPRINT: rapid metachronal-wave arachnid dash (snappy stride, streamlined poise!)
+    clip dash_spider_sprint {
+        duration_s: 0.9,
+        loop: true,
+        in_place: true,
+        auto_bio_limits: true,
+        head_stabilize: 0.45,
+        gait arachnid_dash {
+            pattern: metachronal_wave,
+            froude: 0.015,
+            duty: 0.58,
+            lift_ratio: 0.16,
+            heave_ratio: 0.028,
+            in_place: true
+        }
+        track abdomen_base: wave(axis=x, amp_deg=4.5, freq_hz=2.2222, phase_deg=40, bias_deg=-5.0)
+        track abdomen_base: wave(axis=y, amp_deg=5.5, freq_hz=1.1111, phase_deg=0)
+        track abdomen_crown: wave(axis=x, amp_deg=3.5, freq_hz=2.2222, phase_deg=100)
+        track ear_crest_l: wave(axis=x, amp_deg=4.0, freq_hz=2.2222, phase_deg=0, bias_deg=-6.0)
+        track ear_crest_r: wave(axis=x, amp_deg=4.0, freq_hz=2.2222, phase_deg=0, bias_deg=-6.0)
+        track chelicera_l: wave(axis=x, amp_deg=4.5, freq_hz=2.2222, phase_deg=0, bias_deg=-3.5)
+        track chelicera_r: wave(axis=x, amp_deg=4.5, freq_hz=2.2222, phase_deg=180, bias_deg=-3.5)
+        track pedipalp_l: wave(axis=x, amp_deg=4.0, freq_hz=2.2222, phase_deg=0, bias_deg=-8.5)
+        track pedipalp_r: wave(axis=x, amp_deg=4.0, freq_hz=2.2222, phase_deg=180, bias_deg=-8.5)
+        track pedipalp_l: wave(axis=y, amp_deg=2.5, freq_hz=2.2222, phase_deg=0, bias_deg=-8.0)
+        track pedipalp_r: wave(axis=y, amp_deg=2.5, freq_hz=2.2222, phase_deg=180, bias_deg=8.0)
+        // Alert swept-forward fluffy arms charging cleanly clear of ears & m1!
+        track leg_f1_femur_l: wave(axis=z, amp_deg=4.0, freq_hz=1.1111, phase_deg=25, bias_deg=-3.0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=z, amp_deg=4.0, freq_hz=1.1111, phase_deg=25, bias_deg=3.0)
+        track leg_f1_femur_l: wave(axis=y, amp_deg=4.5, freq_hz=1.1111, phase_deg=0, bias_deg=-3.0)
+        track leg_f1_r__leg_f1_femur_l: wave(axis=y, amp_deg=4.5, freq_hz=1.1111, phase_deg=0, bias_deg=3.0)
+        track leg_f1_tibia_l: wave(axis=y, amp_deg=6.0, freq_hz=1.1111, phase_deg=45, bias_deg=14.0)
+        track leg_f1_r__leg_f1_tibia_l: wave(axis=y, amp_deg=6.0, freq_hz=1.1111, phase_deg=45, bias_deg=-14.0)
+    }
+
+    // 4. THREAT FRONT LEGS REAR: fierce tarantula rear-up flaring fluffy front arms skyward & snapping fangs!
+    clip threat_front_legs_rear {
+        duration_s: 2.0,
+        loop: false,
+        in_place: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        key cephalothorax.position {
+            0.00: [0, 0.0, 0],
+            0.35: [0, -0.45, 0],
+            0.75: [0, 0.85, 0],
+            1.35: [0, 0.75, 0],
+            2.00: [0, 0.0, 0]
+        }
+        key cephalothorax.rotation {
+            0.00: [0, 0, 0],
+            0.35: [3.5, 0, 0],
+            0.75: [-11.0, 0, 0],
+            1.35: [-10.0, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key abdomen_base.rotation {
+            0.00: [0, 0, 0],
+            0.35: [-5, 0, 0],
+            0.75: [12, 0, 0],
+            1.35: [10, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key abdomen_crown.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-4, 0, 0],
+            0.85: [8, 0, 0],
+            1.40: [6, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.35: [3, 0, 0],
+            0.75: [-6, 0, 0],
+            1.10: [-5, 2.5, 0],
+            1.45: [-5, -2.5, 0],
+            2.00: [0, 0, 0]
+        }
+        key ear_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.70: [6, 0, 8],
+            1.35: [6, 0, 6],
+            2.00: [0, 0, 0]
+        }
+        key ear_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.70: [6, 0, -8],
+            1.35: [6, 0, -6],
+            2.00: [0, 0, 0]
+        }
+        // Menacing open fang snap & wide outward pedipalp threat flare!
+        key chelicera_l.rotation {
+            0.00: [0, 0, 0],
+            0.70: [-12, 0, 0],
+            1.05: [-4, 0, 0],
+            1.30: [-13, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key chelicera_r.rotation {
+            0.00: [0, 0, 0],
+            0.70: [-12, 0, 0],
+            1.05: [-4, 0, 0],
+            1.30: [-13, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key pedipalp_l.rotation {
+            0.00: [0, 0, 0],
+            0.70: [-16, -14, -6],
+            1.35: [-14, -12, -5],
+            2.00: [0, 0, 0]
+        }
+        key pedipalp_r.rotation {
+            0.00: [0, 0, 0],
+            0.70: [-16, 14, 6],
+            1.35: [-14, 12, 5],
+            2.00: [0, 0, 0]
+        }
+        // Huge fluffy Pair 1 front arms flung WIDE & SKYWARD (clears both ear_crest AND m1_femur!)
+        key leg_f1_l.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, -1, 0],
+            0.75: [0, -4, 0],
+            1.35: [0, -3, 0],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_r.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, 1, 0],
+            0.75: [0, 4, 0],
+            1.35: [0, 3, 0],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, -2, -2],
+            0.75: [0, -12, -10],
+            1.35: [0, -10, -8],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, 2, 2],
+            0.75: [0, 12, 10],
+            1.35: [0, 10, 8],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, 0, 6],
+            0.75: [0, -16, -24],
+            1.35: [0, -14, -20],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.35: [0, 0, -6],
+            0.75: [0, 16, 24],
+            1.35: [0, 14, 20],
+            2.00: [0, 0, 0]
+        }
+    }
+
+    // 5. SILK TETHER FIRE: iconic MH Rise Puppet Spider coil -> twin-arm forward silk blast -> puppet-string yank!
+    clip silk_tether_fire {
+        duration_s: 1.8,
+        loop: false,
+        in_place: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        key cephalothorax.position {
+            0.00: [0, 0.0, 0],
+            0.40: [0, -0.75, 0],
+            0.72: [0, 0.55, 0],
+            1.15: [0, -0.35, 0],
+            1.80: [0, 0.0, 0]
+        }
+        key cephalothorax.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-5, 0, 0],
+            0.72: [8, 0, 0],
+            1.15: [-4, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key abdomen_base.rotation {
+            0.00: [0, 0, 0],
+            0.40: [12, 0, 0],
+            0.72: [-10, 0, 0],
+            1.15: [8, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key abdomen_crown.rotation {
+            0.00: [0, 0, 0],
+            0.45: [10, 0, 0],
+            0.78: [-8, 0, 0],
+            1.20: [6, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-5, 0, 0],
+            0.72: [6, 0, 0],
+            1.15: [-4, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key chelicera_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-9, 0, 0],
+            0.72: [-13, 0, 0],
+            1.15: [-6, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key chelicera_r.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-9, 0, 0],
+            0.72: [-13, 0, 0],
+            1.15: [-6, 0, 0],
+            1.80: [0, 0, 0]
+        }
+        key pedipalp_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-10, -8, -4],
+            0.72: [-16, -12, -6],
+            1.15: [-8, -6, -3],
+            1.80: [0, 0, 0]
+        }
+        key pedipalp_r.rotation {
+            0.00: [0, 0, 0],
+            0.40: [-10, 8, 4],
+            0.72: [-16, 12, 6],
+            1.15: [-8, 6, 3],
+            1.80: [0, 0, 0]
+        }
+        // Wind-up wide & high -> explosive FORWARD silk-shot thrust -> crisp puppet-tug pull!
+        key leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [0, -8, -10],
+            0.72: [0, 2, -8],
+            1.15: [0, -8, -10],
+            1.80: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [0, 8, 10],
+            0.72: [0, -2, 8],
+            1.15: [0, 8, 10],
+            1.80: [0, 0, 0]
+        }
+        key leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [0, -14, -18],
+            0.72: [0, 20, 26],
+            1.15: [0, -10, -14],
+            1.80: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.40: [0, 14, 18],
+            0.72: [0, -20, -26],
+            1.15: [0, 10, 14],
+            1.80: [0, 0, 0]
+        }
+    }
+
+    // 6. CURL DEFENSIVE HUNCH: low protective crouch tucking fluffy front arms & arching V-plume hood!
+    clip curl_defensive_hunch {
+        duration_s: 2.0,
+        loop: false,
+        in_place: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        key cephalothorax.position {
+            0.00: [0, 0.0, 0],
+            0.55: [0, -1.35, 0],
+            1.40: [0, -1.35, 0],
+            2.00: [0, 0.0, 0]
+        }
+        key cephalothorax.rotation {
+            0.00: [0, 0, 0],
+            0.55: [7, 0, 0],
+            1.40: [7, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key abdomen_base.rotation {
+            0.00: [0, 0, 0],
+            0.55: [14, 0, 0],
+            1.40: [14, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key abdomen_crown.rotation {
+            0.00: [0, 0, 0],
+            0.55: [10, 0, 0],
+            1.40: [10, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key head.rotation {
+            0.00: [0, 0, 0],
+            0.55: [9, 0, 0],
+            1.40: [9, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key ear_crest_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-16, 0, -6],
+            1.40: [-16, 0, -6],
+            2.00: [0, 0, 0]
+        }
+        key ear_crest_r.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-16, 0, 6],
+            1.40: [-16, 0, 6],
+            2.00: [0, 0, 0]
+        }
+        key chelicera_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [8, 0, 0],
+            1.40: [8, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key chelicera_r.rotation {
+            0.00: [0, 0, 0],
+            0.55: [8, 0, 0],
+            1.40: [8, 0, 0],
+            2.00: [0, 0, 0]
+        }
+        key pedipalp_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-6, -6, 0],
+            1.40: [-6, -6, 0],
+            2.00: [0, 0, 0]
+        }
+        key pedipalp_r.rotation {
+            0.00: [0, 0, 0],
+            0.55: [-6, 6, 0],
+            1.40: [-6, 6, 0],
+            2.00: [0, 0, 0]
+        }
+        // Pull massive fluffy forearms forward like a protective shield while keeping upper femur clear of cephalo & ear!
+        key leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [0, 2, -2],
+            1.40: [0, 2, -2],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_femur_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [0, -2, 2],
+            1.40: [0, -2, 2],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [0, 20, 34],
+            1.40: [0, 20, 34],
+            2.00: [0, 0, 0]
+        }
+        key leg_f1_r__leg_f1_tibia_l.rotation {
+            0.00: [0, 0, 0],
+            0.55: [0, -20, -34],
+            1.40: [0, -20, -34],
+            2.00: [0, 0, 0]
+        }
+    }
+}

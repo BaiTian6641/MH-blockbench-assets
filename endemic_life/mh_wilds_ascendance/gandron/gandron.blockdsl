@@ -1,0 +1,980 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    dsl_version: "3.2",
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    ochre_scale: ramp(base_lch=[0.70, 0.13, 82], steps=4, hue_shift=[-18, 12])
+    basalt_armor: ramp(base_lch=[0.32, 0.025, 290], steps=4, hue_shift=[-12, 10])
+    bismuth_cyan: ramp(base_lch=[0.70, 0.14, 198], steps=4, hue_shift=[-24, 18])
+    bismuth_cobalt: ramp(base_lch=[0.46, 0.16, 265], steps=4, hue_shift=[-22, 18])
+    bismuth_violet: ramp(base_lch=[0.44, 0.15, 305], steps=4, hue_shift=[-18, 16])
+    amber_claw: ramp(base_lch=[0.74, 0.11, 78], steps=4, hue_shift=[-12, 10])
+    amber_eye: ramp(base_lch=[0.56, 0.14, 62], steps=4, hue_shift=[-10, 12])
+}
+
+@rig {
+    root bone pelvis_root {
+        pivot_local: [0, 4.75, -3.0]
+        sculpt_group: trunk_sc
+
+        box pelvis_core {
+            size: [7.0, 4.5, 6.0],
+            material: ochre_scale,
+            sculpt_group: trunk_sc
+        }
+
+        // Anterior torso segment (articulates steeply forward during crystal_ball_curl!)
+        bone chest_core joint(parent=pelvis_core, at=[0, 0.0, 2.75], align=[0, 0, -1]) {
+            bio_joint: spine_vertebra
+            joint_limits: [[-24, 54], [-22, 22], [-14, 14]]
+            sculpt_group: chest_sc
+
+            box chest_box {
+                size: [7.5, 4.5, 6.0],
+                material: ochre_scale,
+                sculpt_group: chest_sc,
+                blend_with: [pelvis_core]
+            }
+
+            // Anterior carapace armor plate + flared flank armor + anterior prismatic bismuth spires
+            bone shell_f joint(parent=chest_box, at=[0, 2.25, 0.15], align=[0, -1, 0]) {
+                joint_limits: [[-24, 62], [-12, 12], [-10, 10]]
+                sculpt_group: shell_f_sc
+
+                box shell_f_plate {
+                    size: [8.5, 2.0, 4.5],
+                    material: basalt_armor,
+                    sculpt_group: shell_f_sc,
+                    blend_with: [chest_box]
+                }
+
+                box shell_f_skirt_l place(base_box=shell_f_plate, anchor=[-1, 0, 0], align=[1, 1, 0], offset=[0.55, 0.65, 0]) {
+                    size: [1.5, 1.5, 4.0],
+                    material: basalt_armor,
+                    rotate: [0, 0, -34],
+                    sculpt_group: shell_f_sc
+                }
+                box shell_f_skirt_r place(base_box=shell_f_plate, anchor=[1, 0, 0], align=[-1, 1, 0], offset=[-0.55, 0.65, 0]) {
+                    size: [1.5, 1.5, 4.0],
+                    material: basalt_armor,
+                    rotate: [0, 0, 34],
+                    sculpt_group: shell_f_sc
+                }
+
+                // Midline spire strictly Ry=0, Rz=0 for 100% mirror parity!
+                box spire_f_c place(base_box=shell_f_plate, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.4, 0.15]) {
+                    size: [2.0, 3.5, 2.0],
+                    material: bismuth_cobalt,
+                    rotate: [-16, 0, 0],
+                    sculpt_group: shell_f_sc
+                }
+                box spire_f_c_tip place(base_box=spire_f_c, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                    size: [1.0, 2.0, 1.0],
+                    material: bismuth_cyan,
+                    rotate: [-18, 0, 0],
+                    sculpt_group: shell_f_sc
+                }
+                box spire_f_l place(base_box=shell_f_plate, anchor=[-1, 1, 0], align=[-1, -1, 0], offset=[1.0, -0.35, -0.1]) {
+                    size: [1.5, 3.0, 1.5],
+                    material: bismuth_cyan,
+                    rotate: [-14, -12, -28],
+                    sculpt_group: shell_f_sc
+                }
+                box spire_f_r place(base_box=shell_f_plate, anchor=[1, 1, 0], align=[1, -1, 0], offset=[-1.0, -0.35, -0.1]) {
+                    size: [1.5, 3.0, 1.5],
+                    material: bismuth_cyan,
+                    rotate: [-14, 12, 28],
+                    sculpt_group: shell_f_sc
+                }
+            }
+
+            // Armored crystal-crested rocky head (0 G2 snout warn, 0 G14 eye warn!)
+            bone head_core joint(parent=chest_box, at=[0, -0.35, 3.0], align=[0, 0, -1]) {
+                bio_joint: head_atlas
+                joint_limits: [[-30, 62], [-30, 30], [-18, 18]]
+                sculpt_group: head_sc
+
+                box cranium_core {
+                    size: [5.5, 4.0, 3.5],
+                    material: basalt_armor,
+                    sculpt_group: head_sc,
+                    blend_with: [chest_box]
+                }
+
+                box snout_upper place(base_box=cranium_core, anchor=[0, 0.25, 1], align=[0, 0.25, -1]) {
+                    size: [4.5, 2.5, 3.0],
+                    material: basalt_armor,
+                    sculpt_group: head_sc
+                }
+
+                box maxilla_l place(base_box=snout_upper, anchor=[-1, -0.25, 0.5], align=[1, 0, 0], offset=[0.45, 0.0, 0.25]) {
+                    size: [1.0, 2.0, 2.0],
+                    material: basalt_armor,
+                    rotate: [8, 18, -6],
+                    sculpt_group: head_sc
+                }
+                box maxilla_r place(base_box=snout_upper, anchor=[1, -0.25, 0.5], align=[-1, 0, 0], offset=[-0.45, 0.0, 0.25]) {
+                    size: [1.0, 2.0, 2.0],
+                    material: basalt_armor,
+                    rotate: [8, -18, 6],
+                    sculpt_group: head_sc
+                }
+
+                // Recessed glossy dark-amber eyes (eye_h/head_h=0.25, eye_vs_cranium=+0.00u, 0 G14 blockers!)
+                box eye_l place(base_box=snout_upper, anchor=[-1, 0.15, -1], align=[1, 0, -1], offset=[0.0, 0.0, 0.05]) {
+                    size: [0.5, 1.0, 1.0],
+                    material: amber_eye,
+                    uv_scale: 1,
+                    sculpt_group: head_sc
+                }
+                box eye_r place(base_box=snout_upper, anchor=[1, 0.15, -1], align=[-1, 0, -1], offset=[0.0, 0.0, 0.05]) {
+                    size: [0.5, 1.0, 1.0],
+                    material: amber_eye,
+                    uv_scale: 1,
+                    sculpt_group: head_sc
+                }
+
+                box brow_l place(base_box=eye_l, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0.1, 0.05, 0.0]) {
+                    size: [1.0, 0.5, 1.5],
+                    material: basalt_armor,
+                    rotate: [8, 0, -12],
+                    sculpt_group: head_sc
+                }
+                box brow_r place(base_box=eye_r, anchor=[0, 1, 0], align=[0, -1, 0], offset=[-0.1, 0.05, 0.0]) {
+                    size: [1.0, 0.5, 1.5],
+                    material: basalt_armor,
+                    rotate: [8, 0, 12],
+                    sculpt_group: head_sc
+                }
+
+                box head_crest_c place(base_box=cranium_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, -0.2]) {
+                    size: [1.5, 2.0, 1.5],
+                    material: bismuth_cobalt,
+                    rotate: [-28, 0, 0],
+                    sculpt_group: head_sc
+                }
+                box head_crest_l place(base_box=cranium_core, anchor=[-1, 1, 0], align=[-1, -1, 0], offset=[0.5, -0.35, -0.1]) {
+                    size: [1.0, 1.5, 1.5],
+                    material: bismuth_cyan,
+                    rotate: [-24, -10, -24],
+                    sculpt_group: head_sc
+                }
+                box head_crest_r place(base_box=cranium_core, anchor=[1, 1, 0], align=[1, -1, 0], offset=[-0.5, -0.35, -0.1]) {
+                    size: [1.0, 1.5, 1.5],
+                    material: bismuth_cyan,
+                    rotate: [-24, 10, 24],
+                    sculpt_group: head_sc
+                }
+
+                // Flush-closed articulated ore-crunching lower jaw (opens +30 deg in ore_chomp_forage!)
+                bone jaw_lower joint(parent=cranium_core, at=[0, -1.25, 1.4], align=[0, 0, -1]) {
+                    bio_joint: jaw_hinge
+                    joint_limits: [[-2, 36], [-3, 3], [-3, 3]]
+                    sculpt_group: jaw_sc
+
+                    box jaw_box {
+                        size: [4.0, 1.5, 3.0],
+                        material: ochre_scale,
+                        sculpt_group: jaw_sc,
+                        blend_with: [cranium_core, snout_upper]
+                    }
+                }
+            }
+
+            // Sturdy coiled golden-ochre forelimb (exact y=0.00u flat sole + clean lateral & wheelbase clearance!)
+            bone arm_l_upper joint(parent=chest_box, at=[-4.95, 0.662, 1.50], align=[0, 1, 0]) mirror_x(arm_r_upper) {
+                rest_euler: [30, 0, 0]
+                bio_joint: ball_shoulder
+                joint_limits: [[-78, 62], [-24, 24], [-34, 24]]
+                sculpt_group: arm_u_sc
+
+                box arm_l_upper_box {
+                    size: [2.5, 2.5, 2.0],
+                    material: ochre_scale,
+                    sculpt_group: arm_u_sc,
+                    blend_with: [chest_box]
+                }
+
+                bone arm_l_fore joint(parent=arm_l_upper_box, at=[-0.25, -1.25, 0], align=[0, 1, 0]) {
+                    rest_euler: [-56, 0, 0]
+                    bio_joint: hinge_elbow
+                    joint_limits: [[-56, 56], [-8, 8], [-8, 8]]
+                    sculpt_group: arm_f_sc
+
+                    box arm_l_fore_box {
+                        size: [2.0, 2.5, 2.0],
+                        material: ochre_scale,
+                        sculpt_group: arm_f_sc,
+                        blend_with: [arm_l_upper_box]
+                    }
+
+                    bone paw_l joint(parent=arm_l_fore_box, at=[0, -1.25, 0], align=[0, 1, -0.35]) {
+                        rest_euler: [26, 0, 0]
+                        bio_joint: wrist_ankle
+                        joint_limits: [[-48, 48], [-18, 18], [-14, 14]]
+                        sculpt_group: paw_sc
+
+                        box paw_pad_l {
+                            size: [2.5, 1.0, 2.0],
+                            material: ochre_scale,
+                            sculpt_group: paw_sc,
+                            blend_with: [arm_l_fore_box]
+                        }
+
+                        bone toe_f1_l joint(parent=paw_pad_l, at=[-1.0, -0.25, 0.85], align=[0, 0, -1]) {
+                            rest_euler: [0, -26, 0]
+                            bio_joint: finger_proximal
+                            sculpt_group: toe_f1_sc
+
+                            box claw_f1_l {
+                                size: [0.5, 0.5, 1.5],
+                                material: amber_claw,
+                                sculpt_group: toe_f1_sc,
+                                blend_with: [paw_pad_l]
+                            }
+                        }
+                        bone toe_f2_l joint(parent=paw_pad_l, at=[-0.35, -0.25, 0.95], align=[0, 0, -1]) {
+                            rest_euler: [0, -8, 0]
+                            bio_joint: finger_proximal
+                            sculpt_group: toe_f2_sc
+
+                            box claw_f2_l {
+                                size: [0.5, 0.5, 2.0],
+                                material: amber_claw,
+                                sculpt_group: toe_f2_sc,
+                                blend_with: [paw_pad_l]
+                            }
+                        }
+                        bone toe_f3_l joint(parent=paw_pad_l, at=[0.35, -0.25, 0.95], align=[0, 0, -1]) {
+                            rest_euler: [0, 8, 0]
+                            bio_joint: finger_proximal
+                            sculpt_group: toe_f3_sc
+
+                            box claw_f3_l {
+                                size: [0.5, 0.5, 2.0],
+                                material: amber_claw,
+                                sculpt_group: toe_f3_sc,
+                                blend_with: [paw_pad_l]
+                            }
+                        }
+                        bone toe_f4_l joint(parent=paw_pad_l, at=[1.0, -0.25, 0.85], align=[0, 0, -1]) {
+                            rest_euler: [0, 26, 0]
+                            bio_joint: finger_proximal
+                            sculpt_group: toe_f4_sc
+
+                            box claw_f4_l {
+                                size: [0.5, 0.5, 1.5],
+                                material: amber_claw,
+                                sculpt_group: toe_f4_sc,
+                                blend_with: [paw_pad_l]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Mid-dorsal towering carapace dome (strictly over pelvis_core, +0.25u clean articulation seam behind chest_box!)
+        bone shell_m joint(parent=pelvis_core, at=[0, 2.25, 0.25], align=[0, -1, 0]) {
+            joint_limits: [[-18, 18], [-10, 10], [-10, 10]]
+            sculpt_group: shell_m_sc
+
+            box shell_m_plate {
+                size: [9.5, 2.5, 4.5],
+                material: basalt_armor,
+                sculpt_group: shell_m_sc,
+                blend_with: [pelvis_core]
+            }
+
+            box shell_m_skirt_l place(base_box=shell_m_plate, anchor=[-1, 0, 0], align=[1, 1, 0], offset=[0.55, 0.75, 0]) {
+                size: [1.5, 2.0, 4.0],
+                material: basalt_armor,
+                rotate: [0, 0, -36],
+                sculpt_group: shell_m_sc
+            }
+            box shell_m_skirt_r place(base_box=shell_m_plate, anchor=[1, 0, 0], align=[-1, 1, 0], offset=[-0.55, 0.75, 0]) {
+                size: [1.5, 2.0, 4.0],
+                material: basalt_armor,
+                rotate: [0, 0, 36],
+                sculpt_group: shell_m_sc
+            }
+
+            box spire_m_c place(base_box=shell_m_plate, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, -0.1]) {
+                size: [2.5, 4.5, 2.5],
+                material: bismuth_cobalt,
+                rotate: [-18, 0, 0],
+                sculpt_group: shell_m_sc
+            }
+            box spire_m_c_tip place(base_box=spire_m_c, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+                size: [1.5, 2.5, 1.5],
+                material: bismuth_cyan,
+                rotate: [-20, 0, 0],
+                sculpt_group: shell_m_sc
+            }
+
+            bone shell_m_crest_l joint(parent=shell_m_plate, at=[-3.65, 0.85, 0.1], align=[0, -1, 0]) mirror_x(shell_m_crest_r) {
+                joint_limits: [[-10, 10], [-10, 10], [-14, 14]]
+                sculpt_group: shell_m_sc
+
+                box spire_m_l {
+                    size: [2.0, 3.5, 2.0],
+                    material: bismuth_cyan,
+                    rotate: [-14, -14, -34],
+                    sculpt_group: shell_m_sc,
+                    blend_with: [shell_m_plate]
+                }
+                box spire_m_l_tip place(base_box=spire_m_l, anchor=[0, 1, 0], align=[0, -1, 0], offset=[-0.3, -0.35, 0]) {
+                    size: [1.0, 2.0, 1.0],
+                    material: bismuth_violet,
+                    rotate: [-16, -14, -36],
+                    sculpt_group: shell_m_sc
+                }
+                box spire_m_boss_l place(base_box=spire_m_l, anchor=[-1, -1, 0], align=[0, -1, 0], offset=[-0.5, 0.2, -0.1]) {
+                    size: [1.5, 2.0, 1.5],
+                    material: bismuth_violet,
+                    rotate: [-10, 0, -56],
+                    sculpt_group: shell_m_sc,
+                    blend_with: [shell_m_plate, shell_m_skirt_l]
+                }
+            }
+        }
+
+        // Posterior haunch carapace plate (shell_aft — NEVER shell_r or shell_rear!)
+        bone shell_aft joint(parent=pelvis_core, at=[0, 2.25, -2.55], align=[0, -1, 1]) {
+            rest_euler: [-6, 0, 0]
+            joint_limits: [[-62, 24], [-12, 12], [-10, 10]]
+            sculpt_group: shell_aft_sc
+
+            box shell_aft_plate {
+                size: [8.5, 2.0, 4.0],
+                material: basalt_armor,
+                sculpt_group: shell_aft_sc,
+                blend_with: [pelvis_core]
+            }
+
+            box shell_aft_skirt_l place(base_box=shell_aft_plate, anchor=[-1, 0, 0], align=[1, 1, 0], offset=[0.55, 0.65, 0]) {
+                size: [1.5, 1.5, 4.0],
+                material: basalt_armor,
+                rotate: [0, 0, -34],
+                sculpt_group: shell_aft_sc
+            }
+            box shell_aft_skirt_r place(base_box=shell_aft_plate, anchor=[1, 0, 0], align=[-1, 1, 0], offset=[-0.55, 0.65, 0]) {
+                size: [1.5, 1.5, 4.0],
+                material: basalt_armor,
+                rotate: [0, 0, 34],
+                sculpt_group: shell_aft_sc
+            }
+
+            box spire_aft_c place(base_box=shell_aft_plate, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.4, -0.2]) {
+                size: [2.0, 3.5, 2.0],
+                material: bismuth_violet,
+                rotate: [-26, 0, 0],
+                sculpt_group: shell_aft_sc
+            }
+            box spire_aft_c_tip place(base_box=spire_aft_c, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                size: [1.0, 2.0, 1.0],
+                material: bismuth_cyan,
+                rotate: [-28, 0, 0],
+                sculpt_group: shell_aft_sc
+            }
+            box spire_aft_l place(base_box=shell_aft_plate, anchor=[-1, 1, 0], align=[-1, -1, 0], offset=[1.0, -0.35, -0.15]) {
+                size: [1.5, 2.5, 1.5],
+                material: bismuth_cobalt,
+                rotate: [-24, -14, -32],
+                sculpt_group: shell_aft_sc
+            }
+            box spire_aft_r place(base_box=shell_aft_plate, anchor=[1, 1, 0], align=[1, -1, 0], offset=[-1.0, -0.35, -0.15]) {
+                size: [1.5, 2.5, 1.5],
+                material: bismuth_cobalt,
+                rotate: [-24, 14, 32],
+                sculpt_group: shell_aft_sc
+            }
+        }
+
+        // Sturdy coiled golden-ochre hindlimb (exact y=0.00u flat sole + clean lateral pelvis & wheelbase clearance!)
+        bone leg_l_thigh joint(parent=pelvis_core, at=[-4.70, 0.665, -1.00], align=[0, 1, 0]) mirror_x(leg_r_thigh) {
+            rest_euler: [-28, 0, 0]
+            bio_joint: ball_hip
+            joint_limits: [[-62, 76], [-22, 22], [-28, 22]]
+            sculpt_group: leg_u_sc
+
+            box leg_l_thigh_box {
+                size: [2.5, 2.5, 2.0],
+                material: ochre_scale,
+                sculpt_group: leg_u_sc,
+                blend_with: [pelvis_core]
+            }
+
+            bone leg_l_shin joint(parent=leg_l_thigh_box, at=[-0.25, -1.25, 0], align=[0, 1, 0]) {
+                rest_euler: [56, 0, 0]
+                bio_joint: hinge_knee
+                joint_limits: [[-56, 56], [-8, 8], [-8, 8]]
+                sculpt_group: leg_s_sc
+
+                box leg_l_shin_box {
+                    size: [2.0, 2.5, 2.0],
+                    material: ochre_scale,
+                    sculpt_group: leg_s_sc,
+                    blend_with: [leg_l_thigh_box]
+                }
+
+                bone foot_l joint(parent=leg_l_shin_box, at=[0, -1.25, 0], align=[0, 1, -0.45]) {
+                    rest_euler: [-28, 0, 0]
+                    bio_joint: wrist_ankle
+                    joint_limits: [[-48, 48], [-18, 18], [-14, 14]]
+                    sculpt_group: foot_sc
+
+                    box foot_pad_l {
+                        size: [2.5, 1.0, 2.0],
+                        material: ochre_scale,
+                        sculpt_group: foot_sc,
+                        blend_with: [leg_l_shin_box]
+                    }
+
+                    bone toe_h1_l joint(parent=foot_pad_l, at=[-1.0, -0.25, 0.85], align=[0, 0, -1]) {
+                        rest_euler: [0, -26, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_h1_sc
+
+                        box claw_h1_l {
+                            size: [0.5, 0.5, 1.5],
+                            material: amber_claw,
+                            sculpt_group: toe_h1_sc,
+                            blend_with: [foot_pad_l]
+                        }
+                    }
+                    bone toe_h2_l joint(parent=foot_pad_l, at=[-0.35, -0.25, 0.95], align=[0, 0, -1]) {
+                        rest_euler: [0, -8, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_h2_sc
+
+                        box claw_h2_l {
+                            size: [0.5, 0.5, 2.0],
+                            material: amber_claw,
+                            sculpt_group: toe_h2_sc,
+                            blend_with: [foot_pad_l]
+                        }
+                    }
+                    bone toe_h3_l joint(parent=foot_pad_l, at=[0.35, -0.25, 0.95], align=[0, 0, -1]) {
+                        rest_euler: [0, 8, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_h3_sc
+
+                        box claw_h3_l {
+                            size: [0.5, 0.5, 2.0],
+                            material: amber_claw,
+                            sculpt_group: toe_h3_sc,
+                            blend_with: [foot_pad_l]
+                        }
+                    }
+                    bone toe_h4_l joint(parent=foot_pad_l, at=[1.0, -0.25, 0.85], align=[0, 0, -1]) {
+                        rest_euler: [0, 26, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_h4_sc
+
+                        box claw_h4_l {
+                            size: [0.5, 0.5, 1.5],
+                            material: amber_claw,
+                            sculpt_group: toe_h4_sc,
+                            blend_with: [foot_pad_l]
+                        }
+                    }
+                }
+            }
+        }
+
+        // Compact armored tail with dorsal crystal scute
+        bone tail_1 joint(parent=pelvis_core, at=[0, -0.75, -2.85], align=[0, 0, 1]) {
+            rest_euler: [-10, 0, 0]
+            bio_joint: tail_vertebra
+            joint_limits: [[-64, 34], [-34, 34], [-16, 16]]
+            sculpt_group: tail1_sc
+
+            box tail_1_core {
+                size: [4.5, 3.0, 3.5],
+                material: ochre_scale,
+                sculpt_group: tail1_sc,
+                blend_with: [pelvis_core]
+            }
+
+            box tail_1_scute place(base_box=tail_1_core, anchor=[0, 1, -0.2], align=[0, -1, 0], offset=[0, -0.35, -0.35]) {
+                size: [3.0, 1.0, 2.0],
+                material: basalt_armor,
+                rotate: [-14, 0, 0],
+                sculpt_group: tail1_sc
+            }
+
+            bone tail_2 joint(parent=tail_1_core, at=[0, -0.15, -1.5], align=[0, 0, 1]) {
+                rest_euler: [-8, 0, 0]
+                bio_joint: tail_vertebra
+                joint_limits: [[-56, 34], [-36, 36], [-18, 18]]
+                sculpt_group: tail2_sc
+
+                box tail_2_core {
+                    size: [3.0, 2.0, 3.0],
+                    material: basalt_armor,
+                    sculpt_group: tail2_sc,
+                    blend_with: [tail_1_core]
+                }
+
+                box tail_2_spire place(base_box=tail_2_core, anchor=[0, 1, -0.3], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+                    size: [1.5, 1.5, 1.5],
+                    material: bismuth_cobalt,
+                    rotate: [-30, 0, 0],
+                    sculpt_group: tail2_sc
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle thorax_diaphragm {
+        origin_bone: pelvis_root,
+        insertion_bone: chest_core,
+        action_axis: x,
+        moment_arm_deg: 2.5,
+        scale_bulge: 0.025
+    }
+}
+
+@kinematics {
+    spring tail_2 { stiffness: 30, damping: 7.5 }
+}
+
+@behavior {
+    // 1. Heavy contented mineral-bask idle (4 feet ground-pinned flat at y=0.00u!)
+    clip idle_ore_bask {
+        duration_s: 2.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true, antagonist_bulge: 0.25
+
+        muscle_drive thorax_diaphragm: activation(peak=0.55, freq_hz=0.35714, baseline=0.10)
+
+        key pelvis_root.position {
+            0.0: [0, 0.0, 0],
+            0.7: [0, -0.18, 0],
+            1.4: [0, 0.0, 0],
+            2.1: [0, -0.14, 0],
+            2.8: [0, 0.0, 0],
+            catmullrom
+        }
+        key head_core.rotation {
+            0.0: [0, 0, 0],
+            0.7: [-5, -16, 4],
+            1.4: [2, 0, 0],
+            2.1: [-4, 16, -4],
+            2.8: [0, 0, 0],
+            catmullrom
+        }
+        key shell_f.rotation {
+            0.0: [0, 0, 0],
+            0.7: [-3, 0, 0],
+            1.4: [0, 0, 0],
+            2.1: [-3, 0, 0],
+            2.8: [0, 0, 0],
+            catmullrom
+        }
+        key shell_aft.rotation {
+            0.0: [0, 0, 0],
+            0.7: [3, 0, 0],
+            1.4: [0, 0, 0],
+            2.1: [3, 0, 0],
+            2.8: [0, 0, 0],
+            catmullrom
+        }
+        key tail_1.rotation {
+            0.0: [0, 0, 0],
+            0.7: [4, 12, 0],
+            1.4: [0, 0, 0],
+            2.1: [4, -12, 0],
+            2.8: [0, 0, 0],
+            catmullrom
+        }
+        key tail_2.rotation {
+            0.0: [0, 0, 0],
+            0.7: [6, 18, 0],
+            1.4: [0, 0, 0],
+            2.1: [6, -18, 0],
+            2.8: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 2. Heavy Lumbering Quadruped Walk (lateral_sequence gait, slip <= 0.005u, in_place=true!)
+    clip lumber_heavy_walk {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+        gait walk_lumber {
+            pattern: lateral_sequence,
+            froude: 0.08,
+            duty: 0.72,
+            lift_ratio: 0.14,
+            heave_ratio: 0.03,
+            pitch_deg: 2.0,
+            spine_wave_deg: 4.5,
+            tail_lag: 0.28,
+            foot_roll: 0.78,
+            digit_articulation: 0.88,
+            com_balance: 0.35,
+            antagonist_bulge: 0.45,
+            head_stabilize: 0.55,
+            in_place: true,
+            auto_bio_limits: true
+        }
+    }
+
+    // 3. Energetic Mine-Scurry Diagonal Trot (diagonal_pairs gait, 1 crisp cycle per loop, slip <= 0.005u, in_place=true!)
+    clip trot_mine_scurry {
+        duration_s: 0.9, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+        gait scurry_trot {
+            pattern: diagonal_pairs,
+            froude: 0.11,
+            duty: 0.56,
+            lift_ratio: 0.13,
+            heave_ratio: 0.03,
+            pitch_deg: 2.0,
+            spine_wave_deg: 4.0,
+            tail_lag: 0.30,
+            foot_roll: 0.80,
+            digit_articulation: 0.88,
+            com_balance: 0.36,
+            antagonist_bulge: 0.48,
+            head_stabilize: 0.65,
+            in_place: true,
+            auto_bio_limits: true
+        }
+    }
+
+    // 4. SIGNATURE IN-GAME GIMMICK — Defensive Armadillo Tuck into Compact Throwable Spiky Crystal Ball!
+    clip crystal_ball_curl {
+        duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+
+        key pelvis_root.position {
+            0.0: [0, 0.0, 0],
+            0.4: [0, 2.2, 0],
+            0.9: [0, 4.9, 0],
+            1.2: [0, 4.8, 0],
+            1.5: [0, 4.9, 0],
+            2.0: [0, 2.2, 0],
+            2.4: [0, 0.0, 0],
+            linear
+        }
+        key pelvis_root.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-8, 0, 0],
+            0.9: [-22, 0, -5],
+            1.2: [-22, 0, 5],
+            1.5: [-22, 0, -4],
+            2.0: [-8, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key chest_core.rotation {
+            0.0: [0, 0, 0],
+            0.4: [22, 0, 0],
+            0.9: [44, 0, 0],
+            1.5: [44, 0, 0],
+            2.0: [22, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key head_core.rotation {
+            0.0: [0, 0, 0],
+            0.4: [28, 0, 0],
+            0.9: [54, 0, 0],
+            1.5: [54, 0, 0],
+            2.0: [28, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key shell_f.rotation {
+            0.0: [0, 0, 0],
+            0.4: [20, 0, 0],
+            0.9: [42, 0, 0],
+            1.5: [42, 0, 0],
+            2.0: [20, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key shell_m.rotation {
+            0.0: [0, 0, 0],
+            0.9: [8, 0, 0],
+            1.5: [8, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key shell_aft.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-14, 0, 0],
+            0.9: [-34, 0, 0],
+            1.5: [-34, 0, 0],
+            2.0: [-14, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key tail_1.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-30, 0, 0],
+            0.9: [-56, 0, 0],
+            1.5: [-56, 0, 0],
+            2.0: [-30, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key tail_2.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-24, 0, 0],
+            0.9: [-46, 0, 0],
+            1.5: [-46, 0, 0],
+            2.0: [-24, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        // Clean outward-abducted same-sign limb fold under belly (zero collision, zero underground poke!)
+        key arm_l_upper.rotation {
+            0.0: [0, 0, 0],
+            0.4: [10, 0, -22],
+            0.9: [20, 0, -24],
+            1.5: [20, 0, -24],
+            2.0: [10, 0, -22],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key arm_l_fore.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-18, 0, 0],
+            0.9: [-34, 0, 0],
+            1.5: [-34, 0, 0],
+            2.0: [-18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key paw_l.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-16, 0, 0],
+            0.9: [-32, 0, 0],
+            1.5: [-32, 0, 0],
+            2.0: [-16, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key arm_r_upper.rotation {
+            0.0: [0, 0, 0],
+            0.4: [10, 0, 22],
+            0.9: [20, 0, 24],
+            1.5: [20, 0, 24],
+            2.0: [10, 0, 22],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key arm_r_upper__arm_l_fore.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-18, 0, 0],
+            0.9: [-34, 0, 0],
+            1.5: [-34, 0, 0],
+            2.0: [-18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key arm_r_upper__paw_l.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-16, 0, 0],
+            0.9: [-32, 0, 0],
+            1.5: [-32, 0, 0],
+            2.0: [-16, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key leg_l_thigh.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-8, 0, -10],
+            0.9: [-16, 0, -18],
+            1.5: [-16, 0, -18],
+            2.0: [-8, 0, -10],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key leg_l_shin.rotation {
+            0.0: [0, 0, 0],
+            0.4: [18, 0, 0],
+            0.9: [34, 0, 0],
+            1.5: [34, 0, 0],
+            2.0: [18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key foot_l.rotation {
+            0.0: [0, 0, 0],
+            0.4: [18, 0, 0],
+            0.9: [34, 0, 0],
+            1.5: [34, 0, 0],
+            2.0: [18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key leg_r_thigh.rotation {
+            0.0: [0, 0, 0],
+            0.4: [-8, 0, 10],
+            0.9: [-16, 0, 18],
+            1.5: [-16, 0, 18],
+            2.0: [-8, 0, 10],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key leg_r_thigh__leg_l_shin.rotation {
+            0.0: [0, 0, 0],
+            0.4: [18, 0, 0],
+            0.9: [34, 0, 0],
+            1.5: [34, 0, 0],
+            2.0: [18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+        key leg_r_thigh__foot_l.rotation {
+            0.0: [0, 0, 0],
+            0.4: [18, 0, 0],
+            0.9: [34, 0, 0],
+            1.5: [34, 0, 0],
+            2.0: [18, 0, 0],
+            2.4: [0, 0, 0],
+            linear
+        }
+    }
+
+    // 5. Ground-Pinned Mineral Ore-Chomp Forage (jaw +30 deg crunch x2!)
+    clip ore_chomp_forage {
+        duration_s: 2.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true
+
+        key pelvis_root.position {
+            0.0: [0, 0.0, 0],
+            0.55: [0, -0.35, 0],
+            1.1: [0, -0.25, 0],
+            1.65: [0, -0.35, 0],
+            2.2: [0, 0.0, 0],
+            catmullrom
+        }
+        key chest_core.rotation {
+            0.0: [0, 0, 0],
+            0.55: [10, 0, 0],
+            1.1: [8, 0, 0],
+            1.65: [10, 0, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+        key head_core.rotation {
+            0.0: [0, 0, 0],
+            0.45: [16, -6, 0],
+            0.75: [10, 0, 0],
+            1.15: [16, 6, 0],
+            1.55: [8, 0, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+        key jaw_lower.rotation {
+            0.0: [0, 0, 0],
+            0.40: [30, 0, 0],
+            0.70: [2, 0, 0],
+            1.10: [28, 0, 0],
+            1.45: [2, 0, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key tail_1.rotation {
+            0.0: [0, 0, 0],
+            0.55: [10, -16, 0],
+            1.1: [6, 16, 0],
+            1.65: [10, -14, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+        key tail_2.rotation {
+            0.0: [0, 0, 0],
+            0.55: [14, -22, 0],
+            1.1: [10, 22, 0],
+            1.65: [14, -18, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 6. Startled Defensive Spike-Bristle Hunker (4 feet ground-pinned, crystal spires flare menacingly!)
+    clip startled_spike_hunker {
+        duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, ground_pin_limbs: true
+
+        key pelvis_root.position {
+            0.0: [0, 0.0, 0],
+            0.35: [0, -0.75, 0],
+            1.25: [0, -0.75, 0],
+            2.0: [0, 0.0, 0],
+            catmullrom
+        }
+        key chest_core.rotation {
+            0.0: [0, 0, 0],
+            0.35: [10, 0, 0],
+            1.25: [10, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key head_core.rotation {
+            0.0: [0, 0, 0],
+            0.35: [20, 0, 0],
+            0.80: [22, -6, 0],
+            1.25: [20, 6, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key shell_f.rotation {
+            0.0: [0, 0, 0],
+            0.35: [-14, 0, 0],
+            1.25: [-14, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key shell_m.rotation {
+            0.0: [0, 0, 0],
+            0.35: [6, 0, 0],
+            0.80: [8, 0, 0],
+            1.25: [6, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key shell_m_crest_l.rotation {
+            0.0: [0, 0, 0],
+            0.35: [0, 0, -10],
+            1.25: [0, 0, -10],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key shell_m_crest_r.rotation {
+            0.0: [0, 0, 0],
+            0.35: [0, 0, 10],
+            1.25: [0, 0, 10],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key shell_aft.rotation {
+            0.0: [0, 0, 0],
+            0.35: [14, 0, 0],
+            1.25: [14, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key tail_1.rotation {
+            0.0: [0, 0, 0],
+            0.35: [6, 0, 0],
+            1.25: [6, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key tail_2.rotation {
+            0.0: [0, 0, 0],
+            0.35: [8, 0, 0],
+            1.25: [8, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+    }
+}

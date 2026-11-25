@@ -1,0 +1,925 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    dsl_version: "3.2",
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    pearl_skin: ramp(base_lch=[0.90, 0.015, 42], steps=4, hue_shift=[-20, 14])
+    blush_lip: ramp(base_lch=[0.66, 0.095, 18], steps=4, hue_shift=[-14, 12])
+    maw_crimson: ramp(base_lch=[0.28, 0.135, 18], steps=4, hue_shift=[-15, 10])
+    fang_ivory: ramp(base_lch=[0.92, 0.032, 85], steps=4, hue_shift=[-10, 12])
+    tongue_pink: ramp(base_lch=[0.52, 0.145, 16], steps=4, hue_shift=[-12, 14])
+}
+
+@rig {
+    root bone body_mid {
+        pivot_local: [0, 3.25, -4.75]
+        sculpt_group: trunk_sc
+
+        // Plump tapered rubbery mid-larval body (v39.0 sculpted rounded grub trunk — zero flat sugar-cube walls!)
+        box body_mid_core {
+            size: [7.0, 6.0, 5.5],
+            material: pearl_skin,
+            sculpt_group: trunk_sc
+        }
+        box body_mid_top place(base_box=body_mid_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+            size: [5.5, 1.0, 4.5],
+            material: pearl_skin,
+            sculpt_group: trunk_sc
+        }
+        box body_mid_belly place(base_box=body_mid_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.75, 0]) {
+            size: [5.5, 1.0, 4.5],
+            material: pearl_skin,
+            sculpt_group: trunk_sc
+        }
+        box body_mid_flank_l place(base_box=body_mid_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+            size: [1.0, 4.0, 4.5],
+            material: pearl_skin,
+            sculpt_group: trunk_sc
+        }
+        box body_mid_flank_r place(base_box=body_mid_core, anchor=[1, 0, 0], align=[-1, 0, 0], offset=[-0.5, 0, 0]) {
+            size: [1.0, 4.0, 4.5],
+            material: pearl_skin,
+            sculpt_group: trunk_sc
+        }
+
+        // Anterior bulbous eyeless Khezu larval dome hood (v39.0 inset crown/chin/cheek bevels wrapping 4 flush lip petals!)
+        bone head_hood joint(parent=body_mid_core, at=[0, 0.75, 1.75], align=[0, 0, -1]) {
+            bio_joint: neck_vertebra
+            joint_limits: [[-36, 26], [-28, 28], [-20, 20]]
+            sculpt_group: head_sc
+
+            // Main bulbous posterior core (8.5 x 7.0 x 5.5, y=0.5..7.5, z=-3.0..+2.5)
+            box head_back_core {
+                size: [8.5, 7.0, 5.5],
+                material: pearl_skin,
+                sculpt_group: head_sc,
+                blend_with: [body_mid_core, body_mid_top, body_mid_belly, body_mid_flank_l, body_mid_flank_r]
+            }
+
+            // Smooth rounded larval dome crown, ground-flush belly chin & bilateral cheek hemispheres (stop at z=+2.25 -> 100% clear of petal hinges!)
+            box head_crown_dome place(base_box=head_back_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, -0.25]) {
+                size: [6.0, 1.5, 4.5],
+                material: pearl_skin,
+                sculpt_group: head_sc
+            }
+            box head_belly_pad place(base_box=head_back_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, -0.25]) {
+                size: [6.5, 1.0, 4.5],
+                material: pearl_skin,
+                sculpt_group: head_sc
+            }
+            box head_cheek_l place(base_box=head_back_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.5, 0, -0.25]) {
+                size: [1.0, 4.5, 4.5],
+                material: pearl_skin,
+                sculpt_group: head_sc
+            }
+            box head_cheek_r place(base_box=head_back_core, anchor=[1, 0, 0], align=[-1, 0, 0], offset=[-0.5, 0, -0.25]) {
+                size: [1.0, 4.5, 4.5],
+                material: pearl_skin,
+                sculpt_group: head_sc
+            }
+
+            // Deep dark crimson-burgundy gullet backwall recessed at z=2.0..2.5
+            box maw_throat_back place(base_box=head_back_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+                size: [6.5, 5.0, 1.0],
+                material: maw_crimson,
+                sculpt_group: head_sc
+            }
+
+            // 4 Diagonal crimson ring gussets + diagonal conical corner fangs (100% concealed at rest, form circular lamprey ring when open!)
+            box maw_corner_ul place(base_box=head_back_core, anchor=[-1, 1, 1], align=[-1, 1, -1], offset=[1.0, -1.0, -0.25]) {
+                size: [1.5, 1.5, 1.0],
+                material: maw_crimson,
+                rotate: [0, 0, 45],
+                sculpt_group: head_sc
+            }
+            box fang_corner_ul place(base_box=maw_corner_ul, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0.35, -0.35, -0.25]) {
+                size: [0.5, 1.0, 0.5],
+                material: fang_ivory,
+                rotate: [28, -16, -42],
+                sculpt_group: head_sc
+            }
+
+            box maw_corner_ur place(base_box=head_back_core, anchor=[1, 1, 1], align=[1, 1, -1], offset=[-1.0, -1.0, -0.25]) {
+                size: [1.5, 1.5, 1.0],
+                material: maw_crimson,
+                rotate: [0, 0, -45],
+                sculpt_group: head_sc
+            }
+            box fang_corner_ur place(base_box=maw_corner_ur, anchor=[0, 0, 1], align=[0, 0, -1], offset=[-0.35, -0.35, -0.25]) {
+                size: [0.5, 1.0, 0.5],
+                material: fang_ivory,
+                rotate: [28, 16, 42],
+                sculpt_group: head_sc
+            }
+
+            box maw_corner_dl place(base_box=head_back_core, anchor=[-1, -1, 1], align=[-1, -1, -1], offset=[1.0, 1.0, -0.25]) {
+                size: [1.5, 1.5, 1.0],
+                material: maw_crimson,
+                rotate: [0, 0, -45],
+                sculpt_group: head_sc
+            }
+            box fang_corner_dl place(base_box=maw_corner_dl, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0.35, 0.35, -0.25]) {
+                size: [0.5, 1.0, 0.5],
+                material: fang_ivory,
+                rotate: [-28, -16, 42],
+                sculpt_group: head_sc
+            }
+
+            box maw_corner_dr place(base_box=head_back_core, anchor=[1, -1, 1], align=[1, -1, -1], offset=[-1.0, 1.0, -0.25]) {
+                size: [1.5, 1.5, 1.0],
+                material: maw_crimson,
+                rotate: [0, 0, 45],
+                sculpt_group: head_sc
+            }
+            box fang_corner_dr place(base_box=maw_corner_dr, anchor=[0, 0, 1], align=[0, 0, -1], offset=[-0.35, 0.35, -0.25]) {
+                size: [0.5, 1.0, 0.5],
+                material: fang_ivory,
+                rotate: [-28, 16, -42],
+                sculpt_group: head_sc
+            }
+
+            // Upper articulated lip petal (hinged at top-front ridge y=7.5, z=2.5; rolls back -68 deg into circular lamprey rim!)
+            bone lip_top joint(parent=head_back_core, at=[0, 3.5, 2.75], align=[0, 1, -1]) {
+                joint_limits: [[-84, 2], [-4, 4], [-4, 4]]
+                sculpt_group: lip_top_sc
+
+                box lip_top_roof {
+                    size: [8.5, 1.0, 2.5],
+                    material: pearl_skin,
+                    sculpt_group: lip_top_sc,
+                    blend_with: [head_back_core, head_crown_dome]
+                }
+
+                // Domed upper brow bevel continuing head_crown_dome cleanly over the upper lip petal!
+                box lip_top_dome place(base_box=lip_top_roof, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, -0.25]) {
+                    size: [6.0, 1.5, 2.0],
+                    material: pearl_skin,
+                    sculpt_group: lip_top_sc,
+                    blend_with: [head_crown_dome]
+                }
+
+                // Thin 0.5u flush outer face (pearl exterior, wet crimson interior!)
+                box lip_top_front place(base_box=lip_top_roof, anchor=[0, -1, 1], align=[0, 1, 1]) {
+                    size: [6.5, 3.5, 0.5],
+                    material: pearl_skin,
+                    sculpt_group: lip_top_sc
+                }
+
+                // Inner upper fleshy crimson palate liner
+                box lip_top_gum place(base_box=lip_top_roof, anchor=[0, -1, 1], align=[0, 1, 1], offset=[0, 0, -0.5]) {
+                    size: [6.0, 0.5, 1.5],
+                    material: maw_crimson,
+                    sculpt_group: lip_top_sc
+                }
+
+                // Upper concentric sharp conical ivory fangs on dedicated dental arch child bone (100% concealed at rest!)
+                bone lip_top_teeth joint(parent=lip_top_gum, at=[0, -0.25, 0], align=[0, 1, 0]) {
+                    sculpt_group: lip_top_sc
+                    locator top_teeth_origin { offset: [0, 0, 0] }
+                    box fang_top_l1 place(base_box=top_teeth_origin, anchor=[0, 0, 0], align=[0, 1, 0], offset=[-1.35, 0.15, 0.25]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [16, 0, -14],
+                        sculpt_group: lip_top_sc,
+                        blend_with: [lip_top_gum]
+                    }
+                    box fang_top_r1 place(base_box=top_teeth_origin, anchor=[0, 0, 0], align=[0, 1, 0], offset=[1.35, 0.15, 0.25]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [16, 0, 14],
+                        sculpt_group: lip_top_sc,
+                        blend_with: [lip_top_gum]
+                    }
+                    box fang_top_l2 place(base_box=top_teeth_origin, anchor=[0, 0, 0], align=[0, 1, 0], offset=[-0.55, 0.15, -0.1]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [22, 0, -6],
+                        sculpt_group: lip_top_sc,
+                        blend_with: [lip_top_gum]
+                    }
+                    box fang_top_r2 place(base_box=top_teeth_origin, anchor=[0, 0, 0], align=[0, 1, 0], offset=[0.55, 0.15, -0.1]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [22, 0, 6],
+                        sculpt_group: lip_top_sc,
+                        blend_with: [lip_top_gum]
+                    }
+                }
+            }
+
+            // Lower articulated lip petal (hinged at bottom-front ridge y=0.5, z=2.5; rolls open +62 deg!)
+            bone lip_bot joint(parent=head_back_core, at=[0, -3.5, 2.75], align=[0, -1, -1]) {
+                joint_limits: [[-2, 78], [-4, 4], [-4, 4]]
+                sculpt_group: lip_bot_sc
+
+                box lip_bot_floor {
+                    size: [8.5, 1.0, 2.5],
+                    material: pearl_skin,
+                    sculpt_group: lip_bot_sc,
+                    blend_with: [head_back_core, head_belly_pad]
+                }
+
+                // Rounded ground-flush chin bevel continuing head_belly_pad smoothly to the front chin (y=0.00u!)
+                box lip_bot_chin place(base_box=lip_bot_floor, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, -0.25]) {
+                    size: [6.5, 1.0, 2.0],
+                    material: pearl_skin,
+                    sculpt_group: lip_bot_sc,
+                    blend_with: [head_belly_pad]
+                }
+
+                // Thin 0.5u flush lower face meeting lip_top_front cleanly at y=3.0 (37.5% height!)
+                box lip_bot_front place(base_box=lip_bot_floor, anchor=[0, 1, 1], align=[0, -1, 1]) {
+                    size: [6.5, 1.5, 0.5],
+                    material: pearl_skin,
+                    sculpt_group: lip_bot_sc
+                }
+
+                // Inner lower fleshy crimson floor liner
+                box lip_bot_gum place(base_box=lip_bot_floor, anchor=[0, 1, 1], align=[0, -1, 1], offset=[0, 0, -0.5]) {
+                    size: [6.0, 0.5, 1.5],
+                    material: maw_crimson,
+                    sculpt_group: lip_bot_sc
+                }
+
+                // Lower concentric sharp conical ivory fangs on dedicated dental arch child bone
+                bone lip_bot_teeth joint(parent=lip_bot_gum, at=[0, 0.25, 0], align=[0, -1, 0]) {
+                    sculpt_group: lip_bot_sc
+                    locator bot_teeth_origin { offset: [0, 0, 0] }
+                    box fang_bot_l1 place(base_box=bot_teeth_origin, anchor=[0, 0, 0], align=[0, -1, 0], offset=[-1.35, -0.15, 0.25]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [-16, 0, 14],
+                        sculpt_group: lip_bot_sc,
+                        blend_with: [lip_bot_gum]
+                    }
+                    box fang_bot_r1 place(base_box=bot_teeth_origin, anchor=[0, 0, 0], align=[0, -1, 0], offset=[1.35, -0.15, 0.25]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: fang_ivory,
+                        rotate: [-16, 0, -14],
+                        sculpt_group: lip_bot_sc,
+                        blend_with: [lip_bot_gum]
+                    }
+                    box fang_bot_l2 place(base_box=bot_teeth_origin, anchor=[0, 0, 0], align=[0, -1, 0], offset=[-0.55, -0.15, -0.1]) {
+                        size: [0.5, 0.5, 0.5],
+                        material: fang_ivory,
+                        rotate: [-22, 0, 6],
+                        sculpt_group: lip_bot_sc,
+                        blend_with: [lip_bot_gum]
+                    }
+                    box fang_bot_r2 place(base_box=bot_teeth_origin, anchor=[0, 0, 0], align=[0, -1, 0], offset=[0.55, -0.15, -0.1]) {
+                        size: [0.5, 0.5, 0.5],
+                        material: fang_ivory,
+                        rotate: [-22, 0, -6],
+                        sculpt_group: lip_bot_sc,
+                        blend_with: [lip_bot_gum]
+                    }
+                }
+            }
+
+            // Left articulated cheek-lip petal (mirrored cleanly to lip_r; rolls open +-56 deg!)
+            bone lip_l joint(parent=head_back_core, at=[-4.25, 0.0, 2.75], align=[-1, 0, -1]) mirror_x(lip_r) {
+                joint_limits: [[-4, 4], [-72, 2], [-4, 4]]
+                sculpt_group: lip_side_sc
+
+                box lip_l_wall {
+                    size: [1.0, 5.0, 2.5],
+                    material: pearl_skin,
+                    sculpt_group: lip_side_sc,
+                    blend_with: [head_back_core, head_cheek_l, head_cheek_r]
+                }
+
+                // Rounded outer cheek bevel continuing head_cheek_l smoothly toward the front pout!
+                box lip_l_cheek place(base_box=lip_l_wall, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.5, 0, -0.25]) {
+                    size: [1.0, 4.0, 2.0],
+                    material: pearl_skin,
+                    sculpt_group: lip_side_sc,
+                    blend_with: [head_cheek_l, head_cheek_r]
+                }
+
+                // Lateral concentric conical ivory fangs pointing medially (+X) inside hollow chamber
+                box fang_side_l_up place(base_box=lip_l_wall, anchor=[1, 0, 0], align=[-1, 0, 0], offset=[-0.2, 0.85, 0.05]) {
+                    size: [1.0, 0.5, 0.5],
+                    material: fang_ivory,
+                    rotate: [0, 24, 10],
+                    sculpt_group: lip_side_sc
+                }
+                box fang_side_l_dn place(base_box=lip_l_wall, anchor=[1, 0, 0], align=[-1, 0, 0], offset=[-0.2, -0.85, 0.05]) {
+                    size: [1.0, 0.5, 0.5],
+                    material: fang_ivory,
+                    rotate: [0, 24, -10],
+                    sculpt_group: lip_side_sc
+                }
+            }
+
+            // 2-segment curling glossy pink tongue rooted cleanly into throat backwall (burial 30% <= 65%)
+            bone tongue_1 joint(parent=head_back_core, at=[0, -0.4, 2.7], align=[0, 0, -1]) {
+                joint_limits: [[-44, 38], [-24, 24], [-14, 14]]
+                sculpt_group: tongue_sc
+
+                box tongue_base {
+                    size: [1.5, 1.0, 1.0],
+                    material: tongue_pink,
+                    sculpt_group: tongue_sc,
+                    blend_with: [maw_throat_back, head_back_core]
+                }
+
+                bone tongue_2 joint(parent=tongue_base, at=[0, 0.0, 0.35], align=[0, 0, -1]) {
+                    joint_limits: [[-50, 58], [-28, 28], [-16, 16]]
+                    sculpt_group: tongue_sc
+
+                    box tongue_tip {
+                        size: [1.0, 0.5, 1.0],
+                        material: tongue_pink,
+                        sculpt_group: tongue_sc,
+                        blend_with: [tongue_base]
+                    }
+                }
+            }
+        }
+
+        // Tapered rounded posterior larval body (body_aft — NEVER body_rear!)
+        bone body_aft joint(parent=body_mid_core, at=[0, -0.4, -2.0], align=[0, 0, 1]) {
+            rest_euler: [8, 0, 0]
+            bio_joint: spine_vertebra
+            joint_limits: [[-28, 32], [-32, 32], [-18, 18]]
+            sculpt_group: aft_sc
+
+            box body_aft_core {
+                size: [5.0, 3.5, 4.5],
+                material: pearl_skin,
+                sculpt_group: aft_sc,
+                blend_with: [body_mid_core, body_mid_top, body_mid_belly, body_mid_flank_l, body_mid_flank_r]
+            }
+            box body_aft_top place(base_box=body_aft_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+                size: [3.5, 1.0, 3.5],
+                material: pearl_skin,
+                sculpt_group: aft_sc
+            }
+
+            // Adorable upturned pointed grub tail nub (+Rx lifts -Z tip UP!)
+            bone tail_tip joint(parent=body_aft_core, at=[0, 0.35, -1.95], align=[0, 0, 1]) {
+                rest_euler: [26, 0, 0]
+                bio_joint: tail_vertebra
+                joint_limits: [[-36, 40], [-38, 38], [-22, 22]]
+                sculpt_group: tail_sc
+
+                box tail_base {
+                    size: [3.0, 2.0, 2.0],
+                    material: pearl_skin,
+                    sculpt_group: tail_sc,
+                    blend_with: [body_aft_core]
+                }
+
+                box tail_point place(base_box=tail_base, anchor=[0, 0.2, -1], align=[0, 0, 1], offset=[0, 0.15, 0.45]) {
+                    size: [1.5, 1.5, 1.5],
+                    material: pearl_skin,
+                    rotate: [16, 0, 0],
+                    sculpt_group: tail_sc
+                }
+            }
+        }
+    }
+}
+
+@kinematics {
+    spring tail_tip { stiffness: 32, damping: 7.5 }
+}
+
+@behavior {
+    // 1. Grumpy sulky breathing wiggle with ground-flush Sim(3) pivot-height compensation
+    clip idle_sulky_wiggle {
+        duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.0, 0],
+            0.6: [0, 0.65, 0],
+            1.2: [0, 0.05, 0],
+            1.8: [0, 0.60, 0],
+            2.4: [0, 0.0, 0],
+            catmullrom
+        }
+        key body_mid.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.6: [1.04, 1.05, 0.97],
+            1.2: [0.99, 0.99, 1.02],
+            1.8: [1.03, 1.04, 0.98],
+            2.4: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [0, 0, 0],
+            0.6: [-3, -9, 3],
+            1.2: [0, 0, 0],
+            1.8: [-2, 9, -3],
+            2.4: [0, 0, 0],
+            catmullrom
+        }
+        key head_hood.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.6: [1.04, 1.04, 1.01],
+            1.2: [1.0, 1.0, 1.0],
+            1.8: [1.03, 1.03, 1.01],
+            2.4: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key body_aft.rotation {
+            0.0: [0, 0, 0],
+            0.6: [4, 10, -2],
+            1.2: [0, 0, 0],
+            1.8: [4, -10, 2],
+            2.4: [0, 0, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [0, 0, 0],
+            0.6: [10, 16, 0],
+            1.2: [-4, 0, 0],
+            1.8: [10, -16, 0],
+            2.4: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 2. Squishy larval inchworm accordion slither creep (in_place: true, max|root_z| == 0.00u)
+    clip inchworm_slither_creep {
+        duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.15, 0],
+            0.4: [0, 2.05, 0],
+            0.8: [0, 0.85, 0],
+            1.2: [0, 1.05, 0],
+            1.6: [0, 0.15, 0],
+            catmullrom
+        }
+        key body_mid.rotation {
+            0.0: [0, 0, 0],
+            0.4: [0, -6, 0],
+            0.8: [0, 0, 0],
+            1.2: [0, 6, 0],
+            1.6: [0, 0, 0],
+            catmullrom
+        }
+        key body_mid.scale {
+            0.0: [0.96, 0.96, 1.08],
+            0.4: [1.10, 1.14, 0.84],
+            0.8: [0.95, 0.96, 1.10],
+            1.2: [1.05, 1.06, 0.92],
+            1.6: [0.96, 0.96, 1.08],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [-4, 4, 0],
+            0.4: [8, -10, 4],
+            0.8: [-10, 8, -3],
+            1.2: [2, 10, -4],
+            1.6: [-4, 4, 0],
+            catmullrom
+        }
+        key head_hood.scale {
+            0.0: [0.96, 0.97, 1.08],
+            0.4: [1.08, 1.06, 0.90],
+            0.8: [0.95, 0.97, 1.12],
+            1.2: [1.04, 1.03, 0.96],
+            1.6: [0.96, 0.97, 1.08],
+            catmullrom
+        }
+        key body_aft.rotation {
+            0.0: [2, -6, 0],
+            0.4: [-12, 12, 0],
+            0.8: [12, -10, 0],
+            1.2: [-4, -12, 0],
+            1.6: [2, -6, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [4, -12, 0],
+            0.4: [22, 18, 0],
+            0.8: [-10, -16, 0],
+            1.2: [14, -20, 0],
+            1.6: [4, -12, 0],
+            catmullrom
+        }
+    }
+
+    // 3. SIGNATURE CAPCOM MOVE — Explosive Giant Circular Lamprey Ring-Maw Lunge (1.28x Sim(3) flare + 4 petals + 16 fangs + tongue!)
+    clip maw_ring_lunge {
+        duration_s: 2.0, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.0, 0],
+            0.3: [0, 0.65, 0],
+            0.75: [0, 3.4, 0],
+            1.15: [0, 3.2, 0],
+            1.55: [0, 0.95, 0],
+            2.0: [0, 0.0, 0],
+            catmullrom
+        }
+        key body_mid.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.3: [1.10, 0.92, 0.94],
+            0.75: [0.98, 1.06, 1.06],
+            1.15: [1.0, 1.04, 1.04],
+            1.55: [1.06, 0.94, 0.98],
+            2.0: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [0, 0, 0],
+            0.3: [-6, 0, 0],
+            0.75: [-16, 0, 0],
+            1.15: [-14, 0, 0],
+            1.55: [4, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key head_hood.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.3: [1.05, 0.96, 0.96],
+            0.75: [1.28, 1.26, 1.06],
+            1.15: [1.26, 1.24, 1.05],
+            1.55: [1.02, 0.98, 1.0],
+            2.0: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key lip_top.rotation {
+            0.0: [0, 0, 0],
+            0.3: [-8, 0, 0],
+            0.75: [-68, 0, 0],
+            1.15: [-64, 0, 0],
+            1.55: [-4, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key lip_bot.rotation {
+            0.0: [0, 0, 0],
+            0.3: [6, 0, 0],
+            0.75: [62, 0, 0],
+            1.15: [58, 0, 0],
+            1.55: [3, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key lip_l.rotation {
+            0.0: [0, 0, 0],
+            0.3: [0, -6, 0],
+            0.75: [0, -56, 0],
+            1.15: [0, -54, 0],
+            1.55: [0, -3, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key lip_r.rotation {
+            0.0: [0, 0, 0],
+            0.3: [0, 6, 0],
+            0.75: [0, 56, 0],
+            1.15: [0, 54, 0],
+            1.55: [0, 3, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key tongue_1.rotation {
+            0.0: [0, 0, 0],
+            0.3: [0, 0, 0],
+            0.75: [-18, 0, 0],
+            1.0: [-10, 10, 0],
+            1.2: [-16, -8, 0],
+            1.55: [0, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key tongue_1.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.3: [1.0, 1.0, 1.0],
+            0.75: [1.1, 1.0, 1.65],
+            1.15: [1.1, 1.0, 1.60],
+            1.55: [1.0, 1.0, 1.0],
+            2.0: [1.0, 1.0, 1.0],
+            linear
+        }
+        key tongue_2.rotation {
+            0.0: [0, 0, 0],
+            0.3: [0, 0, 0],
+            0.75: [44, 0, 0],
+            1.0: [-14, 14, 0],
+            1.2: [40, -12, 0],
+            1.55: [0, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key tongue_2.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.3: [1.0, 1.0, 1.0],
+            0.75: [1.1, 1.0, 1.75],
+            1.15: [1.1, 1.0, 1.70],
+            1.55: [1.0, 1.0, 1.0],
+            2.0: [1.0, 1.0, 1.0],
+            linear
+        }
+        key body_aft.rotation {
+            0.0: [0, 0, 0],
+            0.3: [-6, 0, 0],
+            0.75: [16, 0, 0],
+            1.15: [14, 0, 0],
+            1.55: [-4, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [0, 0, 0],
+            0.3: [-10, 0, 0],
+            0.75: [24, 0, 0],
+            1.15: [20, 0, 0],
+            1.55: [12, 0, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 4. Miniature Khezu Screech Wail — Stretches head skyward, vibrates circular gaping ring-maw!
+    clip screech_wail_gape {
+        duration_s: 2.2, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.0, 0],
+            0.35: [0, 1.15, 0],
+            0.75: [0, 3.8, 0],
+            1.15: [0, 4.0, 0],
+            1.55: [0, 3.6, 0],
+            2.2: [0, 0.0, 0],
+            catmullrom
+        }
+        key body_mid.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.35: [1.08, 0.94, 0.96],
+            0.95: [0.94, 1.08, 1.12],
+            1.55: [0.96, 1.06, 1.08],
+            2.2: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [0, 0, 0],
+            0.35: [6, 0, 0],
+            0.75: [-28, -5, 5],
+            1.15: [-30, 5, -5],
+            1.55: [-26, -4, 4],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+        key head_hood.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.35: [1.04, 0.98, 0.96],
+            0.75: [1.24, 1.24, 1.18],
+            1.15: [1.28, 1.26, 1.20],
+            1.55: [1.22, 1.22, 1.14],
+            2.2: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key lip_top.rotation {
+            0.0: [0, 0, 0],
+            0.35: [-6, 0, 0],
+            0.75: [-64, 0, 0],
+            1.15: [-68, 0, 0],
+            1.55: [-58, 0, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key lip_bot.rotation {
+            0.0: [0, 0, 0],
+            0.35: [4, 0, 0],
+            0.75: [58, 0, 0],
+            1.15: [62, 0, 0],
+            1.55: [52, 0, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key lip_l.rotation {
+            0.0: [0, 0, 0],
+            0.35: [0, -4, 0],
+            0.75: [0, -52, 0],
+            1.15: [0, -56, 0],
+            1.55: [0, -48, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key lip_r.rotation {
+            0.0: [0, 0, 0],
+            0.35: [0, 4, 0],
+            0.75: [0, 52, 0],
+            1.15: [0, 56, 0],
+            1.55: [0, 48, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key tongue_1.rotation {
+            0.0: [0, 0, 0],
+            0.40: [0, 0, 0],
+            0.75: [-22, -8, 0],
+            1.15: [-14, 8, 0],
+            1.55: [-20, -6, 0],
+            1.80: [0, 0, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key tongue_1.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.40: [1.0, 1.0, 1.0],
+            0.75: [1.08, 1.0, 1.55],
+            1.15: [1.10, 1.0, 1.65],
+            1.55: [1.08, 1.0, 1.50],
+            1.80: [1.0, 1.0, 1.0],
+            2.2: [1.0, 1.0, 1.0],
+            linear
+        }
+        key tongue_2.rotation {
+            0.0: [0, 0, 0],
+            0.40: [0, 0, 0],
+            0.75: [38, -12, 0],
+            1.15: [-16, 12, 0],
+            1.55: [40, -10, 0],
+            1.80: [0, 0, 0],
+            2.2: [0, 0, 0],
+            linear
+        }
+        key tongue_2.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.40: [1.0, 1.0, 1.0],
+            0.75: [1.08, 1.0, 1.65],
+            1.15: [1.10, 1.0, 1.75],
+            1.55: [1.08, 1.0, 1.55],
+            1.80: [1.0, 1.0, 1.0],
+            2.2: [1.0, 1.0, 1.0],
+            linear
+        }
+        key body_aft.rotation {
+            0.0: [0, 0, 0],
+            0.35: [-6, 0, 0],
+            0.95: [18, 8, 0],
+            1.55: [16, -8, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [0, 0, 0],
+            0.35: [-8, 0, 0],
+            0.95: [26, 16, 0],
+            1.55: [24, -16, 0],
+            2.2: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 5. Eyeless Curious Sensory Sniff & Head-Tilt Nod
+    clip curious_sniff_nod {
+        duration_s: 2.0, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.0, 0],
+            0.5: [0, 1.45, 0],
+            1.0: [0, 0.55, 0],
+            1.5: [0, 1.45, 0],
+            2.0: [0, 0.0, 0],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [0, 0, 0],
+            0.5: [-14, -22, 12],
+            1.0: [-6, 0, 0],
+            1.5: [-14, 22, -12],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key head_hood.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.5: [1.06, 1.04, 1.06],
+            1.0: [1.0, 1.0, 1.0],
+            1.5: [1.06, 1.04, 1.06],
+            2.0: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key lip_top.rotation {
+            0.0: [0, 0, 0],
+            0.5: [-10, 0, 0],
+            1.0: [0, 0, 0],
+            1.5: [-10, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key lip_bot.rotation {
+            0.0: [0, 0, 0],
+            0.5: [8, 0, 0],
+            1.0: [0, 0, 0],
+            1.5: [8, 0, 0],
+            2.0: [0, 0, 0],
+            linear
+        }
+        key body_aft.rotation {
+            0.0: [0, 0, 0],
+            0.5: [6, 16, -4],
+            1.0: [2, 0, 0],
+            1.5: [6, -16, 4],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [0, 0, 0],
+            0.5: [14, 24, 0],
+            1.0: [4, 0, 0],
+            1.5: [14, -24, 0],
+            2.0: [0, 0, 0],
+            catmullrom
+        }
+    }
+
+    // 6. Startled Defensive Hop, C-Curl & Elastic Plop
+    clip startled_flop_curl {
+        duration_s: 1.8, loop: true, in_place: true, auto_bio_limits: true
+
+        key body_mid.position {
+            0.0: [0, 0.0, 0],
+            0.35: [0, 3.0, 0],
+            0.75: [0, 2.8, 0],
+            1.15: [0, 0.95, 0],
+            1.45: [0, 0.35, 0],
+            1.8: [0, 0.0, 0],
+            catmullrom
+        }
+        key body_mid.rotation {
+            0.0: [0, 0, 0],
+            0.45: [-8, -14, 8],
+            0.9: [0, -8, 4],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            catmullrom
+        }
+        key body_mid.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.35: [0.94, 1.08, 0.94],
+            1.15: [1.10, 0.92, 1.06],
+            1.45: [0.98, 1.03, 0.98],
+            1.8: [1.0, 1.0, 1.0],
+            catmullrom
+        }
+        key head_hood.rotation {
+            0.0: [0, 0, 0],
+            0.45: [-12, -22, 10],
+            0.9: [0, -12, 4],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            catmullrom
+        }
+        key lip_top.rotation {
+            0.0: [0, 0, 0],
+            0.45: [-28, 0, 0],
+            0.9: [-10, 0, 0],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            linear
+        }
+        key lip_bot.rotation {
+            0.0: [0, 0, 0],
+            0.45: [24, 0, 0],
+            0.9: [6, 0, 0],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            linear
+        }
+        key lip_l.rotation {
+            0.0: [0, 0, 0],
+            0.45: [0, -22, 0],
+            0.9: [0, -6, 0],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            linear
+        }
+        key lip_r.rotation {
+            0.0: [0, 0, 0],
+            0.45: [0, 22, 0],
+            0.9: [0, 6, 0],
+            1.15: [0, 0, 0],
+            1.8: [0, 0, 0],
+            linear
+        }
+        key body_aft.rotation {
+            0.0: [0, 0, 0],
+            0.45: [12, -22, 0],
+            0.9: [10, -16, 0],
+            1.35: [2, 0, 0],
+            1.8: [0, 0, 0],
+            catmullrom
+        }
+        key tail_tip.rotation {
+            0.0: [0, 0, 0],
+            0.45: [14, -22, 0],
+            0.9: [10, -16, 0],
+            1.35: [4, 0, 0],
+            1.8: [0, 0, 0],
+            catmullrom
+        }
+    }
+}

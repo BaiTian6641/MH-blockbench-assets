@@ -1,0 +1,1252 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    dsl_version: "4.1",
+    audit_profile: sculpted,
+    size_step: 0.5,
+    units_per_block: 16,
+    texel_density: 32,
+}
+
+@layout {
+    budget max_boxes = 96,
+    envelope grounded = true,
+}
+
+@palette {
+    crest_gold:    ramp(base_lch=[0.74, 0.14, 82],  steps=6, hue_shift=[-24, 18])
+    chin_amber:    ramp(base_lch=[0.66, 0.16, 65],  steps=6, hue_shift=[-24, 20])
+    face_blue:     ramp(base_lch=[0.82, 0.06, 245], steps=5, hue_shift=[-20, 16])
+    nose_pink:     ramp(base_lch=[0.74, 0.09, 10],  steps=5, hue_shift=[-18, 16])
+    eye_obsidian:  ramp(base_lch=[0.18, 0.04, 268], steps=5, hue_shift=[-16, 20])
+    mouth_plum:    ramp(base_lch=[0.28, 0.08, 345], steps=5, hue_shift=[-18, 18])
+    tongue_mauve:  ramp(base_lch=[0.58, 0.09, 355], steps=5, hue_shift=[-18, 16])
+    ruff_orchid:   ramp(base_lch=[0.68, 0.13, 322], steps=6, hue_shift=[-26, 22])
+    body_charcoal: ramp(base_lch=[0.28, 0.05, 282], steps=6, hue_shift=[-22, 18])
+    wing_slate:    ramp(base_lch=[0.52, 0.06, 244], steps=5, hue_shift=[-20, 18])
+    wing_sail:     ramp(base_lch=[0.70, 0.14, 10],  steps=6, hue_shift=[-28, 22])
+    claw_russet:   ramp(base_lch=[0.42, 0.09, 42],  steps=5, hue_shift=[-18, 18])
+    leg_slate:     ramp(base_lch=[0.50, 0.03, 255], steps=5, hue_shift=[-18, 16])
+    tail_charcoal: ramp(base_lch=[0.26, 0.04, 278], steps=5, hue_shift=[-20, 18])
+    tail_plume:    ramp(base_lch=[0.65, 0.18, 48],  steps=6, hue_shift=[-24, 22])
+}
+
+@rig {
+    root bone pelvis_root {
+        pivot_local: [0, 9.214, 0]
+        sculpt_group: torso_sc
+
+        box pelvis_core {
+            size: [6.5, 5.5, 6.0],
+            material: body_charcoal,
+            sculpt_group: torso_sc,
+        }
+
+        // ==================== UPPER PLUMP TORSO & ORCHID V-RUFF ====================
+        bone chest attach(parent_box=pelvis_core, anchor=[0, 0.72, 0.08], align=[0, -1, 0], seat=0.25) {
+            rest_euler: [-6, 0, 0]
+            joint_limits: [[-24, 34], [-22, 22], [-18, 18]]
+            bio_joint: spine_vertebra
+            sculpt_group: torso_sc
+
+            box chest_core {
+                size: [7.5, 6.5, 6.5],
+                material: body_charcoal,
+                sculpt_group: torso_sc,
+                blend_with: [pelvis_core],
+            }
+
+            box chest_ruff_mid place(base_box=chest_core, anchor=[0, -0.10, 0.88], align=[0, 0, -0.40], offset=[0, -0.35, 0]) {
+                size: [4.0, 4.5, 1.5],
+                material: ruff_orchid,
+                rotate: [10, 0, 0], // forward V-plume chest bevel
+                sculpt_group: torso_sc,
+            }
+
+            // Soft pointed golden-amber V-chin apex resting seamlessly onto the upper orchid chest ruff (0 dynamic neck-vs-chest clip!)
+            box chin_bib_tip place(base_box=chest_ruff_mid, anchor=[0, 0.90, 0.30], align=[0, 0.35, -0.55], offset=[0, 0.05, 0.05]) {
+                size: [2.5, 1.5, 1.0],
+                material: chin_amber,
+                rotate: [6, 0, 0], // soft pointed V-apex resting smoothly into orchid chest ruff
+                sculpt_group: torso_sc,
+            }
+
+            bone chest_ruff_l attach(parent_box=chest_core, anchor=[-0.72, 0.00, 0.80], align=[0, 0, -0.35]) mirror_x(chest_ruff_r) {
+                rest_euler: [8, -18, -6]
+                sculpt_group: torso_sc
+
+                box chest_lobe_l {
+                    size: [2.0, 3.5, 1.5],
+                    material: ruff_orchid,
+                    sculpt_group: torso_sc,
+                    blend_with: [chest_core, chest_ruff_mid],
+                }
+            }
+
+            // ==================== STREAMLINED NESTED NECK + SOFT POINTED GOLDEN V-CHIN RUFF -> UNIFIED PLUSH HEART-HOOD HEAD ====================
+            bone neck attach(parent_box=chest_core, anchor=[0, 0.80, 0.14], align=[0, -1, 0], seat=0.34) {
+                rest_euler: [4, 0, 0]
+                joint_limits: [[-34, 26], [-26, 26], [-18, 18]]
+                bio_joint: neck_vertebra
+                sculpt_group: neck_sc
+
+                box neck_core {
+                    size: [5.0, 2.5, 4.5],
+                    material: chin_amber,
+                    sculpt_group: neck_sc,
+                    blend_with: [chest_core, chest_ruff_mid, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                }
+
+                // Soft pointed golden-amber upper chin feather-ruff gliding smoothly over chin_bib_tip & orchid chest ruff!
+                box chin_bib place(base_box=neck_core, anchor=[0, -0.18, 0.96], align=[0, 0.35, -0.62], offset=[0, 0.0, 0.42]) {
+                    size: [4.5, 1.5, 1.5],
+                    material: chin_amber,
+                    rotate: [-16, 0, 0], // plush golden-amber throat V-ruff upper fan (cleanly below jaw!)
+                    sculpt_group: neck_sc,
+                    blend_with: [chest_core, chest_ruff_mid, chin_bib_tip, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                }
+
+                bone head attach(parent_box=neck_core, anchor=[0, 0.72, 0.16], align=[0, -1, 0], seat=0.22) {
+                    rest_euler: [2, 0, 0]
+                    joint_limits: [[-34, 28], [-34, 34], [-26, 26]]
+                    bio_joint: head_atlas
+                    sculpt_group: head_sc
+
+                    // Core cranium (7.5w x 5.5h x 6.0d) -> eye_h/head_h = 1.5/5.5 = 0.27 (<= 0.28 G14 ideal!)
+                    box cranium_core {
+                        size: [7.5, 5.5, 6.0],
+                        material: crest_gold,
+                        sculpt_group: head_sc,
+                        blend_with: [neck_core, chin_bib, chest_core, chest_ruff_mid, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                    }
+
+                    // Plush central forehead bridge sealing midline cleanly with ONLY a gentle shallow heart-cleft dip!
+                    box hood_forehead_mid place(base_box=cranium_core, anchor=[0, 0.82, 0.02], align=[0, -0.25, 0]) {
+                        size: [3.5, 1.5, 5.0],
+                        material: crest_gold,
+                        rotate: [-6, 0, 0], // continuous plush heart forehead valley (ZERO bunny-ear canyon!)
+                        sculpt_group: head_sc,
+                    }
+
+                    // Compact snug baby-blue/lavender owl facial disc nested INSIDE the plush heart hood!
+                    box face_mask place(base_box=cranium_core, anchor=[0, -0.10, 0.96], align=[0, 0, -0.35]) {
+                        size: [5.0, 3.0, 0.5],
+                        material: face_blue,
+                        sculpt_group: head_sc,
+                    }
+
+                    // Tiny delicate petal-pink button nose strictly inside inter-eye gap
+                    box nose_bump place(base_box=face_mask, anchor=[0, -0.20, 0.72], align=[0, 0, -0.45]) {
+                        size: [1.0, 0.5, 0.5],
+                        material: nose_pink,
+                        sculpt_group: head_sc,
+                    }
+
+                    // Sleek flush upper lip kissing face_mask above & jaw_core below (ZERO gap, ZERO skeleton bar!)
+                    box upper_lip place(base_box=cranium_core, anchor=[0, -0.74, 0.96], align=[0, 0, -0.35]) {
+                        size: [4.0, 0.5, 1.0],
+                        material: face_blue,
+                        sculpt_group: head_sc,
+                    }
+
+                    // Native 32x (uv_scale: 1) glossy jet-black owl-lemur eyes (eye_h/head_h=0.25, eye_vs_cranium=-1.58u, 0 G14 warn!)
+                    bone eye_socket_l attach(parent_box=cranium_core, anchor=[-0.38, -0.02, 0.96], align=[0, 0, -0.42], offset=[0, 0, 0.14]) mirror_x(eye_socket_r) {
+                        rest_euler: [0, 0, 0]
+                        sculpt_group: head_sc
+
+                        box eye_l {
+                            size: [1.5, 1.5, 1.0],
+                            material: eye_obsidian,
+                            uv_scale: 1,
+                            sculpt_group: head_sc,
+                            blend_with: [cranium_core, face_mask],
+                        }
+                    }
+
+                    // UNIFIED CONTINUOUS PLUSH HEART-SHAPED OWL-HOOD (wide plush upper lobes + gentle inward heart arches!)
+                    // Clean +0.30u midline & +0.55u eye clearance -> ZERO dynamic crest collisions across all 6 clips!
+                    bone crest_l attach(parent_box=cranium_core, anchor=[-0.72, 0.42, -0.24], align=[0.34, -0.28, 0]) mirror_x(crest_r) {
+                        rest_euler: [-6, -8, 15]
+                        joint_limits: [[-18, 18], [-16, 16], [-6, 14]]
+                        bio_joint: ear_pinna
+                        sculpt_group: crest_sc
+
+                        box hood_lobe_l {
+                            size: [4.5, 5.0, 5.0],
+                            material: crest_gold,
+                            sculpt_group: crest_sc,
+                            blend_with: [cranium_core, hood_forehead_mid],
+                        }
+
+                        // Soft inward-arching rounded heart lobe dome curving smoothly toward the shallow central heart-cleft!
+                        box hood_dome_l place(base_box=hood_lobe_l, anchor=[0.22, 0.62, -0.04], align=[0, -0.35, 0]) {
+                            size: [4.0, 2.0, 4.5],
+                            material: crest_gold,
+                            rotate: [-6, 0, -16], // soft continuous double-arch heart crown!
+                            sculpt_group: crest_sc,
+                            blend_with: [cranium_core, hood_forehead_mid],
+                        }
+                    }
+
+                    // Cute 100%-flush closed jaw (golden chin feathers blending into chin_bib; opens cleanly +24 deg ONLY when chirping!)
+                    bone jaw attach(parent_box=cranium_core, anchor=[0, -0.94, 0.48], align=[0, 0.86, -0.68], offset=[0, 0.0, 0]) {
+                        rest_euler: [0, 0, 0]
+                        joint_limits: [[-2, 32], [-2, 2], [-2, 2]]
+                        bio_joint: jaw_hinge
+                        sculpt_group: jaw_sc
+
+                        box jaw_core {
+                            size: [3.5, 1.0, 2.5],
+                            material: chin_amber,
+                            sculpt_group: jaw_sc,
+                            blend_with: [cranium_core, upper_lip, face_mask, neck_core, chin_bib, chin_bib_tip, chest_core, chest_ruff_mid, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                        }
+
+                        bone tongue attach(parent_box=jaw_core, anchor=[0, 0.68, 0.62], align=[0, -0.40, 0.25]) {
+                            rest_euler: [0, 0, 0]
+                            sculpt_group: jaw_sc
+
+                            box tongue_core {
+                                size: [1.5, 0.5, 1.5],
+                                material: tongue_mauve,
+                                sculpt_group: jaw_sc,
+                                blend_with: [jaw_core, cranium_core, upper_lip, neck_core, chin_bib, chin_bib_tip, chest_core],
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ==================== SLEEK FOLDED -> GIANT OVERHEAD HEART-WING HALO (UNCLAMPED Sim(3) FAN ON wing_l_sail!) ====================
+            bone wing_l_arm attach(parent_box=chest_core, anchor=[-1.00, 0.66, -0.52], align=[0.78, 0.98, 0], offset=[-0.26, 0.0, -0.16]) mirror_x(wing_r_arm) {
+                rest_euler: [8, 4, 4]
+                joint_limits: [[-85, 85], [-105, 105], [-178, 178]]
+                bio_joint: wing_shoulder
+                sculpt_group: wing_arm_sc
+
+                // Compact shoulder humerus (natural Sim(3) pectoral bulge) + resting 2-clawed shoulder wing-thumb!
+                box wing_l_spar_upper {
+                    size: [1.0, 4.5, 1.5],
+                    material: wing_slate,
+                    sculpt_group: wing_arm_sc,
+                    blend_with: [chest_core, pelvis_core, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                }
+
+                // Cute resting shoulder 2-clawed slate-blue wing-thumb (visible beside orchid chest ruff in MHWilds-Dapperwing_Render_001!)
+                bone wing_l_thumb attach(parent_box=wing_l_spar_upper, anchor=[-0.16, 0.05, 0.96], align=[0, 0.62, -0.82], offset=[-0.18, 0, 0.28]) {
+                    rest_euler: [8, 8, -4]
+                    joint_limits: [[-26, 65], [-22, 22], [-22, 22]]
+                    bio_joint: thumb_saddle
+                    sculpt_group: wing_thumb_sc
+
+                    box wing_thumb_hand {
+                        size: [1.0, 2.5, 1.5],
+                        material: wing_slate,
+                        sculpt_group: wing_thumb_sc,
+                        blend_with: [wing_l_spar_upper, chest_core, chest_lobe_l, chest_ruff_r__chest_lobe_l],
+                    }
+
+                    box wing_thumb_claw1 place(base_box=wing_thumb_hand, anchor=[0, -0.92, 0.55], align=[0, 0.78, 0]) {
+                        size: [0.5, 1.5, 0.5],
+                        material: claw_russet,
+                        rotate: [14, 0, 0], // curved front gripping claw
+                        sculpt_group: wing_thumb_sc,
+                    }
+
+                    box wing_thumb_claw2 place(base_box=wing_thumb_hand, anchor=[0, -0.92, -0.05], align=[0, 0.78, 0]) {
+                        size: [0.5, 1.0, 0.5],
+                        material: claw_russet,
+                        rotate: [10, 0, 0], // secondary gripping claw
+                        sculpt_group: wing_thumb_sc,
+                    }
+                }
+
+                // Main unfolding wing-fan & towering V-notch spire (child bone exempt from 1.12 humerus clamp -> full 2.15x+ Giant Heart Halo!)
+                bone wing_l_sail attach(parent_box=wing_l_spar_upper, anchor=[-0.55, 0.85, -0.15], align=[0.50, 0.96, 0], offset=[-0.12, 0.0, 0]) {
+                    rest_euler: [0, 0, 0]
+                    joint_limits: [[-55, 72], [-55, 55], [-65, 65]]
+                    bio_joint: wing_elbow
+                    sculpt_group: wing_sail_sc
+
+                    box wing_l_spar_outer {
+                        size: [1.0, 7.5, 1.0],
+                        material: wing_slate,
+                        sculpt_group: wing_sail_sc,
+                        blend_with: [wing_l_spar_upper, chest_core, pelvis_core],
+                    }
+
+                    // Towering dark scaled V-notch wing-thumb spire crowning the Giant Heart Halo summit!
+                    box wing_l_spire_shaft place(base_box=wing_l_spar_outer, anchor=[0, -0.96, 0.15], align=[0, 0.85, 0]) {
+                        size: [1.0, 2.5, 1.0],
+                        material: wing_slate,
+                        sculpt_group: wing_sail_sc,
+                        blend_with: [pelvis_core],
+                    }
+
+                    box wing_l_spire_claw place(base_box=wing_l_spire_shaft, anchor=[0, -0.92, 0.25], align=[0, 0.80, 0]) {
+                        size: [0.5, 1.5, 0.5],
+                        material: claw_russet,
+                        rotate: [-18, 0, -18], // curved dark hook claw arching gracefully outward at summit of V-notch!
+                        sculpt_group: wing_sail_sc,
+                    }
+
+                    // Panel 1: Upper-inner 0.5u zero-blink heart-lobe dome rising HIGH above V-notch!
+                    box wing_l_sail_inner place(base_box=wing_l_spar_outer, anchor=[-0.12, 0.86, -0.22], align=[0, 0.90, 0.82], offset=[0, 0.0, 0]) {
+                        size: [0.5, 10.5, 6.5],
+                        material: wing_sail,
+                        sculpt_group: wing_sail_sc,
+                        blend_with: [wing_l_spar_upper, chest_core, pelvis_core],
+                    }
+
+                    // Panel 2: Broad colossal outer heart cheek (staggered -0.55u laterally -> ZERO Z-fighting!)
+                    bone wing_l_fan_mid attach(parent_box=wing_l_spar_outer, anchor=[-0.72, 0.82, -0.25], align=[0.42, 0.92, 0.82], offset=[-0.22, 0.0, 0]) {
+                        rest_euler: [0, 0, 0]
+                        joint_limits: [[-55, 72], [-55, 55], [-65, 65]]
+                        bio_joint: wing_wrist
+                        sculpt_group: wing_mid_sc
+
+                        box wing_l_sail_outer {
+                            size: [0.5, 10.0, 6.5],
+                            material: wing_sail,
+                            sculpt_group: wing_mid_sc,
+                            blend_with: [wing_l_spar_outer, wing_l_sail_inner, wing_l_spar_upper, wing_l_spire_shaft],
+                        }
+
+                        // Panel 3: Sweeping lower heart lobe closing smoothly behind shoulders/flanks!
+                        bone wing_l_fan_tip attach(parent_box=wing_l_sail_outer, anchor=[-0.80, 0.82, 0.72], align=[0.50, 0.92, 0.82], offset=[-0.10, 0.0, 0]) {
+                            rest_euler: [0, 0, 0]
+                            joint_limits: [[-55, 72], [-55, 55], [-65, 65]]
+                            bio_joint: wing_finger
+                            sculpt_group: wing_fan_sc
+
+                            box wing_l_sail_tip {
+                                size: [0.5, 9.5, 6.5],
+                                material: wing_sail,
+                                sculpt_group: wing_fan_sc,
+                                blend_with: [wing_l_sail_outer, wing_l_spar_outer, wing_l_sail_inner, wing_l_spar_upper, wing_l_spire_shaft],
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ==================== PERCHED SLATE-GREY AVIAN LEGS & ISOLATED SPLAYED TOES ====================
+        bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.76, -0.86, 0.16], align=[0, 0.88, 0], seat=0.10) mirror_x(leg_r_thigh) {
+            rest_euler: [12, 0, -4]
+            joint_limits: [[-36, 34], [-10, 10], [-22, 22]]
+            bio_joint: ball_hip
+            sculpt_group: thigh_sc
+
+            box thigh_core {
+                size: [2.0, 3.0, 2.0],
+                material: body_charcoal,
+                sculpt_group: thigh_sc,
+                blend_with: [pelvis_core],
+            }
+
+            bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -0.90, -0.04], align=[0, 0.90, 0], seat=0.08) {
+                rest_euler: [-18, 0, 4]
+                joint_limits: [[-32, 52], [-8, 8], [-8, 8]]
+                bio_joint: hinge_knee
+                sculpt_group: shin_sc
+
+                box shin_core {
+                    size: [1.5, 4.0, 1.5],
+                    material: leg_slate,
+                    sculpt_group: shin_sc,
+                    blend_with: [thigh_core],
+                }
+
+                bone foot_l attach(parent_box=shin_core, anchor=[0, -0.96, 0.42], align=[0, 0.94, -0.62], seat=0.05) {
+                    rest_euler: [6, 0, 0]
+                    joint_limits: [[-35, 35], [-10, 10], [-10, 10]]
+                    bio_joint: wrist_ankle
+                    sculpt_group: foot_sc
+
+                    box foot_pad {
+                        size: [2.5, 1.0, 2.0],
+                        material: leg_slate,
+                        sculpt_group: foot_sc,
+                        blend_with: [shin_core],
+                    }
+
+                    bone toe_l_in attach(parent_box=foot_pad, anchor=[0.74, -0.05, 0.86], align=[0, 0, -0.88]) {
+                        rest_euler: [0, 20, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_in_sc
+
+                        box toe_in_seg {
+                            size: [0.5, 1.0, 2.0],
+                            material: leg_slate,
+                            sculpt_group: toe_in_sc,
+                            blend_with: [foot_pad],
+                        }
+                        box toe_in_claw place(base_box=toe_in_seg, anchor=[0, -0.05, 0.90], align=[0, 0, -0.80]) {
+                            size: [0.5, 1.0, 1.0],
+                            material: claw_russet,
+                            sculpt_group: toe_in_sc,
+                        }
+                    }
+
+                    bone toe_l_mid attach(parent_box=foot_pad, anchor=[0.0, -0.05, 0.92], align=[0, 0, -0.88]) {
+                        rest_euler: [0, 0, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_mid_sc
+
+                        box toe_mid_seg {
+                            size: [0.5, 1.0, 2.5],
+                            material: leg_slate,
+                            sculpt_group: toe_mid_sc,
+                            blend_with: [foot_pad],
+                        }
+                        box toe_mid_claw place(base_box=toe_mid_seg, anchor=[0, -0.05, 0.90], align=[0, 0, -0.80]) {
+                            size: [0.5, 1.0, 1.0],
+                            material: claw_russet,
+                            sculpt_group: toe_mid_sc,
+                        }
+                    }
+
+                    bone toe_l_out attach(parent_box=foot_pad, anchor=[-0.74, -0.05, 0.86], align=[0, 0, -0.88]) {
+                        rest_euler: [0, -24, 0]
+                        bio_joint: finger_proximal
+                        sculpt_group: toe_out_sc
+
+                        box toe_out_seg {
+                            size: [0.5, 1.0, 2.0],
+                            material: leg_slate,
+                            sculpt_group: toe_out_sc,
+                            blend_with: [foot_pad],
+                        }
+                        box toe_out_claw place(base_box=toe_out_seg, anchor=[0, -0.05, 0.90], align=[0, 0, -0.80]) {
+                            size: [0.5, 1.0, 1.0],
+                            material: claw_russet,
+                            sculpt_group: toe_out_sc,
+                        }
+                    }
+
+                    bone toe_l_back attach(parent_box=foot_pad, anchor=[0.0, -0.50, -0.92], align=[0, -0.50, 0.88]) {
+                        rest_euler: [0, 0, 0]
+                        joint_limits: [[-5, 22], [-10, 10], [-8, 8]]
+                        bio_joint: thumb_saddle
+                        sculpt_group: toe_back_sc
+
+                        box toe_back_seg {
+                            size: [0.5, 0.5, 1.5],
+                            material: leg_slate,
+                            sculpt_group: toe_back_sc,
+                            blend_with: [foot_pad, shin_core],
+                        }
+                        box toe_back_claw place(base_box=toe_back_seg, anchor=[0, -0.05, -0.90], align=[0, 0, 0.80]) {
+                            size: [0.5, 0.5, 1.0],
+                            material: claw_russet,
+                            sculpt_group: toe_back_sc,
+                        }
+                    }
+                }
+            }
+        }
+
+        // ==================== LONG LUSH FIERY-ORANGE & CHARCOAL-CENTERED TAIL PLUME ====================
+        bone tail_1 attach(parent_box=pelvis_core, anchor=[0, -0.40, -0.92], align=[0, 0, 0.84], seat=0.16) {
+            rest_euler: [-24, 0, 0]
+            joint_limits: [[-30, 55], [-42, 42], [-25, 25]]
+            bio_joint: tail_vertebra
+            sculpt_group: tail_sc
+
+            box tail_1_core {
+                size: [3.0, 2.0, 4.5],
+                material: tail_charcoal,
+                sculpt_group: tail_sc,
+                blend_with: [pelvis_core],
+            }
+
+            box tail_1_plume place(base_box=tail_1_core, anchor=[0, 0.05, 0], align=[0, 0, 0]) {
+                size: [5.5, 0.5, 5.0],
+                material: tail_plume,
+                sculpt_group: tail_sc,
+                blend_with: [pelvis_core],
+            }
+
+            bone tail_fork_l attach(parent_box=tail_1_core, anchor=[-0.82, -0.78, -0.88], align=[0.88, 0, 0.90]) mirror_x(tail_fork_r) {
+                rest_euler: [-20, 12, -6]
+                joint_limits: [[-22, 32], [-20, 20], [-18, 18]]
+                sculpt_group: tail_sc
+
+                box tail_fork_plume_l {
+                    size: [2.0, 0.5, 4.0],
+                    material: tail_plume,
+                    sculpt_group: tail_sc,
+                    blend_with: [tail_1_core, tail_1_plume],
+                }
+            }
+
+            bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -0.94], align=[0, 0, 0.86], seat=0.12) {
+                rest_euler: [6, 0, 0]
+                joint_limits: [[-35, 50], [-45, 45], [-25, 25]]
+                bio_joint: tail_vertebra
+                sculpt_group: tail_sc
+
+                box tail_2_core {
+                    size: [2.0, 1.5, 5.5],
+                    material: tail_charcoal,
+                    sculpt_group: tail_sc,
+                    blend_with: [tail_1_core, tail_1_plume],
+                }
+
+                box tail_2_plume place(base_box=tail_2_core, anchor=[0, 0.35, -0.05], align=[0, 0, 0], offset=[0, 0.30, 0]) {
+                    size: [6.5, 0.5, 6.5],
+                    material: tail_plume,
+                    sculpt_group: tail_sc,
+                    blend_with: [tail_1_core, tail_1_plume],
+                }
+
+                bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -0.94], align=[0, 0, 0.88], seat=0.10) {
+                    rest_euler: [12, 0, 0]
+                    joint_limits: [[-35, 50], [-48, 48], [-25, 25]]
+                    bio_joint: tail_vertebra
+                    sculpt_group: tail_sc
+
+                    box tail_3_core {
+                        size: [1.5, 1.0, 5.0],
+                        material: tail_charcoal,
+                        sculpt_group: tail_sc,
+                        blend_with: [tail_2_core, tail_2_plume],
+                    }
+
+                    box tail_3_plume place(base_box=tail_3_core, anchor=[0, -0.25, -0.10], align=[0, 0, 0], offset=[0, -0.25, 0]) {
+                        size: [5.5, 0.5, 7.0],
+                        material: tail_plume,
+                        sculpt_group: tail_sc,
+                        blend_with: [tail_2_core, tail_2_plume],
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle thorax_diaphragm {
+        origin_bone: pelvis_root,
+        insertion_bone: chest,
+        action_axis: x,
+        moment_arm_deg: 4.0,
+        scale_bulge: 0.045
+    }
+    muscle crest_puff_l {
+        origin_bone: head,
+        insertion_bone: crest_l,
+        action_axis: x,
+        moment_arm_deg: -3.5,
+        scale_bulge: 0.045
+    }
+    muscle crest_puff_r {
+        origin_bone: head,
+        insertion_bone: crest_r,
+        action_axis: x,
+        moment_arm_deg: -3.5,
+        scale_bulge: 0.045
+    }
+    muscle mandible_depressor {
+        origin_bone: head,
+        insertion_bone: jaw,
+        action_axis: x,
+        moment_arm_deg: 24.0,
+        tendon_coupling: [tongue, x, -0.35],
+        scale_bulge: 0.025
+    }
+    // Sim(3) Wing-Fan Expander Muscles on wing_l/r_sail (exempt from 1.12 humerus clamp -> full smooth unfurl!)
+    muscle wing_fan_expand_l {
+        origin_bone: wing_l_arm,
+        insertion_bone: wing_l_sail,
+        action_axis: z,
+        moment_arm_deg: 0.0,
+        scale_bulge: 0.24
+    }
+    muscle wing_fan_expand_r {
+        origin_bone: wing_r_arm,
+        insertion_bone: wing_r_arm__wing_l_sail,
+        action_axis: z,
+        moment_arm_deg: 0.0,
+        scale_bulge: 0.24
+    }
+}
+
+@kinematics {
+    look_chain canopy_gaze { bones: [neck, head], weight_decay: 0.72 }
+    spring tail_2 { stiffness: 30, damping: 6.5 }
+    spring tail_3 { stiffness: 24, damping: 5.5 }
+    spring crest_l { stiffness: 38, damping: 7.5 }
+    spring crest_r { stiffness: 38, damping: 7.5 }
+    spring tail_fork_l { stiffness: 34, damping: 7.0 }
+    spring tail_fork_r { stiffness: 34, damping: 7.0 }
+}
+
+@behavior {
+    // ==================== 1. IDLE CANOPY PERCH (Calm alert perched Dapperwing, sleek folded wings!) ====================
+    clip idle_canopy_perch {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.65,
+        ground_pin_limbs: [hind_l, hind_r]
+
+        muscle_drive thorax_diaphragm: activation(peak=0.55, freq_hz=0.4167, baseline=0.14)
+        muscle_drive crest_puff_l: activation(peak=0.35, freq_hz=0.4167, phase_deg=40, baseline=0.08)
+        muscle_drive crest_puff_r: activation(peak=0.35, freq_hz=0.4167, phase_deg=40, baseline=0.08)
+
+        key pelvis_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [0.0, -0.20, 0.0],
+            1.2: [0.0, 0.14, 0.0],
+            1.8: [0.0, -0.16, 0.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+        key pelvis_root.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [2.0, 3.0, 0.0],
+            1.2: [-1.5, 0.0, 0.0],
+            1.8: [2.0, -3.0, 0.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+
+        key neck.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.5: [-2.0, 6.0, 3.0],
+            1.1: [1.0, 8.0, 4.0],
+            1.7: [-2.0, -7.0, -4.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.5: [-3.0, 14.0, 11.0],
+            1.1: [1.5, 15.0, 13.0],
+            1.7: [-3.0, -14.0, -11.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+
+        track crest_l: wave(axis=z, amp_deg=3.5, freq_hz=0.8333, phase_deg=25, bias_deg=2.0)
+        track crest_r: wave(axis=z, amp_deg=3.5, freq_hz=0.8333, phase_deg=205, bias_deg=-2.0)
+        track wing_l_arm: wave(axis=z, amp_deg=4.0, freq_hz=0.4167, phase_deg=0, bias_deg=-15.0)
+        track wing_r_arm: wave(axis=z, amp_deg=4.0, freq_hz=0.4167, phase_deg=180, bias_deg=15.0)
+        track wing_l_thumb: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=30, bias_deg=-5.0)
+        track wing_r_arm__wing_l_thumb: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=30, bias_deg=-5.0)
+
+        track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.4167, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=-36)
+        track tail_3: wave(axis=y, amp_deg=26.0, freq_hz=0.4167, phase_deg=-72)
+        track tail_1: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=0, bias_deg=6.0)
+        track tail_2: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-35, bias_deg=5.0)
+        track tail_3: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=-70, bias_deg=5.0)
+        track tail_fork_l: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=-25, bias_deg=4.0)
+        track tail_fork_r: wave(axis=x, amp_deg=7.0, freq_hz=0.8333, phase_deg=-25, bias_deg=4.0)
+    }
+
+    // ==================== 2. HOP BRANCH STRUT (SyncCraft biped_alternate gait!) ====================
+    clip hop_branch_strut {
+        duration_s: 1.2,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        com_balance: 0.40,
+        antagonist_bulge: 0.72
+
+        gait canopy_strut {
+            pattern: biped_alternate,
+            froude: 0.055,
+            duty: 0.66,
+            lift_ratio: 0.16,
+            heave_ratio: 0.020,
+            pitch_deg: 4.0,
+            spine_wave_deg: 4.5,
+            tail_lag: 0.35,
+            foot_roll: 0.72,
+            digit_articulation: 0.85,
+            head_stabilize: 0.65,
+            in_place: true,
+            auto_bio_limits: true,
+            duration_s: 1.2,
+            loop: true
+        }
+
+        muscle_drive thorax_diaphragm: activation(peak=0.50, freq_hz=1.6667, baseline=0.14)
+        muscle_drive crest_puff_l: activation(peak=0.35, freq_hz=1.6667, phase_deg=25, baseline=0.06)
+        muscle_drive crest_puff_r: activation(peak=0.35, freq_hz=1.6667, phase_deg=25, baseline=0.06)
+
+        track neck: wave(axis=x, amp_deg=3.0, freq_hz=1.6667, phase_deg=20, bias_deg=-1.0)
+        track head: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=-15, bias_deg=-2.0)
+        track crest_l: wave(axis=x, amp_deg=7.0, freq_hz=1.6667, phase_deg=-35, bias_deg=2.0)
+        track crest_r: wave(axis=x, amp_deg=7.0, freq_hz=1.6667, phase_deg=-35, bias_deg=2.0)
+        track wing_l_arm: wave(axis=z, amp_deg=12.0, freq_hz=1.6667, phase_deg=0, bias_deg=-20.0)
+        track wing_r_arm: wave(axis=z, amp_deg=12.0, freq_hz=1.6667, phase_deg=180, bias_deg=20.0)
+        track wing_l_sail: wave(axis=x, amp_deg=9.0, freq_hz=1.6667, phase_deg=-30, bias_deg=10.0)
+        track wing_r_arm__wing_l_sail: wave(axis=x, amp_deg=9.0, freq_hz=1.6667, phase_deg=-30, bias_deg=10.0)
+
+        track tail_1: wave(axis=x, amp_deg=9.0, freq_hz=1.6667, phase_deg=10, bias_deg=12.0)
+        track tail_2: wave(axis=x, amp_deg=14.0, freq_hz=1.6667, phase_deg=-28, bias_deg=10.0)
+        track tail_3: wave(axis=x, amp_deg=18.0, freq_hz=1.6667, phase_deg=-66, bias_deg=8.0)
+        track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=16.0, freq_hz=0.8333, phase_deg=-36)
+        track tail_3: wave(axis=y, amp_deg=22.0, freq_hz=0.8333, phase_deg=-72)
+    }
+
+    // ==================== 3. COURTSHIP WING DISPLAY (ICONIC 2.15x+ GIANT OVERHEAD HEART-WING HALO!) ====================
+    clip courtship_wing_display {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.85,
+        ground_pin_limbs: [hind_l, hind_r]
+
+        // Active Sim(3) muscles: chest puff + plush heart-hood puff + chirping jaw + UNCLAMPED WING-FAN EXPANDER!
+        muscle_drive thorax_diaphragm: activation(peak=0.85, freq_hz=0.8333, baseline=0.25)
+        muscle_drive crest_puff_l: activation(peak=0.92, freq_hz=0.8333, baseline=0.40)
+        muscle_drive crest_puff_r: activation(peak=0.92, freq_hz=0.8333, baseline=0.40)
+        muscle_drive mandible_depressor: activation(peak=0.72, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+        muscle_drive wing_fan_expand_l: activation(peak=0.98, freq_hz=0.4167, phase_deg=-90, baseline=0.86)
+        muscle_drive wing_fan_expand_r: activation(peak=0.98, freq_hz=0.4167, phase_deg=-90, baseline=0.86)
+
+        key pelvis_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [0.0, -0.22, 0.0],
+            1.2: [0.0, 0.18, 0.0],
+            1.8: [0.0, -0.20, 0.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+        key pelvis_root.rotation {
+            0.0: [-2.0, 0.0, 0.0],
+            0.6: [-5.0, 5.0, 3.0],
+            1.2: [-7.0, 0.0, 0.0],
+            1.8: [-5.0, -5.0, -3.0],
+            2.4: [-2.0, 0.0, 0.0]
+        }
+        key chest.rotation {
+            0.0: [-2.0, 0.0, 0.0],
+            0.6: [-4.0, 3.0, 2.0],
+            1.2: [-6.0, 0.0, 0.0],
+            1.8: [-4.0, -3.0, -2.0],
+            2.4: [-2.0, 0.0, 0.0]
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.6: [-3.0, 8.0, 7.0],
+            1.2: [-5.0, 0.0, 0.0],
+            1.8: [-3.0, -8.0, -7.0],
+            2.4: [0.0, 0.0, 0.0]
+        }
+
+        // GIANT OVERHEAD VALENTINE-HEART HALO (~2.15x-2.30x bird body height!):
+        key wing_l_arm.position {
+            0.0: [-0.6, 0.0, -1.6],
+            1.2: [-0.6, 0.0, -1.6],
+            2.4: [-0.6, 0.0, -1.6]
+        }
+        key wing_r_arm.position {
+            0.0: [0.6, 0.0, -1.6],
+            1.2: [0.6, 0.0, -1.6],
+            2.4: [0.6, 0.0, -1.6]
+        }
+        key wing_l_arm.rotation {
+            0.0: [64.0, -78.5, 118.5],
+            0.6: [65.2, -78.2, 117.8],
+            1.2: [66.2, -77.8, 117.0],
+            1.8: [65.2, -78.2, 117.8],
+            2.4: [64.0, -78.5, 118.5]
+        }
+        key wing_r_arm.rotation {
+            0.0: [64.0, 78.5, -118.5],
+            0.6: [65.2, 78.2, -117.8],
+            1.2: [66.2, 77.8, -117.0],
+            1.8: [65.2, 78.2, -117.8],
+            2.4: [64.0, 78.5, -118.5]
+        }
+        // UNCLAMPED Sim(3) wing-fan expansion on wing_l/r_sail (composing with wing_fan_expand_l/r scale_bulge=0.24!)
+        // -> net wing_l_sail scale ~ [1.02, 3.65, 1.42] + wing_l_fan_mid [1.0, 1.0, 1.48] => y_max ~ 55-58u (2.2x bird H!)
+        key wing_l_sail.scale {
+            0.0: [0.94, 2.80, 1.10],
+            0.6: [0.94, 2.94, 1.14],
+            1.2: [0.94, 3.04, 1.16],
+            1.8: [0.94, 2.94, 1.14],
+            2.4: [0.94, 2.80, 1.10]
+        }
+        key wing_r_arm__wing_l_sail.scale {
+            0.0: [0.94, 2.80, 1.10],
+            0.6: [0.94, 2.94, 1.14],
+            1.2: [0.94, 3.04, 1.16],
+            1.8: [0.94, 2.94, 1.14],
+            2.4: [0.94, 2.80, 1.10]
+        }
+        key wing_l_fan_mid.scale {
+            0.0: [1.0, 1.0, 1.42],
+            1.2: [1.0, 1.0, 1.50],
+            2.4: [1.0, 1.0, 1.42]
+        }
+        key wing_r_arm__wing_l_fan_mid.scale {
+            0.0: [1.0, 1.0, 1.42],
+            1.2: [1.0, 1.0, 1.50],
+            2.4: [1.0, 1.0, 1.42]
+        }
+        // Tuck resting shoulder wing-thumb cleanly FORWARD (-24 deg) & compact so ZERO spar overlap & ZERO claws above head!
+        key wing_l_thumb.rotation {
+            0.0: [-24.0, 0.0, 0.0],
+            2.4: [-24.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_thumb.rotation {
+            0.0: [-24.0, 0.0, 0.0],
+            2.4: [-24.0, 0.0, 0.0]
+        }
+        key wing_l_thumb.scale {
+            0.0: [0.28, 0.22, 0.28],
+            2.4: [0.28, 0.22, 0.28]
+        }
+        key wing_r_arm__wing_l_thumb.scale {
+            0.0: [0.28, 0.22, 0.28],
+            2.4: [0.28, 0.22, 0.28]
+        }
+        // Seamless continuous giant heart-lobe fan shimmer (ZERO inter-petal notches!)
+        key wing_l_fan_mid.rotation {
+            0.0: [12.0, 0.0, 0.0],
+            0.6: [14.0, 0.0, 0.0],
+            1.2: [16.0, 0.0, 0.0],
+            1.8: [14.0, 0.0, 0.0],
+            2.4: [12.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_fan_mid.rotation {
+            0.0: [12.0, 0.0, 0.0],
+            0.6: [14.0, 0.0, 0.0],
+            1.2: [16.0, 0.0, 0.0],
+            1.8: [14.0, 0.0, 0.0],
+            2.4: [12.0, 0.0, 0.0]
+        }
+        key wing_l_fan_tip.rotation {
+            0.0: [14.0, 0.0, 0.0],
+            0.6: [16.0, 0.0, 0.0],
+            1.2: [18.0, 0.0, 0.0],
+            1.8: [16.0, 0.0, 0.0],
+            2.4: [14.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_fan_tip.rotation {
+            0.0: [14.0, 0.0, 0.0],
+            0.6: [16.0, 0.0, 0.0],
+            1.2: [18.0, 0.0, 0.0],
+            1.8: [16.0, 0.0, 0.0],
+            2.4: [14.0, 0.0, 0.0]
+        }
+
+        track crest_l: wave(axis=z, amp_deg=3.5, freq_hz=0.8333, phase_deg=0, bias_deg=3.0)
+        track crest_r: wave(axis=z, amp_deg=3.5, freq_hz=0.8333, phase_deg=180, bias_deg=-3.0)
+        track crest_l: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=-25, bias_deg=-3.0)
+        track crest_r: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=-25, bias_deg=-3.0)
+
+        track tail_1: wave(axis=x, amp_deg=9.0, freq_hz=0.8333, phase_deg=0, bias_deg=24.0)
+        track tail_2: wave(axis=x, amp_deg=13.0, freq_hz=0.8333, phase_deg=-35, bias_deg=16.0)
+        track tail_3: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=-70, bias_deg=14.0)
+        track tail_1: wave(axis=y, amp_deg=14.0, freq_hz=0.8333, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=19.0, freq_hz=0.8333, phase_deg=-35)
+        track tail_3: wave(axis=y, amp_deg=24.0, freq_hz=0.8333, phase_deg=-70)
+        track tail_fork_l: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-20, bias_deg=14.0)
+        track tail_fork_r: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-20, bias_deg=14.0)
+    }
+
+    // ==================== 4. CANOPY FLUTTER HOVER (v38.7 Broad 3.0x+ Wingspan Hover, root_z=0.00u, ALL_min >= 2.2u!) ====================
+    clip canopy_flutter_hover {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        digit_grasp: 0.35,
+        antagonist_bulge: 0.76
+
+        flight airy_hover {
+            mode: hover,
+            flap_hz: 1.25,
+            stroke_deg: 16,
+            sweep_deg: 7,
+            pronation_deg: 9,
+            elbow_fold_deg: 9,
+            wrist_lag_deg: 12,
+            lift_recoil_u: 0.0,
+            body_pitch_deg: 10,
+            head_stabilize: 0.70,
+            tail_counter_deg: 12,
+            limb_tuck: 0.22,
+            pectoral_bulge: 0.82,
+            ground_clearance: true,
+            in_place: true,
+            auto_bio_limits: true,
+            duration_s: 1.6,
+            loop: true
+        }
+
+        muscle_drive thorax_diaphragm: activation(peak=0.72, freq_hz=1.25, phase_deg=15, baseline=0.16)
+        muscle_drive crest_puff_l: activation(peak=0.40, freq_hz=1.25, phase_deg=45, baseline=0.10)
+        muscle_drive crest_puff_r: activation(peak=0.40, freq_hz=1.25, phase_deg=45, baseline=0.10)
+        muscle_drive wing_fan_expand_l: activation(peak=0.75, freq_hz=1.25, phase_deg=0, baseline=0.60)
+        muscle_drive wing_fan_expand_r: activation(peak=0.75, freq_hz=1.25, phase_deg=0, baseline=0.60)
+
+        key pelvis_root.position {
+            0.0: [0.0, 4.2, 0.0],
+            0.2: [0.0, 3.5, 0.0],
+            0.6: [0.0, 4.9, 0.0],
+            1.0: [0.0, 3.5, 0.0],
+            1.4: [0.0, 4.9, 0.0],
+            1.6: [0.0, 4.2, 0.0]
+        }
+        key leg_l_thigh.rotation {
+            0.0: [4.0, 0.0, -14.0],
+            0.8: [8.0, 0.0, -14.0],
+            1.6: [4.0, 0.0, -14.0]
+        }
+        key leg_r_thigh.rotation {
+            0.0: [4.0, 0.0, 14.0],
+            0.8: [8.0, 0.0, 14.0],
+            1.6: [4.0, 0.0, 14.0]
+        }
+        key wing_l_arm.position {
+            0.0: [-0.4, 0.0, -1.0],
+            1.6: [-0.4, 0.0, -1.0]
+        }
+        key wing_r_arm.position {
+            0.0: [0.4, 0.0, -1.0],
+            1.6: [0.4, 0.0, -1.0]
+        }
+        key wing_l_arm.rotation {
+            0.0: [-14.0, -34.0, -82.0],
+            0.8: [-14.0, -34.0, -82.0],
+            1.6: [-14.0, -34.0, -82.0]
+        }
+        key wing_r_arm.rotation {
+            0.0: [-14.0, 34.0, 82.0],
+            0.8: [-14.0, 34.0, 82.0],
+            1.6: [-14.0, 34.0, 82.0]
+        }
+        key wing_l_sail.scale {
+            0.0: [0.95, 1.00, 1.00],
+            1.6: [0.95, 1.00, 1.00]
+        }
+        key wing_r_arm__wing_l_sail.scale {
+            0.0: [0.95, 1.00, 1.00],
+            1.6: [0.95, 1.00, 1.00]
+        }
+        key wing_l_thumb.scale {
+            0.0: [0.65, 0.55, 0.65],
+            1.6: [0.65, 0.55, 0.65]
+        }
+        key wing_r_arm__wing_l_thumb.scale {
+            0.0: [0.65, 0.55, 0.65],
+            1.6: [0.65, 0.55, 0.65]
+        }
+        track wing_l_fan_mid: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-35, bias_deg=20.0)
+        track wing_r_arm__wing_l_fan_mid: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-35, bias_deg=20.0)
+        track wing_l_fan_tip: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=-70, bias_deg=18.0)
+        track wing_r_arm__wing_l_fan_tip: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=-70, bias_deg=18.0)
+
+        track crest_l: wave(axis=x, amp_deg=7.5, freq_hz=1.25, phase_deg=-30)
+        track crest_r: wave(axis=x, amp_deg=7.5, freq_hz=1.25, phase_deg=-30)
+        track tail_1: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=0, bias_deg=-8.0)
+        track tail_2: wave(axis=x, amp_deg=15.0, freq_hz=1.25, phase_deg=-38, bias_deg=-4.0)
+        track tail_3: wave(axis=x, amp_deg=21.0, freq_hz=1.25, phase_deg=-76, bias_deg=6.0)
+        track tail_fork_l: wave(axis=x, amp_deg=12.0, freq_hz=1.25, phase_deg=-30)
+        track tail_fork_r: wave(axis=x, amp_deg=12.0, freq_hz=1.25, phase_deg=-30)
+    }
+
+    // ==================== 5. CANOPY GLIDE CRUISE (v38.7 Broad 3.0x+ Wingspan Cruise, ALL_min >= 2.0u!) ====================
+    clip canopy_glide_cruise {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        digit_grasp: 0.35,
+        antagonist_bulge: 0.74
+
+        flight forest_cruise {
+            mode: cruise,
+            flap_hz: 1.25,
+            stroke_deg: 13,
+            sweep_deg: 6,
+            pronation_deg: 9,
+            elbow_fold_deg: 9,
+            wrist_lag_deg: 12,
+            lift_recoil_u: 1.0,
+            body_pitch_deg: -3,
+            head_stabilize: 0.34,
+            tail_counter_deg: 10,
+            limb_tuck: 0.28,
+            pectoral_bulge: 0.80,
+            ground_clearance: true,
+            in_place: true,
+            auto_bio_limits: true,
+            duration_s: 1.6,
+            loop: true
+        }
+
+        muscle_drive thorax_diaphragm: activation(peak=0.65, freq_hz=1.25, baseline=0.14)
+        muscle_drive wing_fan_expand_l: activation(peak=0.72, freq_hz=1.25, phase_deg=0, baseline=0.58)
+        muscle_drive wing_fan_expand_r: activation(peak=0.72, freq_hz=1.25, phase_deg=0, baseline=0.58)
+
+        key pelvis_root.position {
+            0.0: [0.0, 5.0, 0.0],
+            0.8: [0.0, 5.0, 0.0],
+            1.6: [0.0, 5.0, 0.0]
+        }
+        key pelvis_root.rotation {
+            0.0: [26.0, 0.0, 0.0],
+            0.8: [29.0, 0.0, 0.0],
+            1.6: [26.0, 0.0, 0.0]
+        }
+        key leg_l_thigh.rotation {
+            0.0: [10.0, 0.0, -14.0],
+            0.8: [14.0, 0.0, -14.0],
+            1.6: [10.0, 0.0, -14.0]
+        }
+        key leg_r_thigh.rotation {
+            0.0: [10.0, 0.0, 14.0],
+            0.8: [14.0, 0.0, 14.0],
+            1.6: [10.0, 0.0, 14.0]
+        }
+
+        // Balanced v38.7 3.4x torso cruising wingspan cleanly retracted clear of both heart-hood & tail_3!
+        key wing_l_arm.position {
+            0.0: [-0.7, 0.0, -1.6],
+            1.6: [-0.7, 0.0, -1.6]
+        }
+        key wing_r_arm.position {
+            0.0: [0.7, 0.0, -1.6],
+            1.6: [0.7, 0.0, -1.6]
+        }
+        key wing_l_arm.rotation {
+            0.0: [-10.0, -28.0, -80.0],
+            0.8: [-10.0, -28.0, -80.0],
+            1.6: [-10.0, -28.0, -80.0]
+        }
+        key wing_r_arm.rotation {
+            0.0: [-10.0, 28.0, 80.0],
+            0.8: [-10.0, 28.0, 80.0],
+            1.6: [-10.0, 28.0, 80.0]
+        }
+        key wing_l_sail.scale {
+            0.0: [0.95, 0.96, 0.96],
+            1.6: [0.95, 0.96, 0.96]
+        }
+        key wing_r_arm__wing_l_sail.scale {
+            0.0: [0.95, 0.96, 0.96],
+            1.6: [0.95, 0.96, 0.96]
+        }
+        key wing_l_thumb.scale {
+            0.0: [0.65, 0.55, 0.65],
+            1.6: [0.65, 0.55, 0.65]
+        }
+        key wing_r_arm__wing_l_thumb.scale {
+            0.0: [0.65, 0.55, 0.65],
+            1.6: [0.65, 0.55, 0.65]
+        }
+        track wing_l_fan_mid: wave(axis=x, amp_deg=9.0, freq_hz=1.25, phase_deg=-35, bias_deg=14.0)
+        track wing_r_arm__wing_l_fan_mid: wave(axis=x, amp_deg=9.0, freq_hz=1.25, phase_deg=-35, bias_deg=14.0)
+        track wing_l_fan_tip: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-70, bias_deg=12.0)
+        track wing_r_arm__wing_l_fan_tip: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-70, bias_deg=12.0)
+
+        track crest_l: wave(axis=x, amp_deg=7.0, freq_hz=1.25, phase_deg=-25, bias_deg=-6.0)
+        track crest_r: wave(axis=x, amp_deg=7.0, freq_hz=1.25, phase_deg=-25, bias_deg=-6.0)
+        track tail_1: wave(axis=x, amp_deg=9.0, freq_hz=1.25, phase_deg=0, bias_deg=18.0)
+        track tail_2: wave(axis=x, amp_deg=13.0, freq_hz=1.25, phase_deg=-40, bias_deg=10.0)
+        track tail_3: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=-80, bias_deg=6.0)
+        track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=0)
+        track tail_2: wave(axis=y, amp_deg=14.0, freq_hz=0.625, phase_deg=-40)
+        track tail_3: wave(axis=y, amp_deg=18.0, freq_hz=0.625, phase_deg=-80)
+    }
+
+    // ==================== 6. STARTLED FLUFF CHIRP (Startled hop-flinch + dramatic wing-flash + jaw +24 deg!) ====================
+    clip startled_fluff_chirp {
+        duration_s: 1.6,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.88
+
+        muscle_drive thorax_diaphragm: activation(peak=0.90, freq_hz=0.625, baseline=0.15)
+        muscle_drive crest_puff_l: activation(peak=0.90, freq_hz=0.625, baseline=0.15)
+        muscle_drive crest_puff_r: activation(peak=0.90, freq_hz=0.625, baseline=0.15)
+        muscle_drive mandible_depressor: activation(peak=0.92, freq_hz=0.625, phase_deg=-45, baseline=0.04)
+        muscle_drive wing_fan_expand_l: activation(peak=0.85, freq_hz=0.625, phase_deg=-45, baseline=0.0)
+        muscle_drive wing_fan_expand_r: activation(peak=0.85, freq_hz=0.625, phase_deg=-45, baseline=0.0)
+
+        key pelvis_root.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [0.0, 0.55, 0.0],
+            0.65: [0.0, 2.75, 0.0],
+            1.15: [0.0, 0.72, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key pelvis_root.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [5.0, 0.0, 0.0],
+            0.65: [-16.0, 0.0, 0.0],
+            1.15: [-4.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key chest.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [4.0, 0.0, 0.0],
+            0.65: [-12.0, 0.0, 0.0],
+            1.15: [-4.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key head.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [4.0, 0.0, 0.0],
+            0.65: [-15.0, 0.0, 0.0],
+            1.15: [-5.0, 8.0, 6.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+
+        key leg_l_thigh.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-10.0, 0.0, -6.0],
+            0.65: [-30.0, 0.0, -14.0],
+            1.15: [-8.0, 0.0, -6.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key leg_r_thigh.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-10.0, 0.0, 6.0],
+            0.65: [-30.0, 0.0, 14.0],
+            1.15: [-8.0, 0.0, 6.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key leg_l_shin.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [16.0, 0.0, 0.0],
+            0.65: [38.0, 0.0, 0.0],
+            1.15: [12.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key leg_r_thigh__leg_l_shin.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [16.0, 0.0, 0.0],
+            0.65: [38.0, 0.0, 0.0],
+            1.15: [12.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key foot_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-6.0, 0.0, 0.0],
+            0.65: [14.0, 0.0, 0.0],
+            1.15: [-4.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key leg_r_thigh__foot_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-6.0, 0.0, 0.0],
+            0.65: [14.0, 0.0, 0.0],
+            1.15: [-4.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+
+        // Pure OUTWARD -Rz dramatic defensive wing flash (cleanly clear of heart-hood & tail_2!)
+        key wing_l_arm.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-0.6, 0.0, -1.1],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_r_arm.position {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [0.6, 0.0, -1.1],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_l_arm.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-4.0, -20.0, -48.0],
+            0.65: [-6.0, -40.0, -100.0],
+            1.15: [-4.0, -24.0, -52.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_r_arm.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.25: [-4.0, 20.0, 48.0],
+            0.65: [-6.0, 40.0, 100.0],
+            1.15: [-4.0, 24.0, 52.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_l_sail.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.65: [0.95, 1.24, 1.08],
+            1.6: [1.0, 1.0, 1.0]
+        }
+        key wing_r_arm__wing_l_sail.scale {
+            0.0: [1.0, 1.0, 1.0],
+            0.65: [0.95, 1.24, 1.08],
+            1.6: [1.0, 1.0, 1.0]
+        }
+        key wing_l_thumb.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-22.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_thumb.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-22.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_l_fan_mid.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [14.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_fan_mid.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [14.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_l_fan_tip.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [12.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key wing_r_arm__wing_l_fan_tip.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [12.0, 0.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+
+        key crest_l.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-12.0, 6.0, 2.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key crest_r.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.65: [-12.0, -6.0, -2.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key tail_1.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.30: [-6.0, -12.0, 0.0],
+            0.70: [20.0, 18.0, 0.0],
+            1.15: [12.0, -14.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key tail_2.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.40: [-10.0, -18.0, 0.0],
+            0.80: [34.0, 26.0, 0.0],
+            1.25: [18.0, -18.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+        key tail_3.rotation {
+            0.0: [0.0, 0.0, 0.0],
+            0.50: [-14.0, -24.0, 0.0],
+            0.90: [38.0, 32.0, 0.0],
+            1.35: [20.0, -22.0, 0.0],
+            1.6: [0.0, 0.0, 0.0]
+        }
+    }
+}

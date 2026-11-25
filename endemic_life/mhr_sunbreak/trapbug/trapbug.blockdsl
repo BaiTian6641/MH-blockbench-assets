@@ -1,0 +1,902 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  carapace_olive:  ramp(base_lch=[0.54, 0.12, 118], steps=5, hue_shift=[-14, 10])
+  crest_vermilion: ramp(base_lch=[0.58, 0.20, 36],  steps=5, hue_shift=[-10, 12])
+  body_ochre:      ramp(base_lch=[0.68, 0.13, 82],  steps=5, hue_shift=[-12, 8])
+  wing_vein:       ramp(base_lch=[0.66, 0.11, 108], steps=5, hue_shift=[-10, 8])
+  eye_ruby:        ramp(base_lch=[0.46, 0.20, 26],  steps=5, hue_shift=[-8, 10])
+}
+
+@rig {
+  root bone thorax_root {
+    pivot_local: [0, 3.5, 0]
+    sculpt_group: body_sc
+
+    // Compact warm-ochre insect thorax (bold honest cuboids, anti-over-carved-sphere)
+    box thorax_core { size: [4.5, 3.0, 5.5], material: body_ochre }
+    box thorax_ventral place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, 0.1]) {
+      size: [3.5, 1.5, 4.5], material: body_ochre, rotate: [4, 0, 0]
+    }
+
+    // Compact golden-ochre tapered abdomen tucked beneath folded wings & rear thorn
+    bone abdomen joint(parent=thorax_core, at=[0, 0.1, -2.2], align=[0, 0, 1]) {
+      rest_euler: [-4, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: body_sc
+      box abdomen_core { size: [3.5, 2.5, 5.5], material: body_ochre, blend_with: [thorax_core, thorax_ventral] }
+      box abdomen_tip place(base_box=abdomen_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.0, 0.8]) {
+        size: [2.5, 1.5, 3.0], material: body_ochre, rotate: [4, 0, 0]
+      }
+    }
+
+    // Low anterior Membracidae treehopper head with 4-invariant flush orbital notch
+    bone head joint(parent=thorax_core, at=[0, -0.15, 2.45], align=[0, 0, -1]) {
+      rest_euler: [4, 0, 0]
+      bio_joint: head_atlas
+      sculpt_group: head_sc
+      box head_core { size: [5.0, 3.5, 2.5], material: body_ochre, blend_with: [thorax_core, thorax_ventral] }
+      box head_brow_hood place(base_box=head_core, anchor=[0, 1, 0.25], align=[0, -1, 0], offset=[0, -0.45, 0.75]) {
+        size: [4.5, 1.5, 2.5], material: carapace_olive, rotate: [16, 0, 0], blend_with: [pronotum_core, pronotum_prow]
+      }
+      box head_face place(base_box=head_core, anchor=[0, -0.25, 1], align=[0, 0, -1], offset=[0, -0.05, -0.40]) {
+        size: [3.5, 2.0, 2.0], material: body_ochre, rotate: [12, 0, 0]
+      }
+
+      // Flush-seated ruby compound eyes: eye_h/head_h=0.22, eye_vs_cranium=-0.02u, eye_above_crown<=0, ZERO Z-fighting & 0% overlap!
+      bone eye_socket_l joint(parent=head_face, at=[-1.98, 0.10, 0.20], align=[0, 0, 0]) mirror_x(eye_socket_r) {
+        sculpt_group: head_sc
+        box eye_l { size: [1.0, 1.0, 1.5], material: eye_ruby, blend_with: [head_face, head_brow_hood] }
+      }
+
+      // Delicate short anterior feeler antennae
+      bone antenna_l joint(parent=head_face, at=[-0.95, -0.55, 0.75], align=[0, 0, -1]) mirror_x(antenna_r) {
+        rest_euler: [26, -18, 0]
+        joint_limits: [[-36, 36], [-36, 36], [-24, 24]]
+        bio_joint: ear_pinna
+        sculpt_group: ant_l_sc
+        box antenna_feeler { size: [0.5, 0.5, 1.5], material: body_ochre, blend_with: [head_face] }
+      }
+    }
+
+    // Iconic 3-Spike + Rear-Thorn Caltrop Treehopper Pronotum Carapace
+    bone pronotum joint(parent=thorax_core, at=[0, 1.45, 0.25], align=[0, -1, 0]) {
+      rest_euler: [-4, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: prono_sc
+      box pronotum_core { size: [5.5, 3.5, 6.0], material: carapace_olive, blend_with: [thorax_core, abdomen_core, head_core, head_brow_hood] }
+      // Smooth continuous forward-swept anterior prow (ZERO stair-step bumper ledge!)
+      box pronotum_prow place(base_box=pronotum_core, anchor=[0, 0.25, 1], align=[0, 0, -1], offset=[0, 0.05, -1.25]) {
+        size: [3.5, 3.5, 3.5], material: carapace_olive, rotate: [-10, 0, 0], blend_with: [head_brow_hood, head_core]
+      }
+      box pronotum_keel_front place(base_box=pronotum_prow, anchor=[0, -0.2, 1], align=[0, 0, -1], offset=[0, -0.15, -0.8]) {
+        size: [1.0, 3.0, 1.5], material: crest_vermilion, rotate: [-8, 0, 0], blend_with: [head_brow_hood]
+      }
+
+      // Colossal Towering Curved Central Caltrop Blade (seamless convex-front sabre arc; articulates vertical <-> streamlined aft!)
+      bone central_horn_1 joint(parent=pronotum_core, at=[0, 1.35, 2.35], align=[0, -1, 0]) {
+        rest_euler: [-10, 0, 0]
+        joint_limits: [[-68, 22], [-14, 14], [-14, 14]]
+        sculpt_group: ch_sc
+        box ch_base_core { size: [2.5, 5.5, 6.0], material: carapace_olive, blend_with: [pronotum_core, pronotum_prow] }
+        box ch_base_crest place(base_box=ch_base_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0.05, -0.85]) {
+          size: [1.0, 5.5, 1.5], material: crest_vermilion, rotate: [-4, 0, 0], blend_with: [pronotum_keel_front, pronotum_prow]
+        }
+
+        bone central_horn_2 joint(parent=ch_base_core, at=[0, 2.05, 0.15], align=[0, -1, 0]) {
+          rest_euler: [-10, 0, 0]
+          joint_limits: [[-36, 24], [-16, 16], [-16, 16]]
+          sculpt_group: ch_sc
+          box ch_mid_core { size: [1.5, 5.5, 4.0], material: carapace_olive, blend_with: [ch_base_core, ch_base_crest] }
+          box ch_mid_crest place(base_box=ch_mid_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0.1, -0.65]) {
+            size: [0.5, 5.5, 1.5], material: crest_vermilion, rotate: [-4, 0, 0]
+          }
+
+          bone central_horn_tip joint(parent=ch_mid_core, at=[0, 2.1, 0.25], align=[0, -1, 0]) {
+            rest_euler: [-8, 0, 0]
+            joint_limits: [[-34, 24], [-18, 18], [-18, 18]]
+            sculpt_group: ch_sc
+            box ch_tip_blade { size: [1.0, 4.5, 2.0], material: crest_vermilion, blend_with: [ch_mid_core, ch_mid_crest] }
+            box ch_tip_point place(base_box=ch_tip_blade, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, 0.15]) {
+              size: [0.5, 3.0, 1.0], material: crest_vermilion, rotate: [-6, 0, 0]
+            }
+          }
+        }
+      }
+
+      // Twin Sharp Outward-Sweeping Lateral Wing-Thorns (unbroken fiery vermilion ridge + generous wing-flutter corridor!)
+      bone side_horn_l joint(parent=pronotum_core, at=[-2.15, 1.32, -0.55], align=[1, 0, 0]) mirror_x(side_horn_r) {
+        rest_euler: [0, -32, -40]
+        joint_limits: [[-24, 24], [-30, 30], [-28, 28]]
+        sculpt_group: sh_l_sc
+        box sh_base { size: [5.0, 2.5, 3.0], material: carapace_olive, blend_with: [pronotum_core, ch_base_core] }
+        box sh_crest place(base_box=sh_base, anchor=[0, 1, 0.4], align=[0, -1, 0], offset=[-0.55, -0.45, 0.15]) {
+          size: [4.5, 1.0, 1.0], material: crest_vermilion, rotate: [0, -4, -4]
+        }
+        bone side_horn_tip_l joint(parent=sh_base, at=[-1.95, 0.15, 0.05], align=[1, 0, 0]) {
+          rest_euler: [0, -8, -12]
+          joint_limits: [[-20, 20], [-22, 22], [-22, 22]]
+          sculpt_group: sh_l_sc
+          box sh_tip_mid { size: [3.5, 1.5, 1.5], material: carapace_olive, blend_with: [sh_base, sh_crest] }
+          box sh_tip_crest place(base_box=sh_tip_mid, anchor=[0, 1, 0.3], align=[0, -1, 0], offset=[-0.15, -0.35, 0.1]) {
+            size: [3.0, 0.5, 0.5], material: crest_vermilion, rotate: [0, -3, -4]
+          }
+          box sh_tip_point place(base_box=sh_tip_mid, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.75, 0.15, 0.05]) {
+            size: [2.5, 1.0, 0.5], material: crest_vermilion, rotate: [0, -6, -6]
+          }
+        }
+      }
+
+      // Sharp Posterior Spine-Tail arching cleanly aft above the folded wings
+      bone rear_thorn_1 joint(parent=pronotum_core, at=[0, -0.25, -2.55], align=[0, 0, 1]) {
+        rest_euler: [6, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: rt_sc
+        box rt_base { size: [3.0, 2.0, 4.5], material: carapace_olive, blend_with: [pronotum_core, abdomen_core] }
+        box rt_crest place(base_box=rt_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.3, -0.55]) {
+          size: [1.0, 1.0, 4.0], material: crest_vermilion
+        }
+        bone rear_thorn_tip joint(parent=rt_base, at=[0, 0.1, -1.75], align=[0, 0, 1]) {
+          rest_euler: [16, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: rt_sc
+          box rt_tip { size: [1.5, 1.5, 3.5], material: crest_vermilion, blend_with: [rt_base, rt_crest] }
+          box rt_point place(base_box=rt_tip, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.1, 0.65]) {
+            size: [0.5, 0.5, 2.0], material: crest_vermilion, rotate: [8, 0, 0]
+          }
+        }
+      }
+    }
+
+    // Folded Veined Olive-Gold Wings (Zero-Blink 0.5u Dual-Sided Solid Slabs, wide air corridor below side_horn & above legs!)
+    bone wing_l joint(parent=thorax_core, at=[-2.20, 1.32, 0.30], align=[0, 0, 1]) mirror_x(wing_r) {
+      rest_euler: [-5, 0, -8]
+      joint_limits: [[-45, 45], [-78, 78], [-68, 68]]
+      bio_joint: wing_shoulder
+      sculpt_group: wing_l_sc
+      box wing_root { size: [1.0, 1.0, 2.0], material: carapace_olive, blend_with: [thorax_core, pronotum_core] }
+      box wing_blade place(base_box=wing_root, anchor=[-0.2, -0.05, 0.3], align=[0, 0, 1], offset=[-0.20, 0.05, -0.40]) {
+        size: [0.5, 2.5, 11.0], material: wing_vein, blend_with: [thorax_core, pronotum_core]
+      }
+    }
+
+    // 6 Articulated Grounded Insect Legs (Coplanar Pure-Radial Arthropod Planes, EXACT y = 0.000u!)
+
+    bone leg_f_l joint(parent=thorax_core, at=[-2.15, -1.15, 0.95], align=[1, 0, 0]) mirror_x(leg_f_r) {
+      rest_euler: [0, 46.0, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg_f_l_sc
+      box leg_f_coxa { size: [1.0, 0.5, 0.5], material: body_ochre, blend_with: [thorax_core, thorax_ventral] }
+      bone leg_f_l_femur joint(parent=leg_f_coxa, at=[-0.25, 0, 0], align=[1, 0, 0]) {
+        rest_euler: [0, 0, -14.0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg_f_l_sc
+        box leg_f_fem { size: [2.5, 0.5, 0.5], material: body_ochre }
+        bone leg_f_l_tibia joint(parent=leg_f_fem, at=[-1.0, 0, 0], align=[1, 0, 0]) {
+          rest_euler: [0, 0, 52.48]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg_f_l_sc
+          box leg_f_tib { size: [4.0, 0.5, 0.5], material: body_ochre }
+          box leg_f_tarsus place(base_box=leg_f_tib, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.25, 0, 0]) {
+            size: [1.0, 0.5, 0.5], material: body_ochre, rotate: [0, 0, -38.48]
+          }
+        }
+      }
+    }
+
+    bone leg_m_l joint(parent=thorax_core, at=[-2.15, -1.15, -0.35], align=[1, 0, 0]) mirror_x(leg_m_r) {
+      rest_euler: [0, -6.0, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg_m_l_sc
+      box leg_m_coxa { size: [1.0, 0.5, 0.5], material: body_ochre, blend_with: [thorax_core, thorax_ventral] }
+      bone leg_m_l_femur joint(parent=leg_m_coxa, at=[-0.25, 0, 0], align=[1, 0, 0]) {
+        rest_euler: [0, 0, -8.0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg_m_l_sc
+        box leg_m_fem { size: [2.5, 0.5, 0.5], material: body_ochre }
+        bone leg_m_l_tibia joint(parent=leg_m_fem, at=[-1.0, 0, 0], align=[1, 0, 0]) {
+          rest_euler: [0, 0, 42.6]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg_m_l_sc
+          box leg_m_tib { size: [4.0, 0.5, 0.5], material: body_ochre }
+          box leg_m_tarsus place(base_box=leg_m_tib, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.25, 0, 0]) {
+            size: [1.0, 0.5, 0.5], material: body_ochre, rotate: [0, 0, -34.6]
+          }
+        }
+      }
+    }
+
+    bone leg_r_l joint(parent=thorax_core, at=[-2.1, -1.15, -1.75], align=[1, 0, 0]) mirror_x(leg_r_r) {
+      rest_euler: [0, -46.0, 0]
+      bio_joint: arthropod_coxa
+      sculpt_group: leg_r_l_sc
+      box leg_r_coxa { size: [1.0, 0.5, 0.5], material: body_ochre, blend_with: [thorax_core, thorax_ventral] }
+      bone leg_r_l_femur joint(parent=leg_r_coxa, at=[-0.25, 0, 0], align=[1, 0, 0]) {
+        rest_euler: [0, 0, -6.0]
+        bio_joint: arthropod_hinge
+        sculpt_group: leg_r_l_sc
+        box leg_r_fem { size: [3.0, 0.5, 0.5], material: body_ochre }
+        bone leg_r_l_tibia joint(parent=leg_r_fem, at=[-1.25, 0, 0], align=[1, 0, 0]) {
+          rest_euler: [0, 0, 33.05]
+          bio_joint: arthropod_hinge
+          sculpt_group: leg_r_l_sc
+          box leg_r_tib { size: [5.0, 0.5, 0.5], material: body_ochre }
+          box leg_r_tarsus place(base_box=leg_r_tib, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.25, 0, 0]) {
+            size: [1.0, 0.5, 0.5], material: body_ochre, rotate: [0, 0, -27.05]
+          }
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: thorax_root,
+    insertion_bone: pronotum,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: thorax_core,
+    scale_bulge: 0.045,
+    tendon_coupling: [abdomen, x, -0.45]
+  }
+  muscle abdomen_pump {
+    origin_bone: thorax_root,
+    insertion_bone: abdomen,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    belly_box: abdomen_core,
+    scale_bulge: 0.055
+  }
+  muscle caltrop_erector {
+    origin_bone: pronotum,
+    insertion_bone: central_horn_1,
+    action_axis: x,
+    moment_arm_deg: 14.0,
+    belly_box: pronotum_core,
+    scale_bulge: 0.038,
+    tendon_coupling: [central_horn_2, x, 0.35]
+  }
+}
+
+@kinematics {
+  // Coplanar radial arthropod IK chains for all 6 grounded legs (0.000u slip!)
+  ik_chain fore_l {
+    bones: [leg_f_l, leg_f_l_femur, leg_f_l_tibia],
+    effector: [-4.351, -0.239, 0.0],
+    pole: [-7.26, 17.06, 6.24],
+    plane: sprawled
+  }
+  ik_chain fore_r {
+    bones: [leg_f_r, leg_f_r__leg_f_l_femur, leg_f_r__leg_f_l_tibia],
+    effector: [4.351, -0.239, 0.0],
+    pole: [7.26, 17.06, 6.24],
+    plane: sprawled
+  }
+  ik_chain mid_l {
+    bones: [leg_m_l, leg_m_l_femur, leg_m_l_tibia],
+    effector: [-4.297, -0.272, 0.0],
+    pole: [-9.42, 16.96, -1.11],
+    plane: sprawled
+  }
+  ik_chain mid_r {
+    bones: [leg_m_r, leg_m_r__leg_m_l_femur, leg_m_r__leg_m_l_tibia],
+    effector: [4.297, -0.272, 0.0],
+    pole: [9.42, 16.96, -1.11],
+    plane: sprawled
+  }
+  ik_chain hind_l {
+    bones: [leg_r_l, leg_r_l_femur, leg_r_l_tibia],
+    effector: [-5.304, -0.253, 0.0],
+    pole: [-8.22, 19.97, -8.09],
+    plane: sprawled
+  }
+  ik_chain hind_r {
+    bones: [leg_r_r, leg_r_r__leg_r_l_femur, leg_r_r__leg_r_l_tibia],
+    effector: [5.304, -0.253, 0.0],
+    pole: [8.22, 19.97, -8.09],
+    plane: sprawled
+  }
+
+  // Secondary damped harmonic springs on distal blades, rear spine & antennae (ZERO frozen tips!)
+  spring central_horn_tip { stiffness: 38.0, damping: 5.5 }
+  spring side_horn_tip_l { stiffness: 42.0, damping: 6.0 }
+  spring side_horn_r__side_horn_tip_l { stiffness: 42.0, damping: 6.0 }
+  spring rear_thorn_tip { stiffness: 36.0, damping: 5.5 }
+  spring antenna_l { stiffness: 46.0, damping: 6.0 }
+  spring antenna_r { stiffness: 46.0, damping: 6.0 }
+}
+
+@behavior {
+  // 1. IDLE CALTROP POISE — Alert upright caltrop stance at y=0.0u, Sim(3) breathing, lively antennae & horn tension
+  clip idle_caltrop_poise {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.45
+
+    muscle_drive thorax_diaphragm: activation(peak=0.65, freq_hz=0.4167, phase_deg=0, baseline=0.12)
+    muscle_drive abdomen_pump: activation(peak=0.70, freq_hz=0.4167, phase_deg=45, baseline=0.14)
+
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 0.22, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, -0.10, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-1.8, 1.5, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [1.5, -1.5, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    track head: wave(axis=y, amp_deg=4.5, freq_hz=0.4167, phase_deg=20, bias_deg=0.0)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=0, bias_deg=-1.5)
+    track antenna_l: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=0, bias_deg=-6.0)
+    track antenna_l: wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=30, bias_deg=0.0)
+    track antenna_r: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=110, bias_deg=-6.0)
+    track antenna_r: wave(axis=y, amp_deg=10.0, freq_hz=0.8333, phase_deg=140, bias_deg=0.0)
+
+    track central_horn_1: wave(axis=x, amp_deg=5.5, freq_hz=0.4167, phase_deg=20, bias_deg=2.0)
+    track central_horn_2: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=55, bias_deg=2.0)
+    track central_horn_tip: wave(axis=x, amp_deg=11.0, freq_hz=0.4167, phase_deg=90, bias_deg=2.0)
+
+    track side_horn_l: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=25, bias_deg=-3.0)
+    track side_horn_tip_l: wave(axis=z, amp_deg=9.0, freq_hz=0.4167, phase_deg=65, bias_deg=-2.0)
+    track side_horn_r: wave(axis=z, amp_deg=5.5, freq_hz=0.4167, phase_deg=205, bias_deg=3.0)
+    track side_horn_r__side_horn_tip_l: wave(axis=z, amp_deg=9.0, freq_hz=0.4167, phase_deg=245, bias_deg=2.0)
+
+    track rear_thorn_1: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=40, bias_deg=2.0)
+    track rear_thorn_tip: wave(axis=x, amp_deg=11.0, freq_hz=0.4167, phase_deg=80, bias_deg=3.0)
+
+    track wing_l: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=0, bias_deg=5.5)
+    track wing_r: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=180, bias_deg=-5.5)
+  }
+
+  // 2. SCURRY TRIPOD CRAWL — Native hexapod_tripod gait (in_place: true) + Capcom streamlined C-arc horn (ref_01!)
+  clip scurry_tripod_crawl {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    com_balance: 0.30,
+    antagonist_bulge: 0.55
+
+    gait hexapod_scurry {
+      pattern: hexapod_tripod,
+      froude: 0.22,
+      duty: 0.58,
+      lift_ratio: 0.22,
+      heave_ratio: 0.03,
+      pitch_deg: 2.0,
+      spine_wave_deg: 3.5,
+      in_place: true,
+      auto_bio_limits: true,
+      com_balance: 0.30,
+      antagonist_bulge: 0.55
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.55, freq_hz=1.25, phase_deg=0, baseline=0.12)
+    muscle_drive abdomen_pump: activation(peak=0.65, freq_hz=1.25, phase_deg=60, baseline=0.14)
+
+    // True Capcom ref_01 streamlined C-arc: sweeps cleanly back & horizontal HIGH ABOVE rear_thorn (zero clip!)
+    track central_horn_1: wave(axis=x, amp_deg=5.5, freq_hz=1.25, phase_deg=15, bias_deg=-28.0)
+    track central_horn_2: wave(axis=x, amp_deg=7.5, freq_hz=1.25, phase_deg=55, bias_deg=-10.0)
+    track central_horn_tip: wave(axis=x, amp_deg=10.0, freq_hz=1.25, phase_deg=95, bias_deg=-6.0)
+
+    // Lateral horns sweep streamlined aft & slightly elevated cleanly above folded wings!
+    track side_horn_l: wave(axis=y, amp_deg=5.5, freq_hz=1.25, phase_deg=20, bias_deg=-10.0)
+    track side_horn_l: wave(axis=z, amp_deg=4.5, freq_hz=1.25, phase_deg=20, bias_deg=-5.0)
+    track side_horn_tip_l: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=60, bias_deg=-3.0)
+    track side_horn_r: wave(axis=y, amp_deg=5.5, freq_hz=1.25, phase_deg=200, bias_deg=10.0)
+    track side_horn_r: wave(axis=z, amp_deg=4.5, freq_hz=1.25, phase_deg=200, bias_deg=5.0)
+    track side_horn_r__side_horn_tip_l: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=240, bias_deg=3.0)
+
+    track rear_thorn_1: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=45, bias_deg=-5.0)
+    track rear_thorn_tip: wave(axis=x, amp_deg=10.0, freq_hz=1.25, phase_deg=90, bias_deg=-4.0)
+
+    track wing_l: wave(axis=y, amp_deg=3.5, freq_hz=1.25, phase_deg=30, bias_deg=5.0)
+    track wing_l: wave(axis=x, amp_deg=2.0, freq_hz=1.25, phase_deg=30, bias_deg=0.0)
+    track wing_r: wave(axis=y, amp_deg=3.5, freq_hz=1.25, phase_deg=210, bias_deg=-5.0)
+    track wing_r: wave(axis=x, amp_deg=2.0, freq_hz=1.25, phase_deg=30, bias_deg=0.0)
+
+    track head: wave(axis=y, amp_deg=4.0, freq_hz=1.25, phase_deg=0, bias_deg=0.0)
+    track head: wave(axis=x, amp_deg=2.0, freq_hz=1.25, phase_deg=0, bias_deg=-2.0)
+    track antenna_l: wave(axis=x, amp_deg=15.0, freq_hz=2.5, phase_deg=0, bias_deg=-8.0)
+    track antenna_l: wave(axis=y, amp_deg=12.0, freq_hz=1.25, phase_deg=40, bias_deg=4.0)
+    track antenna_r: wave(axis=x, amp_deg=15.0, freq_hz=2.5, phase_deg=180, bias_deg=-8.0)
+    track antenna_r: wave(axis=y, amp_deg=12.0, freq_hz=1.25, phase_deg=220, bias_deg=-4.0)
+  }
+
+  // 3. SNARE CALTROP DEPLOY — ICONIC CAPCOM LIVING FLOOR-TRAP POSTURE!
+  clip snare_caltrop_deploy {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.72
+
+    muscle_drive caltrop_erector: activation(peak=0.95, freq_hz=0.4167, phase_deg=90, baseline=0.15)
+    muscle_drive thorax_diaphragm: activation(peak=0.75, freq_hz=0.4167, phase_deg=100, baseline=0.15)
+    muscle_drive abdomen_pump: activation(peak=0.80, freq_hz=0.4167, phase_deg=120, baseline=0.18)
+
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.4: [0.0, -0.25, 0.0],
+      0.8: [0.0, -0.68, 0.0],
+      1.6: [0.0, -0.68, 0.0],
+      2.0: [0.0, -0.18, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.4: [3.5, 0.0, 0.0],
+      0.8: [2.5, 0.0, 0.0],
+      1.6: [2.5, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key central_horn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.35: [-16.0, 0.0, 0.0],
+      0.75: [14.0, 0.0, 0.0],
+      1.20: [16.5, 0.0, 0.0],
+      1.65: [14.0, 0.0, 0.0],
+      2.05: [-4.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [-10.0, 0.0, 0.0],
+      0.82: [10.0, 0.0, 0.0],
+      1.25: [12.0, 0.0, 0.0],
+      1.70: [10.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-12.0, 0.0, 0.0],
+      0.90: [9.0, 0.0, 0.0],
+      1.30: [11.0, 0.0, 0.0],
+      1.75: [8.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key side_horn_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [0.0, -8.0, 3.0],
+      0.80: [0.0, 12.0, -14.0],
+      1.60: [0.0, 12.0, -15.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [0.0, -8.0, 5.0],
+      0.88: [0.0, 10.0, -14.0],
+      1.65: [0.0, 10.0, -14.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [0.0, 8.0, -3.0],
+      0.80: [0.0, -12.0, 14.0],
+      1.60: [0.0, -12.0, 15.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r__side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [0.0, 8.0, -5.0],
+      0.88: [0.0, -10.0, 14.0],
+      1.65: [0.0, -10.0, 14.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key rear_thorn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [-5.0, 0.0, 0.0],
+      0.82: [14.0, 0.0, 0.0],
+      1.60: [15.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key rear_thorn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [-8.0, 0.0, 0.0],
+      0.90: [18.0, 0.0, 0.0],
+      1.65: [18.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [2.5, 8.0, 0.0],
+      0.85: [3.5, 18.0, 0.0],
+      1.60: [3.5, 16.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.45: [2.5, -8.0, 0.0],
+      0.85: [3.5, -18.0, 0.0],
+      1.60: [3.5, -16.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    track head: wave(axis=x, amp_deg=4.0, freq_hz=0.8333, phase_deg=0, bias_deg=-3.0)
+    track antenna_l: wave(axis=x, amp_deg=16.0, freq_hz=1.6667, phase_deg=0, bias_deg=-10.0)
+    track antenna_r: wave(axis=x, amp_deg=16.0, freq_hz=1.6667, phase_deg=90, bias_deg=-10.0)
+  }
+
+  // 4. WING BUZZ FLUTTER — Clean aerial hover (+3.6..+4.8u), tucked hovering legs (>= +1.4u!), wide rapid wing buzz!
+  clip wing_buzz_flutter {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.65
+
+    muscle_drive thorax_diaphragm: activation(peak=0.82, freq_hz=3.75, phase_deg=0, baseline=0.20)
+    muscle_drive abdomen_pump: activation(peak=0.70, freq_hz=1.25, phase_deg=40, baseline=0.18)
+
+    key thorax_root.position {
+      0.0: [0.0, 3.6, 0.0],
+      0.4: [0.0, 4.7, 0.0],
+      0.8: [0.0, 3.8, 0.0],
+      1.2: [0.0, 4.9, 0.0],
+      1.6: [0.0, 3.6, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [-4.5, 0.0, 0.0],
+      0.4: [-7.0, 3.5, -2.5],
+      0.8: [-4.0, 0.0, 0.0],
+      1.2: [-7.0, -3.5, 2.5],
+      1.6: [-4.5, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Hovering arthropod leg tuck: lifted cleanly above y >= +1.2u & well BELOW wide-flaring buzzing wings!
+    track leg_f_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=0, bias_deg=-8.0)
+    track leg_f_l_femur: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=20, bias_deg=6.0)
+    track leg_f_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=50, bias_deg=8.0)
+    track leg_f_r: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=180, bias_deg=8.0)
+    track leg_f_r__leg_f_l_femur: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=200, bias_deg=-6.0)
+    track leg_f_r__leg_f_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=230, bias_deg=-8.0)
+
+    track leg_m_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=45, bias_deg=-6.0)
+    track leg_m_l_femur: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=65, bias_deg=12.0)
+    track leg_m_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=95, bias_deg=6.0)
+    track leg_m_r: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=225, bias_deg=6.0)
+    track leg_m_r__leg_m_l_femur: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=245, bias_deg=-12.0)
+    track leg_m_r__leg_m_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=275, bias_deg=-6.0)
+
+    track leg_r_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=90, bias_deg=-4.0)
+    track leg_r_l_femur: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=110, bias_deg=2.0)
+    track leg_r_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=140, bias_deg=8.0)
+    track leg_r_r: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=270, bias_deg=4.0)
+    track leg_r_r__leg_r_l_femur: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=290, bias_deg=-2.0)
+    track leg_r_r__leg_r_l_tibia: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=320, bias_deg=-8.0)
+
+    // Wide flared translucent olive-gold wings buzzing rapidly in wide open air BELOW side_horn_l/r & ABOVE hovering legs!
+    track wing_l: wave(axis=y, amp_deg=12.0, freq_hz=3.75, phase_deg=0, bias_deg=48.0)
+    track wing_l: wave(axis=z, amp_deg=12.0, freq_hz=3.75, phase_deg=90, bias_deg=-2.0)
+    track wing_l: wave(axis=x, amp_deg=7.0, freq_hz=3.75, phase_deg=0, bias_deg=2.0)
+    track wing_r: wave(axis=y, amp_deg=12.0, freq_hz=3.75, phase_deg=180, bias_deg=-48.0)
+    track wing_r: wave(axis=z, amp_deg=12.0, freq_hz=3.75, phase_deg=270, bias_deg=2.0)
+    track wing_r: wave(axis=x, amp_deg=7.0, freq_hz=3.75, phase_deg=0, bias_deg=2.0)
+
+    // Keep lateral thorns raised & slightly aft cleanly clear of BOTH ch_base_core and buzzing wings!
+    track side_horn_l: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=45, bias_deg=-8.0)
+    track side_horn_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=0, bias_deg=-4.0)
+    track side_horn_tip_l: wave(axis=z, amp_deg=11.0, freq_hz=1.25, phase_deg=90, bias_deg=-6.0)
+    track side_horn_r: wave(axis=z, amp_deg=6.0, freq_hz=1.25, phase_deg=225, bias_deg=8.0)
+    track side_horn_r: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=180, bias_deg=4.0)
+    track side_horn_r__side_horn_tip_l: wave(axis=z, amp_deg=11.0, freq_hz=1.25, phase_deg=270, bias_deg=6.0)
+
+    // Sleek aerodynamic aft tilt on central blade cleanly above rear_thorn!
+    track central_horn_1: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=0, bias_deg=-18.0)
+    track central_horn_2: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=40, bias_deg=-6.0)
+    track central_horn_tip: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=80, bias_deg=-4.0)
+
+    track rear_thorn_1: wave(axis=x, amp_deg=10.0, freq_hz=1.25, phase_deg=30, bias_deg=-2.0)
+    track rear_thorn_tip: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=75, bias_deg=2.0)
+
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=1.25, phase_deg=0, bias_deg=-2.5)
+    track antenna_l: wave(axis=x, amp_deg=18.0, freq_hz=3.75, phase_deg=0, bias_deg=-12.0)
+    track antenna_r: wave(axis=x, amp_deg=18.0, freq_hz=3.75, phase_deg=120, bias_deg=-12.0)
+  }
+
+  // 5. THORN BRACE IMPACT — Absorbs monster stomp recoil with springy 6-leg flex & ringing caltrop blades!
+  clip thorn_brace_impact {
+    duration_s: 1.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.80
+
+    muscle_drive caltrop_erector: activation(peak=0.90, freq_hz=1.1111, phase_deg=45, baseline=0.18)
+    muscle_drive thorax_diaphragm: activation(peak=0.85, freq_hz=1.1111, phase_deg=30, baseline=0.16)
+    muscle_drive abdomen_pump: activation(peak=0.82, freq_hz=1.1111, phase_deg=75, baseline=0.16)
+
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, -0.20, 0.0],
+      0.48: [0.0, -0.80, 0.0],
+      0.78: [0.0, 0.24, 0.0],
+      1.10: [0.0, -0.32, 0.0],
+      1.45: [0.0, 0.10, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.48: [6.5, 0.0, 0.0],
+      0.78: [-5.0, 0.0, 0.0],
+      1.10: [3.0, 0.0, 0.0],
+      1.45: [-1.8, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key central_horn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [10.0, 0.0, 0.0],
+      0.48: [-22.0, 0.0, 0.0],
+      0.76: [15.0, 0.0, 0.0],
+      1.06: [-12.0, 0.0, 0.0],
+      1.38: [7.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.28: [12.0, 0.0, 0.0],
+      0.56: [-18.0, 0.0, 0.0],
+      0.84: [16.0, 0.0, 0.0],
+      1.14: [-10.0, 0.0, 0.0],
+      1.46: [6.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.34: [14.0, 0.0, 0.0],
+      0.62: [-20.0, 0.0, 0.0],
+      0.92: [18.0, 0.0, 0.0],
+      1.22: [-11.0, 0.0, 0.0],
+      1.54: [7.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key side_horn_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, 6.0, -10.0],
+      0.50: [0.0, -10.0, 6.0],
+      0.80: [0.0, 10.0, -14.0],
+      1.12: [0.0, -6.0, 4.0],
+      1.45: [0.0, 4.0, -6.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.32: [0.0, 8.0, -12.0],
+      0.58: [0.0, -12.0, 14.0],
+      0.88: [0.0, 12.0, -16.0],
+      1.20: [0.0, -8.0, 8.0],
+      1.52: [0.0, 5.0, -7.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.25: [0.0, -6.0, 10.0],
+      0.50: [0.0, 10.0, -6.0],
+      0.80: [0.0, -10.0, 14.0],
+      1.12: [0.0, 6.0, -4.0],
+      1.45: [0.0, -4.0, 6.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r__side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.32: [0.0, -8.0, 12.0],
+      0.58: [0.0, 12.0, -14.0],
+      0.88: [0.0, -12.0, 16.0],
+      1.20: [0.0, 8.0, -8.0],
+      1.52: [0.0, -5.0, 7.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key rear_thorn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.48: [-10.0, 0.0, 0.0],
+      0.80: [18.0, 0.0, 0.0],
+      1.12: [-8.0, 0.0, 0.0],
+      1.45: [6.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key rear_thorn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-14.0, 0.0, 0.0],
+      0.88: [24.0, 0.0, 0.0],
+      1.20: [-10.0, 0.0, 0.0],
+      1.52: [9.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.48: [3.5, 22.0, 0.0],
+      0.82: [2.0, 8.0, 0.0],
+      1.15: [2.5, 14.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.48: [3.5, -22.0, 0.0],
+      0.82: [2.0, -8.0, 0.0],
+      1.15: [2.5, -14.0, 0.0],
+      1.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    track head: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=40, bias_deg=-3.0)
+    track antenna_l: wave(axis=x, amp_deg=20.0, freq_hz=2.2222, phase_deg=20, bias_deg=-8.0)
+    track antenna_r: wave(axis=x, amp_deg=20.0, freq_hz=2.2222, phase_deg=110, bias_deg=-8.0)
+  }
+
+  // 6. STREAMLINE HUNKER HIDE — Capcom ref_01 bottom-right sleek leaf-camouflage posture (C-gap above rear thorn!)
+  clip streamline_hunker_hide {
+    duration_s: 2.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.35
+
+    muscle_drive thorax_diaphragm: activation(peak=0.45, freq_hz=0.3846, phase_deg=0, baseline=0.10)
+    muscle_drive abdomen_pump: activation(peak=0.50, freq_hz=0.3846, phase_deg=45, baseline=0.10)
+
+    key thorax_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, -0.70, 0.0],
+      1.95: [0.0, -0.70, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [4.0, 0.0, 0.0],
+      1.95: [4.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Authentic Capcom streamlined horizontal C-arc: -36 -> -15 -> -12 deg (soars cleanly horizontal ABOVE rear_thorn!)
+    key central_horn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-34.0, 0.0, 0.0],
+      1.30: [-37.0, 0.0, 0.0],
+      1.95: [-34.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.70: [-14.0, 0.0, 0.0],
+      1.35: [-16.0, 0.0, 0.0],
+      2.00: [-14.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key central_horn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.75: [-11.0, 0.0, 0.0],
+      1.40: [-13.0, 0.0, 0.0],
+      2.05: [-11.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Lateral horns sweep sleekly backward into leaf camouflage while staying cleanly clear above wings!
+    key side_horn_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, -22.0, 2.0],
+      1.95: [0.0, -22.0, 2.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.72: [0.0, -14.0, 6.0],
+      2.02: [0.0, -14.0, 6.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 22.0, -2.0],
+      1.95: [0.0, 22.0, -2.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key side_horn_r__side_horn_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.72: [0.0, 14.0, -6.0],
+      2.02: [0.0, 14.0, -6.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    key rear_thorn_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-9.0, 0.0, 0.0],
+      1.95: [-9.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key rear_thorn_tip.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.72: [-12.0, 0.0, 0.0],
+      2.02: [-12.0, 0.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [2.5, 4.0, 0.0],
+      1.95: [2.5, 4.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [2.5, -4.0, 0.0],
+      1.95: [2.5, -4.0, 0.0],
+      2.6: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=0.3846, phase_deg=0, bias_deg=-5.0)
+    track antenna_l: wave(axis=x, amp_deg=12.0, freq_hz=0.7692, phase_deg=0, bias_deg=-10.0)
+    track antenna_l: wave(axis=y, amp_deg=10.0, freq_hz=0.3846, phase_deg=45, bias_deg=0.0)
+    track antenna_r: wave(axis=x, amp_deg=12.0, freq_hz=0.7692, phase_deg=120, bias_deg=-10.0)
+    track antenna_r: wave(axis=y, amp_deg=10.0, freq_hz=0.3846, phase_deg=225, bias_deg=0.0)
+  }
+}

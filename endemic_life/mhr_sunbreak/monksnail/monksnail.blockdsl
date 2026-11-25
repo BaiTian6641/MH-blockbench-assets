@@ -1,0 +1,920 @@
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bedrock_entity,
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@palette {
+  dome_mat: ramp(base_lch=[0.28, 0.08, 268], steps=5, hue_shift=[-12, 16], emissive=false)
+  mantle_mat: ramp(base_lch=[0.42, 0.06, 264], steps=5, hue_shift=[-12, 14], emissive=false)
+  fin_mat: ramp(base_lch=[0.50, 0.06, 258], steps=5, hue_shift=[-14, 14], emissive=false)
+  snout_mat: ramp(base_lch=[0.56, 0.05, 256], steps=5, hue_shift=[-10, 12], emissive=false)
+  rhino_mat: ramp(base_lch=[0.30, 0.06, 268], steps=5, hue_shift=[-10, 14], emissive=false)
+  eye_mat: ramp(base_lch=[0.54, 0.08, 92], steps=5, hue_shift=[-8, 10], emissive=false)
+  orb_glow_mat: ramp(base_lch=[0.90, 0.13, 98], steps=5, hue_shift=[-6, 8], emissive=true)
+}
+
+@layout {
+  budget max_boxes = 165,
+  envelope grounded = false
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 29.5, -2.5]
+    sculpt_group: "body_sc"
+
+    box pelvis_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+      size: [14.0, 9.0, 15.0], material: mantle_mat, sculpt_group: "body_sc"
+    }
+    box pelvis_flank_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.2, -0.5, 0]) {
+      size: [4.5, 8.0, 14.0], material: mantle_mat, rotate: [0, 0, 24], sculpt_group: "body_sc"
+    }
+    box pelvis_flank_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[6.2, -0.5, 0]) {
+      size: [4.5, 8.0, 14.0], material: mantle_mat, rotate: [0, 0, -24], sculpt_group: "body_sc"
+    }
+    box pelvis_belly place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -4.0, 0]) {
+      size: [9.5, 3.5, 13.0], material: fin_mat, sculpt_group: "body_sc"
+    }
+    box pelvis_dorsal_collar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.5, -0.5]) {
+      size: [15.5, 3.5, 14.0], material: dome_mat, sculpt_group: "body_sc"
+    }
+
+    // ================= ANTERIOR TORSO & SMOOTH 7-TIER PEAR/BELL UMIBOZU DOME =================
+    bone torso joint(parent=pelvis_core, at=[0, 0.5, 9.5]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: "body_sc"
+
+      box torso_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.5]) {
+        size: [14.5, 9.5, 14.5], material: mantle_mat, sculpt_group: "body_sc",
+        blend_with: [pelvis_core, pelvis_flank_l, pelvis_flank_r, pelvis_belly, pelvis_dorsal_collar]
+      }
+      box torso_flank_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.4, -0.5, 1.5]) {
+        size: [4.5, 8.0, 13.5], material: mantle_mat, rotate: [0, -6, 24], sculpt_group: "body_sc",
+        blend_with: [pelvis_flank_l, pelvis_core]
+      }
+      box torso_flank_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[6.4, -0.5, 1.5]) {
+        size: [4.5, 8.0, 13.5], material: mantle_mat, rotate: [0, 6, -24], sculpt_group: "body_sc",
+        blend_with: [pelvis_flank_r, pelvis_core]
+      }
+      box torso_belly place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -4.0, 1.8]) {
+        size: [10.0, 3.5, 13.0], material: fin_mat, rotate: [-6, 0, 0], sculpt_group: "body_sc",
+        blend_with: [pelvis_belly, pelvis_core]
+      }
+      box torso_dorsal_collar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.2, 0.5]) {
+        size: [16.0, 3.5, 14.0], material: dome_mat, sculpt_group: "body_sc",
+        blend_with: [pelvis_dorsal_collar, pelvis_core]
+      }
+
+      // Colossal Rounded Pear/Bell Umibozu Dome (z_world=-3.5, y_world=33.4..69.9)
+      bone dome_root joint(parent=torso_core, at=[0, 3.4, -12.0]) {
+        rest_euler: [0, 0, 0]
+        sculpt_group: "dome_sc"
+      box dome_under_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [25.0, 5.5, 13.5], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_un_oct", sculpt_group: "dome_sc", blend_with: [torso_core, torso_dorsal_collar, torso_flank_l, torso_flank_r, pelvis_core, pelvis_dorsal_collar, pelvis_flank_l, pelvis_flank_r] }
+      box dome_under_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [27.0, 5.5, 11.0], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_un_oct", sculpt_group: "dome_sc", blend_with: [torso_core, torso_dorsal_collar, torso_flank_l, torso_flank_r, pelvis_core, pelvis_dorsal_collar, pelvis_flank_l, pelvis_flank_r] }
+      box dome_under_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [29.0, 5.5, 9.5], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_un_oct", sculpt_group: "dome_sc", blend_with: [torso_core, torso_dorsal_collar, torso_flank_l, torso_flank_r, pelvis_core, pelvis_dorsal_collar, pelvis_flank_l, pelvis_flank_r] }
+      box dome_under_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [27.0, 5.5, 11.0], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_un_oct", sculpt_group: "dome_sc", blend_with: [torso_core, torso_dorsal_collar, torso_flank_l, torso_flank_r, pelvis_core, pelvis_dorsal_collar, pelvis_flank_l, pelvis_flank_r] }
+
+        bone dome_skirt joint(parent=dome_under_b0, at=[0, 2.25, 0]) {
+          rest_euler: [0, 0, 0]
+          sculpt_group: "dome_sc"
+      box dome_skirt_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.50, 0.00]) { size: [35.0, 9.0, 20.0], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_sk_oct", sculpt_group: "dome_sc", blend_with: [dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3] }
+      box dome_skirt_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.50, 0.00]) { size: [39.0, 9.0, 16.0], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_sk_oct", sculpt_group: "dome_sc", blend_with: [dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3] }
+      box dome_skirt_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.50, 0.00]) { size: [42.5, 9.0, 12.5], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_sk_oct", sculpt_group: "dome_sc", blend_with: [dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3] }
+      box dome_skirt_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.50, 0.00]) { size: [39.0, 9.0, 16.0], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_sk_oct", sculpt_group: "dome_sc", blend_with: [dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3] }
+          box dome_pleat_front place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.4, 19.4]) {
+            size: [7.5, 6.0, 4.5], material: dome_mat, rotate: [-20, 0, 0], sculpt_group: "dome_sc",
+            blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3]
+          }
+          box dome_pleat_rear place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.4, -19.4]) {
+            size: [7.5, 6.0, 4.5], material: dome_mat, rotate: [20, 0, 0], sculpt_group: "dome_sc",
+            blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3]
+          }
+
+          bone dome_flutes_l joint(parent=dome_skirt_b0, at=[0, -4.5, 0]) mirror_x(dome_flutes_r) {
+            rest_euler: [0, 0, 0]
+            sculpt_group: "dome_sc"
+      box pleat_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-15.61, 3.40, 6.16]) { size: [4.5, 6.0, 8.5], material: dome_mat, rotate: [0, 15.0, -20.0], sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3, dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box pleat_3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-15.61, 3.40, -6.16]) { size: [4.5, 6.0, 8.5], material: dome_mat, rotate: [0, -15.0, -20.0], sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3, dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box pleat_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-10.11, 3.40, 15.71]) { size: [4.5, 5.5, 7.5], material: dome_mat, rotate: [0, 46.5, -20.0], sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3, dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box pleat_4 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-10.11, 3.40, -15.71]) { size: [4.5, 5.5, 7.5], material: dome_mat, rotate: [0, -46.5, -20.0], sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_under_b0, dome_under_b1, dome_under_b2, dome_under_b3, dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+          }
+
+          bone dome_mid joint(parent=dome_skirt_b0, at=[0, 3.25, 0]) {
+            rest_euler: [0, 0, 0]
+            sculpt_group: "dome_sc"
+      box dome_mid_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, 0.00]) { size: [32.5, 8.5, 18.5], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_md_oct", sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_pleat_front, dome_pleat_rear] }
+      box dome_mid_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, 0.00]) { size: [36.0, 8.5, 14.5], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_md_oct", sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_pleat_front, dome_pleat_rear] }
+      box dome_mid_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, 0.00]) { size: [39.5, 8.5, 11.5], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_md_oct", sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_pleat_front, dome_pleat_rear] }
+      box dome_mid_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, 0.00]) { size: [36.0, 8.5, 14.5], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_md_oct", sculpt_group: "dome_sc", blend_with: [dome_skirt_b0, dome_skirt_b1, dome_skirt_b2, dome_skirt_b3, dome_pleat_front, dome_pleat_rear] }
+
+            bone dome_upper joint(parent=dome_mid_b0, at=[0, 3.25, 0]) {
+              rest_euler: [0, 0, 0]
+              sculpt_group: "dome_sc"
+      box dome_upper_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.75, 0.00]) { size: [28.0, 7.5, 16.0], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_up_oct", sculpt_group: "dome_sc", blend_with: [dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box dome_upper_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.75, 0.00]) { size: [31.0, 7.5, 12.5], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_up_oct", sculpt_group: "dome_sc", blend_with: [dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box dome_upper_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.75, 0.00]) { size: [34.0, 7.5, 10.0], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_up_oct", sculpt_group: "dome_sc", blend_with: [dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+      box dome_upper_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.75, 0.00]) { size: [31.0, 7.5, 12.5], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_up_oct", sculpt_group: "dome_sc", blend_with: [dome_mid_b0, dome_mid_b1, dome_mid_b2, dome_mid_b3] }
+
+              bone dome_crown joint(parent=dome_upper_b0, at=[0, 2.75, 0]) {
+                rest_euler: [0, 0, 0]
+                sculpt_group: "dome_sc"
+      box dome_crown_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [22.0, 5.5, 13.0], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_cr_oct", sculpt_group: "dome_sc", blend_with: [dome_upper_b0, dome_upper_b1, dome_upper_b2, dome_upper_b3] }
+      box dome_crown_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [24.5, 5.5, 10.0], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_cr_oct", sculpt_group: "dome_sc", blend_with: [dome_upper_b0, dome_upper_b1, dome_upper_b2, dome_upper_b3] }
+      box dome_crown_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [27.0, 5.5, 8.0], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_cr_oct", sculpt_group: "dome_sc", blend_with: [dome_upper_b0, dome_upper_b1, dome_upper_b2, dome_upper_b3] }
+      box dome_crown_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.75, 0.00]) { size: [24.5, 5.5, 10.0], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_cr_oct", sculpt_group: "dome_sc", blend_with: [dome_upper_b0, dome_upper_b1, dome_upper_b2, dome_upper_b3] }
+
+                bone dome_cap joint(parent=dome_crown_b0, at=[0, 1.75, 0]) {
+                  rest_euler: [0, 0, 0]
+                  sculpt_group: "dome_sc"
+      box dome_cap_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, 0.00]) { size: [15.5, 3.5, 9.0], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_cp_oct", sculpt_group: "dome_sc", blend_with: [dome_crown_b0, dome_crown_b1, dome_crown_b2, dome_crown_b3] }
+      box dome_cap_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, 0.00]) { size: [17.5, 3.5, 7.0], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_cp_oct", sculpt_group: "dome_sc", blend_with: [dome_crown_b0, dome_crown_b1, dome_crown_b2, dome_crown_b3] }
+      box dome_cap_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, 0.00]) { size: [19.0, 3.5, 5.5], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_cp_oct", sculpt_group: "dome_sc", blend_with: [dome_crown_b0, dome_crown_b1, dome_crown_b2, dome_crown_b3] }
+      box dome_cap_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, 0.00]) { size: [17.5, 3.5, 7.0], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_cp_oct", sculpt_group: "dome_sc", blend_with: [dome_crown_b0, dome_crown_b1, dome_crown_b2, dome_crown_b3] }
+
+                  bone dome_apex joint(parent=dome_cap_b0, at=[0, 1.25, 0]) {
+                    rest_euler: [0, 0, 0]
+                    sculpt_group: "dome_sc"
+      box dome_apex_b0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.00, 0.00]) { size: [8.5, 2.0, 5.0], material: dome_mat, rotate: [0, 0.0, 0], inflate: 0.00, prism_group: "dome_ap_oct", sculpt_group: "dome_sc", blend_with: [dome_cap_b0, dome_cap_b1, dome_cap_b2, dome_cap_b3] }
+      box dome_apex_b1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.00, 0.00]) { size: [9.5, 2.0, 4.0], material: dome_mat, rotate: [0, 45.0, 0], inflate: 0.02, prism_group: "dome_ap_oct", sculpt_group: "dome_sc", blend_with: [dome_cap_b0, dome_cap_b1, dome_cap_b2, dome_cap_b3] }
+      box dome_apex_b2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.00, 0.00]) { size: [10.5, 2.0, 3.0], material: dome_mat, rotate: [0, 90.0, 0], inflate: 0.04, prism_group: "dome_ap_oct", sculpt_group: "dome_sc", blend_with: [dome_cap_b0, dome_cap_b1, dome_cap_b2, dome_cap_b3] }
+      box dome_apex_b3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.00, 0.00]) { size: [9.5, 2.0, 4.0], material: dome_mat, rotate: [0, 135.0, 0], inflate: 0.06, prism_group: "dome_ap_oct", sculpt_group: "dome_sc", blend_with: [dome_cap_b0, dome_cap_b1, dome_cap_b2, dome_cap_b3] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ================= NECK & SLEEK SEA-HARE HEAD (TINY RECESSED 96x EYE + COMPACT CAT-EAR RHINOPHORES) =================
+      bone neck joint(parent=torso_core, at=[0, 0.2, 7.8]) {
+        rest_euler: [-5, 0, 0]
+        bio_joint: neck_vertebra
+        sculpt_group: "neck_sc"
+
+        box neck_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 3.6]) {
+          size: [10.5, 7.5, 8.5], material: mantle_mat, sculpt_group: "neck_sc",
+          blend_with: [torso_core, torso_flank_l, torso_flank_r, torso_belly, torso_dorsal_collar, dome_under_b2]
+        }
+        box neck_flank_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.6, -0.2, 3.4]) {
+          size: [3.5, 6.5, 8.0], material: mantle_mat, rotate: [0, -10, 22], sculpt_group: "neck_sc",
+          blend_with: [torso_flank_l, torso_core]
+        }
+        box neck_flank_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.6, -0.2, 3.4]) {
+          size: [3.5, 6.5, 8.0], material: mantle_mat, rotate: [0, 10, -22], sculpt_group: "neck_sc",
+          blend_with: [torso_flank_r, torso_core]
+        }
+        box neck_throat place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -3.2, 3.6]) {
+          size: [7.5, 3.0, 8.0], material: snout_mat, rotate: [-12, 0, 0], sculpt_group: "neck_sc",
+          blend_with: [torso_belly, torso_core]
+        }
+
+        bone head joint(parent=neck_core, at=[0, 0.6, 3.8]) {
+          rest_euler: [3, 0, 0]
+          bio_joint: head_atlas
+          sculpt_group: "head_sc"
+
+          // Stepped Cranium Architecture: wide rear cranium_core (W=11.0 -> half_w=5.5) + recessed orbital bay (W=8.5)!
+          // Guarantees eye_vs_cranium = -0.50u <= 0.00u AND 100% unobstructed sightline in Side, 3/4 & Front!
+          box cranium_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.6, 1.8]) {
+            size: [11.0, 7.5, 6.0], material: mantle_mat, sculpt_group: "head_sc",
+            blend_with: [neck_core, neck_flank_l, neck_flank_r, neck_throat]
+          }
+          box cranium_orbital place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.4, 5.8]) {
+            size: [8.5, 6.5, 5.5], material: mantle_mat, sculpt_group: "head_sc"
+          }
+          box forehead_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.7, 5.6]) {
+            size: [7.5, 3.0, 7.5], material: snout_mat, rotate: [16, 0, 0], sculpt_group: "head_sc"
+          }
+          box snout_bridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.9, 10.6]) {
+            size: [6.0, 2.0, 8.5], material: snout_mat, rotate: [-14, 0, 0], sculpt_group: "head_sc"
+          }
+          box chin_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.0, 5.8]) {
+            size: [7.5, 3.0, 8.0], material: snout_mat, rotate: [-10, 0, 0], sculpt_group: "head_sc",
+            blend_with: [neck_throat, neck_core]
+          }
+          box oral_underlip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.8, 10.6]) {
+            size: [5.5, 2.0, 6.5], material: snout_mat, rotate: [-20, 0, 0], sculpt_group: "head_sc"
+          }
+
+          // Smooth Curved Pale Slate-Blue Bilobed Oral Shovel-Hood (ref_01 & ref_02 top-down notch!)
+          bone oral_veil_l joint(parent=cranium_orbital, at=[0, -0.2, 3.4]) mirror_x(oral_veil_r) {
+            rest_euler: [0, 0, 0]
+            sculpt_group: "head_sc"
+
+            box snout_lobe_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.7, 0.3, 2.0]) {
+              size: [4.0, 2.0, 6.5], material: snout_mat, rotate: [-14, -22, 12], sculpt_group: "head_sc",
+              blend_with: [snout_bridge, oral_underlip, cranium_orbital, cranium_core, forehead_slope]
+            }
+            box snout_lobe_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.9, 1.4, 5.5]) {
+              size: [4.5, 1.5, 4.5], material: snout_mat, rotate: [-20, -16, 8], sculpt_group: "head_sc",
+              blend_with: [snout_bridge]
+            }
+            box snout_lobe_rim place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.3, -0.6, 1.9]) {
+              size: [3.0, 2.0, 4.5], material: snout_mat, rotate: [-10, -20, 16], sculpt_group: "head_sc",
+              blend_with: [chin_keel, cranium_orbital, cranium_core]
+            }
+          }
+
+          // TINY RECESSED NATIVE 32x SEA-SLUG EYE (size [1.0, 1.0, 2.0], uv_scale: 1 = 32x -> 4x2 px, ZERO mixels!
+          // eye_h/head_h = 0.13 (right inside 0.12-0.16!), eye_vs_cranium = -0.50u <= 0.00u, ZERO face overlap!)
+          bone eye_socket_l joint(parent=cranium_orbital, at=[0, 0.45, 0.0]) mirror_x(eye_socket_r) {
+            rest_euler: [0, 0, 0]
+            sculpt_group: "eye_sc"
+
+            box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.5, 0.0, 0.1]) {
+              size: [1.0, 1.0, 2.0], material: eye_mat, rotate: [0, 14, 0], uv_scale: 1, sculpt_group: "eye_sc",
+              blend_with: [cranium_orbital, cranium_core, forehead_slope]
+            }
+            box brow_ridge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.55, 0.85, 0.0]) {
+              size: [1.5, 0.5, 3.0], material: mantle_mat, rotate: [-4, 14, 6], sculpt_group: "eye_sc",
+              blend_with: [cranium_orbital, cranium_core, forehead_slope]
+            }
+            box eyelid_upper_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.55, 0.52, 0.1]) {
+              size: [1.0, 0.5, 2.0], material: rhino_mat, rotate: [0, 14, 0], sculpt_group: "eye_sc",
+              blend_with: [cranium_orbital]
+            }
+            box eyelid_lower_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.55, -0.60, 0.1]) {
+              size: [1.0, 0.5, 2.0], material: snout_mat, rotate: [0, 14, 0], sculpt_group: "eye_sc",
+              blend_with: [cranium_orbital, chin_keel]
+            }
+            box orbital_post_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.45, 0.0, -0.95]) {
+              size: [1.0, 1.5, 1.0], material: mantle_mat, rotate: [0, 10, 0], sculpt_group: "eye_sc",
+              blend_with: [cranium_orbital, cranium_core]
+            }
+          }
+
+          // COMPACT SWEPT CAT-EAR RHINOPHORES (~55% height of old towers -> ~6.8u sleek sea-slug ears per ref_01!)
+          bone rhinophore_l joint(parent=cranium_core, at=[-4.2, 2.9, 1.3]) mirror_x(rhinophore_r) {
+            rest_euler: [-10, 14, 14]
+            bio_joint: ear_pinna
+            sculpt_group: "rhino_sc"
+
+            box rhino_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.2, 0]) {
+              size: [2.0, 3.0, 3.0], material: rhino_mat, sculpt_group: "rhino_sc",
+              blend_with: [cranium_core, cranium_orbital, forehead_slope, brow_ridge_l, orbital_post_l, eye_socket_r__brow_ridge_l, eye_socket_r__orbital_post_l]
+            }
+            box rhino_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.1, 0.15]) {
+              size: [1.5, 2.5, 2.0], material: rhino_mat, rotate: [6, 0, -4], sculpt_group: "rhino_sc"
+            }
+
+            bone rhinophore_tip_l joint(parent=rhino_mid, at=[0, 1.2, 0.1]) {
+              rest_euler: [8, 0, -4]
+              bio_joint: ear_pinna
+              sculpt_group: "rhino_sc"
+
+              box rhino_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.1, 0]) {
+                size: [1.0, 2.5, 1.5], material: rhino_mat, sculpt_group: "rhino_sc",
+                blend_with: [rhino_mid]
+              }
+              box rhino_point place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.4, 0.1]) {
+                size: [1.0, 1.5, 1.0], material: rhino_mat, rotate: [5, 0, 0], sculpt_group: "rhino_sc"
+              }
+            }
+          }
+        }
+      }
+
+      // ================= BROAD BILLOWING PARAPODIA WING-CURTAIN — ANTERIOR CLOAK BAY =================
+      // Wide overlapping 0.5u dual-sided slabs (NO narrow sticks, NO pleat clutter, NO bright diamond socks!)
+      bone fin_front_l joint(parent=torso_core, at=[-7.3, -2.0, 1.2]) mirror_x(fin_front_r) {
+        rest_euler: [-8, 4, -17]
+        bio_joint: fin_root
+        joint_limits: [[-38, 38], [-28, 28], [-58, 28]]
+        sculpt_group: "fin_f_sc"
+
+        box fin_front_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.1, -1.5, 0.4]) {
+          size: [2.0, 4.5, 5.5], material: mantle_mat, sculpt_group: "fin_f_sc",
+          blend_with: [torso_core, torso_flank_l, torso_flank_r, torso_belly]
+        }
+        box fin_front_slab place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.55, -7.2, -0.3]) {
+          size: [0.5, 13.5, 13.0], material: fin_mat, sculpt_group: "fin_f_sc",
+          blend_with: [torso_flank_l, torso_flank_r]
+        }
+
+        bone fin_front_tip_l joint(parent=fin_front_slab, at=[0.0, -5.6, 0.0]) {
+          rest_euler: [-5, 3, -5]
+          bio_joint: fin_ray
+          joint_limits: [[-35, 35], [-28, 28], [-42, 36]]
+          sculpt_group: "fin_f_sc"
+
+          box fin_front_distal place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -5.5, 0.2]) {
+            size: [0.5, 12.0, 12.5], material: fin_mat, sculpt_group: "fin_f_sc",
+            blend_with: [fin_front_slab]
+          }
+        }
+      }
+    }
+
+    // ================= BROAD BILLOWING PARAPODIA WING-CURTAIN — CENTRAL & REAR CLOAK BAYS =================
+    // Central wing sits ~2.6u laterally outside front & rear bays so all 3 overlap seamlessly into ONE continuous
+    // sea-angel cloak in Side/3-4/Front while preserving full collision-free 30-48 deg billowing waves!
+    bone fin_mid_l joint(parent=pelvis_core, at=[-10.4, -1.8, 0.3]) mirror_x(fin_mid_r) {
+      rest_euler: [2, 0, -27]
+      bio_joint: fin_root
+      joint_limits: [[-35, 35], [-28, 28], [-55, 28]]
+      sculpt_group: "fin_m_sc"
+
+      box fin_mid_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.5, -1.5, 0.5]) {
+        size: [4.0, 4.5, 4.5], material: mantle_mat, sculpt_group: "fin_m_sc",
+        blend_with: [pelvis_core, pelvis_flank_l, pelvis_flank_r, pelvis_belly]
+      }
+      box fin_mid_slab place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.4, -8.2, -0.6]) {
+        size: [0.5, 15.0, 17.0], material: fin_mat, sculpt_group: "fin_m_sc",
+        blend_with: [pelvis_flank_l, pelvis_flank_r]
+      }
+
+      bone fin_mid_tip_l joint(parent=fin_mid_slab, at=[0.0, -6.4, 0.0]) {
+        rest_euler: [3, -2, -5]
+        bio_joint: fin_ray
+        joint_limits: [[-35, 35], [-28, 28], [-42, 36]]
+        sculpt_group: "fin_m_sc"
+
+        box fin_mid_distal place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -6.2, -0.2]) {
+          size: [0.5, 13.5, 16.0], material: fin_mat, sculpt_group: "fin_m_sc",
+          blend_with: [fin_mid_slab]
+        }
+      }
+    }
+
+    bone fin_rear_l joint(parent=pelvis_core, at=[-7.8, -4.1, -7.1]) mirror_x(fin_rear_r) {
+      rest_euler: [11, -4, -17]
+      bio_joint: fin_root
+      joint_limits: [[-35, 35], [-28, 28], [-55, 28]]
+      sculpt_group: "fin_r_sc"
+
+      box fin_rear_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.9, -0.5, 1.3]) {
+        size: [2.5, 4.0, 4.0], material: mantle_mat, sculpt_group: "fin_r_sc",
+        blend_with: [pelvis_core, pelvis_flank_l, pelvis_flank_r, pelvis_belly]
+      }
+      box fin_rear_slab place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.4, -6.5, -1.6]) {
+        size: [0.5, 11.5, 13.5], material: fin_mat, sculpt_group: "fin_r_sc",
+        blend_with: [pelvis_flank_l, pelvis_flank_r]
+      }
+
+      bone fin_rear_tip_l joint(parent=fin_rear_slab, at=[0.0, -4.6, -0.3]) {
+        rest_euler: [7, -3, -5]
+        bio_joint: fin_ray
+        joint_limits: [[-35, 35], [-28, 28], [-42, 36]]
+        sculpt_group: "fin_r_sc"
+
+        box fin_rear_distal place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -4.8, -0.3]) {
+          size: [0.5, 10.5, 13.5], material: fin_mat, sculpt_group: "fin_r_sc",
+          blend_with: [fin_rear_slab]
+        }
+      }
+    }
+
+    // ================= BROAD SLEEK TRIANGULAR HORIZONTAL CAUDAL FIN & TRAILING FILAMENTS =================
+    bone tail_1 joint(parent=pelvis_core, at=[0, 0.2, -7.2]) {
+      rest_euler: [-1, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: "tail_sc"
+
+      box tail_1_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -5.0]) {
+        size: [10.5, 5.0, 11.0], material: mantle_mat, sculpt_group: "tail_sc",
+        blend_with: [pelvis_core, pelvis_flank_l, pelvis_flank_r, pelvis_belly, pelvis_dorsal_collar, dome_under_b2]
+      }
+      box tail_1_fin_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.2, 0.8, -5.8]) {
+        size: [7.0, 1.5, 11.0], material: fin_mat, rotate: [0, 22, 4], sculpt_group: "tail_sc",
+        blend_with: [pelvis_flank_l]
+      }
+      box tail_1_fin_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[6.2, 0.8, -5.8]) {
+        size: [7.0, 1.5, 11.0], material: fin_mat, rotate: [0, -22, -4], sculpt_group: "tail_sc",
+        blend_with: [pelvis_flank_r]
+      }
+      box tail_1_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.9, -5.2]) {
+        size: [6.0, 2.0, 8.5], material: dome_mat, rotate: [5, 0, 0], sculpt_group: "tail_sc",
+        blend_with: [pelvis_dorsal_collar, dome_under_b2]
+      }
+
+      bone tail_2 joint(parent=tail_1_core, at=[0, 0.0, -5.2]) {
+        rest_euler: [1, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: "tail_sc"
+
+        box tail_2_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -4.8]) {
+          size: [6.5, 3.0, 10.0], material: mantle_mat, sculpt_group: "tail_sc",
+          blend_with: [tail_1_core, tail_1_fin_l, tail_1_fin_r, tail_1_ridge]
+        }
+        box tail_2_fin_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.2, 0.1, -4.6]) {
+          size: [5.0, 1.0, 10.0], material: fin_mat, rotate: [0, 20, 3], sculpt_group: "tail_sc",
+          blend_with: [tail_1_fin_l]
+        }
+        box tail_2_fin_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.2, 0.1, -4.6]) {
+          size: [5.0, 1.0, 10.0], material: fin_mat, rotate: [0, -20, -3], sculpt_group: "tail_sc",
+          blend_with: [tail_1_fin_r]
+        }
+        box tail_2_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.4, -4.2]) {
+          size: [3.5, 1.5, 8.5], material: mantle_mat, rotate: [4, 0, 0], sculpt_group: "tail_sc"
+        }
+
+        bone tail_tip joint(parent=tail_2_core, at=[0, 0.0, -4.6]) {
+          rest_euler: [2, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: "tail_sc"
+
+          box tail_tip_blade place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -4.2]) {
+            size: [3.0, 1.5, 9.0], material: fin_mat, sculpt_group: "tail_sc",
+            blend_with: [tail_2_core, tail_2_fin_l, tail_2_fin_r, tail_2_ridge]
+          }
+          box tail_tip_flange_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.0, 0, -3.2]) {
+            size: [3.0, 0.5, 7.5], material: fin_mat, rotate: [0, 18, 0], sculpt_group: "tail_sc",
+            blend_with: [tail_2_fin_l]
+          }
+          box tail_tip_flange_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.0, 0, -3.2]) {
+            size: [3.0, 0.5, 7.5], material: fin_mat, rotate: [0, -18, 0], sculpt_group: "tail_sc",
+            blend_with: [tail_2_fin_r]
+          }
+        }
+
+        // Subtle Articulated Trailing Spectral Filaments tucked cleanly beneath rear caudal margin
+        bone filament_l joint(parent=tail_2_core, at=[-2.4, -1.2, -1.5]) mirror_x(filament_r) {
+          rest_euler: [-18, 5, 0]
+          bio_joint: tentacle_segment
+          sculpt_group: "fil_sc"
+
+          box fil_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -3.2]) {
+            size: [1.0, 0.5, 6.5], material: fin_mat, sculpt_group: "fil_sc",
+            blend_with: [tail_2_core, tail_2_fin_l, tail_2_fin_r]
+          }
+          box fil_ribbon place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.5, -5.5]) {
+            size: [1.5, 0.5, 4.5], material: fin_mat, rotate: [-6, 0, 0], sculpt_group: "fil_sc"
+          }
+
+          bone filament_tip_l joint(parent=fil_ribbon, at=[0, -0.1, -1.7]) {
+            rest_euler: [-8, 6, 0]
+            bio_joint: tentacle_segment
+            sculpt_group: "fil_sc"
+
+            box fil_distal place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.8]) {
+              size: [1.0, 0.5, 5.5], material: fin_mat, sculpt_group: "fil_sc",
+              blend_with: [fil_ribbon]
+            }
+            box fil_end place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.45, -5.0]) {
+              size: [0.5, 0.5, 3.5], material: fin_mat, rotate: [-4, 0, 0], sculpt_group: "fil_sc"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle dome_bell_swell {
+    origin_bone: torso,
+    insertion_bone: dome_root,
+    action_axis: x,
+    moment_arm_deg: 2.2,
+    tendon_coupling: [dome_mid, x, 0.40],
+    belly_box: dome_under_b0,
+    scale_bulge: 0.052
+  }
+  muscle dome_crown_pulse {
+    origin_bone: dome_mid,
+    insertion_bone: dome_crown,
+    action_axis: x,
+    moment_arm_deg: 1.5,
+    belly_box: dome_crown_b0,
+    scale_bulge: 0.048
+  }
+  muscle mantle_diaphragm {
+    origin_bone: pelvis_root,
+    insertion_bone: torso,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    belly_box: torso_core,
+    scale_bulge: 0.036
+  }
+}
+
+@kinematics {
+  spring tail_2 { stiffness: 30, damping: 6.5 }
+  spring tail_tip { stiffness: 22, damping: 5.5 }
+  spring filament_l { stiffness: 20, damping: 5.0 }
+  spring filament_tip_l { stiffness: 16, damping: 4.5 }
+  spring filament_r { stiffness: 20, damping: 5.0 }
+  spring filament_r__filament_tip_l { stiffness: 16, damping: 4.5 }
+  spring fin_front_tip_l { stiffness: 28, damping: 6.0 }
+  spring fin_front_r__fin_front_tip_l { stiffness: 28, damping: 6.0 }
+  spring fin_mid_tip_l { stiffness: 26, damping: 6.0 }
+  spring fin_mid_r__fin_mid_tip_l { stiffness: 26, damping: 6.0 }
+  spring fin_rear_tip_l { stiffness: 26, damping: 6.0 }
+  spring fin_rear_r__fin_rear_tip_l { stiffness: 26, damping: 6.0 }
+  spring rhinophore_tip_l { stiffness: 32, damping: 6.5 }
+  spring rhinophore_r__rhinophore_tip_l { stiffness: 32, damping: 6.5 }
+}
+
+@behavior {
+  // ================= CLIP 1: SWIM_ABYSSAL_DRIFT (Serene Subcarangiform Deep-Sea Glide) =================
+  clip swim_abyssal_drift {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.75
+    swim abyssal_drift {
+      mode: subcarangiform,
+      freq_hz: 0.3125,
+      wave_amp_deg: 11.5,
+      wavelength_ratio: 0.90,
+      buoyancy_y: 4.0,
+      heave_amp_u: 1.8,
+      body_pitch_deg: -1.5,
+      roll_bank_deg: 2.8,
+      head_stabilize: 0.75,
+      limb_mode: none,
+      myomere_bulge: 0.75,
+      fin_lag_deg: 14.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive dome_bell_swell: activation(peak=0.62, freq_hz=0.3125, phase_deg=20, baseline=0.14)
+    muscle_drive dome_crown_pulse: activation(peak=0.55, freq_hz=0.3125, phase_deg=55, baseline=0.10)
+    muscle_drive mantle_diaphragm: activation(peak=0.48, freq_hz=0.3125, phase_deg=0, baseline=0.12)
+
+    // Dome pelagic inertia (gentle roll & pitch lag trailing the swimming mantle!)
+    track dome_root: wave(axis=z, amp_deg=4.2, freq_hz=0.3125, phase_deg=-45)
+    track dome_root: wave(axis=x, amp_deg=2.6, freq_hz=0.3125, phase_deg=-35)
+    track dome_mid: wave(axis=z, amp_deg=3.0, freq_hz=0.3125, phase_deg=-80)
+
+    // Progressive anterior-to-posterior traveling parapodia curtain waves (0 -> -45 -> -90 deg + 38 deg distal tip lag!)
+    track fin_front_l: wave(axis=z, amp_deg=15.0, freq_hz=0.3125, phase_deg=0, bias_deg=-6.0)
+    track fin_front_r: wave(axis=z, amp_deg=-15.0, freq_hz=0.3125, phase_deg=0, bias_deg=6.0)
+    track fin_front_l: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=30)
+    track fin_front_r: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=30)
+    track fin_front_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-38)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=-18.0, freq_hz=0.3125, phase_deg=-38)
+
+    track fin_mid_l: wave(axis=z, amp_deg=15.0, freq_hz=0.3125, phase_deg=-45, bias_deg=-11.0)
+    track fin_mid_r: wave(axis=z, amp_deg=-15.0, freq_hz=0.3125, phase_deg=-45, bias_deg=11.0)
+    track fin_mid_l: wave(axis=x, amp_deg=7.0, freq_hz=0.3125, phase_deg=-15)
+    track fin_mid_r: wave(axis=x, amp_deg=7.0, freq_hz=0.3125, phase_deg=-15)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=17.0, freq_hz=0.3125, phase_deg=-82)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=-17.0, freq_hz=0.3125, phase_deg=-82)
+
+    track fin_rear_l: wave(axis=z, amp_deg=14.0, freq_hz=0.3125, phase_deg=-90, bias_deg=-4.0)
+    track fin_rear_r: wave(axis=z, amp_deg=-14.0, freq_hz=0.3125, phase_deg=-90, bias_deg=4.0)
+    track fin_rear_l: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=-60)
+    track fin_rear_r: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=-60)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=16.0, freq_hz=0.3125, phase_deg=-128)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=-16.0, freq_hz=0.3125, phase_deg=-128)
+
+    // Caudal vertical pitch flow + trailing spectral filament whips!
+    track tail_1: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=-50)
+    track tail_2: wave(axis=x, amp_deg=8.0, freq_hz=0.3125, phase_deg=-90)
+    track tail_tip: wave(axis=x, amp_deg=11.0, freq_hz=0.3125, phase_deg=-130)
+    track filament_l: wave(axis=x, amp_deg=14.0, freq_hz=0.3125, phase_deg=-125)
+    track filament_r: wave(axis=x, amp_deg=14.0, freq_hz=0.3125, phase_deg=-125)
+    track filament_l: wave(axis=y, amp_deg=11.0, freq_hz=0.3125, phase_deg=-115)
+    track filament_r: wave(axis=y, amp_deg=-11.0, freq_hz=0.3125, phase_deg=-115)
+    track filament_tip_l: wave(axis=x, amp_deg=18.0, freq_hz=0.3125, phase_deg=-165)
+    track filament_r__filament_tip_l: wave(axis=x, amp_deg=18.0, freq_hz=0.3125, phase_deg=-165)
+
+    // Twin rhinophore hydrodynamic current flex (forward-upward & outward — clears dome & neck cleanly!)
+    track rhinophore_l: wave(axis=z, amp_deg=7.5, freq_hz=0.3125, phase_deg=-25, bias_deg=3.0)
+    track rhinophore_r: wave(axis=z, amp_deg=-7.5, freq_hz=0.3125, phase_deg=-25, bias_deg=-3.0)
+    track rhinophore_l: wave(axis=x, amp_deg=5.0, freq_hz=0.3125, phase_deg=-20, bias_deg=4.0)
+    track rhinophore_r: wave(axis=x, amp_deg=5.0, freq_hz=0.3125, phase_deg=-20, bias_deg=4.0)
+    track rhinophore_tip_l: wave(axis=x, amp_deg=10.5, freq_hz=0.3125, phase_deg=-60, bias_deg=2.0)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=x, amp_deg=10.5, freq_hz=0.3125, phase_deg=-60, bias_deg=2.0)
+  }
+
+  // ================= CLIP 2: SWIM_SURFACE_EMERGE (Leviathan Cruise Ascending Out of Icy Depths) =================
+  clip swim_surface_emerge {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.55
+    swim surface_emerge {
+      mode: leviathan_cruise,
+      freq_hz: 0.3125,
+      wave_amp_deg: 10.5,
+      wavelength_ratio: 0.85,
+      buoyancy_y: 6.5,
+      heave_amp_u: 2.6,
+      body_pitch_deg: -10.0,
+      roll_bank_deg: 2.5,
+      head_stabilize: 0.55,
+      limb_mode: none,
+      myomere_bulge: 0.80,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive dome_bell_swell: activation(peak=0.76, freq_hz=0.3125, phase_deg=10, baseline=0.16)
+    muscle_drive dome_crown_pulse: activation(peak=0.70, freq_hz=0.3125, phase_deg=45, baseline=0.14)
+    muscle_drive mantle_diaphragm: activation(peak=0.62, freq_hz=0.3125, phase_deg=-10, baseline=0.14)
+
+    // Ascending neck/head crest & inertial dome lag
+    track neck: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, phase_deg=15, bias_deg=-3.0)
+    track head: wave(axis=x, amp_deg=5.0, freq_hz=0.3125, phase_deg=45, bias_deg=-4.0)
+    track dome_root: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=-50, bias_deg=2.0)
+    track dome_root: wave(axis=z, amp_deg=3.8, freq_hz=0.3125, phase_deg=-45)
+    track dome_mid: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=-85)
+
+    // Wide billowing emergence curtains streaming aft with strong upward-surge lag!
+    track fin_front_l: wave(axis=z, amp_deg=16.0, freq_hz=0.3125, phase_deg=0, bias_deg=-12.0)
+    track fin_front_r: wave(axis=z, amp_deg=-16.0, freq_hz=0.3125, phase_deg=0, bias_deg=12.0)
+    track fin_front_l: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-20, bias_deg=0.0)
+    track fin_front_r: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-20, bias_deg=0.0)
+    track fin_front_tip_l: wave(axis=z, amp_deg=20.0, freq_hz=0.3125, phase_deg=-40)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=-20.0, freq_hz=0.3125, phase_deg=-40)
+
+    track fin_mid_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-42, bias_deg=-16.0)
+    track fin_mid_r: wave(axis=z, amp_deg=-18.0, freq_hz=0.3125, phase_deg=-42, bias_deg=16.0)
+    track fin_mid_l: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-55, bias_deg=4.0)
+    track fin_mid_r: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-55, bias_deg=4.0)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=20.0, freq_hz=0.3125, phase_deg=-82)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=-20.0, freq_hz=0.3125, phase_deg=-82)
+
+    track fin_rear_l: wave(axis=z, amp_deg=15.0, freq_hz=0.3125, phase_deg=-85, bias_deg=-7.0)
+    track fin_rear_r: wave(axis=z, amp_deg=-15.0, freq_hz=0.3125, phase_deg=-85, bias_deg=7.0)
+    track fin_rear_l: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=-95, bias_deg=3.0)
+    track fin_rear_r: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=-95, bias_deg=3.0)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-125)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=-18.0, freq_hz=0.3125, phase_deg=-125)
+
+    // Tail & spectral filaments trailing downward-aft behind ascending surge!
+    track tail_1: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-45, bias_deg=-5.0)
+    track tail_2: wave(axis=x, amp_deg=10.5, freq_hz=0.3125, phase_deg=-85, bias_deg=-5.0)
+    track tail_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.3125, phase_deg=-125, bias_deg=-4.0)
+    track filament_l: wave(axis=x, amp_deg=16.0, freq_hz=0.3125, phase_deg=-130, bias_deg=-8.0)
+    track filament_r: wave(axis=x, amp_deg=16.0, freq_hz=0.3125, phase_deg=-130, bias_deg=-8.0)
+    track filament_tip_l: wave(axis=x, amp_deg=22.0, freq_hz=0.3125, phase_deg=-170, bias_deg=-6.0)
+    track filament_r__filament_tip_l: wave(axis=x, amp_deg=22.0, freq_hz=0.3125, phase_deg=-170, bias_deg=-6.0)
+
+    // Rhinophores flexing outward & gently aft against ascending water current
+    track rhinophore_l: wave(axis=z, amp_deg=9.0, freq_hz=0.3125, phase_deg=-30, bias_deg=6.0)
+    track rhinophore_r: wave(axis=z, amp_deg=-9.0, freq_hz=0.3125, phase_deg=-30, bias_deg=-6.0)
+    track rhinophore_l: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-30, bias_deg=4.0)
+    track rhinophore_r: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-30, bias_deg=4.0)
+    track rhinophore_tip_l: wave(axis=x, amp_deg=12.0, freq_hz=0.3125, phase_deg=-65, bias_deg=2.0)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=x, amp_deg=12.0, freq_hz=0.3125, phase_deg=-65, bias_deg=2.0)
+  }
+
+  // ================= CLIP 3: GREETING_WAVE_RESPONSE (Iconic Frost Islands Hunter-Wave Greeting!) =================
+  clip greeting_wave_response {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.35
+    swim hunter_greeting {
+      mode: leviathan_hover,
+      freq_hz: 0.3125,
+      wave_amp_deg: 6.5,
+      wavelength_ratio: 0.75,
+      buoyancy_y: 5.5,
+      heave_amp_u: 1.9,
+      body_pitch_deg: -5.0,
+      roll_bank_deg: 3.2,
+      head_stabilize: 0.35,
+      limb_mode: none,
+      myomere_bulge: 0.68,
+      fin_lag_deg: 14.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive dome_bell_swell: activation(peak=0.70, freq_hz=0.625, phase_deg=0, baseline=0.14)
+    muscle_drive dome_crown_pulse: activation(peak=0.65, freq_hz=0.625, phase_deg=35, baseline=0.12)
+    muscle_drive mantle_diaphragm: activation(peak=0.52, freq_hz=0.3125, phase_deg=15, baseline=0.14)
+
+    // Attentive lifted head greeting nod + gentle curious side tilt toward waving hunter!
+    track neck: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=0, bias_deg=-4.5)
+    track head: wave(axis=x, amp_deg=6.0, freq_hz=0.625, phase_deg=20, bias_deg=-4.5)
+    track head: wave(axis=z, amp_deg=7.5, freq_hz=0.3125, phase_deg=0)
+    track dome_root: wave(axis=z, amp_deg=4.5, freq_hz=0.3125, phase_deg=-40)
+    track dome_root: wave(axis=x, amp_deg=3.0, freq_hz=0.625, phase_deg=-30)
+    track dome_mid: wave(axis=z, amp_deg=3.0, freq_hz=0.3125, phase_deg=-75)
+
+    // ICONIC GREETING WAVE: front ribbon fins lift high & outward, waving rhythmically at 2x tempo (0.625 Hz)!
+    track fin_front_l: wave(axis=z, amp_deg=14.0, freq_hz=0.625, phase_deg=0, bias_deg=-13.0)
+    track fin_front_r: wave(axis=z, amp_deg=-14.0, freq_hz=0.625, phase_deg=0, bias_deg=13.0)
+    track fin_front_l: wave(axis=x, amp_deg=8.0, freq_hz=0.625, phase_deg=40, bias_deg=-3.0)
+    track fin_front_r: wave(axis=x, amp_deg=8.0, freq_hz=0.625, phase_deg=40, bias_deg=-3.0)
+    track fin_front_tip_l: wave(axis=z, amp_deg=20.0, freq_hz=0.625, phase_deg=-38, bias_deg=-6.0)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=-20.0, freq_hz=0.625, phase_deg=-38, bias_deg=6.0)
+
+    // Mid & rear curtains hover gracefully in buoyant counterbalance (mid blooms outside front wave)!
+    track fin_mid_l: wave(axis=z, amp_deg=13.0, freq_hz=0.3125, phase_deg=-55, bias_deg=-28.0)
+    track fin_mid_r: wave(axis=z, amp_deg=-13.0, freq_hz=0.3125, phase_deg=-55, bias_deg=28.0)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-90)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=-18.0, freq_hz=0.3125, phase_deg=-90)
+
+    track fin_rear_l: wave(axis=z, amp_deg=13.0, freq_hz=0.3125, phase_deg=-100, bias_deg=-6.0)
+    track fin_rear_r: wave(axis=z, amp_deg=-13.0, freq_hz=0.3125, phase_deg=-100, bias_deg=6.0)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=16.0, freq_hz=0.3125, phase_deg=-135)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=-16.0, freq_hz=0.3125, phase_deg=-135)
+
+    // Lively cheerful caudal swish + trailing filament shimmer + perked alert rhinophore ears!
+    track tail_1: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=-40)
+    track tail_2: wave(axis=x, amp_deg=9.5, freq_hz=0.3125, phase_deg=-80)
+    track tail_tip: wave(axis=x, amp_deg=13.0, freq_hz=0.3125, phase_deg=-120)
+    track filament_l: wave(axis=x, amp_deg=15.0, freq_hz=0.625, phase_deg=-110)
+    track filament_r: wave(axis=x, amp_deg=15.0, freq_hz=0.625, phase_deg=-110)
+    track filament_tip_l: wave(axis=x, amp_deg=20.0, freq_hz=0.625, phase_deg=-150)
+    track filament_r__filament_tip_l: wave(axis=x, amp_deg=20.0, freq_hz=0.625, phase_deg=-150)
+
+    track rhinophore_l: wave(axis=z, amp_deg=10.0, freq_hz=0.625, phase_deg=-15, bias_deg=8.0)
+    track rhinophore_r: wave(axis=z, amp_deg=-10.0, freq_hz=0.625, phase_deg=-15, bias_deg=-8.0)
+    track rhinophore_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=-20, bias_deg=6.0)
+    track rhinophore_r: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=-20, bias_deg=6.0)
+    track rhinophore_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=0.625, phase_deg=-50, bias_deg=6.0)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=0.625, phase_deg=-50, bias_deg=6.0)
+  }
+
+  // ================= CLIP 4: SPECTRAL_CALL_PULSE (Echoing Whale-Moan + Bioluminescent Dome Swell!) =================
+  clip spectral_call_pulse {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.25
+    swim whale_call_hover {
+      mode: leviathan_hover,
+      freq_hz: 0.3125,
+      wave_amp_deg: 7.5,
+      wavelength_ratio: 0.80,
+      buoyancy_y: 5.0,
+      heave_amp_u: 2.2,
+      body_pitch_deg: -6.0,
+      roll_bank_deg: 1.8,
+      head_stabilize: 0.25,
+      limb_mode: none,
+      myomere_bulge: 0.88,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    // Peak bioluminescent Sim(3) dome-lantern & diaphragm resonant pulse!
+    muscle_drive dome_bell_swell: activation(peak=1.0, freq_hz=0.3125, phase_deg=0, baseline=0.10)
+    muscle_drive dome_crown_pulse: activation(peak=0.95, freq_hz=0.3125, phase_deg=25, baseline=0.08)
+    muscle_drive mantle_diaphragm: activation(peak=0.88, freq_hz=0.3125, phase_deg=-15, baseline=0.10)
+
+    // Graceful skyward head & neck tilt during the booming whale-moan crescendo!
+    track neck: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+    track head: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=20, bias_deg=-4.0)
+    track dome_root: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=-30)
+    track dome_mid: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=-65)
+
+    // Full lotus-like blooming outward flare across ALL 3 paired parapodia curtains during call!
+    track fin_front_l: wave(axis=z, amp_deg=20.0, freq_hz=0.3125, phase_deg=0, bias_deg=-16.0)
+    track fin_front_r: wave(axis=z, amp_deg=-20.0, freq_hz=0.3125, phase_deg=0, bias_deg=16.0)
+    track fin_front_tip_l: wave(axis=z, amp_deg=22.0, freq_hz=0.3125, phase_deg=-38, bias_deg=-8.0)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=-22.0, freq_hz=0.3125, phase_deg=-38, bias_deg=8.0)
+
+    track fin_mid_l: wave(axis=z, amp_deg=22.0, freq_hz=0.3125, phase_deg=-35, bias_deg=-18.0)
+    track fin_mid_r: wave(axis=z, amp_deg=-22.0, freq_hz=0.3125, phase_deg=-35, bias_deg=18.0)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=24.0, freq_hz=0.3125, phase_deg=-75, bias_deg=-8.0)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=-24.0, freq_hz=0.3125, phase_deg=-75, bias_deg=8.0)
+
+    track fin_rear_l: wave(axis=z, amp_deg=19.0, freq_hz=0.3125, phase_deg=-70, bias_deg=-15.0)
+    track fin_rear_r: wave(axis=z, amp_deg=-19.0, freq_hz=0.3125, phase_deg=-70, bias_deg=15.0)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=21.0, freq_hz=0.3125, phase_deg=-110, bias_deg=-6.0)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=-21.0, freq_hz=0.3125, phase_deg=-110, bias_deg=6.0)
+
+    // Resonant caudal pulse & flared filaments + wide outward-flaring rhinophores!
+    track tail_1: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-35)
+    track tail_2: wave(axis=x, amp_deg=11.0, freq_hz=0.3125, phase_deg=-75)
+    track tail_tip: wave(axis=x, amp_deg=14.5, freq_hz=0.3125, phase_deg=-115)
+    track filament_l: wave(axis=x, amp_deg=18.0, freq_hz=0.3125, phase_deg=-110)
+    track filament_r: wave(axis=x, amp_deg=18.0, freq_hz=0.3125, phase_deg=-110)
+    track filament_l: wave(axis=y, amp_deg=12.0, freq_hz=0.3125, phase_deg=-95, bias_deg=8.0)
+    track filament_r: wave(axis=y, amp_deg=-12.0, freq_hz=0.3125, phase_deg=-95, bias_deg=-8.0)
+    track filament_tip_l: wave(axis=x, amp_deg=24.0, freq_hz=0.3125, phase_deg=-150)
+    track filament_r__filament_tip_l: wave(axis=x, amp_deg=24.0, freq_hz=0.3125, phase_deg=-150)
+
+    track rhinophore_l: wave(axis=z, amp_deg=11.0, freq_hz=0.3125, phase_deg=-15, bias_deg=9.0)
+    track rhinophore_r: wave(axis=z, amp_deg=-11.0, freq_hz=0.3125, phase_deg=-15, bias_deg=-9.0)
+    track rhinophore_l: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-15, bias_deg=6.0)
+    track rhinophore_r: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-15, bias_deg=6.0)
+    track rhinophore_tip_l: wave(axis=x, amp_deg=13.0, freq_hz=0.3125, phase_deg=-50, bias_deg=5.0)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=x, amp_deg=13.0, freq_hz=0.3125, phase_deg=-50, bias_deg=5.0)
+  }
+
+  // ================= CLIP 5: MANTLE_BILLOW_TURN (Banked Anguilliform Deep-Sea Sweeping Turn!) =================
+  clip mantle_billow_turn {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.65
+    swim banked_turn {
+      mode: anguilliform,
+      freq_hz: 0.3125,
+      wave_amp_deg: 13.0,
+      wavelength_ratio: 1.00,
+      buoyancy_y: 4.5,
+      heave_amp_u: 1.5,
+      body_pitch_deg: -2.0,
+      roll_bank_deg: 8.0,
+      head_stabilize: 0.68,
+      limb_mode: none,
+      myomere_bulge: 0.80,
+      fin_lag_deg: 18.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive dome_bell_swell: activation(peak=0.65, freq_hz=0.3125, phase_deg=45, baseline=0.14)
+    muscle_drive mantle_diaphragm: activation(peak=0.58, freq_hz=0.3125, phase_deg=10, baseline=0.14)
+
+    // Strong inertial dome counter-bank + head lead into turn!
+    track dome_root: wave(axis=z, amp_deg=5.5, freq_hz=0.3125, phase_deg=-55)
+    track dome_mid: wave(axis=z, amp_deg=4.0, freq_hz=0.3125, phase_deg=-90)
+
+    // Asynchronous left-vs-right curtain billows (sweeping graceful banked turn!)
+    track fin_front_l: wave(axis=z, amp_deg=17.0, freq_hz=0.3125, phase_deg=0, bias_deg=-10.0)
+    track fin_front_r: wave(axis=z, amp_deg=17.0, freq_hz=0.3125, phase_deg=0, bias_deg=10.0)
+    track fin_front_tip_l: wave(axis=z, amp_deg=22.0, freq_hz=0.3125, phase_deg=-40)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=22.0, freq_hz=0.3125, phase_deg=-40)
+
+    track fin_mid_l: wave(axis=z, amp_deg=15.0, freq_hz=0.3125, phase_deg=-45, bias_deg=-19.0)
+    track fin_mid_r: wave(axis=z, amp_deg=15.0, freq_hz=0.3125, phase_deg=-45, bias_deg=19.0)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-85)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=0.3125, phase_deg=-85)
+
+    track fin_rear_l: wave(axis=z, amp_deg=14.0, freq_hz=0.3125, phase_deg=-90, bias_deg=-7.0)
+    track fin_rear_r: wave(axis=z, amp_deg=14.0, freq_hz=0.3125, phase_deg=-90, bias_deg=7.0)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=17.0, freq_hz=0.3125, phase_deg=-130)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=17.0, freq_hz=0.3125, phase_deg=-130)
+
+    // Wide sweeping trailing filaments & banking rhinophores!
+    track tail_1: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=-45)
+    track tail_2: wave(axis=x, amp_deg=8.5, freq_hz=0.3125, phase_deg=-85)
+    track tail_tip: wave(axis=x, amp_deg=12.0, freq_hz=0.3125, phase_deg=-125)
+    track filament_l: wave(axis=y, amp_deg=18.0, freq_hz=0.3125, phase_deg=-110)
+    track filament_r: wave(axis=y, amp_deg=18.0, freq_hz=0.3125, phase_deg=-110)
+    track filament_l: wave(axis=x, amp_deg=14.0, freq_hz=0.3125, phase_deg=-120)
+    track filament_r: wave(axis=x, amp_deg=14.0, freq_hz=0.3125, phase_deg=-120)
+    track filament_tip_l: wave(axis=y, amp_deg=22.0, freq_hz=0.3125, phase_deg=-150)
+    track filament_r__filament_tip_l: wave(axis=y, amp_deg=22.0, freq_hz=0.3125, phase_deg=-150)
+
+    track rhinophore_l: wave(axis=z, amp_deg=10.0, freq_hz=0.3125, phase_deg=-35, bias_deg=4.0)
+    track rhinophore_r: wave(axis=z, amp_deg=10.0, freq_hz=0.3125, phase_deg=-35, bias_deg=-4.0)
+    track rhinophore_tip_l: wave(axis=z, amp_deg=13.0, freq_hz=0.3125, phase_deg=-70)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=z, amp_deg=13.0, freq_hz=0.3125, phase_deg=-70)
+  }
+
+  // ================= CLIP 6: IDLE_OCEAN_WATCH (Nocturnal Medusa-Pulse Sentinel Hover!) =================
+  clip idle_ocean_watch {
+    duration_s: 4.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true, head_stabilize: 0.70
+    swim nocturnal_sentinel {
+      mode: medusa_pulse,
+      freq_hz: 0.25,
+      wave_amp_deg: 10.0,
+      wavelength_ratio: 0.85,
+      buoyancy_y: 4.0,
+      heave_amp_u: 1.5,
+      body_pitch_deg: -1.0,
+      roll_bank_deg: 1.8,
+      head_stabilize: 0.70,
+      limb_mode: none,
+      myomere_bulge: 0.45,
+      fin_lag_deg: 14.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    muscle_drive dome_bell_swell: activation(peak=0.72, freq_hz=0.25, phase_deg=0, baseline=0.12)
+    muscle_drive dome_crown_pulse: activation(peak=0.68, freq_hz=0.25, phase_deg=35, baseline=0.10)
+    muscle_drive mantle_diaphragm: activation(peak=0.48, freq_hz=0.25, phase_deg=-20, baseline=0.10)
+
+    // Sentinel horizon watch scan + hypnotic rhythmic bell pulse & slow trailing drift!
+    track neck: wave(axis=y, amp_deg=6.5, freq_hz=0.25, phase_deg=0)
+    track head: wave(axis=y, amp_deg=9.5, freq_hz=0.25, phase_deg=25)
+    track head: wave(axis=x, amp_deg=4.0, freq_hz=0.25, phase_deg=-20)
+    track dome_root: wave(axis=x, amp_deg=2.8, freq_hz=0.25, phase_deg=-35)
+    track dome_root: wave(axis=z, amp_deg=3.2, freq_hz=0.25, phase_deg=-50)
+    track dome_mid: wave(axis=x, amp_deg=2.5, freq_hz=0.25, phase_deg=-70)
+
+    // Hypnotic slow jellyfish-bell pulsing curtains (all 3 paired lobes + distal lag!)
+    track fin_front_l: wave(axis=z, amp_deg=14.0, freq_hz=0.25, phase_deg=0, bias_deg=-7.0)
+    track fin_front_r: wave(axis=z, amp_deg=-14.0, freq_hz=0.25, phase_deg=0, bias_deg=7.0)
+    track fin_front_tip_l: wave(axis=z, amp_deg=17.0, freq_hz=0.25, phase_deg=-40)
+    track fin_front_r__fin_front_tip_l: wave(axis=z, amp_deg=-17.0, freq_hz=0.25, phase_deg=-40)
+
+    track fin_mid_l: wave(axis=z, amp_deg=16.0, freq_hz=0.25, phase_deg=-38, bias_deg=-9.0)
+    track fin_mid_r: wave(axis=z, amp_deg=-16.0, freq_hz=0.25, phase_deg=-38, bias_deg=9.0)
+    track fin_mid_tip_l: wave(axis=z, amp_deg=19.0, freq_hz=0.25, phase_deg=-78)
+    track fin_mid_r__fin_mid_tip_l: wave(axis=z, amp_deg=-19.0, freq_hz=0.25, phase_deg=-78)
+
+    track fin_rear_l: wave(axis=z, amp_deg=14.0, freq_hz=0.25, phase_deg=-75, bias_deg=-9.0)
+    track fin_rear_r: wave(axis=z, amp_deg=-14.0, freq_hz=0.25, phase_deg=-75, bias_deg=9.0)
+    track fin_rear_tip_l: wave(axis=z, amp_deg=17.0, freq_hz=0.25, phase_deg=-115)
+    track fin_rear_r__fin_rear_tip_l: wave(axis=z, amp_deg=-17.0, freq_hz=0.25, phase_deg=-115)
+
+    // Soft ocean-current caudal & filament drift + subtle rhinophore sway
+    track tail_1: wave(axis=y, amp_deg=6.5, freq_hz=0.25, phase_deg=-35)
+    track tail_1: wave(axis=x, amp_deg=5.5, freq_hz=0.25, phase_deg=-45)
+    track tail_2: wave(axis=y, amp_deg=10.0, freq_hz=0.25, phase_deg=-75)
+    track tail_2: wave(axis=x, amp_deg=8.0, freq_hz=0.25, phase_deg=-85)
+    track tail_tip: wave(axis=y, amp_deg=14.0, freq_hz=0.25, phase_deg=-115)
+    track tail_tip: wave(axis=x, amp_deg=10.5, freq_hz=0.25, phase_deg=-125)
+    track filament_l: wave(axis=x, amp_deg=14.0, freq_hz=0.25, phase_deg=-120)
+    track filament_r: wave(axis=x, amp_deg=14.0, freq_hz=0.25, phase_deg=-120)
+    track filament_l: wave(axis=y, amp_deg=10.0, freq_hz=0.25, phase_deg=-110)
+    track filament_r: wave(axis=y, amp_deg=-10.0, freq_hz=0.25, phase_deg=-110)
+    track filament_tip_l: wave(axis=x, amp_deg=19.0, freq_hz=0.25, phase_deg=-160)
+    track filament_r__filament_tip_l: wave(axis=x, amp_deg=19.0, freq_hz=0.25, phase_deg=-160)
+
+    track rhinophore_l: wave(axis=z, amp_deg=7.5, freq_hz=0.25, phase_deg=-30, bias_deg=3.0)
+    track rhinophore_r: wave(axis=z, amp_deg=-7.5, freq_hz=0.25, phase_deg=-30, bias_deg=-3.0)
+    track rhinophore_l: wave(axis=x, amp_deg=4.5, freq_hz=0.25, phase_deg=-30, bias_deg=4.0)
+    track rhinophore_r: wave(axis=x, amp_deg=4.5, freq_hz=0.25, phase_deg=-30, bias_deg=4.0)
+    track rhinophore_tip_l: wave(axis=x, amp_deg=10.5, freq_hz=0.25, phase_deg=-65, bias_deg=2.0)
+    track rhinophore_r__rhinophore_tip_l: wave(axis=x, amp_deg=10.5, freq_hz=0.25, phase_deg=-65, bias_deg=2.0)
+  }
+}

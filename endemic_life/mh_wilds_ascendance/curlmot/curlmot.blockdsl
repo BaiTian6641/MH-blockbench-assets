@@ -1,0 +1,311 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, size_step: 0.5, audit_profile: sculpted }
+
+@palette {
+  dandelion_puff: ramp(base_lch=[0.84, 0.16, 98], steps=4, hue_shift=[-18, 12])
+  belly_cream: ramp(base_lch=[0.84, 0.03, 76], steps=4, hue_shift=[-10, 8])
+  thigh_olive: ramp(base_lch=[0.58, 0.10, 108], steps=4, hue_shift=[-14, 10])
+  tail_olive: ramp(base_lch=[0.64, 0.09, 104], steps=4, hue_shift=[-14, 10])
+  snout_pink: ramp(base_lch=[0.70, 0.06, 20], steps=4, hue_shift=[-10, 8])
+  mouth_pink: ramp(base_lch=[0.62, 0.08, 16], steps=4, hue_shift=[-10, 8])
+  nose_dark: ramp(base_lch=[0.18, 0.03, 28], steps=3, hue_shift=[-8, 6])
+  paw_mauve: ramp(base_lch=[0.50, 0.05, 36], steps=4, hue_shift=[-12, 8])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 5.75, 0]
+    sculpt_group: body_core
+    box belly_core { size: [7.5, 6.5, 7.5], material: belly_cream }
+    box belly_front_pad place(base_box=belly_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.25, -0.5]) {
+      size: [6.0, 5.0, 1.0], material: belly_cream, sculpt_group: body_core
+    }
+    box belly_back_pad place(base_box=belly_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, -0.25, 0.5]) {
+      size: [6.0, 5.0, 1.0], material: thigh_olive, sculpt_group: body_core
+    }
+
+    // Plush rounded golden dandelion puffball (v39.0 sculpted stepped sphere + soft angled fluff tufts!)
+    bone head joint(parent=belly_core, at=[0, 3.0, 0.25], align=[0, -1, 0]) {
+      bio_joint: head_atlas
+      sculpt_group: head_core
+      box head_puff { size: [11.5, 9.5, 9.5], material: dandelion_puff, blend_with: [belly_core] }
+
+      // Inset domed crown + softly tapered lower ruff collar + rounded cheek & front/back cushions
+      box head_crown_mid place(base_box=head_puff, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [9.0, 1.5, 8.0], material: dandelion_puff, sculpt_group: head_core
+      }
+      box head_ruff_bot place(base_box=head_puff, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) {
+        size: [10.5, 1.5, 9.0], material: dandelion_puff, sculpt_group: head_core, blend_with: [belly_core, belly_front_pad, belly_back_pad]
+      }
+      box head_cheek_l place(base_box=head_puff, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.5, 0, 0]) {
+        size: [2.0, 7.5, 7.5], material: dandelion_puff, sculpt_group: head_core
+      }
+      box head_cheek_r place(base_box=head_puff, anchor=[1, 0, 0], align=[-1, 0, 0], offset=[-0.5, 0, 0]) {
+        size: [2.0, 7.5, 7.5], material: dandelion_puff, sculpt_group: head_core
+      }
+      box head_face_dome place(base_box=head_puff, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.5]) {
+        size: [9.5, 7.5, 1.5], material: dandelion_puff, sculpt_group: head_core
+      }
+      box head_back_dome place(base_box=head_puff, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 0.5]) {
+        size: [9.5, 7.5, 1.5], material: dandelion_puff, sculpt_group: head_core
+      }
+
+      // Cute slightly upturned marsupial pink snout + glossy dark wet nose tip mounted on convex front face dome
+      box snout_upper place(base_box=head_face_dome, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.5, -0.5]) {
+        size: [2.5, 1.5, 2.0], material: snout_pink, rotate: [-8, 0, 0], sculpt_group: head_core
+      }
+      box nose_tip place(base_box=snout_upper, anchor=[0, 0.5, 1], align=[0, 0.5, -1], offset=[0, 0.25, -0.25]) {
+        size: [1.0, 0.5, 1.0], material: nose_dark, sculpt_group: head_core
+      }
+
+      // v39.3 Flush On-Surface Eyes: ZERO extruded eye bricks! Glossy dark bead eyes + rosy orbital shading are painted directly onto head_face_dome (0.00u extrusion!).
+
+      // Secondary crown apex, outer cheek halo, 45-deg corner bevels & delicate radiating 0.5u dandelion fluff wisps!
+      // Parented directly to head_crown_mid so head_crown_top overlaps parent cleanly (0 contact violations!)
+      bone head_fluff joint(parent=head_crown_mid, at=[0, 0, 0], align=[0, 0, 0]) {
+        sculpt_group: head_core
+        locator fluff_origin { offset: [0, -5.0, 0] }
+        box head_crown_top place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 5.75, 0]) {
+          size: [6.0, 1.0, 5.5], material: dandelion_puff, sculpt_group: head_core
+        }
+        box head_mane_l place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.25, 0, 0]) {
+          size: [1.0, 5.0, 5.5], material: dandelion_puff, sculpt_group: head_core
+        }
+        box head_mane_r place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[7.25, 0, 0]) {
+          size: [1.0, 5.0, 5.5], material: dandelion_puff, sculpt_group: head_core
+        }
+        box head_back_apex place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -5.75]) {
+          size: [6.5, 5.0, 1.0], material: dandelion_puff, sculpt_group: head_core
+        }
+        // Softly angled diagonal corner bevels erasing all 90-deg box corners in Front & Side views
+        box tuft_ul place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.85, 4.35, 0]) {
+          size: [3.0, 1.5, 6.0], material: dandelion_puff, rotate: [0, 0, 38], sculpt_group: head_core
+        }
+        box tuft_ur place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.85, 4.35, 0]) {
+          size: [3.0, 1.5, 6.0], material: dandelion_puff, rotate: [0, 0, -38], sculpt_group: head_core
+        }
+        box tuft_uf place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, 3.95]) {
+          size: [7.0, 1.5, 2.5], material: dandelion_puff, rotate: [34, 0, 0], sculpt_group: head_core
+        }
+        box tuft_ub place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.25, -3.95]) {
+          size: [7.0, 1.5, 2.5], material: dandelion_puff, rotate: [-34, 0, 0], sculpt_group: head_core
+        }
+        // Soft curved halo fluff tufts (flush dandelion curve — zero cat-ear spikes!)
+        box wisp_top_l place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.95, 3.15, 0.25]) {
+          size: [2.0, 1.5, 0.5], material: dandelion_puff, rotate: [-8, 12, 54], sculpt_group: head_core
+        }
+        box wisp_top_r place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[5.95, 3.15, 0.25]) {
+          size: [2.0, 1.5, 0.5], material: dandelion_puff, rotate: [-8, -12, -54], sculpt_group: head_core
+        }
+        box wisp_side_l place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.4, 0.5, -4.4]) {
+          size: [2.0, 3.5, 0.5], material: dandelion_puff, rotate: [0, 42, 0], sculpt_group: head_core
+        }
+        box wisp_side_r place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[5.4, 0.5, -4.4]) {
+          size: [2.0, 3.5, 0.5], material: dandelion_puff, rotate: [0, -42, 0], sculpt_group: head_core
+        }
+        box wisp_crown_mid place(base_box=fluff_origin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 6.2, -0.35]) {
+          size: [3.0, 1.0, 0.5], material: dandelion_puff, rotate: [-18, 0, 0], sculpt_group: head_core
+        }
+      }
+
+      bone jaw_lower joint(parent=head_face_dome, at=[0, -1.0, 0.50], align=[0, 1, -1]) {
+        bio_joint: jaw_hinge
+        sculpt_group: jaw_sc
+        box jaw_pad { size: [2.0, 0.5, 1.5], material: mouth_pink, blend_with: [head_face_dome, snout_upper] }
+      }
+    }
+
+    // Delicate tiny brownish-pink chest arms curving gracefully forward/inward over the upper creamy belly (clear above ground_tol & under head_ruff_bot!)
+    bone forelimb_l joint(parent=belly_front_pad, at=[-2.2, 0.55, 0.75], align=[0, 1, 0]) mirror_x(forelimb_r) {
+      rest_euler: [-20, 14, 10]
+      joint_limits: [[-18, 6], [-22, 22], [-22, 22]]
+      bio_joint: ball_shoulder
+      sculpt_group: arm_sc
+      box forelimb_l_arm { size: [1.0, 1.5, 1.0], material: paw_mauve, blend_with: [belly_front_pad] }
+      locator wrist_loc_l { offset: [0, -1.35, 0] }
+
+      bone forepaw_l joint(parent=wrist_loc_l, at=[0, 0, 0], align=[0, 1, 0]) {
+        rest_euler: [-14, 16, -14]
+        joint_limits: [[-10, 14], [-18, 18], [-18, 18]]
+        bio_joint: wrist_ankle
+        sculpt_group: arm_sc
+        box forepaw_l_hand { size: [0.5, 1.5, 1.0], material: paw_mauve }
+      }
+    }
+
+    // Plump moss-olive kangaroo hindlimbs hugging the pear belly (-24 / +48 / -24 -> flat sole y=0.00u!)
+    bone leg_l_thigh joint(parent=belly_core, at=[-4.9, 0.0, -0.5], align=[0, 1, 0]) mirror_x(leg_r_thigh) {
+      rest_euler: [-24, 0, 0]
+      joint_limits: [[-115, 48], [-32, 32], [-48, 32]]
+      bio_joint: ball_hip
+      sculpt_group: leg_knee_sc
+      box thigh_l_core { size: [3.5, 3.5, 4.0], material: thigh_olive, blend_with: [belly_core, belly_front_pad, belly_back_pad, head_puff, head_ruff_bot, head_cheek_l, head_cheek_r] }
+      box thigh_l_bulge place(base_box=thigh_l_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.5, -0.1, 0.15]) {
+        size: [1.0, 2.5, 3.0], material: thigh_olive, sculpt_group: leg_knee_sc, blend_with: [head_ruff_bot, head_cheek_l, head_cheek_r]
+      }
+      locator knee_loc_l { offset: [0, -3.35, 0] }
+
+      bone leg_l_shin joint(parent=knee_loc_l, at=[0, 0, 0], align=[0, 1, 0]) {
+        rest_euler: [48, 0, 0]
+        joint_limits: [[-75, 85], [-10, 10], [-10, 10]]
+        bio_joint: hinge_knee
+        sculpt_group: leg_knee_sc
+        box shin_l_core { size: [1.0, 2.5, 1.0], material: paw_mauve, blend_with: [thigh_l_core] }
+        locator ankle_loc_l { offset: [0, -2.3968, 0] }
+
+        // Ankle joins at rear-center heel of foot_l_pad (align=[0, 1, -0.45]) giving >0.85u toe dorsiflexion clearance!
+        bone foot_l joint(parent=ankle_loc_l, at=[0, 0, 0], align=[0, 1, -0.45]) {
+          rest_euler: [-24, 0, 0]
+          joint_limits: [[-75, 75], [-25, 25], [-25, 25]]
+          bio_joint: wrist_ankle
+          sculpt_group: foot_sc
+          box foot_l_pad { size: [1.5, 0.5, 2.0], material: paw_mauve, blend_with: [shin_l_core] }
+
+          // 3 isolated splayed forward toes (isolated sculpt_groups! +Ry medial, -Ry lateral on -X foot)
+          bone toe_in_l joint(parent=foot_l_pad, at=[0.5, 0.0, 0.92], align=[0, 0, -1]) {
+            rest_euler: [0, 28, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_in_sc
+            box toe_in_l_box { size: [0.5, 0.5, 1.5], material: paw_mauve, blend_with: [foot_l_pad] }
+          }
+          bone toe_mid_l joint(parent=foot_l_pad, at=[0.0, 0.0, 0.92], align=[0, 0, -1]) {
+            rest_euler: [0, 0, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_mid_sc
+            box toe_mid_l_box { size: [0.5, 0.5, 2.0], material: paw_mauve, blend_with: [foot_l_pad] }
+          }
+          bone toe_out_l joint(parent=foot_l_pad, at=[-0.5, 0.0, 0.92], align=[0, 0, -1]) {
+            rest_euler: [0, -28, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_out_sc
+            box toe_out_l_box { size: [0.5, 0.5, 1.5], material: paw_mauve, blend_with: [foot_l_pad] }
+          }
+        }
+      }
+    }
+
+    // Stubby cute marsupial rear cone tail tucked beneath back
+    bone tail_1 joint(parent=belly_core, at=[0, -1.75, -3.75], align=[0, 0, 1]) {
+      rest_euler: [-10, 0, 0]
+      joint_limits: [[-36, 48], [-34, 34], [-18, 18]]
+      bio_joint: tail_vertebra
+      sculpt_group: tail_sc
+      box tail_1_core { size: [3.0, 2.0, 2.5], material: tail_olive, blend_with: [belly_core] }
+      locator tail_2_loc { offset: [0, 0, -2.0] }
+
+      bone tail_2 joint(parent=tail_2_loc, at=[0, 0, 0], align=[0, 0, 1]) {
+        rest_euler: [-12, 0, 0]
+        joint_limits: [[-36, 48], [-34, 34], [-18, 18]]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+        box tail_2_tip { size: [2.0, 1.5, 2.0], material: belly_cream, blend_with: [tail_1_core] }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle dandelion_ruff_breath { origin_bone: pelvis_root, insertion_bone: head, action_axis: x, moment_arm_deg: 2.0, belly_box: head_puff, scale_bulge: 0.06 }
+  muscle mandible_depressor { origin_bone: head, insertion_bone: jaw_lower, action_axis: x, moment_arm_deg: 30.0 }
+  muscle tail_bob { origin_bone: pelvis_root, insertion_bone: tail_1, action_axis: x, moment_arm_deg: 14.0 }
+}
+
+@kinematics {
+  look_chain gaze_chain { bones: [head] }
+  spring tail_2 { stiffness: 32, damping: 6.5 }
+}
+
+@behavior {
+  // 1. Calm upright Skybound Eyrie alert breathing & curious look-around
+  clip idle_eyrie_alert {
+    duration_s: 2.4, in_place: true, auto_bio_limits: true, auto_rig: true, antagonist_bulge: 0.42, ground_pin_limbs: true
+    key pelvis_root.position { 0: [0, 0, 0], 0.6: [0, 0.20, 0], 1.2: [0, 0, 0], 1.8: [0, 0.20, 0], 2.4: [0, 0, 0] }
+    key head.rotation { 0: [0, 0, 0], 0.5: [-4, -14, -4], 1.1: [2, 0, 0], 1.7: [-4, 14, 4], 2.4: [0, 0, 0] }
+    key jaw_lower.rotation { 0: [0, 0, 0], 0.9: [0, 0, 0], 1.1: [16, 0, 0], 1.3: [0, 0, 0], 2.4: [0, 0, 0] }
+    track forelimb_l: wave(axis=x, amp_deg=6, freq_hz=0.8333, phase_deg=0, bias_deg=-6)
+    track forelimb_r: wave(axis=x, amp_deg=6, freq_hz=0.8333, phase_deg=180, bias_deg=-6)
+    track tail_1: wave(axis=y, amp_deg=14, freq_hz=0.8333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=20, freq_hz=0.8333, phase_deg=45)
+    muscle_drive dandelion_ruff_breath: activation(peak=0.42, freq_hz=0.8333, baseline=0.10)
+  }
+
+  // 2. Joyful springy Skybound Eyrie meadow biped hop
+  clip hop_meadow_bound {
+    duration_s: 1.2, in_place: true, auto_bio_limits: true, auto_rig: true, antagonist_bulge: 0.55
+    gait meadow_hop { pattern: biped_alternate, froude: 0.40, duty: 0.58, lift_ratio: 0.18, heave_ratio: 0.06, pitch_deg: 4.0, tail_lag: 0.25, in_place: true, head_stabilize: 0.35, auto_bio_limits: true, foot_roll: 0.78, digit_articulation: 0.88, com_balance: 0.28 }
+    track head: wave(axis=x, amp_deg=3, freq_hz=1.6667, phase_deg=25, bias_deg=-3)
+    track forelimb_l: wave(axis=x, amp_deg=4, freq_hz=1.6667, phase_deg=0, bias_deg=-2)
+    track forelimb_r: wave(axis=x, amp_deg=4, freq_hz=1.6667, phase_deg=0, bias_deg=-2)
+    track tail_1: wave(axis=x, amp_deg=14, freq_hz=1.6667, phase_deg=40, bias_deg=8)
+    track tail_2: wave(axis=x, amp_deg=20, freq_hz=1.6667, phase_deg=85, bias_deg=10)
+    muscle_drive dandelion_ruff_breath: activation(peak=0.35, freq_hz=1.6667, baseline=0.10)
+  }
+
+  // 3. Fast energetic dandelion scamper across alpine meadows
+  clip sprint_dandelion_scamper {
+    duration_s: 0.8, in_place: true, auto_bio_limits: true, auto_rig: true, antagonist_bulge: 0.65
+    gait scamper_run { pattern: biped_alternate, froude: 0.60, duty: 0.52, lift_ratio: 0.20, heave_ratio: 0.07, pitch_deg: 4.5, tail_lag: 0.28, in_place: true, head_stabilize: 0.30, auto_bio_limits: true, foot_roll: 0.80, digit_articulation: 0.90, com_balance: 0.32 }
+    track head: wave(axis=x, amp_deg=3, freq_hz=2.5, phase_deg=20, bias_deg=-3)
+    track forelimb_l: wave(axis=x, amp_deg=4, freq_hz=2.5, phase_deg=0, bias_deg=-2)
+    track forelimb_r: wave(axis=x, amp_deg=4, freq_hz=2.5, phase_deg=180, bias_deg=-2)
+    track tail_1: wave(axis=x, amp_deg=16, freq_hz=2.5, phase_deg=35, bias_deg=10)
+    track tail_2: wave(axis=x, amp_deg=22, freq_hz=2.5, phase_deg=80, bias_deg=12)
+    muscle_drive dandelion_ruff_breath: activation(peak=0.38, freq_hz=2.5, baseline=0.10)
+  }
+
+  // 4. ICONIC CAPCOM CURL (MHWA-Curlmot_Render_001.webp right figure!):
+  // Reclines back onto golden dandelion halo while olive thighs & splayed 3-toed pink feet rise CLEARLY IN FRONT BESIDE ITS FACE!
+  clip curl_fuzzball_tuck {
+    duration_s: 2.4, in_place: true, auto_bio_limits: true, antagonist_bulge: 0.56
+    key pelvis_root.position { 0: [0, 0, 0], 0.50: [0, 2.0, 0], 1.2: [0, 2.4, 0], 1.90: [0, 2.0, 0], 2.4: [0, 0, 0] }
+    key pelvis_root.rotation { 0: [0, 0, 0], 0.50: [-50, 0, 0], 1.2: [-58, 0, 0], 1.90: [-50, 0, 0], 2.4: [0, 0, 0] }
+    key head.rotation { 0: [0, 0, 0], 0.50: [-8, 0, 0], 1.2: [-10, 0, 0], 1.90: [-8, 0, 0], 2.4: [0, 0, 0] }
+    key head.scale { 0: [1, 1, 1], 0.50: [1.07, 1.04, 1.07], 1.2: [1.10, 1.06, 1.10], 1.90: [1.07, 1.04, 1.07], 2.4: [1, 1, 1] }
+    // Olive thighs swing forward & slightly outward framing creamy cheeks; shins + splayed 3-toed pink feet rise CLEARLY IN FRONT OF FACE!
+    key leg_l_thigh.rotation { 0: [0, 0, 0], 0.50: [-46, -8, -24], 1.2: [-54, -10, -28], 1.90: [-46, -8, -24], 2.4: [0, 0, 0] }
+    key leg_r_thigh.rotation { 0: [0, 0, 0], 0.50: [-46, 8, 24], 1.2: [-54, 10, 28], 1.90: [-46, 8, 24], 2.4: [0, 0, 0] }
+    key leg_l_shin.rotation { 0: [0, 0, 0], 0.50: [-28, 0, 0], 1.2: [-34, 0, 0], 1.90: [-28, 0, 0], 2.4: [0, 0, 0] }
+    key leg_r_thigh__leg_l_shin.rotation { 0: [0, 0, 0], 0.50: [-28, 0, 0], 1.2: [-34, 0, 0], 1.90: [-28, 0, 0], 2.4: [0, 0, 0] }
+    key foot_l.rotation { 0: [0, 0, 0], 0.50: [16, 0, 0], 1.2: [20, 0, 0], 1.90: [16, 0, 0], 2.4: [0, 0, 0] }
+    key leg_r_thigh__foot_l.rotation { 0: [0, 0, 0], 0.50: [16, 0, 0], 1.2: [20, 0, 0], 1.90: [16, 0, 0], 2.4: [0, 0, 0] }
+    // Tiny chest hands fold politely downward against creamy belly (0 head_puff contact!); tail curls cleanly above y=0!
+    key forelimb_l.rotation { 0: [0, 0, 0], 0.50: [-8, 12, 0], 1.2: [-10, 14, 0], 1.90: [-8, 12, 0], 2.4: [0, 0, 0] }
+    key forelimb_r.rotation { 0: [0, 0, 0], 0.50: [-8, -12, 0], 1.2: [-10, -14, 0], 1.90: [-8, -12, 0], 2.4: [0, 0, 0] }
+    key tail_1.rotation { 0: [0, 0, 0], 0.50: [16, 0, 0], 1.2: [20, 0, 0], 1.90: [16, 0, 0], 2.4: [0, 0, 0] }
+    key tail_2.rotation { 0: [0, 0, 0], 0.50: [14, 0, 0], 1.2: [18, 0, 0], 1.90: [14, 0, 0], 2.4: [0, 0, 0] }
+    muscle_drive dandelion_ruff_breath: activation(peak=0.60, freq_hz=0.4167, baseline=0.10)
+  }
+
+  // 5. Curious meadow grass sniff & dainty marsupial nibble (feet pinned rock-solid on y=0.00u!)
+  clip forage_sniff_nibble {
+    duration_s: 2.0, in_place: true, auto_bio_limits: true, auto_rig: true, antagonist_bulge: 0.45, ground_pin_limbs: true
+    key pelvis_root.position { 0: [0, 0, 0], 0.45: [0, -0.35, 0], 1.45: [0, -0.35, 0], 2.0: [0, 0, 0] }
+    key pelvis_root.rotation { 0: [0, 0, 0], 0.45: [12, 0, 0], 1.45: [12, 0, 0], 2.0: [0, 0, 0] }
+    key head.rotation { 0: [0, 0, 0], 0.4: [12, -8, 0], 0.7: [8, 6, 0], 1.0: [14, 0, 0], 1.35: [9, 0, 0], 2.0: [0, 0, 0] }
+    key jaw_lower.rotation { 0: [0, 0, 0], 0.6: [0, 0, 0], 0.8: [24, 0, 0], 1.0: [4, 0, 0], 1.2: [26, 0, 0], 1.4: [4, 0, 0], 1.6: [22, 0, 0], 1.85: [0, 0, 0], 2.0: [0, 0, 0] }
+    key forelimb_l.rotation { 0: [0, 0, 0], 0.65: [-8, 10, 0], 1.45: [-6, 8, 0], 2.0: [0, 0, 0] }
+    key forelimb_r.rotation { 0: [0, 0, 0], 0.65: [-8, -10, 0], 1.45: [-6, -8, 0], 2.0: [0, 0, 0] }
+    track tail_1: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=18, freq_hz=1.0, phase_deg=45)
+    muscle_drive dandelion_ruff_breath: activation(peak=0.40, freq_hz=1.0, baseline=0.10)
+  }
+
+  // 6. Startled puffball boing! Anticipation crouch -> explosive vertical dandelion flare jump -> springy landing
+  clip startled_poof_bounce {
+    duration_s: 1.6, in_place: true, auto_bio_limits: true, auto_rig: true, antagonist_bulge: 0.68
+    key pelvis_root.position { 0: [0, 0, 0], 0.25: [0, -0.35, 0], 0.65: [0, 4.8, 0], 0.95: [0, 4.2, 0], 1.3: [0, -0.25, 0], 1.6: [0, 0, 0] }
+    key pelvis_root.rotation { 0: [0, 0, 0], 0.25: [8, 0, 0], 0.65: [-12, 0, 0], 1.3: [5, 0, 0], 1.6: [0, 0, 0] }
+    key head.scale { 0: [1, 1, 1], 0.25: [1.04, 0.97, 1.04], 0.65: [1.12, 1.06, 1.12], 1.0: [1.09, 1.04, 1.09], 1.6: [1, 1, 1] }
+    key jaw_lower.rotation { 0: [0, 0, 0], 0.3: [10, 0, 0], 0.65: [32, 0, 0], 1.05: [20, 0, 0], 1.6: [0, 0, 0] }
+    key leg_l_thigh.rotation { 0: [0, 0, 0], 0.25: [-20, 0, -4], 0.65: [20, 0, -16], 1.0: [10, 0, -10], 1.3: [-14, 0, -4], 1.6: [0, 0, 0] }
+    key leg_r_thigh.rotation { 0: [0, 0, 0], 0.25: [-20, 0, 4], 0.65: [20, 0, 16], 1.0: [10, 0, 10], 1.3: [-14, 0, 4], 1.6: [0, 0, 0] }
+    key leg_l_shin.rotation { 0: [0, 0, 0], 0.25: [32, 0, 0], 0.65: [-24, 0, 0], 1.3: [20, 0, 0], 1.6: [0, 0, 0] }
+    key leg_r_thigh__leg_l_shin.rotation { 0: [0, 0, 0], 0.25: [32, 0, 0], 0.65: [-24, 0, 0], 1.3: [20, 0, 0], 1.6: [0, 0, 0] }
+    key foot_l.rotation { 0: [0, 0, 0], 0.25: [-12, 0, 0], 0.65: [22, 0, 0], 1.3: [-6, 0, 0], 1.6: [0, 0, 0] }
+    key leg_r_thigh__foot_l.rotation { 0: [0, 0, 0], 0.25: [-12, 0, 0], 0.65: [22, 0, 0], 1.3: [-6, 0, 0], 1.6: [0, 0, 0] }
+    key forelimb_l.rotation { 0: [0, 0, 0], 0.25: [-4, 0, -4], 0.65: [-16, -14, -18], 1.3: [-2, 0, -2], 1.6: [0, 0, 0] }
+    key forelimb_r.rotation { 0: [0, 0, 0], 0.25: [-4, 0, 4], 0.65: [-16, 14, 18], 1.3: [-2, 0, 2], 1.6: [0, 0, 0] }
+    key tail_1.rotation { 0: [0, 0, 0], 0.25: [14, 0, 0], 0.65: [-18, 0, 0], 1.1: [24, 0, 0], 1.6: [0, 0, 0] }
+    key tail_2.rotation { 0: [0, 0, 0], 0.25: [20, 0, 0], 0.65: [-24, 0, 0], 1.15: [28, 0, 0], 1.6: [0, 0, 0] }
+    muscle_drive dandelion_ruff_breath: activation(peak=0.72, freq_hz=0.625, baseline=0.10)
+  }
+}

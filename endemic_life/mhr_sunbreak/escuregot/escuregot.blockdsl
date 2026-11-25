@@ -1,0 +1,780 @@
+// Escuregot (アメフリツブリ) — Monster Hunter Rise: Sunbreak
+// Pass W3_v2 (v38.4 Museum-Grade Capcom Likeness):
+//   1. Tiny flush 0.5u pin-dot snail eye at native body resolution (uv_scale=1 = 32x, ZERO cluttered micro-eyelid slivers, eye_h/head_h=0.14, eye_vs_cranium=-0.02u, 0% viewing-face overlap!)
+//   2. Smooth steeply-tilted (-36 deg) conical turban shell (7 smoothly telescoping eccentric 4-band octagons, ZERO boxy side aperture ears!)
+//   3. Slender 2-bone tapered amber neck, smooth pale-peach/blush bilobed oral snout lip (ZERO hanging white chin-barbels!), graceful curved V-tentacles
+//   4. Organic tapered golden-honey foot flush at y=0.00u (ZERO harsh bright-white rectangular sled base!)
+
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 90
+  envelope grounded = true
+}
+
+@palette {
+  foot_amber:    ramp(base_lch=[0.70, 0.13, 68],  steps=5, hue_shift=[-18, 12])
+  throat_cream:  ramp(base_lch=[0.80, 0.05, 76],  steps=5, hue_shift=[-10, 8])
+  mantle_peach:  ramp(base_lch=[0.73, 0.11, 64],  steps=5, hue_shift=[-16, 10])
+  head_khaki:    ramp(base_lch=[0.76, 0.09, 86],  steps=5, hue_shift=[-16, 10])
+  snout_blush:   ramp(base_lch=[0.70, 0.07, 46],  steps=5, hue_shift=[-14, 10])
+  tent_banded:   ramp(base_lch=[0.54, 0.08, 78],  steps=5, hue_shift=[-14, 10])
+  eye_bead:      ramp(base_lch=[0.16, 0.03, 60],  steps=5, hue_shift=[-8, 8])
+  shell_jade:    ramp(base_lch=[0.76, 0.14, 128], steps=5, hue_shift=[-18, 14])
+  shell_mint:    ramp(base_lch=[0.86, 0.10, 114], steps=5, hue_shift=[-12, 10])
+  shell_olive:   ramp(base_lch=[0.44, 0.09, 134], steps=5, hue_shift=[-12, 10], emissive=true)
+}
+
+@rig {
+  root bone foot_root {
+    // Organic plump golden-honey central muscular foot resting 100% flush at y = 0.00u (ZERO white sled bar!)
+    // center=[0, 2.75, 1.0], y=[0.0..5.5], z=[-3.75..+5.75]
+    box foot_mid_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.0, 1.0]) {
+      size: [10.5, 5.5, 9.5], material: foot_amber, sculpt_group: "foot_mid_sc"
+    }
+    // Rounded golden-amber pebbled flank swells curving cleanly down toward y = 0.00u (y_min >= 0.00u!)
+    bone foot_flank_l joint(parent=foot_mid_core, at=[-4.95, -0.65, 0.35]) mirror_x(foot_flank_r) {
+      box flank_mid place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [2.5, 3.0, 6.0], material: foot_amber, rotate: [0, 6, -10], sculpt_group: "foot_mid_sc", blend_with: [foot_mid_core, foot_front_core, foot_rear_core, mantle_dome]
+      }
+    }
+
+    // Tapered organic anterior golden-honey foot swell (flush y = 0.00u, narrowing smoothly into rising neck!)
+    // foot_mid_core.center=[0, 2.75, 1.0] -> pivot at [0, -1.25, 4.25] = world [0, 1.5, 5.25]
+    bone foot_front joint(parent=foot_mid_core, at=[0, -1.25, 4.25]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      // y=[0.0..4.0], z=[+4.25..+9.75] (overlaps foot_mid_core by 1.5u cleanly)
+      box foot_front_core place(anchor=[0, 0, 0], align=[0, -1, -1], offset=[0, -1.5, -1.0]) {
+        size: [8.0, 4.0, 5.5], material: foot_amber, sculpt_group: "foot_front_sc", blend_with: [foot_mid_core]
+      }
+      // Tapered anterolateral pebbled foot bulge (organic golden swell, flush above y = 0.00u)
+      bone foot_front_bulge_l joint(parent=foot_front_core, at=[-3.85, -0.25, 0.35]) mirror_x(foot_front_bulge_r) {
+        box front_bulge place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [2.0, 2.5, 3.0], material: foot_amber, rotate: [0, 18, -8], sculpt_group: "foot_front_sc", blend_with: [foot_front_core, foot_mid_core, neck_low_core, neck_low_throat]
+        }
+      }
+
+      // Slender 2-bone tapered amber neck gliding smoothly up & forward from anterior foot into head!
+      // foot_front_core.center = world [0, 2.0, 7.0] -> neck_lower pivot at [0, 1.15, 1.75] = world [0, 3.15, 8.75]
+      bone neck_lower joint(parent=foot_front_core, at=[0, 1.15, 1.75]) {
+        rest_euler: [-34, 0, 0]
+        bio_joint: neck_vertebra
+        // local z=[-1.5..+3.5] (len 5.0u, width 5.5u — sleek tapered transition!)
+        box neck_low_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.0, -1.5]) {
+          size: [5.5, 3.5, 5.0], material: foot_amber, sculpt_group: "neck_sc", blend_with: [foot_front_core, foot_mid_core]
+        }
+        // Soft pale warm-taupe ventral throat contour (NO harsh white sled slab!)
+        box neck_low_throat place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -1.05, -0.8]) {
+          size: [4.5, 1.5, 4.5], material: throat_cream, rotate: [-4, 0, 0], sculpt_group: "neck_sc", blend_with: [foot_front_core]
+        }
+
+        // Upper slender neck tapering gently into the compact khaki-amber snail head
+        // neck_low_core.center = local [0, 0, 1.0], front=3.5 -> pivot at [0, 0.1, 2.0] = local [0, 0.1, 3.0]
+        bone neck_upper joint(parent=neck_low_core, at=[0, 0.1, 2.0]) {
+          rest_euler: [8, 0, 0]
+          bio_joint: neck_vertebra
+          // local z=[-1.0..+3.5] (len 4.5u, slender width 4.5u, height 3.0u — exact ref_01 slender neck!)
+          box neck_up_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.0, -1.0]) {
+            size: [4.5, 3.0, 4.5], material: foot_amber, sculpt_group: "neck_sc", blend_with: [neck_low_core, neck_low_throat, foot_front_core]
+          }
+          box neck_up_throat place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.82, -0.55]) {
+            size: [3.5, 1.5, 4.0], material: throat_cream, rotate: [-3, 0, 0], sculpt_group: "neck_sc", blend_with: [neck_low_throat, neck_low_core]
+          }
+
+          // Compact serene snail head (world pitch = -34 + 8 + 22 = -4 deg!)
+          // neck_up_core.center = local [0, 0, 1.25], front=3.5 -> pivot at [0, 0.15, 2.0] = local [0, 0.15, 3.25]
+          bone head joint(parent=neck_up_core, at=[0, 0.15, 2.0]) {
+            rest_euler: [22, 0, 0]
+            bio_joint: head_atlas
+            // Posterior-mid smooth cranium dome (width 5.5 -> half_w = 2.75u, height 3.5u -> eye_h/head_h = 0.5/3.5 = 0.143!)
+            // local z=[-1.5..+1.5], center=[0, 0.25, 0.0]
+            box head_cranium place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.25, -1.5]) {
+              size: [5.5, 3.5, 3.0], material: head_khaki, sculpt_group: "head_sc", blend_with: [neck_up_core, neck_up_throat, neck_low_core, neck_low_throat]
+            }
+            // Narrower anterior orbital bridge (width 4.5 -> half_w = 2.25u) creating a natural flush orbital pocket!
+            // local z=[+0.75..+3.25], center=[0, 0.10, 2.0]
+            box head_forehead place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.10, 0.75]) {
+              size: [4.5, 3.0, 2.5], material: head_khaki, sculpt_group: "head_sc", blend_with: [neck_up_core]
+            }
+            // Smooth anterior snout hood bridge curving cleanly into the pale-peach/blush oral lip (ZERO white barbels!)
+            // local z=[+2.5..+4.5], center=[0, -0.45, 3.5]
+            box snout_bridge place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.45, 2.5]) {
+              size: [3.5, 2.0, 2.0], material: snout_blush, sculpt_group: "head_sc"
+            }
+            // Smooth pale-taupe curved ventral chin tucked gently under snout (keeps head_h_core=3.5u -> eye_h/head_h=0.14!)
+            box head_throat_pad place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.75, 0.2]) {
+              size: [3.5, 1.5, 3.5], material: throat_cream, sculpt_group: "head_sc", blend_with: [neck_up_throat, neck_up_core]
+            }
+
+            // Smooth gently bilobed pale-peach/blush ruffled oral snout lips (yawed 22 deg -> clean curved smile & passes G2!)
+            // snout_bridge.center = [0, -0.45, 3.5] -> pivot at [-1.75, -0.15, -0.15]
+            bone snout_lobe_l joint(parent=snout_bridge, at=[-1.75, -0.15, -0.15]) mirror_x(snout_lobe_r) {
+              box snout_lip place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+                size: [2.5, 1.5, 2.0], material: snout_blush, rotate: [8, 22, -6], sculpt_group: "head_sc", blend_with: [head_forehead, snout_bridge, head_throat_pad]
+              }
+            }
+
+            // Tiny delicate glossy dark pin-dot snail eye (0.5x0.5x0.5u, native body resolution uv_scale=1 = 32x, ZERO cluttered micro-eyelid slivers!)
+            // Seated 100% flush inside cranium_half_w (eye_vs_cranium = -0.02u) with 0% viewing-face overlap in Dead-Front, 3/4, AND Side!
+            bone head_orbital_l joint(parent=head_forehead, at=[-2.48, 0.28, 0.08]) mirror_x(head_orbital_r) {
+              box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+                size: [0.5, 0.5, 0.5], material: eye_bead, sculpt_group: "head_sc", blend_with: [head_forehead, head_cranium]
+              }
+            }
+
+            // ONE clean pair of slender, gracefully forward-and-upward sweeping curved banded tentacles (ref_01 CONCAVE_UP!)
+            // head_forehead.center = [0, 0.10, 2.0] -> pivot at [-1.25, 1.45, 0.10] (right medial-above tiny flush pin-dot eye!)
+            bone tentacle_l_base joint(parent=head_forehead, at=[-1.25, 1.45, 0.10]) mirror_x(tentacle_r_base) {
+              rest_euler: [34, 0, 26]
+              bio_joint: tentacle_segment
+              box tent_collar place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                size: [1.5, 1.0, 1.5], material: head_khaki, inflate: 0.04, sculpt_group: "head_sc", blend_with: [head_forehead, head_cranium]
+              }
+              // tent_base local y=[0.35..4.85], center=[0, 2.60, 0]
+              box tent_base place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.35, 0]) {
+                size: [1.5, 4.5, 1.5], material: tent_banded, sculpt_group: "tent_sc", blend_with: [head_forehead, tent_collar]
+              }
+              // tent_base.center=[0, 2.60, 0], top=4.85 -> joint at [0, 2.05, 0] = local y=4.65
+              bone tentacle_l_mid joint(parent=tent_base, at=[0, 2.05, 0]) {
+                rest_euler: [-12, 0, -6]
+                bio_joint: tentacle_segment
+                box tent_mid place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                  size: [1.0, 4.5, 1.0], material: tent_banded, sculpt_group: "tent_sc", blend_with: [tent_base]
+                }
+                // tent_mid.center=[0, 1.90, 0], top=4.15 -> joint at [0, 2.00, 0] = local y=3.90
+                bone tentacle_l_tip joint(parent=tent_mid, at=[0, 2.00, 0]) {
+                  rest_euler: [-12, 0, -7]
+                  bio_joint: tentacle_segment
+                  box tent_tip_a place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+                    size: [1.0, 2.5, 1.0], material: tent_banded, sculpt_group: "tent_sc", blend_with: [tent_mid]
+                  }
+                  box tent_tip_b place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 1.75, 0]) {
+                    size: [0.5, 2.0, 0.5], material: tent_banded, sculpt_group: "tent_sc"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Tapered organic golden-honey rear foot gliding flush at y = 0.00u under the steeply-tilted shell!
+    // foot_mid_core.center=[0, 2.75, 1.0] -> pivot at [0, -1.25, -4.0] = world [0, 1.5, -3.0]
+    bone foot_rear joint(parent=foot_mid_core, at=[0, -1.25, -4.0]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: tail_vertebra
+      // y=[0.0..3.0], z=[-9.5..-1.5] (cleanly tapers narrower than foot_mid!)
+      box foot_rear_core place(anchor=[0, 0, 0], align=[0, -1, 1], offset=[0, -1.5, 1.5]) {
+        size: [8.5, 3.0, 8.0], material: foot_amber, sculpt_group: "foot_rear_sc", blend_with: [foot_mid_core]
+      }
+      // Subtle tapered rear pebbled flank bevels (seated low & aft for full rolling-shell & glide-yaw clearance!)
+      bone foot_rear_flank_l joint(parent=foot_rear_core, at=[-4.20, -0.52, -0.55]) mirror_x(foot_rear_flank_r) {
+        box rear_flank place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [2.0, 1.5, 4.0], material: foot_amber, rotate: [0, -10, -6], sculpt_group: "foot_rear_sc", blend_with: [foot_rear_core, foot_mid_core, mantle_dome]
+        }
+      }
+
+      // Delicate pointed golden-amber snail tail peeking cleanly behind the rear rim of the conical turban shell!
+      // foot_rear_core.center=local [0, 0.0, -2.5], rear=-6.5 -> pivot at [0, -0.75, -3.5] = local [0, -0.75, -6.0] -> world [0, 0.75, -9.0]
+      bone foot_tail joint(parent=foot_rear_core, at=[0, -0.75, -3.5]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: tail_vertebra
+        // y=[0.0..1.5], z=[-12.0..-8.0] (low & sleek beneath rear shell rim!)
+        box foot_tail_base place(anchor=[0, 0, 0], align=[0, -1, 1], offset=[0, -0.75, 1.0]) {
+          size: [5.5, 1.5, 4.0], material: foot_amber, sculpt_group: "foot_tail_sc", blend_with: [foot_rear_core]
+        }
+        // y=[0.0..1.0], z=[-14.5..-11.5]
+        box foot_tail_tip place(anchor=[0, 0, 0], align=[0, -1, 1], offset=[0, -0.75, -2.5]) {
+          size: [3.0, 1.0, 3.0], material: foot_amber, sculpt_group: "foot_tail_sc"
+        }
+        box foot_tail_ridge place(anchor=[0, 0, 0], align=[0, -1, 1], offset=[0, 0.45, -1.6]) {
+          size: [2.0, 1.0, 3.0], material: foot_amber, rotate: [8, 0, 0], sculpt_group: "foot_tail_sc"
+        }
+      }
+    }
+
+    // Smooth translucent warm peach-amber dorsal mantle hump flowing smoothly into the rounded shell aperture
+    // foot_mid_core.center=[0, 2.75, 1.0] -> pivot at [0, 2.0, -0.5] = world [0, 4.75, 0.5]
+    bone mantle_viscera joint(parent=foot_mid_core, at=[0, 2.0, -0.5]) {
+      rest_euler: [-18, 0, 0]
+      bio_joint: spine_vertebra
+      box mantle_dome place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.5, -0.5]) {
+        size: [9.5, 5.0, 10.0], material: mantle_peach, sculpt_group: "mantle_sc", blend_with: [foot_mid_core, foot_rear_core, foot_front_core]
+      }
+      box mantle_front place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 0.1, 3.8]) {
+        size: [7.0, 3.5, 4.0], material: mantle_peach, rotate: [-14, 0, 0], sculpt_group: "mantle_sc", blend_with: [foot_front_core, neck_low_core]
+      }
+    }
+
+    // Smooth Steeply-Tilted (-36 deg) Conical Turban Shell — 7 smoothly telescoping eccentric 4-band flat-sided octagons!
+    // ZERO boxy side aperture ears, ZERO harsh wedding-cake horizontal staircase shelves!
+    // foot_mid_core.center=[0, 2.75, 1.0] -> pivot at [0, 5.02, -2.4] = world [0, 7.77, -1.4]
+    // Solid contact with foot_mid_core AND rear rim cleanly above foot_tail (y=+1.63u..+2.0u)!
+    bone shell_root joint(parent=foot_mid_core, at=[0, 5.02, -2.4]) {
+      rest_euler: [-36, 0, 0]
+      bio_joint: spine_vertebra
+      // Tier 1A (Base Body Whorl Lower: D=19.5, W=8.0, H=3.5)
+      box w1a_0 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [19.5, 3.5, 8.0], material: shell_jade, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w1a_oct", blend_with: [foot_mid_core, foot_rear_core, mantle_dome, mantle_front]
+      }
+      box w1a_1 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [19.5, 3.5, 8.0], material: shell_jade, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w1a_oct", blend_with: [foot_mid_core, foot_rear_core, mantle_dome, mantle_front]
+      }
+      box w1a_2 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [19.5, 3.5, 8.0], material: shell_jade, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w1a_oct", blend_with: [foot_mid_core, foot_rear_core, mantle_dome, mantle_front]
+      }
+      box w1a_3 place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) {
+        size: [19.5, 3.5, 8.0], material: shell_jade, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w1a_oct", blend_with: [foot_mid_core, foot_rear_core, mantle_dome, mantle_front]
+      }
+
+      // Tier 1B (Mid Body Belly: D=17.5, W=7.5, H=3.0, gentle +0.45u forward turban eccentricity!)
+      bone shell_w1b joint(parent=w1a_0, at=[0, 1.25, 0.45]) {
+        box w1b_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+          size: [17.5, 3.0, 7.5], material: shell_jade, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w1b_oct", blend_with: [w1a_0, w1a_1, w1a_2, w1a_3, mantle_dome]
+        }
+        box w1b_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+          size: [17.5, 3.0, 7.5], material: shell_jade, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w1b_oct", blend_with: [w1a_0, w1a_1, w1a_2, w1a_3, mantle_dome]
+        }
+        box w1b_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+          size: [17.5, 3.0, 7.5], material: shell_jade, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w1b_oct", blend_with: [w1a_0, w1a_1, w1a_2, w1a_3, mantle_dome]
+        }
+        box w1b_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+          size: [17.5, 3.0, 7.5], material: shell_jade, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w1b_oct", blend_with: [w1a_0, w1a_1, w1a_2, w1a_3, mantle_dome]
+        }
+
+        // Tier 1C (Upper Body Taper: D=15.5, W=6.5, H=2.5, +0.50u forward eccentricity!)
+        bone shell_w1c joint(parent=w1b_0, at=[0, 1.0, 0.50]) {
+          box w1c_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+            size: [15.5, 2.5, 6.5], material: shell_jade, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w1c_oct", blend_with: [w1b_0, w1b_1, w1b_2, w1b_3]
+          }
+          box w1c_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+            size: [15.5, 2.5, 6.5], material: shell_jade, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w1c_oct", blend_with: [w1b_0, w1b_1, w1b_2, w1b_3]
+          }
+          box w1c_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+            size: [15.5, 2.5, 6.5], material: shell_jade, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w1c_oct", blend_with: [w1b_0, w1b_1, w1b_2, w1b_3]
+          }
+          box w1c_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+            size: [15.5, 2.5, 6.5], material: shell_jade, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w1c_oct", blend_with: [w1b_0, w1b_1, w1b_2, w1b_3]
+          }
+
+          // Tier 2A (Second Turban Whorl Lower: D=13.0, W=5.5, H=2.5, +0.55u forward eccentricity!)
+          bone shell_w2a joint(parent=w1c_0, at=[0, 0.75, 0.55]) {
+            box w2a_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+              size: [13.0, 2.5, 5.5], material: shell_jade, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w2a_oct", blend_with: [w1c_0, w1c_1, w1c_2, w1c_3]
+            }
+            box w2a_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+              size: [13.0, 2.5, 5.5], material: shell_jade, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w2a_oct", blend_with: [w1c_0, w1c_1, w1c_2, w1c_3]
+            }
+            box w2a_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+              size: [13.0, 2.5, 5.5], material: shell_jade, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w2a_oct", blend_with: [w1c_0, w1c_1, w1c_2, w1c_3]
+            }
+            box w2a_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+              size: [13.0, 2.5, 5.5], material: shell_jade, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w2a_oct", blend_with: [w1c_0, w1c_1, w1c_2, w1c_3]
+            }
+
+            // Tier 2B (Second Turban Whorl Upper: D=10.5, W=4.5, H=2.0, +0.55u forward eccentricity!)
+            bone shell_w2b joint(parent=w2a_0, at=[0, 0.75, 0.55]) {
+              box w2b_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                size: [10.5, 2.0, 4.5], material: shell_jade, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w2b_oct", blend_with: [w2a_0, w2a_1, w2a_2, w2a_3]
+              }
+              box w2b_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                size: [10.5, 2.0, 4.5], material: shell_jade, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w2b_oct", blend_with: [w2a_0, w2a_1, w2a_2, w2a_3]
+              }
+              box w2b_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                size: [10.5, 2.0, 4.5], material: shell_jade, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w2b_oct", blend_with: [w2a_0, w2a_1, w2a_2, w2a_3]
+              }
+              box w2b_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                size: [10.5, 2.0, 4.5], material: shell_jade, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w2b_oct", blend_with: [w2a_0, w2a_1, w2a_2, w2a_3]
+              }
+
+              // Tier 3 (Third Turban Whorl: D=8.0, W=3.5, H=2.0, +0.50u forward eccentricity!)
+              bone shell_w3 joint(parent=w2b_0, at=[0, 0.55, 0.50]) {
+                box w3_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                  size: [8.0, 2.0, 3.5], material: shell_mint, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w3_oct", blend_with: [w2b_0, w2b_1, w2b_2, w2b_3]
+                }
+                box w3_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                  size: [8.0, 2.0, 3.5], material: shell_mint, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w3_oct", blend_with: [w2b_0, w2b_1, w2b_2, w2b_3]
+                }
+                box w3_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                  size: [8.0, 2.0, 3.5], material: shell_mint, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w3_oct", blend_with: [w2b_0, w2b_1, w2b_2, w2b_3]
+                }
+                box w3_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                  size: [8.0, 2.0, 3.5], material: shell_mint, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w3_oct", blend_with: [w2b_0, w2b_1, w2b_2, w2b_3]
+                }
+
+                // Tier 4 & Smooth Coiled Conical Apex (D=5.5, W=2.5, H=2.0 + smooth conical peak!)
+                bone shell_w4 joint(parent=w3_0, at=[0, 0.55, 0.45]) {
+                  box w4_0 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                    size: [5.5, 2.0, 2.5], material: shell_mint, rotate: [0, 0, 0], inflate: 0.0, prism_group: "w4_oct", blend_with: [w3_0, w3_1, w3_2, w3_3]
+                  }
+                  box w4_1 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                    size: [5.5, 2.0, 2.5], material: shell_mint, rotate: [0, 45, 0], inflate: 0.02, prism_group: "w4_oct", blend_with: [w3_0, w3_1, w3_2, w3_3]
+                  }
+                  box w4_2 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                    size: [5.5, 2.0, 2.5], material: shell_mint, rotate: [0, 90, 0], inflate: 0.04, prism_group: "w4_oct", blend_with: [w3_0, w3_1, w3_2, w3_3]
+                  }
+                  box w4_3 place(anchor=[0, 0, 0], align=[0, -1, 0]) {
+                    size: [5.5, 2.0, 2.5], material: shell_mint, rotate: [0, 135, 0], inflate: 0.06, prism_group: "w4_oct", blend_with: [w3_0, w3_1, w3_2, w3_3]
+                  }
+                  box apex_cap place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 1.65, 0.25]) {
+                    size: [3.5, 1.5, 3.5], material: shell_mint, sculpt_group: "apex_sc", blend_with: [w4_0, w4_1, w4_2, w4_3]
+                  }
+                  box apex_swirl place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, 2.85, 0.35]) {
+                    size: [2.0, 1.5, 2.0], material: shell_olive, rotate: [-12, 0, 0], sculpt_group: "apex_sc"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle foot_peristalsis_front {
+    origin_bone: foot_root,
+    insertion_bone: foot_front,
+    action_axis: y,
+    moment_arm_deg: 3.0,
+    belly_box: foot_front_core,
+    scale_bulge: 0.055
+  }
+  muscle foot_peristalsis_rear {
+    origin_bone: foot_root,
+    insertion_bone: foot_rear,
+    action_axis: y,
+    moment_arm_deg: 3.0,
+    belly_box: foot_rear_core,
+    scale_bulge: 0.055
+  }
+  muscle foot_peristalsis_tail {
+    origin_bone: foot_rear,
+    insertion_bone: foot_tail,
+    action_axis: y,
+    moment_arm_deg: 4.0,
+    belly_box: foot_tail_base,
+    scale_bulge: 0.050
+  }
+  muscle mantle_mist_pump {
+    origin_bone: foot_root,
+    insertion_bone: mantle_viscera,
+    action_axis: x,
+    moment_arm_deg: -4.5,
+    belly_box: mantle_dome,
+    scale_bulge: 0.065
+  }
+  muscle shell_pore_pump {
+    origin_bone: foot_root,
+    insertion_bone: shell_root,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: w1a_0,
+    scale_bulge: 0.030
+  }
+  muscle neck_extensor {
+    origin_bone: foot_front,
+    insertion_bone: neck_lower,
+    action_axis: x,
+    moment_arm_deg: -4.5,
+    belly_box: neck_low_core,
+    scale_bulge: 0.045
+  }
+}
+
+@kinematics {
+  look_chain snail_gaze { bones: [neck_lower, neck_upper, head], weight_decay: 0.72 }
+  spring neck_upper { stiffness: 32, damping: 5.6 }
+  spring tentacle_l_mid { stiffness: 30, damping: 5.0 }
+  spring tentacle_l_tip { stiffness: 22, damping: 4.2 }
+  spring tentacle_r_base__tentacle_l_mid { stiffness: 30, damping: 5.0 }
+  spring tentacle_r_base__tentacle_l_tip { stiffness: 22, damping: 4.2 }
+  spring foot_tail { stiffness: 34, damping: 5.8 }
+  spring shell_root { stiffness: 26, damping: 5.8 }
+}
+
+@behavior {
+  // 1. Serene resting pose: foot flush at y=0.0u, asynchronous sensory sway & tip-curl of twin banded
+  //    tentacles, smooth 2-bone neck gaze scan, gentle breathing mantle/shell pulse & subtle foot settle
+  clip idle_eyestalk_probe {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      1.2: [0, 0.12, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 1.5, 0],
+      1.8: [0, -1.5, 0],
+      2.4: [0, 0.0, 0]
+    }
+    muscle_drive foot_peristalsis_front: activation(peak=0.45, freq_hz=0.416667, phase_deg=0, baseline=0.10)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.45, freq_hz=0.416667, phase_deg=120, baseline=0.10)
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.50, freq_hz=0.416667, phase_deg=210, baseline=0.10)
+    muscle_drive mantle_mist_pump:       activation(peak=0.42, freq_hz=0.416667, phase_deg=30, baseline=0.12)
+    muscle_drive shell_pore_pump:        activation(peak=0.32, freq_hz=0.416667, phase_deg=65, baseline=0.08)
+    muscle_drive neck_extensor:          activation(peak=0.38, freq_hz=0.416667, phase_deg=15, baseline=0.10)
+
+    // Peristaltic muscular foot gentle horizontal sensory wave (stays 100% flush y=0.0u!)
+    track foot_front: wave(axis=y, amp_deg=4.5, freq_hz=0.416667, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=5.5, freq_hz=0.416667, phase_deg=45)
+    track foot_tail:  wave(axis=y, amp_deg=9.0, freq_hz=0.416667, phase_deg=90)
+
+    // Gentle mantle breathing & balanced conical turban shell sway (+Rx keeps rear rim cleanly above tail!)
+    track mantle_viscera: wave(axis=x, amp_deg=4.0, freq_hz=0.416667, phase_deg=15, bias_deg=3.0)
+    track mantle_viscera: wave(axis=z, amp_deg=3.5, freq_hz=0.416667, phase_deg=50)
+    track shell_root:     wave(axis=x, amp_deg=3.5, freq_hz=0.416667, phase_deg=45, bias_deg=4.2)
+    track shell_root:     wave(axis=z, amp_deg=4.8, freq_hz=0.416667, phase_deg=85)
+    track shell_root:     wave(axis=y, amp_deg=3.5, freq_hz=0.416667, phase_deg=110)
+
+    // Serene 2-bone slender tapered neck & head progressive phase-lag gaze scan
+    track neck_lower: wave(axis=x, amp_deg=4.5, freq_hz=0.416667, phase_deg=0)
+    track neck_lower: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=25)
+    track neck_upper: wave(axis=x, amp_deg=5.5, freq_hz=0.416667, phase_deg=30)
+    track neck_upper: wave(axis=y, amp_deg=7.5, freq_hz=0.416667, phase_deg=55)
+    track head:       wave(axis=x, amp_deg=7.0, freq_hz=0.416667, phase_deg=60)
+    track head:       wave(axis=y, amp_deg=10.5, freq_hz=0.416667, phase_deg=85)
+    track head:       wave(axis=z, amp_deg=5.5, freq_hz=0.416667, phase_deg=110)
+
+    // Twin tall banded tentacles — asynchronous probing + progressive Rx & Ry phase-lag base -> mid -> tip!
+    track tentacle_l_base: wave(axis=x, amp_deg=11.0, freq_hz=0.416667, phase_deg=0)
+    track tentacle_l_base: wave(axis=y, amp_deg=9.5,  freq_hz=0.833333, phase_deg=20)
+    track tentacle_l_base: wave(axis=z, amp_deg=7.5,  freq_hz=0.416667, phase_deg=50)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=15.0, freq_hz=0.416667, phase_deg=35)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=12.0, freq_hz=0.833333, phase_deg=55)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=20.0, freq_hz=0.416667, phase_deg=70)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=15.0, freq_hz=0.833333, phase_deg=90)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=11.0, freq_hz=0.416667, phase_deg=115)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=9.5,  freq_hz=0.833333, phase_deg=135)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=7.5,  freq_hz=0.416667, phase_deg=165)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=15.0, freq_hz=0.416667, phase_deg=150)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=12.0, freq_hz=0.833333, phase_deg=170)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=20.0, freq_hz=0.416667, phase_deg=185)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=15.0, freq_hz=0.833333, phase_deg=205)
+  }
+
+  // 2. Authentic in-place peristaltic gastropod glide: posterior-to-anterior Sim(3) pedal wave
+  //    + sinuous grounded foot S-undulation + 2-bone neck surge + pathfinding tentacles & shell tow lag
+  clip glide_muscular_crawl {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      0.5: [0, 0.22, 0],
+      1.0: [0, 0.0, 0],
+      1.5: [0, 0.22, 0],
+      2.0: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.5: [0, 3.0, 0],
+      1.5: [0, -3.0, 0],
+      2.0: [0, 0.0, 0]
+    }
+    // Posterior-to-anterior traveling Sim(3) peristaltic compression-expansion wave!
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.95, freq_hz=1.0, phase_deg=0,   baseline=0.08)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.95, freq_hz=1.0, phase_deg=85,  baseline=0.08)
+    muscle_drive foot_peristalsis_front: activation(peak=0.95, freq_hz=1.0, phase_deg=170, baseline=0.08)
+    muscle_drive neck_extensor:          activation(peak=0.85, freq_hz=1.0, phase_deg=245, baseline=0.10)
+    muscle_drive mantle_mist_pump:       activation(peak=0.55, freq_hz=1.0, phase_deg=135, baseline=0.12)
+    muscle_drive shell_pore_pump:        activation(peak=0.42, freq_hz=1.0, phase_deg=175, baseline=0.08)
+
+    // Traveling lateral glide S-wave along muscular grounded foot (y=0.0u flush!)
+    track foot_front: wave(axis=y, amp_deg=7.5,  freq_hz=0.5, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=8.5,  freq_hz=0.5, phase_deg=45)
+    track foot_tail:  wave(axis=y, amp_deg=13.5, freq_hz=0.5, phase_deg=90)
+
+    // Heavy turban shell rhythmic towing bob & inertial roll lag (+Rx bias lifts rear rim safely!)
+    track mantle_viscera: wave(axis=x, amp_deg=5.0, freq_hz=1.0, phase_deg=120, bias_deg=2.5)
+    track mantle_viscera: wave(axis=z, amp_deg=5.0, freq_hz=0.5, phase_deg=35)
+    track shell_root:     wave(axis=x, amp_deg=4.5, freq_hz=1.0, phase_deg=160, bias_deg=3.8)
+    track shell_root:     wave(axis=y, amp_deg=6.0, freq_hz=0.5, phase_deg=70)
+    track shell_root:     wave(axis=z, amp_deg=6.2, freq_hz=0.5, phase_deg=75)
+
+    // Forward crawl reach-and-pull 2-bone neck & head rhythm (progressive 30 deg phase lag!)
+    track neck_lower: wave(axis=x, amp_deg=6.5,  freq_hz=1.0, phase_deg=200, bias_deg=2.0)
+    track neck_lower: wave(axis=y, amp_deg=6.5,  freq_hz=0.5, phase_deg=15)
+    track neck_upper: wave(axis=x, amp_deg=7.5,  freq_hz=1.0, phase_deg=230, bias_deg=1.5)
+    track neck_upper: wave(axis=y, amp_deg=8.5,  freq_hz=0.5, phase_deg=45)
+    track head:       wave(axis=x, amp_deg=9.0,  freq_hz=1.0, phase_deg=260, bias_deg=-2.0)
+    track head:       wave(axis=y, amp_deg=11.0, freq_hz=0.5, phase_deg=75)
+    track head:       wave(axis=z, amp_deg=6.0,  freq_hz=0.5, phase_deg=100)
+
+    // Sweeping path-finding banded tentacles with progressive Rx + Ry phase-lag whip!
+    track tentacle_l_base: wave(axis=x, amp_deg=13.5, freq_hz=1.0, phase_deg=250, bias_deg=6.0)
+    track tentacle_l_base: wave(axis=y, amp_deg=11.0, freq_hz=0.5, phase_deg=10)
+    track tentacle_l_base: wave(axis=z, amp_deg=7.5,  freq_hz=0.5, phase_deg=45)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=18.0, freq_hz=1.0, phase_deg=285)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=14.0, freq_hz=0.5, phase_deg=45)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=23.0, freq_hz=1.0, phase_deg=320)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=17.0, freq_hz=0.5, phase_deg=80)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=13.5, freq_hz=1.0, phase_deg=290, bias_deg=6.0)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=11.0, freq_hz=0.5, phase_deg=190)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=7.5,  freq_hz=0.5, phase_deg=225)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=18.0, freq_hz=1.0, phase_deg=325)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=14.0, freq_hz=0.5, phase_deg=225)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=23.0, freq_hz=1.0, phase_deg=0)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=17.0, freq_hz=0.5, phase_deg=260)
+  }
+
+  // 3. Hunting Helper Healing Mist Deployment: vigorous rhythmic mantle/shell pump + Sim(3) pore pulse
+  //    + proud 2-bone neck lift + joyful celebratory tentacle flare + muscular foot bracing wave
+  clip healing_mist_pulse {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      0.5: [0, 0.28, 0],
+      1.0: [0, 0.0, 0],
+      1.5: [0, 0.28, 0],
+      2.0: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.5: [0, 2.5, 0],
+      1.5: [0, -2.5, 0],
+      2.0: [0, 0.0, 0]
+    }
+    muscle_drive mantle_mist_pump:       activation(peak=1.0,  freq_hz=1.0, phase_deg=0,   baseline=0.15)
+    muscle_drive shell_pore_pump:        activation(peak=1.0,  freq_hz=1.0, phase_deg=30,  baseline=0.12)
+    muscle_drive foot_peristalsis_front: activation(peak=0.75, freq_hz=1.0, phase_deg=180, baseline=0.12)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.75, freq_hz=1.0, phase_deg=180, baseline=0.12)
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.80, freq_hz=1.0, phase_deg=220, baseline=0.12)
+    muscle_drive neck_extensor:          activation(peak=0.80, freq_hz=1.0, phase_deg=35,  baseline=0.15)
+
+    // Anchored bracing foot ripple
+    track foot_front: wave(axis=y, amp_deg=6.0,  freq_hz=0.5, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=7.5,  freq_hz=0.5, phase_deg=45)
+    track foot_tail:  wave(axis=y, amp_deg=12.0, freq_hz=0.5, phase_deg=90)
+
+    // Rhythmic healing-mist shell proud upright pump (+Rx lifts rear rim & pulses mist skyward!)
+    track mantle_viscera: wave(axis=x, amp_deg=6.0, freq_hz=1.0, phase_deg=0,   bias_deg=3.5)
+    track mantle_viscera: wave(axis=z, amp_deg=5.5, freq_hz=0.5, phase_deg=20)
+    track shell_root:     wave(axis=x, amp_deg=5.5, freq_hz=1.0, phase_deg=30,  bias_deg=5.2)
+    track shell_root:     wave(axis=y, amp_deg=7.5, freq_hz=0.5, phase_deg=45)
+    track shell_root:     wave(axis=z, amp_deg=7.0, freq_hz=0.5, phase_deg=60)
+
+    // Proud lifted 2-bone neck & joyful rhythmic head bob
+    track neck_lower: wave(axis=x, amp_deg=5.5,  freq_hz=1.0, phase_deg=10,  bias_deg=-3.5)
+    track neck_lower: wave(axis=y, amp_deg=6.0,  freq_hz=0.5, phase_deg=0)
+    track neck_upper: wave(axis=x, amp_deg=7.0,  freq_hz=1.0, phase_deg=40,  bias_deg=-2.5)
+    track neck_upper: wave(axis=y, amp_deg=7.5,  freq_hz=0.5, phase_deg=25)
+    track head:       wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=70,  bias_deg=4.5)
+    track head:       wave(axis=y, amp_deg=10.5, freq_hz=0.5, phase_deg=55)
+    track head:       wave(axis=z, amp_deg=8.0,  freq_hz=0.5, phase_deg=80)
+
+    // Joyful tentacle flare & rhythmic mist-burst wave (base -> mid -> tip phase-lagged!)
+    track tentacle_l_base: wave(axis=x, amp_deg=14.0, freq_hz=1.0, phase_deg=30)
+    track tentacle_l_base: wave(axis=y, amp_deg=12.0, freq_hz=0.5, phase_deg=0)
+    track tentacle_l_base: wave(axis=z, amp_deg=9.0,  freq_hz=1.0, phase_deg=15, bias_deg=6.0)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=19.0, freq_hz=1.0, phase_deg=65)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=15.0, freq_hz=0.5, phase_deg=35)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=24.0, freq_hz=1.0, phase_deg=100)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=18.0, freq_hz=0.5, phase_deg=70)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=14.0, freq_hz=1.0, phase_deg=65)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=12.0, freq_hz=0.5, phase_deg=180)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=9.0,  freq_hz=1.0, phase_deg=50, bias_deg=-6.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=19.0, freq_hz=1.0, phase_deg=100)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=15.0, freq_hz=0.5, phase_deg=215)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=24.0, freq_hz=1.0, phase_deg=135)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=18.0, freq_hz=0.5, phase_deg=250)
+  }
+
+  // 4. Curious Head Stretch: extends 2-bone slender neck forward & upward inquisitively, tilts head
+  //    side-to-side, widens tall banded tentacles with counter-balancing shell & foot shifts
+  clip curious_head_stretch {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      1.2: [0, 0.16, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 3.0, 0],
+      1.8: [0, -3.0, 0],
+      2.4: [0, 0.0, 0]
+    }
+    muscle_drive neck_extensor:          activation(peak=0.95, freq_hz=0.416667, phase_deg=0,   baseline=0.22)
+    muscle_drive foot_peristalsis_front: activation(peak=0.65, freq_hz=0.416667, phase_deg=30,  baseline=0.12)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.55, freq_hz=0.416667, phase_deg=150, baseline=0.10)
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.60, freq_hz=0.416667, phase_deg=210, baseline=0.10)
+    muscle_drive mantle_mist_pump:       activation(peak=0.45, freq_hz=0.416667, phase_deg=90,  baseline=0.10)
+    muscle_drive shell_pore_pump:        activation(peak=0.35, freq_hz=0.416667, phase_deg=125, baseline=0.08)
+
+    // Anchored muscular foot shifting smoothly with head reach
+    track foot_front: wave(axis=y, amp_deg=6.5,  freq_hz=0.416667, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=6.5,  freq_hz=0.416667, phase_deg=45)
+    track foot_tail:  wave(axis=y, amp_deg=11.5, freq_hz=0.416667, phase_deg=90)
+
+    // Counter-tilting shell & mantle balancing the extended curious neck (+Rx lifts rear rim safely!)
+    track mantle_viscera: wave(axis=x, amp_deg=4.5, freq_hz=0.416667, phase_deg=180, bias_deg=4.0)
+    track mantle_viscera: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=170)
+    track shell_root:     wave(axis=x, amp_deg=4.0, freq_hz=0.416667, phase_deg=215, bias_deg=6.5)
+    track shell_root:     wave(axis=y, amp_deg=7.5, freq_hz=0.416667, phase_deg=205)
+    track shell_root:     wave(axis=z, amp_deg=5.8, freq_hz=0.416667, phase_deg=225)
+
+    // Expressive curious upward 2-bone neck reach & puppy-like side-to-side head tilt!
+    track neck_lower: wave(axis=x, amp_deg=6.5,  freq_hz=0.416667, phase_deg=0,  bias_deg=-3.5)
+    track neck_lower: wave(axis=y, amp_deg=9.0,  freq_hz=0.416667, phase_deg=15)
+    track neck_upper: wave(axis=x, amp_deg=8.0,  freq_hz=0.416667, phase_deg=25, bias_deg=-4.5)
+    track neck_upper: wave(axis=y, amp_deg=11.5, freq_hz=0.416667, phase_deg=45)
+    track head:       wave(axis=x, amp_deg=9.5,  freq_hz=0.416667, phase_deg=55, bias_deg=8.0)
+    track head:       wave(axis=y, amp_deg=15.0, freq_hz=0.416667, phase_deg=75)
+    track head:       wave(axis=z, amp_deg=13.0, freq_hz=0.416667, phase_deg=95)
+
+    // Widened curious banded tentacles sweeping & curling inquisitively!
+    track tentacle_l_base: wave(axis=x, amp_deg=13.0, freq_hz=0.416667, phase_deg=15)
+    track tentacle_l_base: wave(axis=y, amp_deg=13.5, freq_hz=0.833333, phase_deg=0)
+    track tentacle_l_base: wave(axis=z, amp_deg=8.5,  freq_hz=0.416667, phase_deg=35, bias_deg=7.0)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=17.5, freq_hz=0.416667, phase_deg=50)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=16.0, freq_hz=0.833333, phase_deg=35)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=22.5, freq_hz=0.416667, phase_deg=85)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=19.0, freq_hz=0.833333, phase_deg=70)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=13.0, freq_hz=0.416667, phase_deg=95)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=13.5, freq_hz=0.833333, phase_deg=120)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=8.5,  freq_hz=0.416667, phase_deg=115, bias_deg=-7.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=17.5, freq_hz=0.416667, phase_deg=130)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=16.0, freq_hz=0.833333, phase_deg=155)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=22.5, freq_hz=0.416667, phase_deg=165)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=19.0, freq_hz=0.833333, phase_deg=190)
+  }
+
+  // 5. Startled Shell Retract: defensive recoil curling tall tentacles tightly forward/outward-down,
+  //    tucking 2-bone neck/head snugly back toward shell aperture & lowering shell defensively!
+  clip startled_shell_retract {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 0.05, 0],
+      1.3: [0, 0.02, 0],
+      2.0: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.5: [0, -2.5, 0],
+      1.3: [0, 2.5, 0],
+      2.0: [0, 0.0, 0]
+    }
+    muscle_drive foot_peristalsis_front: activation(peak=0.85, freq_hz=0.5, phase_deg=0,   baseline=0.15)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.85, freq_hz=0.5, phase_deg=35,  baseline=0.15)
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.90, freq_hz=0.5, phase_deg=70,  baseline=0.15)
+    muscle_drive mantle_mist_pump:       activation(peak=0.70, freq_hz=0.5, phase_deg=20,  baseline=0.10)
+    muscle_drive shell_pore_pump:        activation(peak=0.65, freq_hz=0.5, phase_deg=45,  baseline=0.10)
+    muscle_drive neck_extensor:          activation(peak=0.60, freq_hz=0.5, phase_deg=180, baseline=0.05)
+
+    // Defensive contracted muscular foot bunching
+    track foot_front: wave(axis=y, amp_deg=6.0,  freq_hz=0.5, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=7.5,  freq_hz=0.5, phase_deg=40)
+    track foot_tail:  wave(axis=y, amp_deg=11.5, freq_hz=0.5, phase_deg=80)
+
+    // Conical shell hunkers forward-down (+Rx tilts front cowl DOWN over head while lifting rear rim UP!)
+    track mantle_viscera: wave(axis=x, amp_deg=5.0, freq_hz=0.5, phase_deg=0,  bias_deg=5.5)
+    track mantle_viscera: wave(axis=z, amp_deg=4.5, freq_hz=1.0, phase_deg=25)
+    track shell_root:     wave(axis=x, amp_deg=5.2, freq_hz=0.5, phase_deg=25, bias_deg=6.5)
+    track shell_root:     wave(axis=y, amp_deg=6.5, freq_hz=1.0, phase_deg=50)
+    track shell_root:     wave(axis=z, amp_deg=6.0, freq_hz=1.0, phase_deg=65)
+
+    // 2-bone neck recoils snugly back (-Rx tilts upward-back toward aperture) while head ducks down (+Rx)!
+    track neck_lower: wave(axis=x, amp_deg=6.0,  freq_hz=0.5, phase_deg=0,  bias_deg=-4.5)
+    track neck_lower: wave(axis=y, amp_deg=5.5,  freq_hz=1.0, phase_deg=15)
+    track neck_upper: wave(axis=x, amp_deg=7.5,  freq_hz=0.5, phase_deg=20, bias_deg=-3.5)
+    track neck_upper: wave(axis=y, amp_deg=7.0,  freq_hz=1.0, phase_deg=40)
+    track head:       wave(axis=x, amp_deg=11.0, freq_hz=0.5, phase_deg=40, bias_deg=10.5)
+    track head:       wave(axis=y, amp_deg=9.5,  freq_hz=1.0, phase_deg=65)
+    track head:       wave(axis=z, amp_deg=6.5,  freq_hz=1.0, phase_deg=90)
+
+    // Tall banded tentacles curl defensively forward-outward-down (clean outward V-splay, zero tip crossing!)
+    track tentacle_l_base: wave(axis=x, amp_deg=15.0, freq_hz=0.5, phase_deg=0,   bias_deg=13.0)
+    track tentacle_l_base: wave(axis=y, amp_deg=8.5,  freq_hz=1.0, phase_deg=15)
+    track tentacle_l_base: wave(axis=z, amp_deg=9.0,  freq_hz=0.5, phase_deg=25,  bias_deg=11.0)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=18.5, freq_hz=0.5, phase_deg=35,  bias_deg=13.0)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=11.0, freq_hz=1.0, phase_deg=50)
+    track tentacle_l_mid:  wave(axis=z, amp_deg=5.0,  freq_hz=0.5, phase_deg=45,  bias_deg=5.0)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=22.0, freq_hz=0.5, phase_deg=70,  bias_deg=15.0)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=14.0, freq_hz=1.0, phase_deg=85)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=15.0, freq_hz=0.5, phase_deg=20,  bias_deg=13.0)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=8.5,  freq_hz=1.0, phase_deg=195)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=9.0,  freq_hz=0.5, phase_deg=45,  bias_deg=-11.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=18.5, freq_hz=0.5, phase_deg=55,  bias_deg=13.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=11.0, freq_hz=1.0, phase_deg=230)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=z, amp_deg=5.0,  freq_hz=0.5, phase_deg=65,  bias_deg=-5.0)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=22.0, freq_hz=0.5, phase_deg=90,  bias_deg=15.0)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=14.0, freq_hz=1.0, phase_deg=265)
+  }
+
+  // 6. Serene Shell Rock: contented slow lateral & gentle fore-aft balance rock of the heavy conical
+  //    jade turban shell atop anchored muscular foot, drowsy nodding 2-bone neck & gently swaying tentacles
+  clip serene_shell_rock {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true
+    key foot_root.position {
+      0.0: [0, 0.0, 0],
+      1.2: [0, 0.14, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key foot_root.rotation {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 2.2, 0],
+      1.8: [0, -2.2, 0],
+      2.4: [0, 0.0, 0]
+    }
+    muscle_drive mantle_mist_pump:       activation(peak=0.58, freq_hz=0.416667, phase_deg=0,   baseline=0.14)
+    muscle_drive shell_pore_pump:        activation(peak=0.48, freq_hz=0.416667, phase_deg=45,  baseline=0.10)
+    muscle_drive foot_peristalsis_front: activation(peak=0.48, freq_hz=0.416667, phase_deg=90,  baseline=0.10)
+    muscle_drive foot_peristalsis_rear:  activation(peak=0.48, freq_hz=0.416667, phase_deg=180, baseline=0.10)
+    muscle_drive foot_peristalsis_tail:  activation(peak=0.52, freq_hz=0.416667, phase_deg=240, baseline=0.10)
+    muscle_drive neck_extensor:          activation(peak=0.36, freq_hz=0.416667, phase_deg=120, baseline=0.08)
+
+    // Anchored muscular foot slow balancing yaw shift
+    track foot_front: wave(axis=y, amp_deg=6.0,  freq_hz=0.416667, phase_deg=0)
+    track foot_rear:  wave(axis=y, amp_deg=7.5,  freq_hz=0.416667, phase_deg=45)
+    track foot_tail:  wave(axis=y, amp_deg=12.5, freq_hz=0.416667, phase_deg=90)
+
+    // Signature slow heavy conical turban shell lateral rock & safe +Rx pitch counterbalance!
+    track mantle_viscera: wave(axis=z, amp_deg=7.5,  freq_hz=0.416667, phase_deg=0)
+    track mantle_viscera: wave(axis=x, amp_deg=4.5,  freq_hz=0.833333, phase_deg=35, bias_deg=4.0)
+    track shell_root:     wave(axis=z, amp_deg=9.5,  freq_hz=0.416667, phase_deg=30)
+    track shell_root:     wave(axis=y, amp_deg=8.5,  freq_hz=0.416667, phase_deg=65)
+    track shell_root:     wave(axis=x, amp_deg=4.0,  freq_hz=0.833333, phase_deg=75, bias_deg=5.8)
+
+    // Drowsy softly nodding 2-bone neck & head
+    track neck_lower: wave(axis=x, amp_deg=4.5,  freq_hz=0.416667, phase_deg=20,  bias_deg=2.5)
+    track neck_lower: wave(axis=y, amp_deg=6.0,  freq_hz=0.416667, phase_deg=170)
+    track neck_upper: wave(axis=x, amp_deg=6.0,  freq_hz=0.416667, phase_deg=50,  bias_deg=3.0)
+    track neck_upper: wave(axis=y, amp_deg=7.5,  freq_hz=0.416667, phase_deg=200)
+    track head:       wave(axis=x, amp_deg=8.5,  freq_hz=0.416667, phase_deg=80,  bias_deg=5.0)
+    track head:       wave(axis=y, amp_deg=10.5, freq_hz=0.416667, phase_deg=230)
+    track head:       wave(axis=z, amp_deg=8.0,  freq_hz=0.416667, phase_deg=210)
+
+    // Drowsy drooping tentacles swaying lazily with deep inertial tip phase-lag!
+    track tentacle_l_base: wave(axis=x, amp_deg=11.0, freq_hz=0.416667, phase_deg=40,  bias_deg=8.0)
+    track tentacle_l_base: wave(axis=y, amp_deg=9.0,  freq_hz=0.416667, phase_deg=190)
+    track tentacle_l_base: wave(axis=z, amp_deg=7.5,  freq_hz=0.416667, phase_deg=20,  bias_deg=4.0)
+    track tentacle_l_mid:  wave(axis=x, amp_deg=15.0, freq_hz=0.416667, phase_deg=80,  bias_deg=6.0)
+    track tentacle_l_mid:  wave(axis=y, amp_deg=12.0, freq_hz=0.416667, phase_deg=230)
+    track tentacle_l_tip:  wave(axis=x, amp_deg=19.5, freq_hz=0.416667, phase_deg=120, bias_deg=5.0)
+    track tentacle_l_tip:  wave(axis=y, amp_deg=15.5, freq_hz=0.416667, phase_deg=270)
+
+    track tentacle_r_base:                 wave(axis=x, amp_deg=11.0, freq_hz=0.416667, phase_deg=100, bias_deg=8.0)
+    track tentacle_r_base:                 wave(axis=y, amp_deg=9.0,  freq_hz=0.416667, phase_deg=10)
+    track tentacle_r_base:                 wave(axis=z, amp_deg=7.5,  freq_hz=0.416667, phase_deg=80,  bias_deg=-4.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=x, amp_deg=15.0, freq_hz=0.416667, phase_deg=140, bias_deg=6.0)
+    track tentacle_r_base__tentacle_l_mid: wave(axis=y, amp_deg=12.0, freq_hz=0.416667, phase_deg=50)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=x, amp_deg=19.5, freq_hz=0.416667, phase_deg=180, bias_deg=5.0)
+    track tentacle_r_base__tentacle_l_tip: wave(axis=y, amp_deg=15.5, freq_hz=0.416667, phase_deg=90)
+  }
+}

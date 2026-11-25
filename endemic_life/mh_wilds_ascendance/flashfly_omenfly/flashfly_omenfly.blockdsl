@@ -1,0 +1,292 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, dsl_version: "4.1", size_step: 0.5, audit_profile: sculpted, units_per_block: 16 }
+
+@layout {
+  budget max_boxes = 80
+  envelope grounded = false
+}
+
+@palette {
+  carapace_olive: ramp(base_lch=[0.46, 0.11, 126], steps=5, hue_shift=[-18, 22])
+  carapace_dark: ramp(base_lch=[0.28, 0.06, 110], steps=5, hue_shift=[-18, 16])
+  eye_emerald: ramp(base_lch=[0.66, 0.20, 148], steps=5, hue_shift=[-16, 18])
+  wing_hyaline: ramp(base_lch=[0.84, 0.04, 145], steps=5, hue_shift=[-12, 14])
+  abdomen_mint: ramp(base_lch=[0.74, 0.12, 144], steps=5, hue_shift=[-16, 18])
+  lantern_glow: ramp(base_lch=[0.92, 0.09, 154], steps=5, hue_shift=[-12, 12], emissive=true)
+  paddle_bronze: ramp(base_lch=[0.38, 0.11, 42], steps=5, hue_shift=[-16, 20])
+}
+
+@rig {
+  root bone thorax_front {
+    pivot_local: [0, 32, 4]
+    box thorax_f_core { size: [5, 5, 7], material: carapace_olive, sculpt_group: thorax_f }
+    box thorax_f_hump place(base_box=thorax_f_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0.25]) { size: [4, 1.5, 5.5], material: carapace_olive, rotate: [10, 0, 0], sculpt_group: thorax_f }
+    box thorax_f_keel place(base_box=thorax_f_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.35, 0]) { size: [3.5, 1, 5.5], material: carapace_dark, sculpt_group: thorax_f }
+    box thorax_f_neck place(base_box=thorax_f_core, anchor=[0, -0.1, 1], align=[0, 0, -1], offset=[0, 0, -0.5]) { size: [3.5, 3.5, 1.5], material: carapace_dark, sculpt_group: thorax_f }
+
+    bone head attach(parent_box=thorax_f_neck, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+      rest_euler: [10, 0, 0]
+      joint_limits: [[-28, 28], [-32, 32], [-22, 22]]
+      box cranium_core { size: [5, 4.5, 3], material: carapace_olive, sculpt_group: head_sc }
+      box head_crown place(base_box=cranium_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0.25]) { size: [4, 1, 2.5], material: carapace_olive, rotate: [8, 0, 0], sculpt_group: head_sc }
+      box head_frons place(base_box=cranium_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.25, -0.5]) { size: [2, 3.5, 2], material: carapace_olive, rotate: [6, 0, 0], sculpt_group: head_sc }
+      box eye_l place(base_box=cranium_core, anchor=[-1, 0, 1], align=[-1, 0, 0], offset=[-0.05, 0.25, 0.5]) { size: [1.5, 1.5, 2], material: eye_emerald, sculpt_group: head_sc }
+      box eye_r place(base_box=cranium_core, anchor=[1, 0, 1], align=[1, 0, 0], offset=[0.05, 0.25, 0.5]) { size: [1.5, 1.5, 2], material: eye_emerald, sculpt_group: head_sc }
+
+      bone antenna_l attach(parent_box=head_frons, anchor=[-0.55, 0.72, 1], align=[0, 0, -1], seat=0.12) mirror_x(antenna_r) {
+        rest_euler: [-20, -18, 0]
+        joint_limits: [[-35, 35], [-25, 25], [-18, 18]]
+        box antenna_l_base { size: [0.5, 0.5, 2.5], material: carapace_dark }
+        bone antenna_l_tip attach(parent_box=antenna_l_base, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.1) {
+          rest_euler: [-22, -10, 0]
+          joint_limits: [[-35, 35], [-25, 25], [-18, 18]]
+          box antenna_l_tip_seg { size: [0.5, 0.5, 2], material: carapace_dark }
+        }
+      }
+    }
+
+    bone forewing_l attach(parent_box=thorax_f_core, anchor=[-1, 0.78, 0.35], align=[1, 0, 0], seat=0.2) mirror_x(forewing_r) {
+      rest_euler: [-3, 10, -10]
+      joint_limits: [[-45, 45], [-38, 38], [-55, 55]]
+      box forewing_l_root { size: [2.5, 1, 2], material: carapace_dark, sculpt_group: fw_l }
+      box forewing_l_blade place(base_box=forewing_l_root, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.75, 0, 0]) { size: [26.5, 0.5, 5], material: wing_hyaline, sculpt_group: fw_l }
+    }
+
+    bone leg_f_l attach(parent_box=thorax_f_keel, anchor=[-0.85, -1, 0.7], align=[0, 1, 0], seat=0.05) mirror_x(leg_f_r) {
+      rest_euler: [-36, 0, -16]
+      joint_limits: [[-40, 40], [-25, 25], [-30, 30]]
+      box leg_f_l_femur { size: [0.5, 2, 0.5], material: carapace_dark }
+      bone leg_f_l_shin attach(parent_box=leg_f_l_femur, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [54, 0, 8]
+        joint_limits: [[-45, 45], [-20, 20], [-20, 20]]
+        box leg_f_l_tibia { size: [0.5, 2.5, 0.5], material: carapace_dark }
+      }
+    }
+
+    bone leg_m_l attach(parent_box=thorax_f_keel, anchor=[-0.9, -1, 0.05], align=[0, 1, 0], seat=0.05) mirror_x(leg_m_r) {
+      rest_euler: [-18, 0, -18]
+      joint_limits: [[-40, 40], [-25, 25], [-30, 30]]
+      box leg_m_l_femur { size: [0.5, 2, 0.5], material: carapace_dark }
+      bone leg_m_l_shin attach(parent_box=leg_m_l_femur, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [48, 0, 8]
+        joint_limits: [[-45, 45], [-20, 20], [-20, 20]]
+        box leg_m_l_tibia { size: [0.5, 2.5, 0.5], material: carapace_dark }
+      }
+    }
+
+    bone leg_r_l attach(parent_box=thorax_f_keel, anchor=[-0.85, -1, -0.6], align=[0, 1, 0], seat=0.05) mirror_x(leg_r_r) {
+      rest_euler: [-2, 0, -16]
+      joint_limits: [[-40, 40], [-25, 25], [-30, 30]]
+      box leg_r_l_femur { size: [0.5, 2, 0.5], material: carapace_dark }
+      bone leg_r_l_shin attach(parent_box=leg_r_l_femur, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.08) {
+        rest_euler: [42, 0, 8]
+        joint_limits: [[-45, 45], [-20, 20], [-20, 20]]
+        box leg_r_l_tibia { size: [0.5, 2.5, 0.5], material: carapace_dark }
+      }
+    }
+
+    bone thorax_mid attach(parent_box=thorax_f_core, anchor=[0, 0.1, -1], align=[0, 0, 1], seat=0.3) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-24, 24], [-24, 24], [-20, 20]]
+      box thorax_m_core { size: [4, 4, 5.5], material: carapace_olive, sculpt_group: thorax_m }
+      box thorax_m_hump place(base_box=thorax_m_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0.25]) { size: [3, 1.5, 3.5], material: carapace_olive, rotate: [14, 0, 0], sculpt_group: thorax_m }
+
+      bone wing_l_mid attach(parent_box=thorax_m_core, anchor=[-1, 0.74, -0.22], align=[1, 0, 0], seat=0.2) mirror_x(wing_r_mid) {
+        rest_euler: [-2, 0, -6]
+        joint_limits: [[-45, 45], [-38, 38], [-55, 55]]
+        box wing_l_mid_root { size: [2, 1, 1.5], material: carapace_dark, sculpt_group: mw_l }
+        box wing_l_mid_blade place(base_box=wing_l_mid_root, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.45, 0, 0.1]) { size: [19, 0.5, 4.5], material: wing_hyaline, sculpt_group: mw_l }
+      }
+
+      bone thorax_aft attach(parent_box=thorax_m_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.3) {
+        rest_euler: [-14, 0, 0]
+        joint_limits: [[-28, 28], [-24, 24], [-20, 20]]
+        box thorax_a_core { size: [3.5, 3.5, 5], material: carapace_olive, sculpt_group: thorax_a }
+        box thorax_a_dorsal place(base_box=thorax_a_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0.15]) { size: [2.5, 1, 3.5], material: carapace_olive, rotate: [8, 0, 0], sculpt_group: thorax_a }
+
+        bone hindwing_l attach(parent_box=thorax_a_core, anchor=[-1, 0.54, -0.15], align=[1, 0, 0], seat=0.16) mirror_x(hindwing_r) {
+          rest_euler: [12, -22, -2]
+          joint_limits: [[-45, 45], [-38, 38], [-55, 55]]
+          box hindwing_l_root { size: [1.5, 0.5, 1.5], material: carapace_dark, sculpt_group: hw_l }
+          box hindwing_l_blade place(base_box=hindwing_l_root, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.4, 0, -0.25]) { size: [12, 0.5, 3.5], material: wing_hyaline, sculpt_group: hw_l }
+        }
+
+        bone tail_abdomen_1 attach(parent_box=thorax_a_core, anchor=[0, -0.1, -1], align=[0, 0, 1], seat=0.3) {
+          rest_euler: [-46, 0, 0]
+          joint_limits: [[-40, 68], [-35, 35], [-28, 28]]
+          box abdomen_1_core { size: [3, 3, 4.5], material: abdomen_mint }
+
+          bone tail_abdomen_2 attach(parent_box=abdomen_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.3) {
+            rest_euler: [-24, 0, 0]
+            joint_limits: [[-35, 58], [-35, 35], [-28, 28]]
+            box abdomen_2_core { size: [2.5, 2.5, 4.5], material: abdomen_mint }
+
+            bone tail_abdomen_3 attach(parent_box=abdomen_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.3) {
+              rest_euler: [-14, 0, 0]
+              joint_limits: [[-35, 52], [-35, 35], [-28, 28]]
+              box abdomen_3_core { size: [2.5, 3, 4], material: abdomen_mint }
+
+              bone tail_lantern attach(parent_box=abdomen_3_core, anchor=[0, -0.1, -1], align=[0, 0, 1], seat=0.35) {
+                rest_euler: [16, 0, 0]
+                joint_limits: [[-40, 40], [-35, 35], [-28, 28]]
+                box lantern_bulb { size: [3.5, 4.5, 5.5], material: lantern_glow }
+
+                bone cercus_l_base attach(parent_box=lantern_bulb, anchor=[-0.75, 0.55, -1], align=[0, 0, 1], offset=[0, 0.15, 0], seat=0.04) mirror_x(cercus_r_base) {
+                  rest_euler: [72, 0, 14]
+                  joint_limits: [[-60, 45], [-35, 35], [-35, 35]]
+                  box cercus_l_stalk { size: [0.5, 0.5, 7], material: carapace_dark }
+
+                  bone cercus_l_paddle attach(parent_box=cercus_l_stalk, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.05) {
+                    rest_euler: [8, -6, -14]
+                    joint_limits: [[-40, 40], [-30, 30], [-35, 35]]
+                    box cercus_l_blade { size: [2, 0.5, 5.5], material: paddle_bronze }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle flight_thorax_f { origin_bone: thorax_front, insertion_bone: forewing_l, action_axis: z, moment_arm_deg: 22, belly_box: thorax_f_core, scale_bulge: 0.08 }
+  muscle flight_thorax_m { origin_bone: thorax_mid, insertion_bone: wing_l_mid, action_axis: z, moment_arm_deg: 18, belly_box: thorax_m_core, scale_bulge: 0.07 }
+  muscle lantern_sac_pulse { origin_bone: tail_abdomen_3, insertion_bone: tail_lantern, action_axis: x, moment_arm_deg: 14, belly_box: lantern_bulb, scale_bulge: 0.06 }
+}
+
+@kinematics {
+  spring antenna_l_tip { stiffness: 150, damping: 16 }
+  spring antenna_r__antenna_l_tip { stiffness: 150, damping: 16 }
+  spring cercus_l_paddle { stiffness: 135, damping: 14 }
+  spring cercus_r_base__cercus_l_paddle { stiffness: 135, damping: 14 }
+}
+
+@behavior {
+  clip idle_lantern_hover {
+    duration_s: 2.0, in_place: true, auto_bio_limits: true, auto_rig: true
+    flight hover_wings { mode: hover, flap_hz: 2.0, stroke_deg: 18.0, sweep_deg: 3.0, pronation_deg: 11.0, pair_phase_deg: 44.0, lift_recoil_u: 0.0, body_pitch_deg: 3.0, tail_counter_deg: 6.0, limb_tuck: 0.0, in_place: true, auto_bio_limits: true, pectoral_bulge: 0.30 }
+    key thorax_front.position { 0.0: [0, 0, 0], 0.5: [0, 1.4, 0], 1.0: [0, 0, 0], 1.5: [0, -1.0, 0], 2.0: [0, 0, 0] }
+    track head: wave(axis=y, amp_deg=6, freq_hz=0.5)
+    track antenna_l: wave(axis=x, amp_deg=7, freq_hz=1.0)
+    track antenna_r: wave(axis=x, amp_deg=7, freq_hz=1.0, phase_deg=25)
+    track leg_f_l: wave(axis=x, amp_deg=5, freq_hz=1.0)
+    track leg_f_r: wave(axis=x, amp_deg=5, freq_hz=1.0, phase_deg=15)
+    track leg_m_l: wave(axis=x, amp_deg=5, freq_hz=1.0, phase_deg=60)
+    track leg_m_r: wave(axis=x, amp_deg=5, freq_hz=1.0, phase_deg=75)
+    track leg_r_l: wave(axis=x, amp_deg=5, freq_hz=1.0, phase_deg=120)
+    track leg_r_r: wave(axis=x, amp_deg=5, freq_hz=1.0, phase_deg=135)
+    track tail_abdomen_1: wave(axis=x, amp_deg=6, freq_hz=0.5)
+    track tail_abdomen_2: wave(axis=x, amp_deg=7, freq_hz=0.5, phase_deg=-45)
+    track tail_abdomen_3: wave(axis=x, amp_deg=7, freq_hz=0.5, phase_deg=-90)
+    track tail_lantern: wave(axis=x, amp_deg=8, freq_hz=0.5, phase_deg=-135)
+    track cercus_l_base: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=-40)
+    track cercus_r_base: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=-40)
+    key tail_lantern.scale { 0.0: [1.0, 1.0, 1.0], 1.0: [1.05, 1.05, 1.05], 2.0: [1.0, 1.0, 1.0] }
+    muscle_drive flight_thorax_f: activation(peak=0.65, freq_hz=2.0)
+    muscle_drive lantern_sac_pulse: activation(peak=0.40, freq_hz=0.5)
+  }
+
+  clip cruise_cavern_glide {
+    duration_s: 1.6, in_place: true, auto_bio_limits: true, auto_rig: true
+    flight cruise_wings { mode: cruise, flap_hz: 2.5, stroke_deg: 19.0, sweep_deg: 3.0, pronation_deg: 12.0, pair_phase_deg: 46.0, lift_recoil_u: 0.0, body_pitch_deg: -6.0, tail_counter_deg: 5.0, limb_tuck: 0.0, in_place: true, auto_bio_limits: true, pectoral_bulge: 0.40 }
+    key thorax_front.position { 0.0: [0, 0, 0], 0.4: [0, 1.0, 0], 0.8: [0, 0, 0], 1.2: [0, -0.8, 0], 1.6: [0, 0, 0] }
+    track head: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=-8)
+    track leg_f_l: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=16)
+    track leg_f_r: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=16)
+    track leg_m_l: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=16)
+    track leg_m_r: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=16)
+    track leg_r_l: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=14)
+    track leg_r_r: wave(axis=x, amp_deg=4, freq_hz=1.25, bias_deg=14)
+    track tail_abdomen_1: wave(axis=x, amp_deg=5, freq_hz=1.25, bias_deg=42)
+    track tail_abdomen_2: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=-45, bias_deg=22)
+    track tail_abdomen_3: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=-90, bias_deg=14)
+    track tail_lantern: wave(axis=x, amp_deg=5, freq_hz=1.25, phase_deg=-135, bias_deg=-10)
+    track cercus_l_base: wave(axis=x, amp_deg=9, freq_hz=2.5, phase_deg=-60, bias_deg=-36)
+    track cercus_r_base: wave(axis=x, amp_deg=9, freq_hz=2.5, phase_deg=-20, bias_deg=-36)
+    muscle_drive flight_thorax_f: activation(peak=0.80, freq_hz=2.5)
+    muscle_drive flight_thorax_m: activation(peak=0.75, freq_hz=2.5, phase_deg=-46)
+  }
+
+  clip dart_banking_zip {
+    duration_s: 1.8, in_place: true, auto_bio_limits: true, auto_rig: true
+    key thorax_front.position { 0.0: [0, 0, 0], 0.45: [0, 1.8, 0], 0.9: [0, -0.4, 0], 1.35: [0, 1.8, 0], 1.8: [0, 0, 0] }
+    key thorax_front.rotation { 0.0: [0, 0, 0], 0.45: [-6, -18, -22], 0.9: [4, 0, 0], 1.35: [-6, 18, 22], 1.8: [0, 0, 0] }
+    track forewing_l: wave(axis=z, amp_deg=22, freq_hz=3.333, bias_deg=-6)
+    track forewing_r: wave(axis=z, amp_deg=22, freq_hz=3.333, phase_deg=180, bias_deg=6)
+    track forewing_l: wave(axis=x, amp_deg=11, freq_hz=3.333, phase_deg=90)
+    track forewing_r: wave(axis=x, amp_deg=11, freq_hz=3.333, phase_deg=90)
+    track wing_l_mid: wave(axis=z, amp_deg=19, freq_hz=3.333, phase_deg=-45, bias_deg=-6)
+    track wing_r_mid: wave(axis=z, amp_deg=19, freq_hz=3.333, phase_deg=135, bias_deg=6)
+    track wing_l_mid: wave(axis=x, amp_deg=9, freq_hz=3.333, phase_deg=45)
+    track wing_r_mid: wave(axis=x, amp_deg=9, freq_hz=3.333, phase_deg=45)
+    track hindwing_l: wave(axis=z, amp_deg=15, freq_hz=3.333, phase_deg=-90, bias_deg=-14)
+    track hindwing_r: wave(axis=z, amp_deg=15, freq_hz=3.333, phase_deg=90, bias_deg=14)
+    track hindwing_l: wave(axis=x, amp_deg=8, freq_hz=3.333, phase_deg=0)
+    track hindwing_r: wave(axis=x, amp_deg=8, freq_hz=3.333, phase_deg=0)
+    track head: wave(axis=y, amp_deg=16, freq_hz=0.556, phase_deg=180)
+    track thorax_mid: wave(axis=y, amp_deg=4, freq_hz=0.556, phase_deg=155)
+    track tail_abdomen_1: wave(axis=z, amp_deg=6, freq_hz=0.556, phase_deg=145)
+    track tail_abdomen_2: wave(axis=z, amp_deg=18, freq_hz=0.556, phase_deg=110)
+    track tail_abdomen_3: wave(axis=z, amp_deg=20, freq_hz=0.556, phase_deg=75)
+    track tail_lantern: wave(axis=y, amp_deg=14, freq_hz=0.556, phase_deg=45)
+    track cercus_l_base: wave(axis=z, amp_deg=12, freq_hz=1.111)
+    track cercus_r_base: wave(axis=z, amp_deg=12, freq_hz=1.111, phase_deg=180)
+    muscle_drive flight_thorax_f: activation(peak=0.85, freq_hz=3.333)
+    muscle_drive flight_thorax_m: activation(peak=0.78, freq_hz=3.333, phase_deg=-45)
+  }
+
+  clip omen_lantern_pulse {
+    duration_s: 2.4, in_place: true, auto_bio_limits: true, auto_rig: true
+    flight omen_wings { mode: hover, flap_hz: 1.667, stroke_deg: 16.0, sweep_deg: 2.5, pronation_deg: 9.0, pair_phase_deg: 38.0, lift_recoil_u: 0.0, body_pitch_deg: 10.0, tail_counter_deg: 4.0, limb_tuck: 0.0, in_place: true, auto_bio_limits: true, pectoral_bulge: 0.45 }
+    key thorax_front.position { 0.0: [0, 0, 0], 0.6: [0, 1.8, 0], 1.2: [0, 3.2, 0], 1.8: [0, 1.6, 0], 2.4: [0, 0, 0] }
+    key thorax_front.rotation { 0.0: [0, 0, 0], 0.6: [-10, 0, 0], 1.2: [-16, 0, 0], 1.8: [-8, 0, 0], 2.4: [0, 0, 0] }
+    key tail_lantern.scale { 0.0: [1.0, 1.0, 1.0], 0.6: [1.06, 1.06, 1.06], 1.2: [1.11, 1.11, 1.11], 1.8: [1.06, 1.06, 1.06], 2.4: [1.0, 1.0, 1.0] }
+    track tail_abdomen_1: wave(axis=x, amp_deg=8, freq_hz=0.417, bias_deg=-6)
+    track tail_abdomen_2: wave(axis=x, amp_deg=10, freq_hz=0.417, phase_deg=-35, bias_deg=-8)
+    track tail_abdomen_3: wave(axis=x, amp_deg=8, freq_hz=0.417, phase_deg=-70, bias_deg=-4)
+    track cercus_l_base: wave(axis=z, amp_deg=16, freq_hz=1.25, bias_deg=10)
+    track cercus_r_base: wave(axis=z, amp_deg=16, freq_hz=1.25, phase_deg=180, bias_deg=-10)
+    track cercus_l_paddle: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=-45)
+    track cercus_r_base__cercus_l_paddle: wave(axis=x, amp_deg=14, freq_hz=1.25, phase_deg=-45)
+    muscle_drive lantern_sac_pulse: activation(peak=0.95, freq_hz=0.417)
+    muscle_drive flight_thorax_f: activation(peak=0.70, freq_hz=1.667)
+  }
+
+  clip flash_burst_bob {
+    duration_s: 1.8, in_place: true, auto_bio_limits: true, auto_rig: true
+    flight flash_wings { mode: hover, flap_hz: 2.778, stroke_deg: 20.0, sweep_deg: 3.0, pronation_deg: 12.0, pair_phase_deg: 44.0, lift_recoil_u: 0.0, body_pitch_deg: 5.0, tail_counter_deg: 4.0, limb_tuck: 0.0, in_place: true, auto_bio_limits: true, pectoral_bulge: 0.55 }
+    key thorax_front.position { 0.0: [0, 0, 0], 0.45: [0, -1.2, 0], 0.85: [0, 3.6, 0], 1.25: [0, 1.4, 0], 1.8: [0, 0, 0] }
+    key thorax_front.rotation { 0.0: [0, 0, 0], 0.45: [14, 0, 0], 0.85: [-18, 0, 0], 1.3: [-5, 0, 0], 1.8: [0, 0, 0] }
+    key tail_abdomen_1.rotation { 0.0: [0, 0, 0], 0.45: [-18, 0, 0], 0.85: [22, 0, 0], 1.35: [6, 0, 0], 1.8: [0, 0, 0] }
+    key tail_abdomen_2.rotation { 0.0: [0, 0, 0], 0.45: [-16, 0, 0], 0.85: [18, 0, 0], 1.35: [4, 0, 0], 1.8: [0, 0, 0] }
+    key tail_abdomen_3.rotation { 0.0: [0, 0, 0], 0.45: [-12, 0, 0], 0.85: [14, 0, 0], 1.35: [2, 0, 0], 1.8: [0, 0, 0] }
+    key tail_lantern.scale { 0.0: [1.0, 1.0, 1.0], 0.45: [0.92, 0.92, 0.92], 0.85: [1.18, 1.18, 1.18], 1.3: [1.05, 1.05, 1.05], 1.8: [1.0, 1.0, 1.0] }
+    key cercus_l_base.rotation { 0.0: [0, 0, 0], 0.45: [-14, 0, -4], 0.85: [16, 0, 20], 1.35: [4, 0, 6], 1.8: [0, 0, 0] }
+    key cercus_r_base.rotation { 0.0: [0, 0, 0], 0.45: [-14, 0, 4], 0.85: [16, 0, -20], 1.35: [4, 0, -6], 1.8: [0, 0, 0] }
+    muscle_drive lantern_sac_pulse: activation(peak=1.0, freq_hz=0.556, phase_deg=-90)
+    muscle_drive flight_thorax_f: activation(peak=0.88, freq_hz=2.778)
+  }
+
+  clip startled_evade_climb {
+    duration_s: 1.6, in_place: true, auto_bio_limits: true, auto_rig: true
+    flight evade_wings { mode: hover, flap_hz: 3.75, stroke_deg: 21.0, sweep_deg: 3.2, pronation_deg: 14.0, pair_phase_deg: 40.0, lift_recoil_u: 0.0, body_pitch_deg: 16.0, tail_counter_deg: 5.0, limb_tuck: 0.0, in_place: true, auto_bio_limits: true, pectoral_bulge: 0.60 }
+    key thorax_front.position { 0.0: [0, 0, 0], 0.25: [0, -1.0, 0], 0.80: [0, 4.4, 0], 1.25: [0, 2.2, 0], 1.6: [0, 0, 0] }
+    key thorax_front.rotation { 0.0: [0, 0, 0], 0.25: [8, 0, 0], 0.80: [-26, 0, 0], 1.25: [-14, 0, 0], 1.6: [0, 0, 0] }
+    track head: wave(axis=x, amp_deg=6, freq_hz=1.25, bias_deg=14)
+    track leg_f_l: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=22)
+    track leg_f_r: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=22)
+    track leg_m_l: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=20)
+    track leg_m_r: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=20)
+    track leg_r_l: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=18)
+    track leg_r_r: wave(axis=x, amp_deg=6, freq_hz=2.5, bias_deg=18)
+    track tail_abdomen_1: wave(axis=x, amp_deg=8, freq_hz=1.25, bias_deg=-18)
+    track tail_abdomen_2: wave(axis=x, amp_deg=8, freq_hz=1.25, phase_deg=-45, bias_deg=-14)
+    track tail_abdomen_3: wave(axis=x, amp_deg=8, freq_hz=1.25, phase_deg=-90, bias_deg=-8)
+    track cercus_l_base: wave(axis=x, amp_deg=12, freq_hz=2.5, phase_deg=-60, bias_deg=10)
+    track cercus_r_base: wave(axis=x, amp_deg=12, freq_hz=2.5, phase_deg=-20, bias_deg=10)
+    muscle_drive flight_thorax_f: activation(peak=0.95, freq_hz=3.75)
+    muscle_drive flight_thorax_m: activation(peak=0.90, freq_hz=3.75, phase_deg=-40)
+  }
+}

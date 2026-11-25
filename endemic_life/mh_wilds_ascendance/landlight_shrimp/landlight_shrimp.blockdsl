@@ -1,0 +1,924 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted,
+  gravity: 156.96
+}
+
+@layout {
+  budget max_boxes = 96
+  budget max_bones = 64
+  envelope max_span = [64, 32, 64]
+  envelope grounded = true
+}
+
+@palette {
+  carapace_ice:   ramp(base_lch=[0.74, 0.085, 232], steps=5, hue_shift=[-18, 22])
+  carapace_ridge: ramp(base_lch=[0.84, 0.065, 214], steps=5, hue_shift=[-14, 18])
+  carapace_belly: ramp(base_lch=[0.54, 0.090, 248], steps=5, hue_shift=[-16, 16])
+  gill_fur:       ramp(base_lch=[0.72, 0.045, 220], steps=5, hue_shift=[-20, 20])
+  claw_cobalt:    ramp(base_lch=[0.62, 0.135, 242], steps=5, hue_shift=[-22, 24])
+  claw_tip_glow:  ramp(base_lch=[0.76, 0.155, 224], steps=5, hue_shift=[-16, 20])
+  tail_fan_mat:   ramp(base_lch=[0.66, 0.115, 240], steps=5, hue_shift=[-22, 22])
+  leg_pale:       ramp(base_lch=[0.64, 0.095, 236], steps=5, hue_shift=[-18, 18])
+  antenna_whip:   ramp(base_lch=[0.78, 0.070, 226], steps=5, hue_shift=[-14, 18])
+  eye_cobalt:     ramp(base_lch=[0.28, 0.135, 258], steps=4, hue_shift=[-12, 16])
+}
+
+@rig {
+  root bone carapace_core {
+    pivot_local: [0, 4.91, 0]
+
+    box carapace_shell {
+      size: [6.0, 4.0, 7.5],
+      material: carapace_ice,
+      sculpt_group: carapace_sc
+    }
+    box carapace_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.55, 0.1]) {
+      size: [3.0, 1.5, 6.5],
+      rotate: [7, 0, 0],
+      material: carapace_ridge,
+      sculpt_group: carapace_sc
+    }
+    box carapace_sternum place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.75, -0.2]) {
+      size: [4.5, 1.0, 6.0],
+      material: carapace_belly,
+      sculpt_group: carapace_sc
+    }
+
+    // Streamlined anterior cephalon, sloped dorsal hood, pointed rostrum & unobstructed cobalt bead eyes
+    bone head joint(parent=carapace_shell, at=[0, -0.15, 3.3], align=[0, 0, 0]) {
+      rest_euler: [8, 0, 0]
+      joint_limits: [[-18, 18], [-22, 22], [-12, 12]]
+
+      box head_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, 1.15]) {
+        size: [4.5, 4.0, 3.5],
+        rotate: [8, 0, 0],
+        material: carapace_ice,
+        blend_with: [carapace_shell, carapace_keel, carapace_sternum],
+        sculpt_group: head_sc
+      }
+      box head_crest place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.35, 1.65]) {
+        size: [2.5, 1.0, 3.5],
+        rotate: [15, 0, 0],
+        material: carapace_ridge,
+        blend_with: [carapace_keel],
+        sculpt_group: head_sc
+      }
+      box rostrum_bridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.25, 3.65]) {
+        size: [2.0, 1.5, 3.0],
+        rotate: [12, 0, 0],
+        material: carapace_ridge,
+        sculpt_group: head_sc
+      }
+      box rostrum_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, 5.55]) {
+        size: [1.0, 1.0, 2.0],
+        rotate: [14, 0, 0],
+        material: carapace_ridge,
+        sculpt_group: head_sc
+      }
+
+      // Yawed orbital cheek flanges (clean clearance below eye_l, 20 deg V-rail)
+      bone cheek_l joint(parent=head_core, at=[-1.75, -1.05, 1.10], align=[0, 0, 0]) mirror_x(cheek_r) {
+        rest_euler: [6, 20, 0]
+        box maxilla_cheek_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0.95]) {
+          size: [1.0, 1.0, 2.5],
+          material: carapace_ice,
+          blend_with: [head_core, rostrum_bridge],
+          sculpt_group: head_sc
+        }
+      }
+
+      // Compact glossy cobalt bead eyes (uv_scale: 1 native 32x, G14 clean, unobstructed!)
+      bone eye_stalk_l joint(parent=head_core, at=[-1.65, 0.55, 2.25], align=[0, 0, 0]) mirror_x(eye_stalk_r) {
+        rest_euler: [0, -14, 0]
+        box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+          size: [1.0, 1.0, 1.5],
+          material: eye_cobalt,
+          blend_with: [head_core]
+        }
+      }
+
+      // Sweeping graceful whip antennae rooted cleanly on front outer-ventral rostrum_bridge (strictly ahead of eyes!)
+      bone antenna_l_1 joint(parent=rostrum_bridge, at=[-0.90, -0.50, 0.90], align=[0, 0, 0]) mirror_x(antenna_r_1) {
+        rest_euler: [-24, -20, 0]
+        joint_limits: [[-38, 35], [-45, 45], [-20, 20]]
+        box antenna_l_seg1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 3.2]) {
+          size: [0.5, 0.5, 6.5],
+          material: antenna_whip,
+          blend_with: [head_core, rostrum_bridge, maxilla_cheek_l],
+          sculpt_group: ant_l_sc
+        }
+        bone antenna_l_2 joint(parent=antenna_l_seg1, at=[0, 0, 3.0], align=[0, 0, 0]) {
+          rest_euler: [-8, -42, 0]
+          joint_limits: [[-35, 35], [-45, 45], [-20, 20]]
+          box antenna_l_seg2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 4.0]) {
+            size: [0.5, 0.5, 8.5],
+            material: antenna_whip,
+            blend_with: [antenna_l_seg1],
+            sculpt_group: ant_l_sc
+          }
+          bone antenna_l_3 joint(parent=antenna_l_seg2, at=[0, 0, 4.0], align=[0, 0, 0]) {
+            rest_euler: [8, -40, 0]
+            joint_limits: [[-35, 35], [-45, 45], [-20, 20]]
+            box antenna_l_seg3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 4.0]) {
+              size: [0.5, 0.5, 8.5],
+              material: antenna_whip,
+              blend_with: [antenna_l_seg2],
+              sculpt_group: ant_l_sc
+            }
+            box antenna_l_paddle place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 9.0]) {
+              size: [1.0, 0.5, 2.5],
+              material: claw_tip_glow,
+              sculpt_group: ant_l_sc
+            }
+          }
+        }
+      }
+    }
+
+    // Lush rounded shaggy fur gill-tuft collars (~2.1x carapace width, clean vertical clearance above legs)
+    bone shoulder_tuft_l joint(parent=carapace_shell, at=[-2.5, 1.25, 0.3], align=[0, 0, 0]) mirror_x(shoulder_tuft_r) {
+      rest_euler: [2, -6, -6]
+      joint_limits: [[-15, 15], [-18, 18], [-18, 18]]
+
+      box tuft_main_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.4, 0.0, 0.2]) {
+        size: [3.5, 2.0, 6.0],
+        material: gill_fur,
+        blend_with: [carapace_shell, carapace_keel, head_core],
+        sculpt_group: tuft_l_sc
+      }
+      box tuft_front_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.2, 0.0, 2.6]) {
+        size: [2.5, 1.5, 3.5],
+        rotate: [4, -24, 2],
+        material: gill_fur,
+        blend_with: [carapace_shell, head_core],
+        sculpt_group: tuft_l_sc
+      }
+      box tuft_ruff_aft_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.6, 0.1, -1.9]) {
+        size: [2.5, 1.5, 4.0],
+        rotate: [-4, 24, 4],
+        material: gill_fur,
+        blend_with: [carapace_shell],
+        sculpt_group: tuft_l_sc
+      }
+    }
+
+    // Colossal elongated blue forceps claw arms (sleek tapered caliper bow, strictly y >= 3.8u)
+    bone claw_l_arm joint(parent=carapace_shell, at=[-2.75, -0.35, 3.45], align=[0, 0, 0]) mirror_x(claw_r_arm) {
+      rest_euler: [-2, -38, 0]
+      joint_limits: [[-42, 42], [-45, 45], [-30, 30]]
+
+      box claw_l_arm_shaft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 5.0]) {
+        size: [1.0, 1.0, 10.5],
+        material: claw_cobalt,
+        blend_with: [carapace_shell, head_core, tuft_main_l, tuft_front_l, shoulder_tuft_r__tuft_main_l, shoulder_tuft_r__tuft_front_l],
+        sculpt_group: claw_arm_l_sc
+      }
+      box claw_l_elbow_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.15, 8.6]) {
+        size: [1.5, 1.5, 2.0],
+        rotate: [-5, 0, 0],
+        material: carapace_ridge,
+        sculpt_group: claw_arm_l_sc
+      }
+
+      bone claw_l_fore joint(parent=claw_l_arm_shaft, at=[0, 0.0, 5.0], align=[0, 0, 0]) {
+        rest_euler: [2, 56, 0]
+        joint_limits: [[-35, 35], [-55, 55], [-25, 25]]
+
+        box claw_l_fore_shaft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 5.0]) {
+          size: [1.0, 1.0, 10.0],
+          material: claw_cobalt,
+          blend_with: [claw_l_arm_shaft, claw_l_elbow_cap],
+          sculpt_group: claw_fore_l_sc
+        }
+        box claw_l_chela_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 8.6]) {
+          size: [1.5, 1.5, 2.5],
+          material: claw_cobalt,
+          sculpt_group: claw_fore_l_sc
+        }
+
+        bone claw_l_pincer joint(parent=claw_l_fore_shaft, at=[0, 0.0, 4.8], align=[0, 0, 0]) {
+          rest_euler: [0, 10, 0]
+          joint_limits: [[-25, 25], [-35, 35], [-20, 20]]
+
+          box claw_l_outer_blade place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.35, 0, 3.5]) {
+            size: [0.5, 1.0, 7.5],
+            material: claw_cobalt,
+            blend_with: [claw_l_fore_shaft, claw_l_chela_base],
+            sculpt_group: pincer_l_sc
+          }
+          box claw_l_outer_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.25, 0, 7.8]) {
+            size: [0.5, 0.5, 2.0],
+            rotate: [0, 8, 0],
+            material: claw_tip_glow,
+            sculpt_group: pincer_l_sc
+          }
+
+          bone claw_l_dactyl joint(parent=claw_l_outer_blade, at=[0.45, 0.0, -3.1], align=[0, 0, 0]) {
+            rest_euler: [0, 7, 0]
+            joint_limits: [[-10, 10], [-14, 34], [-10, 10]]
+
+            box claw_l_inner_blade place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, 0, 3.1]) {
+              size: [0.5, 1.0, 7.0],
+              material: claw_tip_glow,
+              blend_with: [claw_l_fore_shaft, claw_l_chela_base, claw_l_outer_blade]
+            }
+          }
+        }
+      }
+    }
+
+    // 3 pairs of grounded slender prawn walking legs (EXACT radial coplanar poles, y_min = 0.004u)
+    bone leg_1_l joint(parent=carapace_shell, at=[-2.55, -1.2, 1.8], align=[0, 0, 0]) mirror_x(leg_1_r) {
+      rest_euler: [-5.275, 27.538, -11.294]
+      joint_limits: [[-30, 30], [-35, 35], [-45, 45]]
+
+      box leg_1_l_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.75, 0, 0]) {
+        size: [3.5, 1.0, 0.5],
+        material: leg_pale,
+        blend_with: [carapace_shell, carapace_sternum]
+      }
+      bone leg_1_l_lower joint(parent=leg_1_l_upper, at=[-1.75, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 80]
+        joint_limits: [[-20, 20], [-20, 20], [-55, 55]]
+
+        box leg_1_l_shin place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.25, 0, 0]) {
+          size: [4.5, 0.5, 0.5],
+          material: leg_pale,
+          blend_with: [leg_1_l_upper]
+        }
+      }
+    }
+
+    bone leg_2_l joint(parent=carapace_shell, at=[-2.55, -1.2, -0.2], align=[0, 0, 0]) mirror_x(leg_2_r) {
+      rest_euler: [0, 0, -10]
+      joint_limits: [[-30, 30], [-35, 35], [-45, 45]]
+
+      box leg_2_l_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.75, 0, 0]) {
+        size: [3.5, 1.0, 0.5],
+        material: leg_pale,
+        blend_with: [carapace_shell, carapace_sternum]
+      }
+      bone leg_2_l_lower joint(parent=leg_2_l_upper, at=[-1.75, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 80]
+        joint_limits: [[-20, 20], [-20, 20], [-55, 55]]
+
+        box leg_2_l_shin place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.25, 0, 0]) {
+          size: [4.5, 0.5, 0.5],
+          material: leg_pale,
+          blend_with: [leg_2_l_upper]
+        }
+      }
+    }
+
+    bone leg_3_l joint(parent=carapace_shell, at=[-2.55, -1.2, -2.2], align=[0, 0, 0]) mirror_x(leg_3_r) {
+      rest_euler: [5.275, -27.538, -11.294]
+      joint_limits: [[-30, 30], [-35, 35], [-45, 45]]
+
+      box leg_3_l_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.75, 0, 0]) {
+        size: [3.5, 1.0, 0.5],
+        material: leg_pale,
+        blend_with: [carapace_shell, carapace_sternum]
+      }
+      bone leg_3_l_lower joint(parent=leg_3_l_upper, at=[-1.75, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 80]
+        joint_limits: [[-20, 20], [-20, 20], [-55, 55]]
+
+        box leg_3_l_shin place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.25, 0, 0]) {
+          size: [4.5, 0.5, 0.5],
+          material: leg_pale,
+          blend_with: [leg_3_l_upper]
+        }
+      }
+    }
+
+    // 3 articulated curved armored lobster abdomen plates + broad 3-panel scalloped 0.5u tail-fan
+    bone tail_1 joint(parent=carapace_shell, at=[0, 0.0, -3.5], align=[0, 0, 0]) {
+      rest_euler: [-6, 0, 0]
+      joint_limits: [[-55, 35], [-25, 25], [-15, 15]]
+
+      box tail_1_plate place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.5]) {
+        size: [5.0, 3.0, 3.5],
+        material: carapace_ice,
+        blend_with: [carapace_shell, carapace_keel, carapace_sternum],
+        sculpt_group: tail1_sc
+      }
+      box tail_1_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.25, -1.6]) {
+        size: [4.0, 1.0, 2.5],
+        rotate: [-6, 0, 0],
+        material: carapace_ridge,
+        sculpt_group: tail1_sc
+      }
+
+      bone tail_2 joint(parent=tail_1_plate, at=[0, -0.1, -1.5], align=[0, 0, 0]) {
+        rest_euler: [-10, 0, 0]
+        joint_limits: [[-55, 35], [-25, 25], [-15, 15]]
+
+        box tail_2_plate place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.4]) {
+          size: [5.5, 2.5, 3.5],
+          material: carapace_ice,
+          blend_with: [tail_1_plate, tail_1_ridge],
+          sculpt_group: tail2_sc
+        }
+        box tail_2_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.0, -1.5]) {
+          size: [4.5, 1.0, 2.5],
+          rotate: [-6, 0, 0],
+          material: carapace_ridge,
+          sculpt_group: tail2_sc
+        }
+
+        bone tail_3 joint(parent=tail_2_plate, at=[0, -0.1, -1.5], align=[0, 0, 0]) {
+          rest_euler: [-8, 0, 0]
+          joint_limits: [[-55, 35], [-25, 25], [-15, 15]]
+
+          box tail_3_plate place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -1.2]) {
+            size: [5.0, 2.0, 3.0],
+            material: carapace_ice,
+            blend_with: [tail_2_plate, tail_2_ridge],
+            sculpt_group: tail3_sc
+          }
+          box tail_3_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.85, -1.3]) {
+            size: [4.0, 1.0, 2.0],
+            rotate: [-6, 0, 0],
+            material: carapace_ridge,
+            sculpt_group: tail3_sc
+          }
+
+          bone tail_fan_mid joint(parent=tail_3_plate, at=[0, 0.0, -1.1], align=[0, 0, 0]) {
+            rest_euler: [16, 0, 0]
+            joint_limits: [[-45, 45], [-20, 20], [-15, 15]]
+
+            box tail_fan_mid_slab place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, -2.2]) {
+              size: [5.0, 0.5, 5.0],
+              material: tail_fan_mat,
+              blend_with: [tail_3_plate, tail_3_ridge],
+              sculpt_group: tailfan_sc
+            }
+          }
+
+          bone tail_fan_l joint(parent=tail_3_plate, at=[-2.05, 0.30, -0.8], align=[0, 0, 0]) mirror_x(tail_fan_r) {
+            rest_euler: [18, 32, 4]
+            joint_limits: [[-40, 40], [-30, 35], [-20, 20]]
+
+            box tail_fan_l_slab place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.95, 0.0, -2.5]) {
+              size: [4.5, 0.5, 5.5],
+              material: tail_fan_mat,
+              blend_with: [tail_3_plate, tail_3_ridge, tail_fan_mid_slab],
+              sculpt_group: tailfan_sc
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle carapace_breather {
+    origin_bone: carapace_core,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: 5.0,
+    belly_box: carapace_shell,
+    scale_bulge: 0.045
+  }
+  muscle tail_flexor {
+    origin_bone: tail_1,
+    insertion_bone: tail_2,
+    action_axis: x,
+    moment_arm_deg: 10.0,
+    belly_box: tail_2_plate,
+    scale_bulge: 0.055
+  }
+  muscle claw_l_flexor {
+    origin_bone: claw_l_arm,
+    insertion_bone: claw_l_fore,
+    action_axis: y,
+    moment_arm_deg: 8.0,
+    belly_box: claw_l_chela_base,
+    scale_bulge: 0.06
+  }
+}
+
+@kinematics {
+  spring antenna_l_2 { stiffness: 30, damping: 7 }
+  spring antenna_l_3 { stiffness: 24, damping: 6 }
+  spring antenna_r_1__antenna_l_2 { stiffness: 30, damping: 7 }
+  spring antenna_r_1__antenna_l_3 { stiffness: 24, damping: 6 }
+  spring tail_fan_mid { stiffness: 34, damping: 8 }
+  spring tail_fan_l { stiffness: 32, damping: 8 }
+  spring tail_fan_r { stiffness: 32, damping: 8 }
+  spring shoulder_tuft_l { stiffness: 38, damping: 9 }
+  spring shoulder_tuft_r { stiffness: 38, damping: 9 }
+}
+
+@behavior {
+  // 1. Alert perched cavern sway with living gill-breathing, sweeping whip antennae & curious forceps waving
+  clip idle_cavern_sway {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+
+    key carapace_core.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 0.28, 0],
+      1.2: [0, 0.0, 0],
+      1.8: [0, 0.24, 0],
+      2.4: [0, 0.0, 0]
+    }
+    key carapace_core.rotation {
+      0.0: [0, 0, 0],
+      0.6: [1.8, 0, 0],
+      1.2: [0, 0, 0],
+      1.8: [-1.8, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    track head: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=20)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=90)
+
+    // Inquisitive alternating sweeping whip antennae with distal phase lag (clear of rostrum & claws!)
+    track antenna_l_1: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=0, bias_deg=-6.0)
+    track antenna_l_1: wave(axis=y, amp_deg=6.0, freq_hz=0.4167, phase_deg=40, bias_deg=-4.0)
+    track antenna_l_2: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=70)
+    track antenna_l_3: wave(axis=y, amp_deg=10.0, freq_hz=0.4167, phase_deg=130)
+
+    track antenna_r_1: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=160, bias_deg=-6.0)
+    track antenna_r_1: wave(axis=y, amp_deg=6.0, freq_hz=0.4167, phase_deg=200, bias_deg=4.0)
+    track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=8.0, freq_hz=0.4167, phase_deg=230)
+    track antenna_r_1__antenna_l_3: wave(axis=y, amp_deg=10.0, freq_hz=0.4167, phase_deg=290)
+
+    // Gentle alternating waving of colossal blue forceps claws (biased cleanly outward so L/R never touch!)
+    track claw_l_arm: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=0, bias_deg=-3.0)
+    track claw_l_arm: wave(axis=y, amp_deg=4.5, freq_hz=0.4167, phase_deg=45, bias_deg=-7.0)
+    track claw_l_fore: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=90, bias_deg=-4.0)
+    track claw_l_dactyl: wave(axis=y, amp_deg=6.0, freq_hz=0.8333, phase_deg=0, bias_deg=5.0)
+
+    track claw_r_arm: wave(axis=x, amp_deg=4.5, freq_hz=0.4167, phase_deg=180, bias_deg=-3.0)
+    track claw_r_arm: wave(axis=y, amp_deg=4.5, freq_hz=0.4167, phase_deg=225, bias_deg=7.0)
+    track claw_r_arm__claw_l_fore: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=270, bias_deg=4.0)
+    track claw_r_arm__claw_l_dactyl: wave(axis=y, amp_deg=6.0, freq_hz=0.8333, phase_deg=180, bias_deg=-5.0)
+
+    // Soft rhythmic lobster abdomen & scalloped tail-fan pulse
+    track tail_1: wave(axis=x, amp_deg=4.0, freq_hz=0.4167, phase_deg=30)
+    track tail_2: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=80)
+    track tail_3: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=130)
+    track tail_fan_mid: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=175)
+    track tail_fan_l: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=160)
+    track tail_fan_r: wave(axis=y, amp_deg=-5.0, freq_hz=0.4167, phase_deg=160)
+
+    track shoulder_tuft_l: wave(axis=z, amp_deg=3.0, freq_hz=0.4167, phase_deg=20)
+    track shoulder_tuft_r: wave(axis=z, amp_deg=-3.0, freq_hz=0.4167, phase_deg=20)
+    muscle_drive carapace_breather: activation(peak=0.75, freq_hz=0.4167, baseline=0.15)
+  }
+
+  // 2. Crisp native hexapod_tripod terrestrial prawn walk (in_place: true, slip <= 0.005u)
+  clip walk_rock_skitter {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+
+    gait rock_skitter {
+      pattern: hexapod_tripod,
+      froude: 0.12,
+      duty: 0.64,
+      lift_ratio: 0.16,
+      heave_ratio: 0.025,
+      pitch_deg: 1.5,
+      spine_wave_deg: 2.0,
+      tail_lag: 0.25,
+      in_place: true,
+      auto_bio_limits: true,
+      style: { weight: 0.45, snap: 0.35 }
+    }
+
+    // Poised forward forceps feelers biased cleanly open + inquisitive high antennae
+    track head: wave(axis=y, amp_deg=4.0, freq_hz=0.8333, phase_deg=0)
+    track claw_l_arm: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=0, bias_deg=-4.0)
+    track claw_l_arm: wave(axis=y, amp_deg=3.5, freq_hz=0.8333, phase_deg=45, bias_deg=-9.0)
+    track claw_l_fore: wave(axis=y, amp_deg=3.5, freq_hz=0.8333, phase_deg=110, bias_deg=-5.0)
+
+    track claw_r_arm: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=180, bias_deg=-4.0)
+    track claw_r_arm: wave(axis=y, amp_deg=3.5, freq_hz=0.8333, phase_deg=225, bias_deg=9.0)
+    track claw_r_arm__claw_l_fore: wave(axis=y, amp_deg=3.5, freq_hz=0.8333, phase_deg=290, bias_deg=5.0)
+
+    track antenna_l_1: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=20, bias_deg=-6.0)
+    track antenna_l_2: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=80)
+    track antenna_r_1: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=200, bias_deg=-6.0)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=260)
+
+    track tail_fan_mid: wave(axis=x, amp_deg=4.0, freq_hz=0.8333, phase_deg=150)
+    muscle_drive carapace_breather: activation(peak=0.60, freq_hz=0.8333, baseline=0.15)
+  }
+
+  // 3. Brisk hurried cave dash sprint with streamlined forceps lances, swept-back high antennae & flat tail-fan
+  clip sprint_cave_dash {
+    duration_s: 0.72,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+
+    gait cave_dash {
+      pattern: hexapod_tripod,
+      froude: 0.28,
+      duty: 0.54,
+      lift_ratio: 0.20,
+      heave_ratio: 0.03,
+      pitch_deg: 2.0,
+      spine_wave_deg: 2.5,
+      tail_lag: 0.22,
+      in_place: true,
+      auto_bio_limits: true,
+      style: { weight: 0.35, snap: 0.55 }
+    }
+
+    // Streamlined parallel forward forceps lances (wide enough to stay strictly clear of midline!)
+    track claw_l_arm: wave(axis=x, amp_deg=2.5, freq_hz=1.3889, phase_deg=0, bias_deg=-5.0)
+    track claw_l_arm: wave(axis=y, amp_deg=3.0, freq_hz=1.3889, phase_deg=30, bias_deg=-6.0)
+    track claw_l_fore: wave(axis=y, amp_deg=3.0, freq_hz=1.3889, phase_deg=90, bias_deg=-12.0)
+    track claw_r_arm: wave(axis=x, amp_deg=2.5, freq_hz=1.3889, phase_deg=180, bias_deg=-5.0)
+    track claw_r_arm: wave(axis=y, amp_deg=3.0, freq_hz=1.3889, phase_deg=210, bias_deg=6.0)
+    track claw_r_arm__claw_l_fore: wave(axis=y, amp_deg=3.0, freq_hz=1.3889, phase_deg=270, bias_deg=12.0)
+
+    // Whip antennae swept sleekly UP-AND-BACK in slipstream (clear of eyes & claws!)
+    track antenna_l_1: wave(axis=x, amp_deg=4.0, freq_hz=1.3889, phase_deg=0, bias_deg=-12.0)
+    track antenna_l_2: wave(axis=y, amp_deg=5.0, freq_hz=1.3889, phase_deg=60, bias_deg=-18.0)
+    track antenna_l_3: wave(axis=y, amp_deg=6.0, freq_hz=1.3889, phase_deg=120, bias_deg=-16.0)
+    track antenna_r_1: wave(axis=x, amp_deg=4.0, freq_hz=1.3889, phase_deg=180, bias_deg=-12.0)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=5.0, freq_hz=1.3889, phase_deg=240, bias_deg=18.0)
+    track antenna_r_1__antenna_l_3: wave(axis=y, amp_deg=6.0, freq_hz=1.3889, phase_deg=300, bias_deg=16.0)
+
+    // Flattened aerodynamic tail-fan
+    track tail_1: wave(axis=x, amp_deg=2.5, freq_hz=1.3889, phase_deg=40, bias_deg=8.0)
+    track tail_2: wave(axis=x, amp_deg=3.0, freq_hz=1.3889, phase_deg=90, bias_deg=10.0)
+    track tail_3: wave(axis=x, amp_deg=3.0, freq_hz=1.3889, phase_deg=140, bias_deg=6.0)
+    track tail_fan_l: wave(axis=y, amp_deg=3.0, freq_hz=1.3889, phase_deg=160, bias_deg=-8.0)
+    track tail_fan_r: wave(axis=y, amp_deg=-3.0, freq_hz=1.3889, phase_deg=160, bias_deg=8.0)
+    muscle_drive tail_flexor: activation(peak=0.70, freq_hz=1.3889, baseline=0.20)
+  }
+
+  // 4. Delicate alternating forceps pincer-snip foraging on cavern rock floor!
+  clip pincer_snip_forage {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+
+    // Lean slightly forward inspecting cavern floor
+    key carapace_core.rotation {
+      0.0: [1.2, 0.0, 0],
+      0.5: [2.2, 4.0, 0],
+      1.0: [1.2, 0.0, 0],
+      1.5: [2.2, -4.0, 0],
+      2.0: [1.2, 0.0, 0]
+    }
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=30, bias_deg=3.0)
+    track head: wave(axis=y, amp_deg=5.0, freq_hz=0.5, phase_deg=20)
+
+    // Left forceps dips gracefully down toward floor (tips skim cleanly at y >= +0.3u!) and snips crisply!
+    key claw_l_arm.rotation {
+      0.0: [-1, -10, 0],
+      0.60: [4, -6, 0],
+      1.10: [5, -5, 0],
+      1.55: [-4, -12, 0],
+      2.0: [-1, -10, 0]
+    }
+    key claw_l_fore.rotation {
+      0.0: [0, -6, 0],
+      0.60: [2, -2, 0],
+      1.10: [2, -1, 0],
+      1.55: [-2, -10, 0],
+      2.0: [0, -6, 0]
+    }
+    // Crisp open-wide -> snap-shut delicate picking snip on dactyl!
+    key claw_l_dactyl.rotation {
+      0.0: [0, 4, 0],
+      0.56: [0, 24, 0],
+      0.92: [0, -5, 0],
+      1.24: [0, 20, 0],
+      1.56: [0, -5, 0],
+      2.0: [0, 4, 0]
+    }
+
+    // Right forceps alternates opposite phase (half-cycle offset!)
+    key claw_r_arm.rotation {
+      0.0: [4, 6, 0],
+      0.55: [-4, 12, 0],
+      1.00: [-1, 10, 0],
+      1.60: [5, 5, 0],
+      2.0: [4, 6, 0]
+    }
+    key claw_r_arm__claw_l_fore.rotation {
+      0.0: [2, 2, 0],
+      0.55: [-2, 10, 0],
+      1.00: [0, 6, 0],
+      1.60: [2, 1, 0],
+      2.0: [2, 2, 0]
+    }
+    key claw_r_arm__claw_l_dactyl.rotation {
+      0.0: [0, 5, 0],
+      0.50: [0, -22, 0],
+      0.96: [0, 5, 0],
+      1.48: [0, -24, 0],
+      1.80: [0, 5, 0],
+      2.0: [0, 5, 0]
+    }
+
+    // Curious antennae arching forward-high probing above foraging forceps (zero claw clip!)
+    track antenna_l_1: wave(axis=x, amp_deg=6.0, freq_hz=1.0, phase_deg=0, bias_deg=-8.0)
+    track antenna_l_2: wave(axis=y, amp_deg=8.0, freq_hz=0.5, phase_deg=60)
+    track antenna_r_1: wave(axis=x, amp_deg=6.0, freq_hz=1.0, phase_deg=180, bias_deg=-8.0)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=8.0, freq_hz=0.5, phase_deg=240)
+
+    // Counterbalance tail gently lifted while leaning forward
+    track tail_1: wave(axis=x, amp_deg=4.0, freq_hz=0.5, phase_deg=90, bias_deg=10.0)
+    track tail_2: wave(axis=x, amp_deg=5.0, freq_hz=0.5, phase_deg=140, bias_deg=8.0)
+    track tail_fan_mid: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=180)
+    muscle_drive claw_l_flexor: activation(peak=0.90, freq_hz=1.0, baseline=0.15)
+  }
+
+  // 5. Dramatic cavern bioluminescent signaling display: reared chest, colossal forceps spread WIDE & tail-fan flared!
+  clip bioluminescent_fan_flare {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+
+    key carapace_core.position {
+      0.0: [0, 0.0, 0],
+      0.66: [0, 0.45, 0],
+      1.32: [0, 0.55, 0],
+      1.80: [0, 0.20, 0],
+      2.2: [0, 0.0, 0]
+    }
+    key carapace_core.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-8, 0, 0],
+      1.21: [-10, 0, 0],
+      1.76: [-5, 0, 0],
+      2.2: [0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.66: [-10, 0, 0],
+      1.32: [-12, 0, 0],
+      2.2: [0, 0, 0]
+    }
+
+    // Spread BOTH colossal blue forceps arms DRAMATICALLY WIDE & HIGH with open pincers!
+    key claw_l_arm.rotation {
+      0.0: [0, -6, 0],
+      0.62: [-16, -24, -6],
+      1.32: [-20, -28, -8],
+      1.80: [-10, -14, -4],
+      2.2: [0, -6, 0]
+    }
+    key claw_l_fore.rotation {
+      0.0: [0, -4, 0],
+      0.62: [-6, -24, 0],
+      1.32: [-8, -32, 0],
+      1.80: [-4, -14, 0],
+      2.2: [0, -4, 0]
+    }
+    key claw_l_dactyl.rotation {
+      0.0: [0, 2, 0],
+      0.66: [0, 26, 0],
+      1.36: [0, 28, 0],
+      2.2: [0, 2, 0]
+    }
+
+    key claw_r_arm.rotation {
+      0.0: [0, 6, 0],
+      0.62: [-16, 24, 6],
+      1.32: [-20, 28, 8],
+      1.80: [-10, 14, 4],
+      2.2: [0, 6, 0]
+    }
+    key claw_r_arm__claw_l_fore.rotation {
+      0.0: [0, 4, 0],
+      0.62: [-6, 24, 0],
+      1.32: [-8, 32, 0],
+      1.80: [-4, 14, 0],
+      2.2: [0, 4, 0]
+    }
+    key claw_r_arm__claw_l_dactyl.rotation {
+      0.0: [0, -2, 0],
+      0.66: [0, -26, 0],
+      1.36: [0, -28, 0],
+      2.2: [0, -2, 0]
+    }
+
+    // Sweep whip antennae majestically overhead & puff shaggy fur collars!
+    key antenna_l_1.rotation {
+      0.0: [-4, -2, 0],
+      0.77: [-24, -10, 0],
+      1.43: [-28, -14, 0],
+      2.2: [-4, -2, 0]
+    }
+    key antenna_r_1.rotation {
+      0.0: [-4, 2, 0],
+      0.77: [-24, 10, 0],
+      1.43: [-28, 14, 0],
+      2.2: [-4, 2, 0]
+    }
+    key shoulder_tuft_l.rotation {
+      0.0: [0, 0, 0],
+      0.77: [0, 0, -8],
+      1.43: [0, 0, -10],
+      2.2: [0, 0, 0]
+    }
+    key shoulder_tuft_r.rotation {
+      0.0: [0, 0, 0],
+      0.77: [0, 0, 8],
+      1.43: [0, 0, 10],
+      2.2: [0, 0, 0]
+    }
+
+    // Arch lobster abdomen high & FLARE 3-panel scalloped tail-fan wide!
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.66: [12, 0, 0],
+      1.32: [14, 0, 0],
+      2.2: [0, 0, 0]
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.70: [14, 0, 0],
+      1.36: [16, 0, 0],
+      2.2: [0, 0, 0]
+    }
+    key tail_3.rotation {
+      0.0: [0, 0, 0],
+      0.75: [10, 0, 0],
+      1.41: [12, 0, 0],
+      2.2: [0, 0, 0]
+    }
+    key tail_fan_mid.rotation {
+      0.0: [0, 0, 0],
+      0.77: [12, 0, 0],
+      1.43: [14, 0, 0],
+      2.2: [0, 0, 0]
+    }
+    key tail_fan_l.rotation {
+      0.0: [0, 0, 0],
+      0.77: [10, 18, -4],
+      1.43: [12, 22, -5],
+      2.2: [0, 0, 0]
+    }
+    key tail_fan_r.rotation {
+      0.0: [0, 0, 0],
+      0.77: [10, -18, 4],
+      1.43: [12, -22, 5],
+      2.2: [0, 0, 0]
+    }
+    muscle_drive carapace_breather: activation(peak=0.95, freq_hz=0.4545, baseline=0.20)
+    muscle_drive claw_l_flexor: activation(peak=0.85, freq_hz=0.4545, baseline=0.20)
+  }
+
+  // 6. Iconic caridoid crustacean lobster tail-snap escape hop (+4.5u vertical arc, max|root_z| == 0.0000u, min_y >= 0.0!)
+  clip startled_tail_flip {
+    duration_s: 1.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+
+    // Pure vertical ballistic caridoid escape hop (in_place: x=0, z=0!)
+    key carapace_core.position {
+      0.0: [0, 0.0, 0],
+      0.18: [0, 0.0, 0],
+      0.54: [0, 5.0, 0],
+      0.86: [0, 4.2, 0],
+      1.18: [0, 0.8, 0],
+      1.4: [0, 0.0, 0]
+    }
+    key carapace_core.rotation {
+      0.0: [0, 0, 0],
+      0.18: [0, 0, 0],
+      0.54: [-8, 0, 0],
+      0.86: [-5, 0, 0],
+      1.18: [-1, 0, 0],
+      1.4: [0, 0, 0]
+    }
+
+    // Explosive caridoid downward-underneath lobster tail-snap propulsion (stays strictly y >= 0.0u!)
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.18: [10, 0, 0],
+      0.54: [-15, 0, 0],
+      0.84: [-12, 0, 0],
+      1.18: [4, 0, 0],
+      1.4: [0, 0, 0]
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.18: [8, 0, 0],
+      0.56: [-17, 0, 0],
+      0.86: [-13, 0, 0],
+      1.18: [4, 0, 0],
+      1.4: [0, 0, 0]
+    }
+    key tail_3.rotation {
+      0.0: [0, 0, 0],
+      0.18: [6, 0, 0],
+      0.58: [-15, 0, 0],
+      0.88: [-10, 0, 0],
+      1.18: [3, 0, 0],
+      1.4: [0, 0, 0]
+    }
+    key tail_fan_mid.rotation {
+      0.0: [0, 0, 0],
+      0.20: [8, 0, 0],
+      0.58: [-11, 0, 0],
+      0.90: [-6, 0, 0],
+      1.4: [0, 0, 0]
+    }
+    key tail_fan_l.rotation {
+      0.0: [0, 0, 0],
+      0.20: [8, 12, 0],
+      0.58: [-10, -8, 0],
+      0.90: [-5, 5, 0],
+      1.4: [0, 0, 0]
+    }
+    key tail_fan_r.rotation {
+      0.0: [0, 0, 0],
+      0.20: [8, -12, 0],
+      0.58: [-10, 8, 0],
+      0.90: [-5, -5, 0],
+      1.4: [0, 0, 0]
+    }
+
+    // Streamline giant forceps forward-level & slightly open (zero floor plunge, zero midline cross!)
+    key claw_l_arm.rotation {
+      0.0: [0, -6, 0],
+      0.18: [-6, -12, 0],
+      0.58: [-4, -4, 0],
+      0.96: [-4, -8, 0],
+      1.4: [0, -6, 0]
+    }
+    key claw_l_fore.rotation {
+      0.0: [0, -4, 0],
+      0.58: [0, -16, 0],
+      0.96: [0, -10, 0],
+      1.4: [0, -4, 0]
+    }
+    key claw_r_arm.rotation {
+      0.0: [0, 6, 0],
+      0.18: [-6, 12, 0],
+      0.58: [-4, 4, 0],
+      0.96: [-4, 8, 0],
+      1.4: [0, 6, 0]
+    }
+    key claw_r_arm__claw_l_fore.rotation {
+      0.0: [0, 4, 0],
+      0.58: [0, 16, 0],
+      0.96: [0, 10, 0],
+      1.4: [0, 4, 0]
+    }
+
+    // Streamline whip antennae UP-AND-BACK cleanly above claws!
+    key antenna_l_1.rotation {
+      0.0: [-4, 0, 0],
+      0.58: [-18, -14, 0],
+      1.02: [-10, -8, 0],
+      1.4: [-4, 0, 0]
+    }
+    key antenna_r_1.rotation {
+      0.0: [-4, 0, 0],
+      0.58: [-18, 14, 0],
+      1.02: [-10, 8, 0],
+      1.4: [-4, 0, 0]
+    }
+
+    // Fold walking legs cleanly underneath during airborne hop (strictly clearing gill-fur tufts above!)
+    key leg_1_l.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -4], 1.00: [0, 0, -2], 1.4: [0, 0, 0] }
+    key leg_2_l.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -5], 1.00: [0, 0, -2], 1.4: [0, 0, 0] }
+    key leg_3_l.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -4], 1.00: [0, 0, -2], 1.4: [0, 0, 0] }
+    key leg_1_r.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 4], 1.00: [0, 0, 2], 1.4: [0, 0, 0] }
+    key leg_2_r.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 5], 1.00: [0, 0, 2], 1.4: [0, 0, 0] }
+    key leg_3_r.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 4], 1.00: [0, 0, 2], 1.4: [0, 0, 0] }
+
+    key leg_1_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 24], 1.00: [0, 0, 10], 1.4: [0, 0, 0] }
+    key leg_2_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 26], 1.00: [0, 0, 10], 1.4: [0, 0, 0] }
+    key leg_3_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, 24], 1.00: [0, 0, 10], 1.4: [0, 0, 0] }
+    key leg_1_r__leg_1_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -24], 1.00: [0, 0, -10], 1.4: [0, 0, 0] }
+    key leg_2_r__leg_2_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -26], 1.00: [0, 0, -10], 1.4: [0, 0, 0] }
+    key leg_3_r__leg_3_l_lower.rotation { 0.0: [0, 0, 0], 0.18: [0, 0, 0], 0.58: [0, 0, -24], 1.00: [0, 0, -10], 1.4: [0, 0, 0] }
+
+    muscle_drive tail_flexor: activation(peak=1.0, freq_hz=0.7143, baseline=0.10)
+  }
+}

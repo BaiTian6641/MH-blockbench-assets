@@ -1,0 +1,1098 @@
+@meta {
+    archetype: entity,
+    target_profile: geckolib,
+    texel_density: 32,
+    units_per_block: 16,
+    gravity: 9.81,
+    dsl_version: "4.0",
+    size_step: 0.5,
+    audit_profile: "sculpted"
+}
+
+@layout {
+    envelope grounded = true
+}
+
+@palette {
+    ivory_carapace: ramp(base_lch=[0.86, 0.04, 82], steps=4, hue_shift=[-12, 16])
+    ivory_claw:     ramp(base_lch=[0.90, 0.03, 84], steps=4, hue_shift=[-10, 14])
+    ochre_tip:      ramp(base_lch=[0.70, 0.11, 76], steps=4, hue_shift=[-14, 14])
+    mouth_rosy:     ramp(base_lch=[0.64, 0.07, 34], steps=4, hue_shift=[-12, 12])
+    brow_dark:      ramp(base_lch=[0.24, 0.03, 42], steps=3, hue_shift=[-10, 10])
+    eye_obsidian:   ramp(base_lch=[0.14, 0.02, 290], steps=3, hue_shift=[-8, 8])
+    stone_shell:    ramp(base_lch=[0.36, 0.05, 68], steps=4, hue_shift=[-18, 16])
+    amethyst_bud:   ramp(base_lch=[0.56, 0.11, 306], steps=4, hue_shift=[-16, 18])
+    ruby_base:      ramp(base_lch=[0.34, 0.16, 8],  steps=4, hue_shift=[-16, 14])
+    ruby_spire:     ramp(base_lch=[0.52, 0.22, 6],  steps=4, hue_shift=[-14, 18])
+    ruby_tip:       ramp(base_lch=[0.76, 0.14, 356], steps=4, hue_shift=[-10, 14], emissive=true)
+}
+
+@rig {
+    root bone body_root {
+        pivot_local: [0, 4.506, 0]
+        sculpt_group: body_sc
+
+        box thorax_core {
+            size: [8.0, 5.0, 7.0],
+            mat: ivory_carapace,
+            sculpt_group: body_sc
+        }
+        box carapace_dorsal place(base_box=thorax_core, anchor=[0, 0.80, -0.05], align=[0, -0.35, 0]) {
+            size: [7.0, 2.0, 6.0],
+            rotate: [-8, 0, 0],
+            mat: ivory_carapace,
+            sculpt_group: body_sc
+        }
+        box sternum_plate place(base_box=thorax_core, anchor=[0, -0.80, 0.05], align=[0, 0.45, 0]) {
+            size: [6.5, 1.5, 5.5],
+            mat: ivory_carapace,
+            sculpt_group: body_sc
+        }
+        box abdomen_plug place(base_box=thorax_core, anchor=[0, 0.32, -0.78], align=[0, 0, 0.42]) {
+            size: [6.5, 5.0, 5.5],
+            mat: ivory_carapace,
+            sculpt_group: body_sc
+        }
+
+        // ==================== COMPACT CRAB FACE & NATIVE 32X EYES ====================
+        bone head attach(parent_box=thorax_core, anchor=[0, 0.30, 0.86], align=[0, 0, -0.45]) {
+            bio_joint: head_atlas
+            sculpt_group: head_sc
+
+            box head_core {
+                size: [6.0, 5.0, 4.5],
+                mat: ivory_carapace,
+                sculpt_group: head_sc,
+                blend_with: [thorax_core, carapace_dorsal]
+            }
+            box rostrum_bridge place(base_box=head_core, anchor=[0, 0.28, 0.90], align=[0, 0, -0.30]) {
+                size: [2.0, 2.5, 1.5],
+                rotate: [8, 0, 0],
+                mat: ivory_carapace,
+                sculpt_group: head_sc
+            }
+            box mouth_palps place(base_box=head_core, anchor=[0, -0.46, 0.92], align=[0, 0, -0.35]) {
+                size: [2.0, 2.5, 1.5],
+                rotate: [6, 0, 0],
+                mat: mouth_rosy,
+                sculpt_group: head_sc
+            }
+            box brow_l place(base_box=head_core, anchor=[-0.56, 0.80, 0.88], align=[0, -0.22, -0.20]) {
+                size: [1.5, 0.5, 1.5],
+                rotate: [18, -12, -28],
+                mat: brow_dark,
+                sculpt_group: head_sc
+            }
+            box brow_r place(base_box=head_core, anchor=[0.56, 0.80, 0.88], align=[0, -0.22, -0.20]) {
+                size: [1.5, 0.5, 1.5],
+                rotate: [18, 12, 28],
+                mat: brow_dark,
+                sculpt_group: head_sc
+            }
+
+            // Crisp native 32x (uv_scale: 1) obsidian crab eyes (eye_h/head_h = 0.20, 0% blocked!)
+            bone eye_l attach(parent_box=head_core, anchor=[-0.56, 0.44, 0.98], align=[0, 0, -0.20]) mirror_x(eye_r) {
+                sculpt_group: eye_l_sc
+                box eye_l_orb {
+                    size: [1.5, 1.0, 1.0],
+                    mat: eye_obsidian,
+                    uv_scale: 1,
+                    sculpt_group: eye_l_sc,
+                    blend_with: [head_core, brow_l, brow_r]
+                }
+            }
+        }
+
+        // ==================== MASSIVE CURVED IVORY PINCER CHELIPEDS ====================
+        // Generous 2.0u kinematic shoulder clearance around cheek & leg_f for 0-collision 288-frame motion!
+        bone claw_l_arm attach(parent_box=thorax_core, anchor=[-0.98, 0.34, 1.00], align=[0.98, -0.15, -1.00]) mirror_x(claw_r_arm) {
+            rest_euler: [-14, -10, -6]
+            bio_joint: arthropod_pedipalp
+            sculpt_group: claw_arm_sc
+
+            box claw_merus {
+                size: [2.5, 2.5, 3.5],
+                mat: ivory_claw,
+                sculpt_group: claw_arm_sc,
+                blend_with: [thorax_core]
+            }
+            box claw_carpus place(base_box=claw_merus, anchor=[0.08, 0.14, 0.80], align=[0.08, 0, -0.58]) {
+                size: [3.5, 3.0, 4.0],
+                rotate: [4, 24, 6],
+                mat: ivory_claw,
+                sculpt_group: claw_arm_sc
+            }
+
+            bone claw_l_palm attach(parent_box=claw_carpus, anchor=[0.22, 0.10, 0.78], align=[-0.12, 0.10, -0.62]) {
+                rest_euler: [12, 24, 8]
+                bio_joint: arthropod_pedipalp
+                sculpt_group: claw_palm_sc
+
+                box palm_core {
+                    size: [4.0, 4.5, 5.0],
+                    mat: ivory_claw,
+                    sculpt_group: claw_palm_sc,
+                    blend_with: [claw_carpus]
+                }
+                box palm_dorsal_crest place(base_box=palm_core, anchor=[-0.08, 0.78, -0.05], align=[0, -0.45, 0]) {
+                    size: [3.0, 2.0, 4.5],
+                    rotate: [-14, 0, -10],
+                    mat: ivory_claw,
+                    sculpt_group: claw_palm_sc
+                }
+                box palm_outer_blade place(base_box=palm_core, anchor=[-0.42, -0.78, 0.34], align=[0.18, 0.45, -0.10]) {
+                    size: [2.0, 3.0, 2.5],
+                    rotate: [10, -10, 18],
+                    mat: ivory_claw,
+                    sculpt_group: claw_palm_sc
+                }
+                box palm_outer_tip place(base_box=palm_outer_blade, anchor=[0.08, -0.82, 0.10], align=[0, 0.45, 0]) {
+                    size: [1.5, 2.0, 2.0],
+                    rotate: [8, -8, 16],
+                    mat: ochre_tip,
+                    sculpt_group: claw_palm_sc
+                }
+
+                // Articulated opposable inner movable dactyl finger (crisp visible V-pincer gap!)
+                bone pincer_l attach(parent_box=palm_core, anchor=[0.48, -0.70, 0.36], align=[-0.18, 0.64, -0.10]) {
+                    rest_euler: [8, 8, -18]
+                    bio_joint: arthropod_chelicera
+                    sculpt_group: pincer_dactyl_sc
+
+                    box dactyl_base {
+                        size: [1.5, 2.5, 2.5],
+                        mat: ivory_claw,
+                        sculpt_group: pincer_dactyl_sc,
+                        blend_with: [palm_core]
+                    }
+                    box dactyl_tip place(base_box=dactyl_base, anchor=[-0.08, -0.82, 0.10], align=[0, 0.45, 0]) {
+                        size: [1.0, 2.0, 1.5],
+                        rotate: [6, 8, -14],
+                        mat: ochre_tip,
+                        sculpt_group: pincer_dactyl_sc
+                    }
+                }
+            }
+        }
+
+        // ==================== 4 STOUT TAPERED RADIAL CRAB WALKING LEGS (@ EXACT y=0.000u) ====================
+        bone leg_f_l_coxa attach(parent_box=thorax_core, anchor=[-0.94, -0.26, 0.00], align=[0.62, 0, 0]) mirror_x(leg_f_r_coxa) {
+            rest_euler: [0, 5, 0]
+            bio_joint: arthropod_coxa
+            sculpt_group: leg_f_sc
+
+            box coxa_f {
+                size: [2.5, 2.5, 2.5],
+                mat: ivory_claw,
+                sculpt_group: leg_f_sc,
+                blend_with: [thorax_core, sternum_plate]
+            }
+
+            bone leg_f_l_femur attach(parent_box=coxa_f, anchor=[-0.86, 0.06, 0], align=[0.90, 0, 0]) {
+                rest_euler: [0, 0, -20]
+                bio_joint: arthropod_hinge
+                sculpt_group: leg_f_sc
+
+                box femur_f_main {
+                    size: [5.5, 3.0, 3.0],
+                    mat: ivory_claw,
+                    sculpt_group: leg_f_sc
+                }
+                box femur_f_knee place(base_box=femur_f_main, anchor=[-0.86, -0.08, 0], align=[0.42, 0, 0]) {
+                    size: [2.5, 2.5, 2.5],
+                    rotate: [0, 0, 22],
+                    mat: ivory_claw,
+                    sculpt_group: leg_f_sc
+                }
+
+                bone leg_f_l_tibia attach(parent_box=femur_f_knee, anchor=[-0.60, -0.18, 0], align=[0.72, 0, 0]) {
+                    rest_euler: [0, 0, 80]
+                    bio_joint: arthropod_hinge
+                    sculpt_group: leg_f_sc
+
+                    box tibia_f_shaft {
+                        size: [4.5, 2.5, 2.5],
+                        mat: ivory_claw,
+                        sculpt_group: leg_f_sc
+                    }
+                    box tibia_f_claw place(base_box=tibia_f_shaft, anchor=[-0.86, -0.04, 0], align=[0.48, 0, 0]) {
+                        size: [3.0, 1.5, 1.5],
+                        rotate: [0, 0, 6],
+                        mat: ochre_tip,
+                        sculpt_group: leg_f_sc
+                    }
+                }
+            }
+        }
+
+        bone leg_m_l_coxa attach(parent_box=thorax_core, anchor=[-0.94, -0.26, -0.82], align=[0.62, 0, 0]) mirror_x(leg_m_r_coxa) {
+            rest_euler: [0, -14, 0]
+            bio_joint: arthropod_coxa
+            sculpt_group: leg_m_sc
+
+            box coxa_m {
+                size: [2.5, 2.5, 2.5],
+                mat: ivory_claw,
+                sculpt_group: leg_m_sc,
+                blend_with: [thorax_core, sternum_plate]
+            }
+
+            bone leg_m_l_femur attach(parent_box=coxa_m, anchor=[-0.86, 0.06, 0], align=[0.90, 0, 0]) {
+                rest_euler: [0, 0, -20]
+                bio_joint: arthropod_hinge
+                sculpt_group: leg_m_sc
+
+                box femur_m_main {
+                    size: [5.5, 3.0, 3.0],
+                    mat: ivory_claw,
+                    sculpt_group: leg_m_sc
+                }
+                box femur_m_knee place(base_box=femur_m_main, anchor=[-0.86, -0.08, 0], align=[0.42, 0, 0]) {
+                    size: [2.5, 2.5, 2.5],
+                    rotate: [0, 0, 22],
+                    mat: ivory_claw,
+                    sculpt_group: leg_m_sc
+                }
+
+                bone leg_m_l_tibia attach(parent_box=femur_m_knee, anchor=[-0.60, -0.18, 0], align=[0.72, 0, 0]) {
+                    rest_euler: [0, 0, 80]
+                    bio_joint: arthropod_hinge
+                    sculpt_group: leg_m_sc
+
+                    box tibia_m_shaft {
+                        size: [4.5, 2.5, 2.5],
+                        mat: ivory_claw,
+                        sculpt_group: leg_m_sc
+                    }
+                    box tibia_m_claw place(base_box=tibia_m_shaft, anchor=[-0.86, -0.04, 0], align=[0.48, 0, 0]) {
+                        size: [3.0, 1.5, 1.5],
+                        rotate: [0, 0, 6],
+                        mat: ochre_tip,
+                        sculpt_group: leg_m_sc
+                    }
+                }
+            }
+        }
+
+        // ==================== TAPERED CONICAL SMOKY-STONE & RUBY-CRYSTAL SPIRE SHELL ====================
+        bone shell_root joint(parent=abdomen_plug, at=[0, 3.85, 0.20]) {
+            rest_euler: [42, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: shell_sc
+
+            locator shell_ctr { offset: [0, 0, 0] }
+
+            box shell_collar_base place(base_box=shell_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.2, -3.2]) {
+                size: [12.5, 11.0, 5.5],
+                mat: stone_shell,
+                sculpt_group: shell_sc,
+                blend_with: [abdomen_plug, carapace_dorsal]
+            }
+            box shell_collar_mid place(base_box=shell_collar_base, anchor=[0, 0.08, -0.78], align=[0, 0, 0.45]) {
+                size: [11.0, 9.5, 5.0],
+                mat: stone_shell,
+                sculpt_group: shell_sc
+            }
+            box shell_collar_upper place(base_box=shell_collar_mid, anchor=[0, 0.08, -0.78], align=[0, 0, 0.45]) {
+                size: [8.5, 7.5, 4.5],
+                mat: stone_shell,
+                sculpt_group: shell_sc
+            }
+            box shell_dorsal_lip place(base_box=shell_collar_base, anchor=[0, 0.72, 0.80], align=[0, -0.25, -0.35]) {
+                size: [9.5, 3.0, 4.5],
+                rotate: [34, 0, 0],
+                mat: stone_shell,
+                sculpt_group: shell_sc,
+                blend_with: [carapace_dorsal, abdomen_plug]
+            }
+            box shell_ventral_keel place(base_box=shell_collar_base, anchor=[0, -0.78, -0.25], align=[0, 0.42, 0]) {
+                size: [9.5, 2.5, 5.0],
+                rotate: [-12, 0, 0],
+                mat: stone_shell,
+                sculpt_group: shell_sc,
+                blend_with: [abdomen_plug]
+            }
+
+            // Ring 1: Bold Pointed Amethyst-Violet Quartz Buds around tapered stone cone
+            bone shell_amethyst_ring joint(parent=shell_collar_mid, at=[0, 0.0, 1.0]) {
+                sculpt_group: shell_sc
+                locator ring_ctr { offset: [0, 0, 0] }
+
+                box bud_dorsal_c place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 5.0, 0.0]) {
+                    size: [2.5, 2.5, 4.5],
+                    rotate: [48, 0, 45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_upper_l place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.6, 3.8, 0.2]) {
+                    size: [2.5, 2.5, 4.5],
+                    rotate: [34, 34, 45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_upper_r place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.6, 3.8, 0.2]) {
+                    size: [2.5, 2.5, 4.5],
+                    rotate: [34, -34, -45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_flank_l place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.8, 0.2, 1.4]) {
+                    size: [2.5, 2.5, 4.5],
+                    rotate: [6, 48, 45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_flank_r place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[5.8, 0.2, 1.4]) {
+                    size: [2.5, 2.5, 4.5],
+                    rotate: [6, -48, -45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_lower_l place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.5, -3.5, -0.2]) {
+                    size: [2.5, 2.5, 4.0],
+                    rotate: [-30, 38, 45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+                box bud_lower_r place(base_box=ring_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.5, -3.5, -0.2]) {
+                    size: [2.5, 2.5, 4.0],
+                    rotate: [-30, -38, -45],
+                    mat: amethyst_bud,
+                    sculpt_group: shell_sc,
+                    blend_with: [shell_collar_mid, shell_collar_base]
+                }
+            }
+
+            // Razor-Tapered Converging 7-Spire Ruby-Crimson Quartz Crystal Crown!
+            bone crystal_cluster joint(parent=shell_collar_upper, at=[0, 0.0, -1.6]) {
+                sculpt_group: crystal_sc
+                locator cluster_ctr { offset: [0, 0, 0] }
+
+                // Central Dominant Razor-Pointed Ruby Spire (tapers 5.5 -> 4.0 -> 2.5 -> 1.0 needle!)
+                box crystal_core_base place(base_box=cluster_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.5]) {
+                    size: [5.5, 5.5, 7.0],
+                    rotate: [0, 0, 45],
+                    mat: ruby_base,
+                    sculpt_group: crystal_sc,
+                    blend_with: [shell_collar_upper]
+                }
+                box crystal_core_mid place(base_box=cluster_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -7.2]) {
+                    size: [4.0, 4.0, 7.0],
+                    rotate: [0, 0, 45],
+                    mat: ruby_spire,
+                    sculpt_group: crystal_sc
+                }
+                box crystal_core_apex place(base_box=cluster_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -12.0]) {
+                    size: [2.5, 2.5, 6.5],
+                    rotate: [0, 0, 45],
+                    mat: ruby_spire,
+                    sculpt_group: crystal_sc
+                }
+                box crystal_core_tip place(base_box=cluster_ctr, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -16.4]) {
+                    size: [1.0, 1.0, 5.5],
+                    rotate: [0, 0, 45],
+                    mat: ruby_tip,
+                    sculpt_group: crystal_sc
+                }
+
+                // Upper Ring: Converging Dorsal Midline + Upper-Flank Razor Ruby Lances
+                bone crystal_crown_upper joint(parent=cluster_ctr, at=[0, 0, 0]) {
+                    sculpt_group: crystal_sc
+                    locator upper_hub { offset: [0, 0, 0] }
+
+                    box crystal_blade_top_base place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.6, -4.4]) {
+                        size: [3.0, 3.0, 7.5],
+                        rotate: [16, 0, 45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_top_tip place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 4.9, -9.0]) {
+                        size: [1.5, 1.5, 5.5],
+                        rotate: [16, 0, 45],
+                        mat: ruby_tip,
+                        sculpt_group: crystal_sc
+                    }
+                    box crystal_blade_ul_base place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.4, 2.6, -4.2]) {
+                        size: [2.5, 2.5, 7.5],
+                        rotate: [14, 18, 45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_ul_tip place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.8, 3.7, -8.5]) {
+                        size: [1.5, 1.5, 5.0],
+                        rotate: [14, 18, 45],
+                        mat: ruby_tip,
+                        sculpt_group: crystal_sc
+                    }
+                    box crystal_blade_ur_base place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[3.4, 2.6, -4.2]) {
+                        size: [2.5, 2.5, 7.5],
+                        rotate: [14, -18, -45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_ur_tip place(base_box=upper_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.8, 3.7, -8.5]) {
+                        size: [1.5, 1.5, 5.0],
+                        rotate: [14, -18, -45],
+                        mat: ruby_tip,
+                        sculpt_group: crystal_sc
+                    }
+                }
+
+                // Mid Ring: Lateral Flank Splayed Razor Ruby Lances
+                bone crystal_crown_mid joint(parent=cluster_ctr, at=[0, 0, 0]) {
+                    sculpt_group: crystal_sc
+                    locator mid_hub { offset: [0, 0, 0] }
+
+                    box crystal_blade_ml_base place(base_box=mid_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.2, -0.2, -3.8]) {
+                        size: [2.5, 2.5, 7.0],
+                        rotate: [0, 22, 45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_ml_tip place(base_box=mid_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.9, -0.2, -7.8]) {
+                        size: [1.5, 1.5, 5.0],
+                        rotate: [0, 22, 45],
+                        mat: ruby_tip,
+                        sculpt_group: crystal_sc
+                    }
+                    box crystal_blade_mr_base place(base_box=mid_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.2, -0.2, -3.8]) {
+                        size: [2.5, 2.5, 7.0],
+                        rotate: [0, -22, -45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_mr_tip place(base_box=mid_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[5.9, -0.2, -7.8]) {
+                        size: [1.5, 1.5, 5.0],
+                        rotate: [0, -22, -45],
+                        mat: ruby_tip,
+                        sculpt_group: crystal_sc
+                    }
+                }
+
+                // Lower Ring: Lower-Flank Garnet-Ruby Lances
+                bone crystal_crown_low joint(parent=cluster_ctr, at=[0, 0, 0]) {
+                    sculpt_group: crystal_sc
+                    locator low_hub { offset: [0, 0, 0] }
+
+                    box crystal_blade_ll_base place(base_box=low_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.0, -2.8, -4.0]) {
+                        size: [2.5, 2.5, 6.5],
+                        rotate: [-12, 18, 45],
+                        mat: ruby_base,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_ll_tip place(base_box=low_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.2, -3.7, -7.8]) {
+                        size: [1.5, 1.5, 4.5],
+                        rotate: [-12, 18, 45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc
+                    }
+                    box crystal_blade_lr_base place(base_box=low_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[3.0, -2.8, -4.0]) {
+                        size: [2.5, 2.5, 6.5],
+                        rotate: [-12, -18, -45],
+                        mat: ruby_base,
+                        sculpt_group: crystal_sc,
+                        blend_with: [shell_collar_upper, crystal_core_base]
+                    }
+                    box crystal_blade_lr_tip place(base_box=low_hub, anchor=[0, 0, 0], align=[0, 0, 0], offset=[4.2, -3.7, -7.8]) {
+                        size: [1.5, 1.5, 4.5],
+                        rotate: [-12, -18, -45],
+                        mat: ruby_spire,
+                        sculpt_group: crystal_sc
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@muscles {
+    muscle carapace_breath {
+        origin_bone: body_root,
+        insertion_bone: shell_root,
+        action_axis: x,
+        moment_arm_deg: 5.5,
+        belly_box: thorax_core,
+        scale_bulge: 0.036
+    }
+    muscle crystal_surge {
+        origin_bone: shell_root,
+        insertion_bone: crystal_cluster,
+        action_axis: x,
+        moment_arm_deg: 9.0,
+        belly_box: crystal_core_base,
+        scale_bulge: 0.068
+    }
+    muscle head_alert {
+        origin_bone: body_root,
+        insertion_bone: head,
+        action_axis: x,
+        moment_arm_deg: 5.0,
+        belly_box: head_core,
+        scale_bulge: 0.025
+    }
+}
+
+@kinematics {
+    look_chain crab_gaze { bones: [head], weight_decay: 0.85 }
+    spring shell_amethyst_ring { stiffness: 42, damping: 7.5 }
+    spring crystal_crown_upper { stiffness: 36, damping: 6.2 }
+    spring crystal_crown_mid   { stiffness: 32, damping: 5.8 }
+    spring crystal_crown_low   { stiffness: 28, damping: 5.5 }
+}
+
+@behavior {
+    // 1. Grounded territorial cave guard at y=0.0u: breathing shell bob,
+    // dominant left crusher guard snapping subtly, agile right pincer hover & scanning eyes.
+    clip idle_crystal_guard {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.45
+
+        muscle_drive carapace_breath: activation(peak=0.72, freq_hz=0.5, phase_deg=0, baseline=0.14)
+        muscle_drive crystal_surge:   activation(peak=0.45, freq_hz=0.5, phase_deg=35, baseline=0.10)
+        muscle_drive head_alert:      activation(peak=0.50, freq_hz=0.5, phase_deg=15, baseline=0.10)
+
+        key body_root.position {
+            0.00: [0.0,  0.00, 0.0],
+            0.50: [0.0, -0.28, 0.0],
+            1.00: [0.0,  0.16, 0.0],
+            1.50: [0.0, -0.18, 0.0],
+            2.00: [0.0,  0.00, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [ 0.0,  0.0,  0.0],
+            0.50: [ 2.0,  2.5,  1.8],
+            1.00: [-2.0,  0.0, -1.8],
+            1.50: [ 1.5, -2.5,  1.2],
+            2.00: [ 0.0,  0.0,  0.0]
+        }
+
+        // Scanning crab head & independent eyes!
+        track head:  wave(axis=y, amp_deg=9.0, freq_hz=0.5, phase_deg=0)
+        track head:  wave(axis=x, amp_deg=4.5, freq_hz=1.0, phase_deg=25)
+        track eye_l: wave(axis=y, amp_deg=14.0, freq_hz=0.5, phase_deg=30)
+        track eye_r: wave(axis=y, amp_deg=14.0, freq_hz=0.5, phase_deg=30)
+        track eye_l: wave(axis=x, amp_deg=6.0, freq_hz=1.0, phase_deg=0)
+        track eye_r: wave(axis=x, amp_deg=6.0, freq_hz=1.0, phase_deg=0)
+
+        // Dominant left crusher held proudly higher & snapping gently
+        key claw_l_arm.rotation {
+            0.00: [-14.0,  -8.0, -4.0],
+            0.50: [-22.0, -12.0, -8.0],
+            1.00: [-16.0,  -6.0, -4.0],
+            1.50: [-20.0, -10.0, -6.0],
+            2.00: [-14.0,  -8.0, -4.0]
+        }
+        track claw_l_palm: wave(axis=x, amp_deg=7.5, freq_hz=0.5, phase_deg=20, bias_deg=-6.0)
+        key pincer_l.rotation {
+            0.00: [0.0, 0.0,  4.0],
+            0.40: [0.0, 0.0, 21.0],
+            0.65: [0.0, 0.0, -1.5],
+            1.25: [0.0, 0.0, 14.0],
+            1.55: [0.0, 0.0, -1.0],
+            2.00: [0.0, 0.0,  4.0]
+        }
+
+        // Agile right pincer hovering lower in counter-phase
+        key claw_r_arm.rotation {
+            0.00: [ -4.0,   4.0,  4.0],
+            0.50: [ -8.0,   6.0,  6.0],
+            1.00: [-14.0,   8.0,  8.0],
+            1.50: [ -6.0,   6.0,  4.0],
+            2.00: [ -4.0,   4.0,  4.0]
+        }
+        track claw_r_arm__claw_l_palm: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=160, bias_deg=-2.0)
+        track claw_r_arm__pincer_l:    wave(axis=z, amp_deg=9.0, freq_hz=1.0, phase_deg=90, bias_deg=-10.0)
+
+        // Heavy conical crystal shell breathing bob + phase-lagged ruby crown shimmer!
+        track shell_root:          wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=25)
+        track shell_root:          wave(axis=z, amp_deg=3.5, freq_hz=0.5, phase_deg=60)
+        track shell_amethyst_ring: wave(axis=z, amp_deg=3.0, freq_hz=0.5, phase_deg=95)
+        track crystal_cluster:     wave(axis=x, amp_deg=7.5, freq_hz=0.5, phase_deg=55)
+        track crystal_cluster:     wave(axis=z, amp_deg=4.5, freq_hz=0.5, phase_deg=90)
+        track crystal_crown_upper: wave(axis=x, amp_deg=7.0, freq_hz=0.5, phase_deg=90)
+        track crystal_crown_mid:   wave(axis=y, amp_deg=6.5, freq_hz=0.5, phase_deg=120)
+        track crystal_crown_low:   wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=150)
+    }
+
+    // 2. Native SyncCraft arthropod gait: lively hermit-crab scuttle rocking the heavy crystal shell!
+    clip scuttle_sideways_crawl {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        com_balance: 0.35,
+        antagonist_bulge: 0.55
+
+        gait crab_scuttle {
+            pattern: sprawl_diagonal,
+            froude: 0.14,
+            duty: 0.68,
+            lift_ratio: 0.22,
+            heave_ratio: 0.06,
+            pitch_deg: 2.5,
+            spine_wave_deg: 4.0,
+            in_place: true,
+            foot_roll: 0.0,
+            digit_articulation: 0.0,
+            com_balance: 0.35,
+            antagonist_bulge: 0.55
+        }
+
+        muscle_drive carapace_breath: activation(peak=0.65, freq_hz=1.0, phase_deg=0, baseline=0.16)
+        muscle_drive crystal_surge:   activation(peak=0.48, freq_hz=1.0, phase_deg=45, baseline=0.12)
+
+        track head:  wave(axis=y, amp_deg=8.0, freq_hz=1.0, phase_deg=15)
+        track eye_l: wave(axis=y, amp_deg=10.0, freq_hz=1.0, phase_deg=40)
+        track eye_r: wave(axis=y, amp_deg=10.0, freq_hz=1.0, phase_deg=40)
+
+        // Elevated balancing pincers bobbing out of the way of scuttling legs!
+        track claw_l_arm:              wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=0,   bias_deg=-16.0)
+        track claw_l_arm:              wave(axis=y, amp_deg=5.0,  freq_hz=1.0, phase_deg=90,  bias_deg=-6.0)
+        track claw_l_palm:             wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=45,  bias_deg=-6.0)
+        track pincer_l:                wave(axis=z, amp_deg=9.0,  freq_hz=1.0, phase_deg=30,  bias_deg=10.0)
+
+        track claw_r_arm:              wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=180, bias_deg=-12.0)
+        track claw_r_arm:              wave(axis=y, amp_deg=5.0,  freq_hz=1.0, phase_deg=270, bias_deg=6.0)
+        track claw_r_arm__claw_l_palm: wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=225, bias_deg=-6.0)
+        track claw_r_arm__pincer_l:    wave(axis=z, amp_deg=9.0,  freq_hz=1.0, phase_deg=210, bias_deg=-10.0)
+
+        // Heavy ruby crystal shell rocking side-to-side & pitching with every stride!
+        track shell_root:          wave(axis=z, amp_deg=10.0, freq_hz=1.0, phase_deg=30)
+        track shell_root:          wave(axis=x, amp_deg=6.0,  freq_hz=2.0, phase_deg=0)
+        track shell_amethyst_ring: wave(axis=z, amp_deg=5.0,  freq_hz=1.0, phase_deg=65)
+        track crystal_cluster:     wave(axis=z, amp_deg=11.0, freq_hz=1.0, phase_deg=70)
+        track crystal_cluster:     wave(axis=x, amp_deg=7.5,  freq_hz=2.0, phase_deg=40)
+        track crystal_crown_upper: wave(axis=x, amp_deg=9.0,  freq_hz=1.0, phase_deg=100)
+        track crystal_crown_mid:   wave(axis=z, amp_deg=8.5,  freq_hz=1.0, phase_deg=130)
+        track crystal_crown_low:   wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=160)
+    }
+
+    // 3. ICONIC SUNBREAK SIGNATURE: Crystal Volley Fire!
+    // Anchors legs hard -> coils shell back -> whips ruby crystal cone steeply forward/upward,
+    // shudders all crystal crowns violently & flings both pincers wide open on launch!
+    clip crystal_volley_fire {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.75
+
+        muscle_drive carapace_breath: activation(peak=0.88, freq_hz=0.5, phase_deg=240, baseline=0.14)
+        muscle_drive crystal_surge:   activation(peak=1.00, freq_hz=1.0, phase_deg=180, baseline=0.15)
+        muscle_drive head_alert:      activation(peak=0.75, freq_hz=0.5, phase_deg=210, baseline=0.10)
+
+        key body_root.position {
+            0.00: [0.0,  0.00, 0.0],
+            0.45: [0.0, -0.52, 0.0],
+            0.75: [0.0,  0.22, 0.0],
+            1.00: [0.0, -0.28, 0.0],
+            1.25: [0.0,  0.12, 0.0],
+            1.60: [0.0, -0.14, 0.0],
+            2.00: [0.0,  0.00, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [ 0.0,  0.0,  0.0],
+            0.45: [-4.0,  0.0,  0.0],
+            0.75: [ 9.0,  0.0,  0.0],
+            1.00: [ 6.0,  0.0,  2.5],
+            1.25: [ 8.0,  0.0, -2.5],
+            1.60: [ 2.0,  0.0,  0.0],
+            2.00: [ 0.0,  0.0,  0.0]
+        }
+
+        // Head ducks into brace then glares fierce forward during launch
+        key head.rotation {
+            0.00: [ 0.0, 0.0, 0.0],
+            0.45: [ 8.0, 0.0, 0.0],
+            0.75: [-8.0, 0.0, 0.0],
+            1.25: [-4.0, 0.0, 0.0],
+            2.00: [ 0.0, 0.0, 0.0]
+        }
+        track eye_l: wave(axis=x, amp_deg=9.0, freq_hz=1.0, phase_deg=180)
+        track eye_r: wave(axis=x, amp_deg=9.0, freq_hz=1.0, phase_deg=180)
+
+        // Claws brace compactly during wind-up, then FLING WIDE OPEN & HIGH as crystal volley erupts!
+        key claw_l_arm.rotation {
+            0.00: [ -6.0,   0.0,  0.0],
+            0.45: [ -4.0,   2.0,  2.0],
+            0.75: [-30.0, -14.0, -6.0],
+            1.15: [-24.0, -10.0, -5.0],
+            1.55: [-14.0,  -4.0, -3.0],
+            2.00: [ -6.0,   0.0,  0.0]
+        }
+        key claw_l_palm.rotation {
+            0.00: [  0.0,   0.0,   0.0],
+            0.45: [  6.0,   4.0,   2.0],
+            0.75: [-20.0, -18.0, -12.0],
+            1.15: [-14.0, -14.0,  -8.0],
+            2.00: [  0.0,   0.0,   0.0]
+        }
+        key pincer_l.rotation {
+            0.00: [0.0, 0.0,  3.0],
+            0.45: [0.0, 0.0, -1.5],
+            0.75: [0.0, 0.0, 21.0],
+            1.05: [0.0, 0.0,  4.0],
+            1.25: [0.0, 0.0, 20.0],
+            2.00: [0.0, 0.0,  3.0]
+        }
+
+        key claw_r_arm.rotation {
+            0.00: [ -6.0,   0.0,  0.0],
+            0.45: [ -4.0,  -2.0, -2.0],
+            0.75: [-30.0,  14.0,  6.0],
+            1.15: [-24.0,  10.0,  5.0],
+            1.55: [-14.0,   4.0,  3.0],
+            2.00: [ -6.0,   0.0,  0.0]
+        }
+        key claw_r_arm__claw_l_palm.rotation {
+            0.00: [  0.0,   0.0,   0.0],
+            0.45: [  6.0,  -4.0,  -2.0],
+            0.75: [-20.0,  18.0,  12.0],
+            1.15: [-14.0,  14.0,   8.0],
+            2.00: [  0.0,   0.0,   0.0]
+        }
+        key claw_r_arm__pincer_l.rotation {
+            0.00: [0.0, 0.0,  -3.0],
+            0.45: [0.0, 0.0,   1.5],
+            0.75: [0.0, 0.0, -21.0],
+            1.05: [0.0, 0.0,  -4.0],
+            1.25: [0.0, 0.0, -20.0],
+            2.00: [0.0, 0.0,  -3.0]
+        }
+
+        // Conical ruby crystal spire shell coils BACK (-4 shell + -10 crystal = -14!) then WHIPS FORWARD/UP (+25 deg) & SHUDDERS!
+        key shell_root.rotation {
+            0.00: [  0.0,  0.0,  0.0],
+            0.45: [ -4.0,  0.0,  0.0],
+            0.75: [ 24.0,  0.0,  0.0],
+            0.95: [ 17.0,  4.0,  5.0],
+            1.15: [ 23.0, -4.0, -5.0],
+            1.45: [ 10.0,  2.0,  2.0],
+            2.00: [  0.0,  0.0,  0.0]
+        }
+        key crystal_cluster.rotation {
+            0.00: [  0.0,  0.0,   0.0],
+            0.45: [-10.0,  0.0,   0.0],
+            0.75: [ 12.0,  0.0,   6.0],
+            0.92: [ -6.0,  6.0,  -8.0],
+            1.08: [ 10.0, -6.0,   8.0],
+            1.26: [ -4.0,  4.0,  -5.0],
+            1.55: [  4.0,  0.0,   0.0],
+            2.00: [  0.0,  0.0,   0.0]
+        }
+        track shell_amethyst_ring: wave(axis=z, amp_deg=8.0,  freq_hz=1.5, phase_deg=20)
+        track crystal_crown_upper: wave(axis=x, amp_deg=9.0,  freq_hz=1.5, phase_deg=40)
+        track crystal_crown_mid:   wave(axis=y, amp_deg=11.0, freq_hz=1.5, phase_deg=90)
+        track crystal_crown_low:   wave(axis=x, amp_deg=10.0, freq_hz=1.5, phase_deg=140)
+    }
+
+    // 4. Pincer Threat Snap: rears front carapace proudly, hoists massive ivory claws sky-high
+    // and clacks both pincers twice defensively!
+    clip pincer_threat_snap {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.65
+
+        muscle_drive carapace_breath: activation(peak=0.80, freq_hz=1.0, phase_deg=0, baseline=0.18)
+        muscle_drive crystal_surge:   activation(peak=0.65, freq_hz=1.0, phase_deg=45, baseline=0.12)
+
+        key body_root.position {
+            0.00: [0.0,  0.00, 0.0],
+            0.40: [0.0, -0.35, 0.0],
+            0.80: [0.0,  0.18, 0.0],
+            1.35: [0.0,  0.12, 0.0],
+            2.00: [0.0,  0.00, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [  0.0,  0.0,  0.0],
+            0.40: [ -4.0, -4.0,  0.0],
+            0.80: [-10.0,  4.0,  3.5],
+            1.35: [ -9.0, -4.0, -3.5],
+            2.00: [  0.0,  0.0,  0.0]
+        }
+
+        key head.rotation {
+            0.00: [ 0.0,  0.0, 0.0],
+            0.55: [-8.0,  3.0, 0.0],
+            1.15: [-8.0, -3.0, 0.0],
+            2.00: [ 0.0,  0.0, 0.0]
+        }
+        track eye_l: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=0)
+        track eye_r: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=0)
+
+        // Dominant left crusher hoists highest (-34 arm + -26 palm = -60 deg!) and snaps fiercely twice
+        key claw_l_arm.rotation {
+            0.00: [-10.0,  -4.0, -3.0],
+            0.45: [-34.0, -10.0, -6.0],
+            0.70: [-28.0,  -5.0, -4.0],
+            1.10: [-34.0,  -9.0, -6.0],
+            1.35: [-26.0,  -4.0, -4.0],
+            2.00: [-10.0,  -4.0, -3.0]
+        }
+        key claw_l_palm.rotation {
+            0.00: [ -4.0,   0.0,   0.0],
+            0.45: [-26.0, -12.0, -10.0],
+            0.70: [-12.0,   2.0,   0.0],
+            1.10: [-24.0, -10.0,  -8.0],
+            2.00: [ -4.0,   0.0,   0.0]
+        }
+        key pincer_l.rotation {
+            0.00: [0.0, 0.0,  6.0],
+            0.45: [0.0, 0.0, 21.0],
+            0.65: [0.0, 0.0, -1.5],
+            1.05: [0.0, 0.0, 21.0],
+            1.28: [0.0, 0.0, -1.5],
+            2.00: [0.0, 0.0,  6.0]
+        }
+
+        // Right claw hoists high in crisp defensive rhythm
+        key claw_r_arm.rotation {
+            0.00: [ -8.0,   4.0,  3.0],
+            0.50: [-32.0,   9.0,  6.0],
+            0.80: [-24.0,   5.0,  4.0],
+            1.18: [-33.0,  10.0,  6.0],
+            1.45: [-24.0,   5.0,  4.0],
+            2.00: [ -8.0,   4.0,  3.0]
+        }
+        key claw_r_arm__claw_l_palm.rotation {
+            0.00: [ -4.0,   0.0,   0.0],
+            0.50: [-20.0,  10.0,   8.0],
+            0.80: [-10.0,  -2.0,   0.0],
+            1.18: [-22.0,  12.0,  10.0],
+            2.00: [ -4.0,   0.0,   0.0]
+        }
+        key claw_r_arm__pincer_l.rotation {
+            0.00: [0.0, 0.0,  -6.0],
+            0.50: [0.0, 0.0, -21.0],
+            0.75: [0.0, 0.0,   1.5],
+            1.15: [0.0, 0.0, -21.0],
+            1.38: [0.0, 0.0,   1.5],
+            2.00: [0.0, 0.0,  -6.0]
+        }
+
+        // Shell pitches proudly upright & crystal crown flares defensively
+        track shell_root:          wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=20, bias_deg=7.0)
+        track shell_root:          wave(axis=z, amp_deg=6.0,  freq_hz=0.5, phase_deg=45)
+        track shell_amethyst_ring: wave(axis=z, amp_deg=4.5,  freq_hz=1.0, phase_deg=60)
+        track crystal_cluster:     wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=55)
+        track crystal_crown_upper: wave(axis=x, amp_deg=8.5,  freq_hz=1.0, phase_deg=90)
+        track crystal_crown_mid:   wave(axis=y, amp_deg=9.0,  freq_hz=1.0, phase_deg=120)
+        track crystal_crown_low:   wave(axis=x, amp_deg=8.0,  freq_hz=1.0, phase_deg=150)
+    }
+
+    // 5. Shell Tuck Retreat: hunkers low into armored bunker, pulls pincers tight across face
+    // & tips the smoky-rock + ruby-crystal fortress forward as a shield!
+    clip shell_tuck_retreat {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.40
+
+        muscle_drive carapace_breath: activation(peak=0.45, freq_hz=0.5, phase_deg=90, baseline=0.08)
+        muscle_drive crystal_surge:   activation(peak=0.50, freq_hz=1.0, phase_deg=180, baseline=0.10)
+
+        key body_root.position {
+            0.00: [0.0,  0.00, 0.0],
+            0.45: [0.0, -0.95, 0.0],
+            1.35: [0.0, -0.98, 0.0],
+            2.00: [0.0,  0.00, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [ 0.0, 0.0, 0.0],
+            0.45: [ 7.0, 0.0, 0.0],
+            1.35: [ 7.5, 0.0, 0.0],
+            2.00: [ 0.0, 0.0, 0.0]
+        }
+
+        key head.rotation {
+            0.00: [ 0.0, 0.0, 0.0],
+            0.45: [14.0, 0.0, 0.0],
+            1.35: [14.0, 0.0, 0.0],
+            2.00: [ 0.0, 0.0, 0.0]
+        }
+        track eye_l: wave(axis=x, amp_deg=8.0, freq_hz=0.5, phase_deg=0, bias_deg=6.0)
+        track eye_r: wave(axis=x, amp_deg=8.0, freq_hz=0.5, phase_deg=0, bias_deg=6.0)
+
+        // Claws fold tightly & shield upward in front of the shell mouth (clean seam, 0 brow/palm clip!)
+        key claw_l_arm.rotation {
+            0.00: [ -4.0,  0.0,  0.0],
+            0.45: [-14.0,  1.5,  2.0],
+            1.35: [-15.0,  2.0,  2.0],
+            2.00: [ -4.0,  0.0,  0.0]
+        }
+        key claw_l_palm.rotation {
+            0.00: [  0.0,  0.0,  0.0],
+            0.45: [ -8.0,  2.0,  2.0],
+            1.35: [ -9.0,  2.0,  2.0],
+            2.00: [  0.0,  0.0,  0.0]
+        }
+        key pincer_l.rotation {
+            0.00: [0.0, 0.0,  6.0],
+            0.45: [0.0, 0.0, -1.5],
+            1.35: [0.0, 0.0, -1.5],
+            2.00: [0.0, 0.0,  6.0]
+        }
+
+        key claw_r_arm.rotation {
+            0.00: [ -4.0,   0.0,  0.0],
+            0.45: [-14.0,  -1.5, -2.0],
+            1.35: [-15.0,  -2.0, -2.0],
+            2.00: [ -4.0,   0.0,  0.0]
+        }
+        key claw_r_arm__claw_l_palm.rotation {
+            0.00: [  0.0,  0.0,  0.0],
+            0.45: [ -8.0, -2.0, -2.0],
+            1.35: [ -9.0, -2.0, -2.0],
+            2.00: [  0.0,  0.0,  0.0]
+        }
+        key claw_r_arm__pincer_l.rotation {
+            0.00: [0.0, 0.0, -6.0],
+            0.45: [0.0, 0.0,  1.5],
+            1.35: [0.0, 0.0,  1.5],
+            2.00: [0.0, 0.0, -6.0]
+        }
+
+        // Armored rock & ruby spire dome hunkers forward-low to roof the crab!
+        key shell_root.rotation {
+            0.00: [ 0.0, 0.0, 0.0],
+            0.45: [18.0, 0.0, 0.0],
+            0.90: [20.0, 0.0, 2.5],
+            1.35: [18.0, 0.0, -2.5],
+            2.00: [ 0.0, 0.0, 0.0]
+        }
+        track shell_amethyst_ring: wave(axis=z, amp_deg=6.0, freq_hz=1.0, phase_deg=0)
+        track crystal_cluster:     wave(axis=x, amp_deg=6.5, freq_hz=1.0, phase_deg=30, bias_deg=2.0)
+        track crystal_crown_upper: wave(axis=x, amp_deg=7.5, freq_hz=1.0, phase_deg=60)
+        track crystal_crown_mid:   wave(axis=y, amp_deg=8.0, freq_hz=1.0, phase_deg=90)
+        track crystal_crown_low:   wave(axis=x, amp_deg=7.5, freq_hz=1.0, phase_deg=120)
+    }
+
+    // 6. Curious Claw Poke: leans forward-right, taps agile right pincer gently near ground twice,
+    // while dominant left crusher hovers in reserve, eyes inspect & heavy crystal shell rocks aft!
+    clip curious_claw_poke {
+        duration_s: 2.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.45
+
+        muscle_drive carapace_breath: activation(peak=0.58, freq_hz=0.5, phase_deg=20, baseline=0.12)
+        muscle_drive head_alert:      activation(peak=0.72, freq_hz=0.5, phase_deg=0,  baseline=0.14)
+
+        key body_root.position {
+            0.00: [0.0,  0.00, 0.0],
+            0.55: [0.0, -0.35, 0.0],
+            1.10: [0.0, -0.40, 0.0],
+            1.55: [0.0, -0.15, 0.0],
+            2.00: [0.0,  0.00, 0.0]
+        }
+        key body_root.rotation {
+            0.00: [0.0,  0.0, 0.0],
+            0.55: [5.5,  8.5, 3.5],
+            1.10: [6.0, 10.0, 4.0],
+            1.55: [2.5,  4.0, 1.5],
+            2.00: [0.0,  0.0, 0.0]
+        }
+
+        // Head & eyes peer curiously down-right at the poking pincer!
+        key head.rotation {
+            0.00: [ 0.0,  0.0, 0.0],
+            0.55: [ 9.0,  9.0, 3.0],
+            1.10: [10.0, 10.0, 4.0],
+            1.55: [ 4.0,  5.0, 2.0],
+            2.00: [ 0.0,  0.0, 0.0]
+        }
+        key eye_l.rotation {
+            0.00: [ 0.0,  0.0, 0.0],
+            0.55: [ 8.0, 14.0, 0.0],
+            1.10: [10.0, 16.0, 0.0],
+            2.00: [ 0.0,  0.0, 0.0]
+        }
+        key eye_r.rotation {
+            0.00: [ 0.0,  0.0, 0.0],
+            0.55: [ 8.0, 14.0, 0.0],
+            1.10: [10.0, 16.0, 0.0],
+            2.00: [ 0.0,  0.0, 0.0]
+        }
+
+        // Dominant left crusher held casually aloft in counterweight reserve
+        key claw_l_arm.rotation {
+            0.00: [-10.0,  -6.0,  -4.0],
+            0.55: [-24.0, -14.0, -10.0],
+            1.10: [-26.0, -16.0, -10.0],
+            2.00: [-10.0,  -6.0,  -4.0]
+        }
+        track claw_l_palm: wave(axis=x, amp_deg=7.0, freq_hz=0.5, phase_deg=30, bias_deg=-8.0)
+        track pincer_l:    wave(axis=z, amp_deg=10.0, freq_hz=0.5, phase_deg=45, bias_deg=6.0)
+
+        // Agile right claw reaches forward-downward to softly poke near the cave floor TWICE!
+        key claw_r_arm.rotation {
+            0.00: [ -6.0,   2.0,  2.0],
+            0.40: [ -2.0,   4.0,  2.0],
+            0.62: [  4.0,   6.0,  0.0],
+            0.88: [-10.0,   4.0,  4.0],
+            1.15: [  4.0,   6.0,  0.0],
+            1.50: [-12.0,   4.0,  4.0],
+            2.00: [ -6.0,   2.0,  2.0]
+        }
+        key claw_r_arm__claw_l_palm.rotation {
+            0.00: [ 0.0,  0.0,  0.0],
+            0.62: [ 6.0, -8.0, -4.0],
+            0.88: [-8.0, -4.0,  0.0],
+            1.15: [ 6.0, -8.0, -4.0],
+            2.00: [ 0.0,  0.0,  0.0]
+        }
+        key claw_r_arm__pincer_l.rotation {
+            0.00: [0.0, 0.0,  -4.0],
+            0.45: [0.0, 0.0, -18.0],
+            0.65: [0.0, 0.0,   1.5],
+            0.95: [0.0, 0.0, -18.0],
+            1.18: [0.0, 0.0,   1.5],
+            2.00: [0.0, 0.0,  -4.0]
+        }
+
+        // Heavy crystal shell counter-rocks smoothly aft-left as crab leans forward-right!
+        key shell_root.rotation {
+            0.00: [  0.0,  0.0,  0.0],
+            0.55: [-10.0, -8.0, -6.0],
+            1.10: [-12.0, -9.5, -7.0],
+            1.55: [ -4.0, -4.0, -3.0],
+            2.00: [  0.0,  0.0,  0.0]
+        }
+        track shell_amethyst_ring: wave(axis=z, amp_deg=5.0, freq_hz=0.5, phase_deg=40)
+        track crystal_cluster:     wave(axis=x, amp_deg=9.0, freq_hz=0.5, phase_deg=60, bias_deg=-4.0)
+        track crystal_crown_upper: wave(axis=x, amp_deg=8.0, freq_hz=0.5, phase_deg=90)
+        track crystal_crown_mid:   wave(axis=y, amp_deg=8.0, freq_hz=0.5, phase_deg=120)
+        track crystal_crown_low:   wave(axis=x, amp_deg=7.5, freq_hz=0.5, phase_deg=150)
+    }
+}

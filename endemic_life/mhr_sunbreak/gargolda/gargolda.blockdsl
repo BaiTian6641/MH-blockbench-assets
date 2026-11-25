@@ -1,0 +1,1342 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  feather_indigo: ramp(base_lch=[0.36, 0.085, 282], steps=5, hue_shift=[-18, 16])
+  feather_dark:   ramp(base_lch=[0.22, 0.065, 286], steps=5, hue_shift=[-14, 14])
+  gargoyle_stone: ramp(base_lch=[0.44, 0.055, 272], steps=5, hue_shift=[-16, 14])
+  ventral_gold:   ramp(base_lch=[0.82, 0.175, 92],  steps=5, hue_shift=[-22, 14])
+  eye_gold:       ramp(base_lch=[0.88, 0.185, 96],  steps=4, hue_shift=[-18, 10], emissive=true)
+  claw_obsidian:  ramp(base_lch=[0.20, 0.040, 276], steps=4, hue_shift=[-12, 12])
+  maw_plum:       ramp(base_lch=[0.30, 0.110, 348], steps=4, hue_shift=[-14, 10])
+  emerald_spot:   ramp(base_lch=[0.74, 0.165, 134], steps=4, hue_shift=[-14, 14], emissive=true)
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 8.391, -1.0]
+    sculpt_group: torso_sc
+
+    // Tapered muscular lower owl-gargoyle pelvis (narrower than broad chest for sculpted shield silhouette!)
+    box pelvis_core {
+      size: [6.5, 5.5, 6.5],
+      material: feather_dark,
+      rotate: [-16, 0, 0],
+      sculpt_group: torso_sc
+    }
+    box rump_taper place(base_box=pelvis_core, anchor=[0, -0.35, -0.70], align=[0, 0, 0], offset=[0, -0.2, -0.4]) {
+      size: [5.0, 3.5, 4.5],
+      material: feather_dark,
+      rotate: [-24, 0, 0],
+      sculpt_group: torso_sc
+    }
+    box belly_keel place(base_box=pelvis_core, anchor=[0, -0.15, 0.72], align=[0, 0, 0], offset=[0, 0.55, 0.1]) {
+      size: [5.5, 4.0, 3.0],
+      material: feather_indigo,
+      rotate: [18, 0, 0],
+      sculpt_group: torso_sc
+    }
+
+    // =========================================================================
+    // TAIL CHAIN (compact gothic diamond feathered tail w/ dual-sided gold tip)
+    // =========================================================================
+    bone tail_1 joint(parent=pelvis_core, at=[0, -1.45, -3.52]) {
+      rest_euler: [-6, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: tail_sc
+
+      box tail_1_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.72]) {
+        size: [4.5, 2.5, 4.5],
+        material: feather_dark,
+        sculpt_group: tail_sc,
+        blend_with: [pelvis_core, rump_taper]
+      }
+      box tail_1_crest inset_carve(base_box=tail_1_core, anchor=[0, 1, -0.50], protrude=1.0) {
+        size: [1.5, 1.5, 2.5],
+        material: gargoyle_stone,
+        rotate: [-12, 0, 0],
+        sculpt_group: tail_sc
+      }
+
+      bone tail_2 joint(parent=tail_1_core, at=[0, -0.1, -2.05]) {
+        rest_euler: [-4, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+
+        box tail_2_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.9]) {
+          size: [3.5, 2.0, 3.5],
+          material: feather_indigo,
+          sculpt_group: tail_sc,
+          blend_with: [tail_1_core]
+        }
+
+        bone tail_tip joint(parent=tail_2_core, at=[0, 0.0, -1.5]) {
+          rest_euler: [-2, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_sc
+
+          box tail_tip_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 0.7]) {
+            size: [2.5, 1.5, 3.0],
+            material: feather_indigo,
+            sculpt_group: tail_sc,
+            blend_with: [tail_2_core]
+          }
+          // Zero-blink 0.5u dual-sided diamond tail fan (dorsal slate, ventral golden tip!)
+          box tail_fan_sail place(base_box=tail_tip_core, anchor=[0, 0, 0.15], align=[0, 0, 1], offset=[0, -0.15, 0.6]) {
+            size: [7.5, 0.5, 6.0],
+            material: ventral_gold,
+            sculpt_group: tail_sc,
+            blend_with: [tail_2_core, tail_tip_core]
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // UPRIGHT CONTOURED CATHEDRAL-GARGOYLE TORSO, CHEST & SERRATED DORSAL CREST
+    // =========================================================================
+    bone torso joint(parent=pelvis_core, at=[0, 2.4, 0.5]) {
+      rest_euler: [-14, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: torso_sc
+
+      box torso_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.4, 0.0]) {
+        size: [8.0, 7.5, 7.5],
+        material: feather_indigo,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_core, rump_taper, belly_keel]
+      }
+      box torso_breast_slope place(base_box=torso_core, anchor=[0, -0.05, 0.80], align=[0, 0, 0], offset=[0, 0.0, 0.4]) {
+        size: [6.5, 6.0, 3.5],
+        material: feather_indigo,
+        rotate: [14, 0, 0],
+        sculpt_group: torso_sc
+      }
+      box dorsal_spine_low inset_carve(base_box=torso_core, anchor=[0, -0.15, -1.0], protrude=1.5) {
+        size: [1.5, 2.5, 2.5],
+        material: gargoyle_stone,
+        rotate: [-24, 0, 0],
+        sculpt_group: torso_sc
+      }
+      box dorsal_spine_mid inset_carve(base_box=torso_core, anchor=[0, 0.35, -1.0], protrude=1.6) {
+        size: [2.0, 3.0, 2.5],
+        material: gargoyle_stone,
+        rotate: [-20, 0, 0],
+        sculpt_group: torso_sc
+      }
+
+      bone torso_flank_l joint(parent=torso_core, at=[-3.6, 0.2, 0.1]) mirror_x(torso_flank_r) {
+        rest_euler: [0, 0, 0]
+        sculpt_group: torso_sc
+        box flank_rib_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.3, 0.0, 0.0]) {
+          size: [2.5, 6.5, 5.5],
+          material: feather_indigo,
+          rotate: [-8, 16, -16],
+          sculpt_group: torso_sc,
+          blend_with: [torso_core, pelvis_core]
+        }
+      }
+
+      bone chest joint(parent=torso_core, at=[0, 3.2, 0.5]) {
+        rest_euler: [-8, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: torso_sc
+
+        box chest_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.4, 0.0]) {
+          size: [9.5, 6.5, 7.5],
+          material: feather_indigo,
+          sculpt_group: torso_sc,
+          blend_with: [torso_core]
+        }
+        // Sculpted layered V-chevron chest plumage mantles (iconic ref_01 breast contour!)
+        box chest_keel_lower place(base_box=chest_core, anchor=[0, -0.32, 0.85], align=[0, 0, 0], offset=[0, 0.0, 0.4]) {
+          size: [6.5, 3.5, 3.5],
+          material: feather_indigo,
+          rotate: [18, 0, 0],
+          sculpt_group: torso_sc
+        }
+        box chest_keel_upper place(base_box=chest_core, anchor=[0, 0.30, 0.82], align=[0, 0, 0], offset=[0, 0.2, 0.4]) {
+          size: [7.0, 4.0, 4.0],
+          material: feather_indigo,
+          rotate: [-18, 0, 0],
+          sculpt_group: torso_sc
+        }
+        box dorsal_spine_top inset_carve(base_box=chest_core, anchor=[0, 0.15, -1.0], protrude=1.6) {
+          size: [2.0, 3.0, 2.5],
+          material: gargoyle_stone,
+          rotate: [-16, 0, 0],
+          sculpt_group: torso_sc
+        }
+
+        // Contoured shoulder-mantle & pectoral breast tapers clear of neck & wing root across ALL 6 clips!
+        bone chest_mantle_l joint(parent=chest_core, at=[-3.7, -1.8, 1.8]) mirror_x(chest_mantle_r) {
+          rest_euler: [0, 0, 0]
+          sculpt_group: torso_sc
+          box clavicle_gusset_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -0.7, 0.5]) {
+            size: [2.5, 3.5, 3.5],
+            material: feather_indigo,
+            rotate: [8, 18, -18],
+            sculpt_group: torso_sc,
+            blend_with: [chest_core, torso_core]
+          }
+          box chest_pec_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.4, -0.5, 1.5]) {
+            size: [2.5, 3.5, 2.5],
+            material: feather_indigo,
+            rotate: [10, 24, -12],
+            sculpt_group: torso_sc,
+            blend_with: [chest_core, chest_keel_upper, chest_keel_lower]
+          }
+        }
+
+        // =====================================================================
+        // NECK & HORNED CATHEDRAL-GARGOYLE HEAD (G14 4-INVARIANT CLEAN!)
+        // =====================================================================
+        bone neck_1 joint(parent=chest_core, at=[0, 2.6, 0.6]) {
+          rest_euler: [10, 0, 0]
+          bio_joint: neck_vertebra
+          sculpt_group: neck_sc
+
+          box neck_1_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.0, 0.0]) {
+            size: [6.0, 5.0, 5.5],
+            material: feather_indigo,
+            rotate: [-6, 0, 0],
+            sculpt_group: neck_sc,
+            blend_with: [chest_core, chest_keel_upper]
+          }
+          box neck_throat_slope place(base_box=neck_1_core, anchor=[0, -0.1, 0.78], align=[0, 0, 0], offset=[0, -0.2, 0.1]) {
+            size: [4.5, 4.0, 3.0],
+            material: feather_indigo,
+            rotate: [14, 0, 0],
+            sculpt_group: neck_sc,
+            blend_with: [chest_keel_upper]
+          }
+          box nape_crest_1 inset_carve(base_box=neck_1_core, anchor=[0, 0.05, -1.0], protrude=1.5) {
+            size: [1.5, 2.5, 2.0],
+            material: gargoyle_stone,
+            rotate: [-16, 0, 0],
+            sculpt_group: neck_sc
+          }
+
+          bone neck_2 joint(parent=neck_1_core, at=[0, 1.9, 0.2]) {
+            rest_euler: [8, 0, 0]
+            bio_joint: neck_vertebra
+            sculpt_group: neck_sc
+
+            box neck_2_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.8, 0.0]) {
+              size: [5.0, 4.0, 4.5],
+              material: feather_indigo,
+              rotate: [-4, 0, 0],
+              sculpt_group: neck_sc,
+              blend_with: [neck_1_core]
+            }
+            box nape_crest_2 inset_carve(base_box=neck_2_core, anchor=[0, 0.15, -1.0], protrude=1.4) {
+              size: [1.5, 2.5, 2.0],
+              material: gargoyle_stone,
+              rotate: [-14, 0, 0],
+              sculpt_group: neck_sc
+            }
+
+            // Cumulative X-pitch: -14 - 8 + 10 + 8 = -4 deg -> head +10 deg => +6 deg downward predator glare!
+            bone head joint(parent=neck_2_core, at=[0, 2.15, 0.65]) {
+              rest_euler: [10, 0, 0]
+              bio_joint: head_atlas
+              sculpt_group: head_sc
+
+              // Deep sculpted horned-owl raptor skull (taller & deeper than wide: head_W/H <= 1.05, head_L/H ~ 1.40!)
+              box cranium_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.8, 0.0]) {
+                size: [6.5, 6.0, 6.5],
+                material: feather_indigo,
+                sculpt_group: head_sc,
+                blend_with: [neck_2_core]
+              }
+              box crown_slope place(base_box=cranium_core, anchor=[0, 0.90, -0.05], align=[0, 0, 0], offset=[0, 0.3, -0.1]) {
+                size: [5.0, 1.5, 5.5],
+                material: feather_dark,
+                rotate: [-8, 0, 0],
+                sculpt_group: head_sc
+              }
+              box occiput_crest inset_carve(base_box=cranium_core, anchor=[0, 0.30, -1.0], protrude=1.4) {
+                size: [1.5, 2.5, 2.0],
+                material: gargoyle_stone,
+                rotate: [-16, 0, 0],
+                sculpt_group: head_sc
+              }
+              // Hooked dark-slate raptor beak (extends FORWARD +Z with align=[0, 0, -1]!)
+              box beak_base place(base_box=cranium_core, anchor=[0, -0.16, 0.92], align=[0, 0, -1], offset=[0, 0.0, -0.6]) {
+                size: [3.0, 2.5, 2.5],
+                material: gargoyle_stone,
+                rotate: [8, 0, 0],
+                sculpt_group: head_sc
+              }
+              box beak_mid place(base_box=beak_base, anchor=[0, -0.06, 0.82], align=[0, 0, -1], offset=[0, -0.08, -0.75]) {
+                size: [2.5, 2.5, 2.5],
+                material: gargoyle_stone,
+                rotate: [20, 0, 0],
+                sculpt_group: head_sc
+              }
+              box beak_hook_tip place(base_box=beak_mid, anchor=[0, -0.18, 0.80], align=[0, 0, -1], offset=[0, -0.25, -0.75]) {
+                size: [1.5, 2.5, 1.5],
+                material: claw_obsidian,
+                rotate: [38, 0, 0],
+                sculpt_group: head_sc
+              }
+              box upper_palate place(base_box=beak_base, anchor=[0, -0.88, 0.05], align=[0, 0, 0], offset=[0, -0.15, 0.0]) {
+                size: [2.0, 0.5, 2.5],
+                material: maw_plum,
+                sculpt_group: head_sc
+              }
+
+              // Paired facial sculpts, recessed binocular golden eyes, V-brow, knobs, V-beak sides & cheek tufts
+              bone head_face_l joint(parent=cranium_core, at=[0, 0, 0]) mirror_x(head_face_r) {
+                rest_euler: [0, 0, 0]
+                sculpt_group: head_sc
+
+                // Piercing native 32x (uv_scale: 1) golden predator eye — satisfies ALL 4 G14 invariants!
+                // size [2.0, 1.5, 1.5] => 4x3 px at native 32x; lowered -0.25u so brow_ridge_l hoods top cleanly!
+                box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, 0.55, 3.20]) {
+                  size: [2.0, 1.5, 1.5],
+                  material: eye_gold,
+                  rotate: [0, 22, 0],
+                  uv_scale: 1,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core]
+                }
+                // Fierce \ / V-scowl supraorbital brow hooding entire top of eye cleanly (0 yellow peek!)
+                box brow_ridge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.15, 1.80, 2.35]) {
+                  size: [2.5, 1.5, 4.0],
+                  material: feather_indigo,
+                  rotate: [18, 16, -22],
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, crown_slope]
+                }
+                // Iconic twin gothic forehead stone knobs clearly visible on front/3-4 (ref_01!)
+                box brow_knob_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.25, 2.65, 2.35]) {
+                  size: [1.0, 1.5, 1.0],
+                  material: gargoyle_stone,
+                  rotate: [22, 12, 16],
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, crown_slope]
+                }
+                // Lower orbital cheekbone framing golden eye cleanly below (clear of neck_2_core across 52 deg swivel!)
+                box zygoma_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.35, -0.10, 2.30]) {
+                  size: [2.0, 1.5, 3.5],
+                  material: feather_indigo,
+                  rotate: [-6, 18, 12],
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, beak_base]
+                }
+                // Yawed V-rail beak cheek wall (Ry = +20 deg, passes G2 & G14 cleanly, wide clearance from jaw_rear!)
+                box beak_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.68, -0.46, 4.25]) {
+                  size: [1.0, 1.5, 2.0],
+                  material: gargoyle_stone,
+                  rotate: [10, 20, -10],
+                  sculpt_group: head_sc,
+                  blend_with: [beak_base, beak_mid, cranium_core]
+                }
+                // Sharp pointed owl lateral cheek feather flare (ref_01 / ref_02 head silhouette!)
+                box cheek_tuft_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.35, -0.25, -0.10]) {
+                  size: [1.5, 1.5, 3.0],
+                  material: feather_indigo,
+                  rotate: [-22, -26, 28],
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core]
+                }
+              }
+
+              // Tall swept devilish pointed ear-horns (articulated ear_pinna child bone, clear behind brow_ridge_l!)
+              bone ear_horn_l joint(parent=cranium_core, at=[-2.7, 2.68, -1.85]) mirror_x(ear_horn_r) {
+                rest_euler: [-14, 16, 20]
+                bio_joint: ear_pinna
+                sculpt_group: ear_l_sc
+
+                box ear_horn_base_l place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+                  size: [2.0, 3.5, 2.5],
+                  material: feather_dark,
+                  sculpt_group: ear_l_sc,
+                  blend_with: [cranium_core, crown_slope]
+                }
+                box ear_horn_mid_l place(base_box=ear_horn_base_l, anchor=[0, 0.85, -0.1], align=[0, -1, 0], offset=[0, -0.6, 0]) {
+                  size: [1.5, 3.0, 2.0],
+                  material: feather_dark,
+                  rotate: [-8, -4, 6],
+                  sculpt_group: ear_l_sc
+                }
+                box ear_horn_tip_l place(base_box=ear_horn_mid_l, anchor=[0, 0.85, -0.1], align=[0, -1, 0], offset=[0, -0.4, 0]) {
+                  size: [0.5, 2.0, 1.0],
+                  material: claw_obsidian,
+                  rotate: [-10, -4, 6],
+                  sculpt_group: ear_l_sc
+                }
+              }
+
+              // Flush-closed articulated lower raptor beak (opens +32 deg in golden_wing_unveil; 0 static/dynamic overlap!)
+              bone jaw joint(parent=cranium_core, at=[0, -2.35, 2.85]) {
+                rest_euler: [0, 0, 0]
+                bio_joint: jaw_hinge
+                sculpt_group: jaw_sc
+
+                box jaw_rear place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.20, -0.45]) {
+                  size: [2.0, 1.5, 2.0],
+                  material: feather_dark,
+                  sculpt_group: jaw_sc,
+                  blend_with: [cranium_core, beak_base, upper_palate]
+                }
+                box jaw_mid place(base_box=jaw_rear, anchor=[0, 0.05, 0.85], align=[0, 0, -1], offset=[0, 0.0, -0.35]) {
+                  size: [2.0, 1.0, 2.5],
+                  material: gargoyle_stone,
+                  rotate: [-4, 0, 0],
+                  sculpt_group: jaw_sc,
+                  blend_with: [beak_base, beak_mid, upper_palate]
+                }
+                box jaw_tip place(base_box=jaw_mid, anchor=[0, 0.08, 0.85], align=[0, 0, -1], offset=[0, 0.0, -0.35]) {
+                  size: [1.5, 1.0, 1.5],
+                  material: claw_obsidian,
+                  rotate: [-8, 0, 0],
+                  sculpt_group: jaw_sc,
+                  blend_with: [beak_mid, beak_hook_tip]
+                }
+              }
+            }
+          }
+        }
+
+        // =====================================================================
+        // DUAL-SIDED GOTHIC-SLATE / BLAZING-GOLD OWL-WYVERN WINGS (0.5u SLABS!)
+        // Regal sweeping M-arch cathedral spread matching ref_02 (span/torso ~ 3.2x, camber > 0.06!)
+        // =====================================================================
+        bone wing_l_arm joint(parent=chest_core, at=[-4.80, 1.35, -0.55]) mirror_x(wing_r_arm) {
+          rest_euler: [-18, -16, -20]
+          bio_joint: wing_shoulder
+          sculpt_group: wing_l_sc
+
+          box wing_arm_spar_l place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.45, 0.0, 0.0]) {
+            size: [8.5, 2.5, 3.0],
+            material: feather_indigo,
+            sculpt_group: wing_l_sc,
+            blend_with: [chest_core, torso_core]
+          }
+          box wing_shoulder_covert_l place(base_box=wing_arm_spar_l, anchor=[-0.12, 0.25, -0.45], align=[0, 0, 0], offset=[0.0, 0.0, 0.0]) {
+            size: [6.5, 2.5, 4.5],
+            material: feather_indigo,
+            rotate: [-6, 8, -4],
+            sculpt_group: wing_l_sc,
+            blend_with: [chest_core, torso_core]
+          }
+          // Zero-blink 0.5u dual-sided inner secondary feather slab (staggered y=-0.60u, clear of opposite wing even at full cloak!)
+          box wing_inner_sail_l place(base_box=wing_arm_spar_l, anchor=[-0.42, -0.24, 0.15], align=[0, 0, 1], offset=[-1.1, 0.0, 1.4]) {
+            size: [7.5, 0.5, 12.5],
+            material: ventral_gold,
+            sculpt_group: wing_l_sc,
+            blend_with: [chest_core, torso_core, pelvis_core]
+          }
+
+          bone wing_l_fore joint(parent=wing_arm_spar_l, at=[-4.0, 0.0, 0.0]) {
+            rest_euler: [14, 28, 12]
+            bio_joint: wing_elbow
+            sculpt_group: wing_l_sc
+
+            box wing_fore_spar_l place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0.0, 0.0]) {
+              size: [9.5, 2.0, 2.5],
+              material: feather_indigo,
+              sculpt_group: wing_l_sc,
+              blend_with: [wing_arm_spar_l, wing_shoulder_covert_l, wing_inner_sail_l]
+            }
+            box wing_fore_covert_l place(base_box=wing_fore_spar_l, anchor=[0.0, 0.28, -0.68], align=[0, 0, 0], offset=[0.0, 0.0, 0.0]) {
+              size: [8.5, 2.0, 4.0],
+              material: feather_dark,
+              rotate: [4, -4, 0],
+              sculpt_group: wing_l_sc,
+              blend_with: [wing_shoulder_covert_l, wing_inner_sail_l]
+            }
+            // Prominent twin hooked gargoyle wing-thumb claw spurs at wrist bend (ref_01 & ref_02!)
+            box wing_claw_1_l place(base_box=wing_fore_spar_l, anchor=[-0.82, 0.18, 0.85], align=[0, 0, -1], offset=[0.0, 0.0, -0.4]) {
+              size: [1.0, 1.0, 3.0],
+              material: claw_obsidian,
+              rotate: [-6, -26, 12],
+              sculpt_group: wing_l_sc
+            }
+            box wing_claw_2_l place(base_box=wing_fore_spar_l, anchor=[-0.52, 0.12, 0.85], align=[0, 0, -1], offset=[0.0, 0.0, -0.4]) {
+              size: [1.0, 1.0, 2.0],
+              material: claw_obsidian,
+              rotate: [-4, -20, 10],
+              sculpt_group: wing_l_sc
+            }
+            // Zero-blink 0.5u dual-sided mid feather slab (staggered y=+0.00u!)
+            box wing_mid_sail_l place(base_box=wing_fore_spar_l, anchor=[0.02, 0.0, 0.20], align=[0, 0, 1], offset=[0.2, 0.0, 1.2]) {
+              size: [12.5, 0.5, 14.5],
+              material: ventral_gold,
+              sculpt_group: wing_l_sc,
+              blend_with: [wing_arm_spar_l, wing_inner_sail_l, wing_shoulder_covert_l]
+            }
+
+            bone wing_l_hand joint(parent=wing_fore_spar_l, at=[-4.4, 0.0, 0.0]) {
+              rest_euler: [10, -20, 16]
+              bio_joint: wing_wrist
+              sculpt_group: wing_l_sc
+
+              box wing_hand_spar_l place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.8, 0.0, 0.0]) {
+                size: [7.5, 1.5, 2.0],
+                material: feather_dark,
+                sculpt_group: wing_l_sc,
+                blend_with: [wing_fore_spar_l, wing_fore_covert_l, wing_mid_sail_l]
+              }
+              // Zero-blink 0.5u dual-sided blazing-gold outer primary feather slab (staggered y=-0.60u!)
+              box wing_outer_sail_l place(base_box=wing_hand_spar_l, anchor=[-0.05, -0.40, 0.20], align=[0, 0, 1], offset=[0.2, 0.0, 1.2]) {
+                size: [11.5, 0.5, 13.0],
+                material: ventral_gold,
+                sculpt_group: wing_l_sc,
+                blend_with: [wing_fore_spar_l, wing_mid_sail_l, wing_fore_covert_l]
+              }
+
+              bone wing_l_tip joint(parent=wing_hand_spar_l, at=[-3.4, 0.0, -0.3]) {
+                rest_euler: [6, -12, 8]
+                bio_joint: wing_finger
+                sculpt_group: wing_l_sc
+
+                // Zero-blink 0.5u dual-sided serrated wingtip pinion slab (staggered y=+0.15u!)
+                box wing_tip_sail_l place(anchor=[0, 0, 0], align=[1, 0, 0.50], offset=[2.2, 0.15, 1.0]) {
+                  size: [8.0, 0.5, 10.0],
+                  material: ventral_gold,
+                  sculpt_group: wing_l_sc,
+                  blend_with: [wing_hand_spar_l, wing_outer_sail_l]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // HEAVY GROUNDED 4-TOED STONE-TALON LEGS (y = 0.00u, ISOLATED TOE GROUPS!)
+    // Compact feathered owl thighs tucked cleanly into scaly stone tarsus & 4 talons!
+    // =========================================================================
+    bone leg_l_thigh joint(parent=pelvis_core, at=[-3.15, -1.0, 0.45]) mirror_x(leg_r_thigh) {
+      rest_euler: [-28, 0, -6]
+      bio_joint: ball_hip
+      sculpt_group: leg_l_sc
+
+      box thigh_core_l place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 1.0, 0]) {
+        size: [3.0, 4.5, 4.0],
+        material: feather_dark,
+        sculpt_group: leg_l_sc,
+        blend_with: [pelvis_core, torso_core, belly_keel]
+      }
+
+      bone leg_l_shin joint(parent=thigh_core_l, at=[0, -2.05, 0.0]) {
+        rest_euler: [56, 0, 6]
+        bio_joint: hinge_hock
+        sculpt_group: leg_l_sc
+
+        box shin_core_l place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.25, 0]) {
+          size: [2.5, 3.5, 2.5],
+          material: gargoyle_stone,
+          sculpt_group: leg_l_sc,
+          blend_with: [thigh_core_l]
+        }
+
+        // Exact analytical SO(3) flat-sole leveling: -28 + 56 - 28 = 0 deg pitch, -6 + 6 = 0 deg roll!
+        bone leg_l_foot joint(parent=shin_core_l, at=[0, -1.55, 0.25]) {
+          rest_euler: [-28, 0, 0]
+          bio_joint: wrist_ankle
+          sculpt_group: leg_l_sc
+
+          // Sturdy chunky gargoyle foot pad (height/length = 2.0/4.0 = 0.50 >= 0.38 G6 clean; bottom at world y = 0.000u!)
+          box foot_base_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.50, 0.7]) {
+            size: [4.0, 2.0, 3.5],
+            material: gargoyle_stone,
+            sculpt_group: leg_l_sc,
+            blend_with: [shin_core_l]
+          }
+          locator foot_sole_l { offset: [0, -1.50, 0.8] }
+
+          // 4 splayed forward-fanning stone-scaled avian talons (0.5u slender raptor digits, >=0.55u clean negative space!)
+          bone leg_l_toe_out joint(parent=foot_base_l, at=[-1.60, -0.25, 1.55]) {
+            rest_euler: [0, -34, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_out_l_sc
+
+            box toe_out_prox_l place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.19, -0.20]) {
+              size: [0.5, 1.0, 2.0],
+              material: gargoyle_stone,
+              sculpt_group: toe_out_l_sc,
+              blend_with: [foot_base_l]
+            }
+            box toe_out_claw_l place(base_box=toe_out_prox_l, anchor=[0, 0.05, 0.90], align=[0, 0, -1], offset=[0, -0.05, -0.35]) {
+              size: [0.5, 1.0, 1.5],
+              material: claw_obsidian,
+              rotate: [15, 0, 0],
+              sculpt_group: toe_out_l_sc
+            }
+          }
+
+          bone leg_l_toe_mo joint(parent=foot_base_l, at=[-0.55, -0.25, 1.65]) {
+            rest_euler: [0, -10, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_mo_l_sc
+
+            box toe_mo_prox_l place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.19, -0.20]) {
+              size: [0.5, 1.0, 2.5],
+              material: gargoyle_stone,
+              sculpt_group: toe_mo_l_sc,
+              blend_with: [foot_base_l]
+            }
+            box toe_mo_claw_l place(base_box=toe_mo_prox_l, anchor=[0, 0.05, 0.90], align=[0, 0, -1], offset=[0, -0.05, -0.35]) {
+              size: [0.5, 1.0, 1.5],
+              material: claw_obsidian,
+              rotate: [15, 0, 0],
+              sculpt_group: toe_mo_l_sc
+            }
+          }
+
+          bone leg_l_toe_mi joint(parent=foot_base_l, at=[0.55, -0.25, 1.65]) {
+            rest_euler: [0, 10, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_mi_l_sc
+
+            box toe_mi_prox_l place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.19, -0.20]) {
+              size: [0.5, 1.0, 3.0],
+              material: gargoyle_stone,
+              sculpt_group: toe_mi_l_sc,
+              blend_with: [foot_base_l]
+            }
+            box toe_mi_claw_l place(base_box=toe_mi_prox_l, anchor=[0, 0.05, 0.90], align=[0, 0, -1], offset=[0, -0.05, -0.35]) {
+              size: [0.5, 1.0, 1.5],
+              material: claw_obsidian,
+              rotate: [15, 0, 0],
+              sculpt_group: toe_mi_l_sc
+            }
+          }
+
+          bone leg_l_toe_in joint(parent=foot_base_l, at=[1.60, -0.25, 1.55]) {
+            rest_euler: [0, 14, 0]
+            bio_joint: finger_proximal
+            sculpt_group: toe_in_l_sc
+
+            box toe_in_prox_l place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.19, -0.20]) {
+              size: [0.5, 1.0, 2.0],
+              material: gargoyle_stone,
+              sculpt_group: toe_in_l_sc,
+              blend_with: [foot_base_l]
+            }
+            box toe_in_claw_l place(base_box=toe_in_prox_l, anchor=[0, 0.05, 0.90], align=[0, 0, -1], offset=[0, -0.05, -0.35]) {
+              size: [0.5, 1.0, 1.5],
+              material: claw_obsidian,
+              rotate: [15, 0, 0],
+              sculpt_group: toe_in_l_sc
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: torso,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 4.0,
+    belly_box: chest_core,
+    scale_bulge: 0.035
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 34.0,
+    tendon_coupling: [neck_2, x, -0.16]
+  }
+  muscle caudal_flexor {
+    origin_bone: pelvis_root,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: 14.0,
+    belly_box: tail_1_core,
+    scale_bulge: 0.025
+  }
+}
+
+@kinematics {
+  spring tail_2 { stiffness: 28, damping: 7.5 }
+  spring tail_tip { stiffness: 22, damping: 6.5 }
+  spring ear_horn_l { stiffness: 36, damping: 8.5 }
+  spring ear_horn_r { stiffness: 36, damping: 8.5 }
+}
+
+@behavior {
+  // ---------------------------------------------------------------------------
+  // CLIP 1: idle_cathedral_statue (grounded sentinel vigil w/ swept-back perched wings, WING_min > +3u!)
+  // ---------------------------------------------------------------------------
+  clip idle_cathedral_statue {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.55
+
+    muscle_drive thorax_diaphragm: activation(peak=0.60, freq_hz=0.3125, phase_deg=0, baseline=0.14)
+    muscle_drive caudal_flexor: activation(peak=0.22, freq_hz=0.3125, phase_deg=45, baseline=0.06)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      1.6: [0, -0.18, 0],
+      3.2: [0, 0.0, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      1.6: [2.0, 0, 0],
+      3.2: [0, 0, 0],
+      catmullrom
+    }
+
+    // Authentic swept-back cathedral gargoyle wing fold (tips tucked cleanly behind rump at y >= +4u!)
+    key wing_l_arm.rotation {
+      0.0: [16, -24, 22],
+      1.6: [18, -28, 26],
+      3.2: [16, -24, 22],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [16, 24, -22],
+      1.6: [18, 28, -26],
+      3.2: [16, 24, -22],
+      catmullrom
+    }
+    key wing_l_fore.rotation {
+      0.0: [-10, -24, -8],
+      1.6: [-12, -28, -6],
+      3.2: [-10, -24, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_fore.rotation {
+      0.0: [-10, 24, 8],
+      1.6: [-12, 28, 6],
+      3.2: [-10, 24, 8],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [-6, -18, -10],
+      1.6: [-8, -22, -8],
+      3.2: [-6, -18, -10],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [-6, 18, 10],
+      1.6: [-8, 22, 8],
+      3.2: [-6, 18, 10],
+      catmullrom
+    }
+    key wing_l_tip.rotation {
+      0.0: [0, -10, -6],
+      1.6: [2, -12, -4],
+      3.2: [0, -10, -6],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_tip.rotation {
+      0.0: [0, 10, 6],
+      1.6: [2, 12, 4],
+      3.2: [0, 10, 6],
+      catmullrom
+    }
+
+    // Deliberate sentinel head vigil & ear-horn twitch
+    track neck_1: wave(axis=y, amp_deg=5, freq_hz=0.3125, phase_deg=0)
+    track neck_2: wave(axis=y, amp_deg=8, freq_hz=0.3125, phase_deg=25)
+    track head: wave(axis=y, amp_deg=12, freq_hz=0.3125, phase_deg=45)
+    track head: wave(axis=x, amp_deg=4, freq_hz=0.625, phase_deg=20)
+    track ear_horn_l: wave(axis=z, amp_deg=8, freq_hz=0.625, phase_deg=15)
+    track ear_horn_r: wave(axis=z, amp_deg=-8, freq_hz=0.625, phase_deg=15)
+
+    // Progressive phase-lagged tail settle wave (35 deg lag per vertebra!)
+    track tail_1: wave(axis=x, amp_deg=5, freq_hz=0.3125, phase_deg=0)
+    track tail_2: wave(axis=x, amp_deg=8, freq_hz=0.3125, phase_deg=35)
+    track tail_tip: wave(axis=x, amp_deg=12, freq_hz=0.3125, phase_deg=70)
+    track tail_2: wave(axis=y, amp_deg=6, freq_hz=0.3125, phase_deg=30)
+    track tail_tip: wave(axis=y, amp_deg=10, freq_hz=0.3125, phase_deg=65)
+  }
+
+  // ---------------------------------------------------------------------------
+  // CLIP 2: golden_wing_unveil (ICONIC CITADEL DISPLAY + +32 deg SCREECH!)
+  // ---------------------------------------------------------------------------
+  clip golden_wing_unveil {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.78
+
+    muscle_drive thorax_diaphragm: activation(peak=0.88, freq_hz=0.3571, phase_deg=-45, baseline=0.12)
+    muscle_drive caudal_flexor: activation(peak=0.40, freq_hz=0.3571, phase_deg=-30, baseline=0.06)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.45: [0, -0.25, 0],
+      1.25: [0, 0.15, 0],
+      1.85: [0, 0.12, 0],
+      2.8: [0, 0.0, 0],
+      catmullrom
+    }
+    key torso.rotation {
+      0.0: [2, 0, 0],
+      0.45: [6, 0, 0],
+      1.25: [-6, 0, 0],
+      1.85: [-5, 0, 0],
+      2.8: [2, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [2, 0, 0],
+      0.45: [6, 0, 0],
+      1.25: [-8, 0, 0],
+      1.85: [-7, 0, 0],
+      2.8: [2, 0, 0],
+      catmullrom
+    }
+    key neck_1.rotation {
+      0.0: [0, 0, 0],
+      0.45: [6, 0, 0],
+      1.25: [-8, 0, 0],
+      1.85: [-6, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key neck_2.rotation {
+      0.0: [0, 0, 0],
+      0.45: [6, 0, 0],
+      1.25: [-10, 0, 0],
+      1.85: [-8, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.45: [4, 0, 0],
+      1.25: [-10, 0, 0],
+      1.85: [-8, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    // Solemn cathedral screech: hooked lower beak opens cleanly +32 deg!
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.55: [2, 0, 0],
+      1.15: [32, 0, 0],
+      1.80: [30, 0, 0],
+      2.35: [4, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key ear_horn_l.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-6, 0, -6],
+      1.25: [8, -8, 16],
+      1.85: [6, -6, 14],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key ear_horn_r.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-6, 0, 6],
+      1.25: [8, 8, -16],
+      1.85: [6, 6, -14],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+
+    // Cloaked (WING_min > +3u!) -> EXPLOSIVE MAXIMAL GOLDEN WING UNVEIL -> Re-cloak!
+    key wing_l_arm.rotation {
+      0.0: [16, -24, 22],
+      0.45: [18, -28, 26],
+      1.20: [-28, 20, -10],
+      1.80: [-26, 18, -8],
+      2.8: [16, -24, 22],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [16, 24, -22],
+      0.45: [18, 28, -26],
+      1.20: [-28, -20, 10],
+      1.80: [-26, -18, 8],
+      2.8: [16, 24, -22],
+      catmullrom
+    }
+    key wing_l_fore.rotation {
+      0.0: [-10, -24, -8],
+      0.45: [-12, -26, -6],
+      1.25: [-8, -14, -10],
+      1.85: [-6, -12, -8],
+      2.8: [-10, -24, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_fore.rotation {
+      0.0: [-10, 24, 8],
+      0.45: [-12, 26, 6],
+      1.25: [-8, 14, 10],
+      1.85: [-6, 12, 8],
+      2.8: [-10, 24, 8],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [-6, -18, -10],
+      0.45: [-8, -20, -8],
+      1.30: [-6, 10, -12],
+      1.90: [-4, 8, -10],
+      2.8: [-6, -18, -10],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [-6, 18, 10],
+      0.45: [-8, 20, 8],
+      1.30: [-6, -10, 12],
+      1.90: [-4, -8, 10],
+      2.8: [-6, 18, 10],
+      catmullrom
+    }
+    key wing_l_tip.rotation {
+      0.0: [0, -10, -6],
+      0.45: [0, -12, -4],
+      1.35: [-6, 8, -10],
+      1.95: [-4, 6, -8],
+      2.8: [0, -10, -6],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_tip.rotation {
+      0.0: [0, 10, 6],
+      0.45: [0, 12, 4],
+      1.35: [-6, -8, 10],
+      1.95: [-4, -6, 8],
+      2.8: [0, 10, 6],
+      catmullrom
+    }
+
+    // Dynamic progressive tail fan counterbalance (negative pitch drops gently, positive lifts safely clear of torso!)
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.45: [-6, 0, 0],
+      1.25: [8, 0, 0],
+      1.90: [6, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-10, 0, 0],
+      1.40: [14, 0, 0],
+      2.05: [12, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key tail_tip.rotation {
+      0.0: [0, 0, 0],
+      0.65: [-14, 0, 0],
+      1.55: [20, 0, 0],
+      2.15: [16, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // CLIP 3: march_gargoyle_stalk (native gait biped_alternate, slip < 0.02u, HL/HR >= -0.25u!)
+  // ---------------------------------------------------------------------------
+  clip march_gargoyle_stalk {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    head_stabilize: 0.78,
+    antagonist_bulge: 0.65
+
+    gait gargoyle_strut {
+      pattern: biped_alternate,
+      froude: 0.06,
+      duty: 0.68,
+      lift_ratio: 0.14,
+      heave_ratio: 0.02,
+      pitch_deg: 2.0,
+      spine_wave_deg: 4.5,
+      tail_lag: 0.45,
+      in_place: true,
+      head_stabilize: 0.78,
+      auto_bio_limits: true,
+      foot_roll: 0.25,
+      digit_articulation: 0.75,
+      com_balance: 0.35,
+      antagonist_bulge: 0.62,
+      duration_s: 1.6
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.52, freq_hz=1.25, phase_deg=0, baseline=0.14)
+
+    // Balanced semi-swept wings well clear of floor (WING_min > +5u!) & clear of torso/legs!
+    key wing_l_arm.rotation {
+      0.0: [12, -18, 16],
+      0.4: [14, -22, 12],
+      0.8: [12, -18, 16],
+      1.2: [10, -14, 20],
+      1.6: [12, -18, 16],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [12, 18, -16],
+      0.4: [10, 14, -20],
+      0.8: [12, 18, -16],
+      1.2: [14, 22, -12],
+      1.6: [12, 18, -16],
+      catmullrom
+    }
+    key wing_l_fore.rotation {
+      0.0: [-8, -18, -8],
+      0.8: [-10, -22, -6],
+      1.6: [-8, -18, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_fore.rotation {
+      0.0: [-8, 18, 8],
+      0.8: [-10, 22, 6],
+      1.6: [-8, 18, 8],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [-6, -14, -8],
+      0.8: [-4, -18, -6],
+      1.6: [-6, -14, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [-6, 14, 8],
+      0.8: [-4, 18, 6],
+      1.6: [-6, 14, 8],
+      catmullrom
+    }
+
+    // Active ear-horns & progressive phase-lagged tail counter-swing!
+    track ear_horn_l: wave(axis=z, amp_deg=6, freq_hz=1.25, phase_deg=20)
+    track ear_horn_r: wave(axis=z, amp_deg=-6, freq_hz=1.25, phase_deg=20)
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.625, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=14, freq_hz=0.625, phase_deg=40)
+    track tail_tip: wave(axis=y, amp_deg=18, freq_hz=0.625, phase_deg=80)
+    track tail_2: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=35)
+    track tail_tip: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=70)
+  }
+
+  // ---------------------------------------------------------------------------
+  // CLIP 4: citadel_flight_hover (native flight mode: hover cleanly above y = 0.0u!)
+  // ---------------------------------------------------------------------------
+  clip citadel_flight_hover {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    digit_grasp: 0.45,
+    antagonist_bulge: 0.78
+
+    flight owl_wyvern_hover {
+      mode: hover,
+      flap_hz: 1.0,
+      stroke_deg: 24,
+      sweep_deg: 12,
+      pronation_deg: 14,
+      elbow_fold_deg: 14,
+      wrist_lag_deg: 22,
+      finger_fan_deg: 10,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 10,
+      head_stabilize: 0.80,
+      tail_counter_deg: 10,
+      limb_tuck: 0.60,
+      pectoral_bulge: 0.85,
+      ground_clearance: true,
+      in_place: true,
+      auto_bio_limits: true,
+      digit_articulation: 0.75,
+      antagonist_bulge: 0.78,
+      duration_s: 2.0
+    }
+
+    // Subtle local hover takeoff clearance so tucked talons & waving tail stay cleanly > +1.0u above y = 0!
+    key pelvis_root.position {
+      0.0: [0, 2.4, 0],
+      1.0: [0, 2.4, 0],
+      2.0: [0, 2.4, 0],
+      catmullrom
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.76, freq_hz=1.0, phase_deg=15, baseline=0.16)
+    track ear_horn_l: wave(axis=x, amp_deg=8, freq_hz=1.0, phase_deg=30)
+    track ear_horn_r: wave(axis=x, amp_deg=8, freq_hz=1.0, phase_deg=30)
+    track tail_2: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=45)
+    track tail_tip: wave(axis=x, amp_deg=18, freq_hz=1.0, phase_deg=85)
+  }
+
+  // ---------------------------------------------------------------------------
+  // CLIP 5: stone_perch_hunker (tight cloaked stone gargoyle crouch, HL/HR >= -0.25u & WING_min > +2u!)
+  // ---------------------------------------------------------------------------
+  clip stone_perch_hunker {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.48
+
+    muscle_drive thorax_diaphragm: activation(peak=0.45, freq_hz=0.3571, phase_deg=0, baseline=0.10)
+
+    key pelvis_root.position {
+      0.0: [0, -0.20, 0],
+      1.4: [0, -0.35, 0],
+      2.8: [0, -0.20, 0],
+      catmullrom
+    }
+    key torso.rotation {
+      0.0: [7, 0, 0],
+      1.4: [10, 0, 0],
+      2.8: [7, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [6, 0, 0],
+      1.4: [9, 0, 0],
+      2.8: [6, 0, 0],
+      catmullrom
+    }
+    key neck_1.rotation {
+      0.0: [6, 0, 0],
+      1.4: [9, 0, 0],
+      2.8: [6, 0, 0],
+      catmullrom
+    }
+    key neck_2.rotation {
+      0.0: [5, 0, 0],
+      1.4: [8, 0, 0],
+      2.8: [5, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [6, 0, 0],
+      1.4: [9, 0, 0],
+      2.8: [6, 0, 0],
+      catmullrom
+    }
+    key ear_horn_l.rotation {
+      0.0: [-6, 0, -4],
+      1.4: [-10, 0, -8],
+      2.8: [-6, 0, -4],
+      catmullrom
+    }
+    key ear_horn_r.rotation {
+      0.0: [-6, 0, 4],
+      1.4: [-10, 0, 8],
+      2.8: [-6, 0, 4],
+      catmullrom
+    }
+
+    // Tight weathered stone cloak fold around flanks (wingtips cleanly above y = +2.5u!)
+    key wing_l_arm.rotation {
+      0.0: [18, -28, 24],
+      1.4: [20, -32, 28],
+      2.8: [18, -28, 24],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [18, 28, -24],
+      1.4: [20, 32, -28],
+      2.8: [18, 28, -24],
+      catmullrom
+    }
+    key wing_l_fore.rotation {
+      0.0: [-12, -26, -10],
+      1.4: [-14, -30, -8],
+      2.8: [-12, -26, -10],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_fore.rotation {
+      0.0: [-12, 26, 10],
+      1.4: [-14, 30, 8],
+      2.8: [-12, 26, 10],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [-8, -22, -12],
+      1.4: [-10, -24, -10],
+      2.8: [-8, -22, -12],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [-8, 22, 12],
+      1.4: [-10, 24, 10],
+      2.8: [-8, 22, 12],
+      catmullrom
+    }
+
+    // Subtle brooding tail tuck (well clear of torso & floor!)
+    track tail_1: wave(axis=x, amp_deg=4, freq_hz=0.3571, phase_deg=0, bias_deg=2)
+    track tail_2: wave(axis=x, amp_deg=7, freq_hz=0.3571, phase_deg=35, bias_deg=4)
+    track tail_tip: wave(axis=x, amp_deg=10, freq_hz=0.3571, phase_deg=70, bias_deg=4)
+  }
+
+  // ---------------------------------------------------------------------------
+  // CLIP 6: raptor_gaze_scan (crisp owl high-angle head swivel + ear flare!)
+  // ---------------------------------------------------------------------------
+  clip raptor_gaze_scan {
+    duration_s: 3.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.60
+
+    muscle_drive thorax_diaphragm: activation(peak=0.52, freq_hz=0.6667, phase_deg=0, baseline=0.14)
+
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.75: [0, 0.10, 0],
+      1.50: [0, -0.10, 0],
+      2.25: [0, 0.10, 0],
+      3.0: [0, 0.0, 0],
+      catmullrom
+    }
+    key torso.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-2, 6, 0],
+      1.50: [0, 0, 0],
+      2.25: [-2, -6, 0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-3, 8, 0],
+      1.50: [0, 0, 0],
+      2.25: [-3, -8, 0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    // Crisp owl-like high-angle gaze scan left -> center -> right -> center!
+    key neck_1.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-3, 12, 0],
+      1.10: [-3, 12, 0],
+      1.50: [0, 0, 0],
+      2.05: [-3, -12, 0],
+      2.60: [-3, -12, 0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key neck_2.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, 16, 3],
+      1.10: [-4, 16, 3],
+      1.50: [0, 0, 0],
+      2.05: [-4, -16, -3],
+      2.60: [-4, -16, -3],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, 24, 10],
+      1.10: [-4, 24, 10],
+      1.50: [2, 0, 0],
+      2.05: [-4, -24, -10],
+      2.60: [-4, -24, -10],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    // Alert ear-horn flare snapping upward/outward on each scan lock!
+    key ear_horn_l.rotation {
+      0.0: [0, 0, 0],
+      0.55: [10, -8, 16],
+      1.10: [8, -6, 14],
+      1.50: [-4, 0, -4],
+      2.05: [10, -8, 16],
+      2.60: [8, -6, 14],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key ear_horn_r.rotation {
+      0.0: [0, 0, 0],
+      0.55: [10, 8, -16],
+      1.10: [8, 6, -14],
+      1.50: [-4, 0, 4],
+      2.05: [10, 8, -16],
+      2.60: [8, 6, -14],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+
+    // Alert semi-cloaked wing rustle & subtle defensive mantle flare (WING_min > +4u!)
+    key wing_l_arm.rotation {
+      0.0: [14, -22, 20],
+      0.65: [4, -10, 6],
+      1.50: [14, -22, 20],
+      2.15: [4, -10, 6],
+      3.0: [14, -22, 20],
+      catmullrom
+    }
+    key wing_r_arm.rotation {
+      0.0: [14, 22, -20],
+      0.65: [4, 10, -6],
+      1.50: [14, 22, -20],
+      2.15: [4, 10, -6],
+      3.0: [14, 22, -20],
+      catmullrom
+    }
+    key wing_l_fore.rotation {
+      0.0: [-10, -22, -8],
+      0.65: [-4, -8, -4],
+      1.50: [-10, -22, -8],
+      2.15: [-4, -8, -4],
+      3.0: [-10, -22, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_fore.rotation {
+      0.0: [-10, 22, 8],
+      0.65: [-4, 8, 4],
+      1.50: [-10, 22, 8],
+      2.15: [-4, 8, 4],
+      3.0: [-10, 22, 8],
+      catmullrom
+    }
+    key wing_l_hand.rotation {
+      0.0: [-6, -16, -8],
+      0.65: [-2, -4, -4],
+      1.50: [-6, -16, -8],
+      2.15: [-2, -4, -4],
+      3.0: [-6, -16, -8],
+      catmullrom
+    }
+    key wing_r_arm__wing_l_hand.rotation {
+      0.0: [-6, 16, 8],
+      0.65: [-2, 4, 4],
+      1.50: [-6, 16, 8],
+      2.15: [-2, 4, 4],
+      3.0: [-6, 16, 8],
+      catmullrom
+    }
+
+    // Progressive phase-lagged tail counter-sway!
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.3333, phase_deg=180)
+    track tail_2: wave(axis=y, amp_deg=14, freq_hz=0.3333, phase_deg=220)
+    track tail_tip: wave(axis=y, amp_deg=18, freq_hz=0.3333, phase_deg=260)
+    track tail_2: wave(axis=x, amp_deg=6, freq_hz=0.6667, phase_deg=35)
+    track tail_tip: wave(axis=x, amp_deg=10, freq_hz=0.6667, phase_deg=70)
+  }
+}

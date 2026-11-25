@@ -1,0 +1,951 @@
+@meta {
+    archetype: entity,
+    target_profile: bedrock_entity,
+    texel_density: 32,
+    units_per_block: 16,
+    size_step: 0.5,
+    audit_profile: sculpted
+}
+
+@palette {
+    chitin_mauve: ramp(base_lch=[0.56, 0.08, 345], steps=5, hue_shift=[-22, 24])
+    chitin_russet: ramp(base_lch=[0.46, 0.14, 24], steps=5, hue_shift=[-20, 24])
+    chitin_dark: ramp(base_lch=[0.26, 0.08, 336], steps=4, hue_shift=[-18, 20])
+    gaster_amber: ramp(base_lch=[0.66, 0.12, 74], steps=4, hue_shift=[-16, 20])
+    leg_bone: ramp(base_lch=[0.68, 0.05, 355], steps=4, hue_shift=[-18, 22])
+    eye_obsidian: ramp(base_lch=[0.14, 0.04, 305], steps=4, hue_shift=[-15, 18])
+}
+
+@rig {
+    root bone thorax_root {
+        pivot_local: [0, 8.176, 0.0]
+        sculpt_group: "thorax_sc"
+
+        // Central sculpted mesothorax core
+        box thorax_core {
+            size: [5.0, 4.5, 8.0],
+            material: chitin_mauve
+        }
+        // Anterior pronotum collar taper (4.0w neck pinch -> zero coplanar face with 4.5w head_core!)
+        box thorax_pro place(base_box=thorax_core, anchor=[0, 0.06, 0.86], align=[0, 0, -0.35]) {
+            size: [4.0, 4.0, 3.0],
+            material: chitin_mauve,
+            rotate: [8, 0, 0]
+        }
+        // Posterior propodeum taper toward pinched petiole waist
+        box thorax_rear place(base_box=thorax_core, anchor=[0, -0.05, -0.86], align=[0, 0, 0.35]) {
+            size: [4.0, 3.5, 3.0],
+            material: chitin_mauve,
+            rotate: [-8, 0, 0]
+        }
+        // Dark plum-mahogany ventral sternum / coxal recess
+        box thorax_ventral place(base_box=thorax_core, anchor=[0, -0.80, 0.0], align=[0, 0.35, 0]) {
+            size: [4.0, 2.0, 6.5],
+            material: chitin_dark
+        }
+
+        // Signature tall vertical tapered dorsal pronotum spike (peaks at y ~ 19.86u, taller than all 6 knees!)
+        box thorax_spike_base place(base_box=thorax_core, anchor=[0, 0.80, -0.05], align=[0, -0.78, 0]) {
+            size: [2.5, 4.0, 3.0],
+            material: chitin_mauve,
+            rotate: [-2, 0, 0]
+        }
+        box thorax_spike_mid place(base_box=thorax_spike_base, anchor=[0, 0.86, 0.0], align=[0, -0.82, 0]) {
+            size: [2.0, 4.0, 2.0],
+            material: chitin_russet,
+            rotate: [-2, 0, 0]
+        }
+        box thorax_spike_tip place(base_box=thorax_spike_mid, anchor=[0, 0.86, 0.0], align=[0, -0.85, 0]) {
+            size: [1.0, 3.5, 1.0],
+            material: chitin_russet,
+            rotate: [-2, 0, 0]
+        }
+
+        // Crisp pinched ant petiole waist
+        bone petiole attach(parent_box=thorax_rear, anchor=[0, -0.10, -0.94], align=[0, 0, 0.72], seat=0.18) {
+            rest_euler: [0, 0, 0]
+            bio_joint: spine_vertebra
+            sculpt_group: "petiole_sc"
+
+            box petiole_node {
+                size: [2.0, 2.5, 3.5],
+                material: chitin_dark,
+                blend_with: [thorax_rear, thorax_core]
+            }
+
+            // Plump tapered oval gaster / abdomen (Anti-Over-Carved-Sphere Law, top-10 >= 65%)
+            bone abdomen attach(parent_box=petiole_node, anchor=[0, 0.14, -0.96], align=[0, -0.06, 0.96], seat=0.10) {
+                rest_euler: [-4, 0, 0]
+                bio_joint: spine_vertebra
+                sculpt_group: "gaster_sc"
+
+                box abdomen_core {
+                    size: [7.5, 6.5, 7.5],
+                    material: chitin_mauve,
+                    blend_with: [petiole_node]
+                }
+                box abdomen_front place(base_box=abdomen_core, anchor=[0, -0.06, 0.80], align=[0, 0, 0.12]) {
+                    size: [5.5, 5.0, 3.0],
+                    material: chitin_mauve,
+                    rotate: [-8, 0, 0],
+                    blend_with: [petiole_node]
+                }
+                box abdomen_dorsal place(base_box=abdomen_core, anchor=[0, 0.78, -0.04], align=[0, -0.35, 0]) {
+                    size: [6.0, 1.5, 6.0],
+                    material: chitin_mauve
+                }
+                box abdomen_belly place(base_box=abdomen_core, anchor=[0, -0.80, -0.06], align=[0, 0.35, 0]) {
+                    size: [5.5, 1.5, 6.0],
+                    material: gaster_amber,
+                    rotate: [-6, 0, 0]
+                }
+
+                bone abdomen_tip attach(parent_box=abdomen_core, anchor=[0, -0.06, -0.88], align=[0, 0, 0.38], seat=0.22) {
+                    rest_euler: [-10, 0, 0]
+                    bio_joint: tail_vertebra
+                    sculpt_group: "gaster_sc"
+
+                    box abdomen_rear {
+                        size: [6.0, 5.0, 4.0],
+                        material: chitin_mauve,
+                        blend_with: [abdomen_core, abdomen_dorsal, abdomen_belly]
+                    }
+                    box abdomen_apex place(base_box=abdomen_rear, anchor=[0, -0.08, -0.82], align=[0, 0, 0.45]) {
+                        size: [4.0, 3.5, 3.0],
+                        material: chitin_russet,
+                        rotate: [-10, 0, 0]
+                    }
+                }
+            }
+        }
+
+        // Elongated downward-angled pointed ant head capsule (+0.45u neck clearance ahead of leg_1_coxa!)
+        bone head attach(parent_box=thorax_pro, anchor=[0, 0.02, 0.94], align=[0, 0.06, -0.84], seat=0.14) {
+            rest_euler: [24, 0, 0]
+            bio_joint: head_atlas
+            sculpt_group: "head_sc"
+
+            box head_core {
+                size: [4.5, 4.5, 5.0],
+                material: chitin_mauve,
+                blend_with: [thorax_pro, thorax_core]
+            }
+            box head_crown place(base_box=head_core, anchor=[0, 0.80, -0.24], align=[0, -0.35, 0]) {
+                size: [3.5, 1.0, 3.5],
+                material: chitin_mauve
+            }
+            box head_clypeus place(base_box=head_core, anchor=[0, -0.14, 0.86], align=[0, 0, -0.52]) {
+                size: [3.0, 2.5, 4.0],
+                material: chitin_russet,
+                rotate: [8, 0, 0]
+            }
+            // Yawed V-taper cheeks seated cleanly below & ahead of eyes
+            box head_cheek_l place(base_box=head_core, anchor=[-0.64, -0.28, 0.72], align=[0.25, 0, -0.35]) {
+                size: [1.0, 2.0, 3.0],
+                material: chitin_mauve,
+                rotate: [6, 16, 0]
+            }
+            box head_cheek_r place(base_box=head_core, anchor=[0.64, -0.28, 0.72], align=[-0.25, 0, -0.35]) {
+                size: [1.0, 2.0, 3.0],
+                material: chitin_mauve,
+                rotate: [6, -16, 0]
+            }
+            // Compact glossy obsidian compound eyes (uv_scale: 1 native 32x, 100% unclipped, flush <= +0.06u!)
+            box eye_l place(base_box=head_core, anchor=[-0.92, 0.24, 0.08], align=[-0.04, 0, 0]) {
+                size: [0.5, 1.5, 2.0],
+                material: eye_obsidian,
+                uv_scale: 1,
+                rotate: [0, 0, 0]
+            }
+            box eye_r place(base_box=head_core, anchor=[0.92, 0.24, 0.08], align=[0.04, 0, 0]) {
+                size: [0.5, 1.5, 2.0],
+                material: eye_obsidian,
+                uv_scale: 1,
+                rotate: [0, 0, 0]
+            }
+
+            // Paired articulated curved pincer mandibles (CONCAVE_INWARD crescent clasp)
+            bone mandible_l attach(parent_box=head_clypeus, anchor=[-0.52, -0.38, 0.94], align=[0.10, 0, -0.92], seat=0.06) mirror_x(mandible_r) {
+                rest_euler: [8, -16, 0]
+                bio_joint: arthropod_pedipalp
+                sculpt_group: "mandible_sc"
+
+                box mandible_l_base {
+                    size: [1.0, 1.0, 2.5],
+                    material: chitin_dark,
+                    blend_with: [head_clypeus, head_cheek_l, head_cheek_r]
+                }
+                box mandible_l_tip place(base_box=mandible_l_base, anchor=[0.15, 0, 0.86], align=[-0.25, 0, -0.78]) {
+                    size: [0.5, 1.0, 2.0],
+                    material: chitin_dark,
+                    rotate: [4, 34, 0]
+                }
+            }
+
+            // Tall 3-segment elbowed feeler antennae
+            bone ant_l_1 attach(parent_box=head_core, anchor=[-0.52, 0.90, 0.72], align=[0, -0.96, 0], seat=0.04) mirror_x(ant_r_1) {
+                rest_euler: [-2, 0, 22]
+                bio_joint: tentacle_segment
+                sculpt_group: "ant_sc"
+
+                box ant_l_1_shaft {
+                    size: [1.0, 6.0, 1.0],
+                    material: leg_bone,
+                    blend_with: [head_core, head_clypeus]
+                }
+
+                bone ant_l_2 attach(parent_box=ant_l_1_shaft, anchor=[0, 0.94, 0], align=[0, 0, -0.90], seat=0.06) {
+                    rest_euler: [-8, -16, -16]
+                    bio_joint: tentacle_segment
+                    sculpt_group: "ant_sc"
+
+                    box ant_l_2_shaft {
+                        size: [1.0, 1.0, 5.5],
+                        material: leg_bone,
+                        blend_with: [ant_l_1_shaft]
+                    }
+
+                    bone ant_l_3 attach(parent_box=ant_l_2_shaft, anchor=[0, 0, 0.94], align=[0, 0, -0.92], seat=0.06) {
+                        rest_euler: [34, -8, 0]
+                        bio_joint: tentacle_segment
+                        sculpt_group: "ant_sc"
+
+                        box ant_l_3_shaft {
+                            size: [0.5, 0.5, 4.5],
+                            material: leg_bone,
+                            blend_with: [ant_l_2_shaft]
+                        }
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 6 HIGH-ARCHED SLENDER INSECT LEGS (Coplanar Vertical Radial Planes!)
+        // =========================================================================
+
+        bone leg_1_l attach(parent_box=thorax_core, anchor=[-0.98, -0.26, 0.58], align=[0, 0, -0.98], seat=0.04) mirror_x(leg_1_r) {
+            rest_euler: [-44.0, -44.0, 0.0]
+            bio_joint: arthropod_coxa
+            sculpt_group: "leg_1_sc"
+
+            box leg_1_l_coxa place(anchor=[0, 0, 0], align=[0, 0, -0.96], offset=[0, 0, 0.3]) {
+                size: [1.5, 2.0, 2.0],
+                material: chitin_dark,
+                blend_with: [thorax_core, thorax_pro, thorax_ventral]
+            }
+            box leg_1_l_femur place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 1.2]) {
+                size: [1.5, 1.5, 7.0],
+                material: leg_bone
+            }
+            box leg_1_l_knee place(anchor=[0, 0, 0], align=[0, 0, 0.0], offset=[0, 0, 8.2]) {
+                size: [2.0, 1.5, 1.5],
+                material: chitin_russet,
+                rotate: [34, 0, 0]
+            }
+
+            bone leg_1_l_tibia attach(parent_box=leg_1_l_knee, anchor=[0, 0, 0.0], align=[0, 0, -1.0], seat=0.0) {
+                rest_euler: [106.07, 0.0, 0.0]
+                bio_joint: arthropod_hinge
+                sculpt_group: "leg_1_sc"
+
+                box leg_1_l_tibia_up place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 0.2]) {
+                    size: [1.5, 1.5, 7.5],
+                    material: leg_bone,
+                    blend_with: [leg_1_l_femur, leg_1_l_knee]
+                }
+                box leg_1_l_tibia_low place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 7.5]) {
+                    size: [1.0, 1.0, 7.0],
+                    material: chitin_russet
+                }
+
+                bone leg_1_l_foot attach(parent_box=leg_1_l_tibia_low, anchor=[0, 0, 1.0], align=[0, 0, -1.0], seat=0.0) {
+                    rest_euler: [-62.07, 0.0, 0.0]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "leg_1_sc"
+
+                    box leg_1_l_tarsus place(anchor=[0, 0, 0], align=[0, 0.0, -1.0], offset=[0, -0.25, -0.1]) {
+                        size: [1.0, 0.5, 3.5],
+                        material: leg_bone,
+                        blend_with: [leg_1_l_tibia_low]
+                    }
+                }
+            }
+        }
+
+        bone leg_2_l attach(parent_box=thorax_core, anchor=[-0.98, -0.26, -0.08], align=[0, 0, -0.98], seat=0.04) mirror_x(leg_2_r) {
+            rest_euler: [-56.0, -94.0, 0.0]
+            bio_joint: arthropod_coxa
+            sculpt_group: "leg_2_sc"
+
+            box leg_2_l_coxa place(anchor=[0, 0, 0], align=[0, 0, -0.96], offset=[0, 0, 0.3]) {
+                size: [1.5, 2.0, 2.0],
+                material: chitin_dark,
+                blend_with: [thorax_core, thorax_ventral]
+            }
+            box leg_2_l_femur place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 1.2]) {
+                size: [1.5, 1.5, 7.5],
+                material: leg_bone
+            }
+            box leg_2_l_knee place(anchor=[0, 0, 0], align=[0, 0, 0.0], offset=[0, 0, 8.7]) {
+                size: [2.0, 1.5, 1.5],
+                material: chitin_russet,
+                rotate: [38, 0, 0]
+            }
+
+            bone leg_2_l_tibia attach(parent_box=leg_2_l_knee, anchor=[0, 0, 0.0], align=[0, 0, -1.0], seat=0.0) {
+                rest_euler: [118.18, 0.0, 0.0]
+                bio_joint: arthropod_hinge
+                sculpt_group: "leg_2_sc"
+
+                box leg_2_l_tibia_up place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 0.2]) {
+                    size: [1.5, 1.5, 8.5],
+                    material: leg_bone,
+                    blend_with: [leg_2_l_femur, leg_2_l_knee]
+                }
+                box leg_2_l_tibia_low place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 8.2]) {
+                    size: [1.0, 1.0, 8.0],
+                    material: chitin_russet
+                }
+
+                bone leg_2_l_foot attach(parent_box=leg_2_l_tibia_low, anchor=[0, 0, 1.0], align=[0, 0, -1.0], seat=0.0) {
+                    rest_euler: [-62.18, 0.0, 0.0]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "leg_2_sc"
+
+                    box leg_2_l_tarsus place(anchor=[0, 0, 0], align=[0, 0.0, -1.0], offset=[0, -0.25, -0.1]) {
+                        size: [1.0, 0.5, 3.5],
+                        material: leg_bone,
+                        blend_with: [leg_2_l_tibia_low]
+                    }
+                }
+            }
+        }
+
+        bone leg_3_l attach(parent_box=thorax_core, anchor=[-0.98, -0.26, -0.80], align=[0, 0, -0.98], seat=0.04) mirror_x(leg_3_r) {
+            rest_euler: [-59.0, -136.0, 0.0]
+            bio_joint: arthropod_coxa
+            sculpt_group: "leg_3_sc"
+
+            box leg_3_l_coxa place(anchor=[0, 0, 0], align=[0, 0, -0.96], offset=[0, 0, 0.3]) {
+                size: [1.5, 2.0, 2.0],
+                material: chitin_dark,
+                blend_with: [thorax_core, thorax_rear, thorax_ventral]
+            }
+            box leg_3_l_femur place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 1.2]) {
+                size: [1.5, 1.5, 9.5],
+                material: leg_bone
+            }
+            box leg_3_l_knee place(anchor=[0, 0, 0], align=[0, 0, 0.0], offset=[0, 0, 10.7]) {
+                size: [2.0, 1.5, 1.5],
+                material: chitin_russet,
+                rotate: [38, 0, 0]
+            }
+
+            bone leg_3_l_tibia attach(parent_box=leg_3_l_knee, anchor=[0, 0, 0.0], align=[0, 0, -1.0], seat=0.0) {
+                rest_euler: [118.0, 0.0, 0.0]
+                bio_joint: arthropod_hinge
+                sculpt_group: "leg_3_sc"
+
+                box leg_3_l_tibia_up place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 0.2]) {
+                    size: [1.5, 1.5, 10.0],
+                    material: leg_bone,
+                    blend_with: [leg_3_l_femur, leg_3_l_knee]
+                }
+                box leg_3_l_tibia_low place(anchor=[0, 0, 0], align=[0, 0, -1.0], offset=[0, 0, 10.0]) {
+                    size: [1.0, 1.0, 9.0],
+                    material: chitin_russet
+                }
+
+                bone leg_3_l_foot attach(parent_box=leg_3_l_tibia_low, anchor=[0, 0, 1.0], align=[0, 0, -1.0], seat=0.0) {
+                    rest_euler: [-59.0, 0.0, 0.0]
+                    bio_joint: wrist_ankle
+                    sculpt_group: "leg_3_sc"
+
+                    box leg_3_l_tarsus place(anchor=[0, 0, 0], align=[0, 0.0, -1.0], offset=[0, -0.25, -0.1]) {
+                        size: [1.0, 0.5, 4.0],
+                        material: leg_bone,
+                        blend_with: [leg_3_l_tibia_low]
+                    }
+                }
+            }
+        }
+    }
+}
+
+@muscles {
+    muscle gaster_breath {
+        origin_bone: petiole,
+        insertion_bone: abdomen,
+        action_axis: x,
+        moment_arm_deg: 5.0,
+        tendon_coupling: [abdomen_tip, x, 0.55],
+        scale_bulge: 0.032
+    }
+    muscle thorax_respirator {
+        origin_bone: thorax_root,
+        insertion_bone: petiole,
+        action_axis: x,
+        moment_arm_deg: 2.0,
+        scale_bulge: 0.016
+    }
+}
+
+@kinematics {
+    look_chain ant_gaze {
+        bones: [head],
+        weight_decay: 0.75
+    }
+}
+
+@behavior {
+    // 1. IDLE TRAIL SCOUT: Poised 6-leg pinned stance, alternating scent-probing antennae, mandible clicks, gaster breath!
+    clip idle_trail_scout {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.35,
+        muscle_drive gaster_breath: activation(peak=0.78, freq_hz=0.4167, baseline=0.14)
+        muscle_drive thorax_respirator: activation(peak=0.55, freq_hz=0.4167, phase_deg=30, baseline=0.12)
+
+        key thorax_root.position {
+            0.0: [0,  0.00, 0],
+            0.6: [0,  0.22, 0],
+            1.2: [0, -0.14, 0],
+            1.8: [0,  0.20, 0],
+            2.4: [0,  0.00, 0],
+            catmullrom
+        }
+        key thorax_root.rotation {
+            0.0: [ 0.0,  0.0,  0.0],
+            0.6: [-1.8,  2.2,  1.0],
+            1.2: [ 1.2,  0.0,  0.0],
+            1.8: [-1.5, -2.2, -1.0],
+            2.4: [ 0.0,  0.0,  0.0],
+            catmullrom
+        }
+
+        // Vigilant head scan + scent probe
+        track head: wave(axis=y, amp_deg=9.0,  freq_hz=0.4167, phase_deg=15)
+        track head: wave(axis=x, amp_deg=4.0,  freq_hz=0.8333, phase_deg=-25)
+        track head: wave(axis=z, amp_deg=3.0,  freq_hz=0.4167, phase_deg=90)
+
+        // Subtle periodic pincer mandible clicks (symmetric anti-phase opening/closing!)
+        track mandible_l: wave(axis=y, amp_deg=7.5, freq_hz=1.25, phase_deg=0)
+        track mandible_r: wave(axis=y, amp_deg=7.5, freq_hz=1.25, phase_deg=180)
+        track mandible_l: wave(axis=x, amp_deg=3.5, freq_hz=0.8333, phase_deg=20)
+        track mandible_r: wave(axis=x, amp_deg=3.5, freq_hz=0.8333, phase_deg=20)
+
+        // Lively alternating 3-segment elbowed antennae trail-scent probing!
+        track ant_l_1: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=0)
+        track ant_l_1: wave(axis=z, amp_deg=8.0,  freq_hz=0.4167, phase_deg=25)
+        track ant_l_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=-38)
+        track ant_l_2: wave(axis=y, amp_deg=9.0,  freq_hz=0.8333, phase_deg=-20)
+        track ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=1.25,   phase_deg=-75)
+
+        track ant_r_1: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=160)
+        track ant_r_1: wave(axis=z, amp_deg=8.0,  freq_hz=0.4167, phase_deg=205)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=122)
+        track ant_r_1__ant_l_2: wave(axis=y, amp_deg=9.0,  freq_hz=0.8333, phase_deg=140)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=1.25,   phase_deg=85)
+
+        // Gentle rhythmic abdominal spiracle breathing wave
+        track petiole: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=-15)
+        track abdomen: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=-45)
+        track abdomen_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=-80)
+    }
+
+    // 2. WALK TRIPOD MARCH: True Hexapod Alternating Tripod Gait (L1+R2+L3 vs R1+L2+R3!)
+    clip walk_tripod_march {
+        duration_s: 1.6,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.42,
+        muscle_drive gaster_breath: activation(peak=0.65, freq_hz=1.25, baseline=0.14)
+        gait tripod_march {
+            pattern: hexapod_tripod,
+            froude: 0.16,
+            duty: 0.56,
+            lift_ratio: 0.22,
+            heave_ratio: 0.035,
+            pitch_deg: 2.0,
+            spine_wave_deg: 3.5,
+            tail_lag: 0.25,
+            foot_roll: 0.65,
+            head_stabilize: 0.55,
+            in_place: true,
+            auto_bio_limits: true
+        }
+
+        // Active scouting antennae & mandible clicks synced to marching cadence
+        track head: wave(axis=y, amp_deg=5.0, freq_hz=0.625, phase_deg=0)
+        track head: wave(axis=x, amp_deg=3.0, freq_hz=1.25,  phase_deg=-20)
+        track mandible_l: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=0)
+        track mandible_r: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=180)
+
+        track ant_l_1: wave(axis=x, amp_deg=12.0, freq_hz=1.25, phase_deg=0)
+        track ant_l_2: wave(axis=x, amp_deg=15.0, freq_hz=1.25, phase_deg=-40)
+        track ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=-80)
+        track ant_r_1: wave(axis=x, amp_deg=12.0, freq_hz=1.25, phase_deg=180)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=15.0, freq_hz=1.25, phase_deg=140)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=100)
+
+        track petiole: wave(axis=x, amp_deg=3.5, freq_hz=1.25, phase_deg=-25)
+        track abdomen: wave(axis=x, amp_deg=5.5, freq_hz=1.25, phase_deg=-60)
+        track abdomen_tip: wave(axis=x, amp_deg=7.0, freq_hz=1.25, phase_deg=-95)
+    }
+
+    // 3. SPRINT COLONY ALARM: Rapid high-tempo tripod dash, flaring mandibles, elevated alert gaster!
+    clip sprint_colony_alarm {
+        duration_s: 1.0,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        antagonist_bulge: 0.58,
+        muscle_drive gaster_breath: activation(peak=0.88, freq_hz=2.0, baseline=0.18)
+        gait alarm_tripod_dash {
+            pattern: hexapod_tripod,
+            froude: 0.34,
+            duty: 0.50,
+            lift_ratio: 0.30,
+            heave_ratio: 0.05,
+            pitch_deg: -3.5,
+            spine_wave_deg: 5.0,
+            tail_lag: 0.30,
+            foot_roll: 0.72,
+            head_stabilize: 0.45,
+            in_place: true,
+            auto_bio_limits: true
+        }
+
+        // Urgent pitched-up alert head & wide-flaring alarm mandibles
+        key head.rotation {
+            0.0:  [-8.0,  0.0,  0.0],
+            0.25: [-11.0, 5.0,  2.0],
+            0.50: [-7.0,  0.0,  0.0],
+            0.75: [-11.0,-5.0, -2.0],
+            1.0:  [-8.0,  0.0,  0.0],
+            catmullrom
+        }
+        key mandible_l.rotation {
+            0.0:  [0.0, -14.0, 0.0],
+            0.25: [0.0, -20.0, 0.0],
+            0.50: [0.0, -10.0, 0.0],
+            0.75: [0.0, -20.0, 0.0],
+            1.0:  [0.0, -14.0, 0.0],
+            catmullrom
+        }
+        key mandible_r.rotation {
+            0.0:  [0.0, 14.0, 0.0],
+            0.25: [0.0, 20.0, 0.0],
+            0.50: [0.0, 10.0, 0.0],
+            0.75: [0.0, 20.0, 0.0],
+            1.0:  [0.0, 14.0, 0.0],
+            catmullrom
+        }
+
+        // Fast whipping alarm antennae
+        track ant_l_1: wave(axis=x, amp_deg=15.0, freq_hz=2.0, phase_deg=0)
+        track ant_l_2: wave(axis=x, amp_deg=18.0, freq_hz=2.0, phase_deg=-40)
+        track ant_l_3: wave(axis=x, amp_deg=22.0, freq_hz=2.0, phase_deg=-80)
+        track ant_r_1: wave(axis=x, amp_deg=15.0, freq_hz=2.0, phase_deg=180)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=18.0, freq_hz=2.0, phase_deg=140)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=22.0, freq_hz=2.0, phase_deg=100)
+
+        // Elevated alarmed gaster bounce (+Rx lifts -Z abdomen!)
+        key petiole.rotation {
+            0.0: [8.0, 0.0, 0.0],
+            0.5: [12.0, 0.0, 0.0],
+            1.0: [8.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen.rotation {
+            0.0: [10.0, 0.0, 0.0],
+            0.25: [15.0, 4.0, 0.0],
+            0.50: [9.0, 0.0, 0.0],
+            0.75: [15.0, -4.0, 0.0],
+            1.0: [10.0, 0.0, 0.0],
+            catmullrom
+        }
+        track abdomen_tip: wave(axis=x, amp_deg=9.0, freq_hz=2.0, phase_deg=-55)
+    }
+
+    // 4. FORAGE MANDIBLE LIFT: Floor-safe low dip -> wide open -> tight pincer clamp (zero tip cross!) -> proud skyward hoist!
+    clip forage_mandible_lift {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: true,
+        antagonist_bulge: 0.52,
+        muscle_drive gaster_breath: activation(peak=0.80, freq_hz=0.4167, phase_deg=60, baseline=0.14)
+
+        key thorax_root.position {
+            0.0: [0,  0.00, 0],
+            0.5: [0, -0.08, 0],
+            0.9: [0, -0.10, 0],
+            1.5: [0,  0.55, 0],
+            1.9: [0,  0.40, 0],
+            2.4: [0,  0.00, 0],
+            catmullrom
+        }
+        key thorax_root.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.5: [ 3.0, 0.0, 0.0],
+            0.9: [ 3.2, 0.0, 0.0],
+            1.5: [-6.5, 0.0, 0.0],
+            1.9: [-5.0, 0.0, 0.0],
+            2.4: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key head.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.5: [  3.5, 0.0, 0.0],
+            0.9: [  4.0, 0.0, 0.0],
+            1.5: [-24.0, 0.0, 0.0],
+            1.9: [-20.0, 0.0, 0.0],
+            2.4: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Mandibles open wide (-22 deg) -> snap firmly clamped (+6.5 deg, crisp 0.25u gap, ZERO crossing!) -> hold during hoist!
+        key mandible_l.rotation {
+            0.0: [0.0,   0.0, 0.0],
+            0.45:[0.0, -22.0, 0.0],
+            0.85:[0.0,   6.5, 0.0],
+            1.55:[0.0,   6.5, 0.0],
+            2.05:[0.0,  -6.0, 0.0],
+            2.4: [0.0,   0.0, 0.0],
+            catmullrom
+        }
+        key mandible_r.rotation {
+            0.0: [0.0,   0.0, 0.0],
+            0.45:[0.0,  22.0, 0.0],
+            0.85:[0.0,  -6.5, 0.0],
+            1.55:[0.0,  -6.5, 0.0],
+            2.05:[0.0,   6.0, 0.0],
+            2.4: [0.0,   0.0, 0.0],
+            catmullrom
+        }
+        // Antennae dip to inspect cargo then sweep proudly back during skyward hoist
+        key ant_l_1.rotation {
+            0.0: [  0.0, 0.0,  0.0],
+            0.5: [ 14.0, 0.0,  4.0],
+            1.5: [-14.0, 0.0,  8.0],
+            2.4: [  0.0, 0.0,  0.0],
+            catmullrom
+        }
+        key ant_r_1.rotation {
+            0.0: [  0.0, 0.0,  0.0],
+            0.5: [ 14.0, 0.0, -4.0],
+            1.5: [-14.0, 0.0, -8.0],
+            2.4: [  0.0, 0.0,  0.0],
+            catmullrom
+        }
+        track ant_l_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=-35)
+        track ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=-75)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=-15)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=-55)
+
+        // Floor-safe gaster counterbalance (stays cleanly above y >= +2.0u!)
+        key petiole.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.7: [ 9.0, 0.0, 0.0],
+            1.5: [-3.5, 0.0, 0.0],
+            2.4: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.7: [10.0, 0.0, 0.0],
+            1.5: [-4.0, 0.0, 0.0],
+            2.4: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        track abdomen_tip: wave(axis=x, amp_deg=7.0, freq_hz=0.4167, phase_deg=-70)
+    }
+
+    // 5. GROOM ANTENNA CLEAN: Anchors on 4 mid+hind legs, forelegs lift & brush drooping antennae with 0 collisions!
+    clip groom_antenna_clean {
+        duration_s: 2.4,
+        loop: true,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: [mid_l, mid_r, hind_l, hind_r],
+        antagonist_bulge: 0.40,
+        muscle_drive gaster_breath: activation(peak=0.72, freq_hz=0.4167, baseline=0.14)
+
+        key thorax_root.position {
+            0.0: [0,  0.00, 0],
+            0.6: [0,  0.38, 0],
+            1.2: [0,  0.46, 0],
+            1.8: [0,  0.38, 0],
+            2.4: [0,  0.00, 0],
+            catmullrom
+        }
+        key thorax_root.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.6: [-5.0, 0.0, 0.0],
+            1.2: [-6.0, 0.0, 0.0],
+            1.8: [-5.0, 0.0, 0.0],
+            2.4: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Head tilts cleanly toward each grooming foreleg
+        key head.rotation {
+            0.0: [ 0.0,  0.0,  0.0],
+            0.6: [ 4.5,  8.0,  4.0],
+            1.2: [ 6.0,  0.0,  0.0],
+            1.8: [ 4.5, -8.0, -4.0],
+            2.4: [ 0.0,  0.0,  0.0],
+            catmullrom
+        }
+        // Forelegs lift off sand & sweep forward (+Ry on left, -Ry on right -> cleanly forward toward antennae!)
+        key leg_1_l.rotation {
+            0.0: [  0.0,  0.0, 0.0],
+            0.4: [-20.0,  8.0, 0.0],
+            0.8: [-26.0, 14.0, 0.0],
+            1.2: [-18.0, 10.0, 0.0],
+            1.6: [-26.0, 14.0, 0.0],
+            2.0: [-20.0,  8.0, 0.0],
+            2.4: [  0.0,  0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_l_tibia.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.4: [ 12.0, 0.0, 0.0],
+            0.8: [-18.0, 0.0, 0.0],
+            1.2: [ 14.0, 0.0, 0.0],
+            1.6: [-18.0, 0.0, 0.0],
+            2.0: [ 12.0, 0.0, 0.0],
+            2.4: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_l_foot.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.8: [ 22.0, 0.0, 0.0],
+            1.6: [ 22.0, 0.0, 0.0],
+            2.4: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r.rotation {
+            0.0: [  0.0,   0.0, 0.0],
+            0.4: [-20.0,  -8.0, 0.0],
+            0.8: [-18.0, -10.0, 0.0],
+            1.2: [-26.0, -14.0, 0.0],
+            1.6: [-18.0, -10.0, 0.0],
+            2.0: [-26.0, -14.0, 0.0],
+            2.4: [  0.0,   0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r__leg_1_l_tibia.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.4: [ 12.0, 0.0, 0.0],
+            0.8: [ 14.0, 0.0, 0.0],
+            1.2: [-18.0, 0.0, 0.0],
+            1.6: [ 14.0, 0.0, 0.0],
+            2.0: [-18.0, 0.0, 0.0],
+            2.4: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r__leg_1_l_foot.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            1.2: [ 22.0, 0.0, 0.0],
+            2.0: [ 22.0, 0.0, 0.0],
+            2.4: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+
+        // Drooping flexing antennae being brushed + nibbling mandibles
+        key ant_l_1.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.8: [16.0, 0.0, 8.0],
+            1.6: [18.0, 0.0, 6.0],
+            2.4: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key ant_r_1.rotation {
+            0.0: [ 0.0, 0.0,  0.0],
+            0.8: [18.0, 0.0, -6.0],
+            1.6: [16.0, 0.0, -8.0],
+            2.4: [ 0.0, 0.0,  0.0],
+            catmullrom
+        }
+        track ant_l_2: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=-30)
+        track ant_l_3: wave(axis=x, amp_deg=22.0, freq_hz=1.25, phase_deg=-65)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=150)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=22.0, freq_hz=1.25, phase_deg=115)
+        track mandible_l: wave(axis=y, amp_deg=8.0, freq_hz=1.6667, phase_deg=0)
+        track mandible_r: wave(axis=y, amp_deg=8.0, freq_hz=1.6667, phase_deg=180)
+        track petiole: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=0)
+        track abdomen: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=-40)
+        track abdomen_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.4167, phase_deg=-80)
+    }
+
+    // 6. THREAT GASTER TUCK (non-loop): Floor-safe reared warning stance, gaster tucked underneath above y=0,
+    //    forelegs rearing FORWARD-UPWARD (+Ry/-Ry away from leg_2!), mandibles snapping WIDE OPEN, antennae whipping!
+    clip threat_gaster_tuck {
+        duration_s: 2.0,
+        loop: false,
+        in_place: true,
+        auto_rig: true,
+        auto_bio_limits: true,
+        ground_pin_limbs: [mid_l, mid_r, hind_l, hind_r],
+        antagonist_bulge: 0.65,
+        muscle_drive gaster_breath: activation(peak=0.92, freq_hz=1.0, baseline=0.16)
+
+        // Elevated braced rear-up keeping tucked gaster cleanly above y = 0.00u!
+        key thorax_root.position {
+            0.0: [0,  0.00, 0],
+            0.3: [0,  0.05, 0],
+            0.7: [0,  1.65, 0],
+            1.2: [0,  1.55, 0],
+            1.6: [0,  0.55, 0],
+            2.0: [0,  0.00, 0],
+            catmullrom
+        }
+        key thorax_root.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.3: [ 1.5, 0.0, 0.0],
+            0.7: [-8.0, 0.0, 0.0],
+            1.2: [-7.5, 0.0, 0.0],
+            1.6: [-3.0, 0.0, 0.0],
+            2.0: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        // Classic defensive ant gaster tuck curling cleanly downward-underneath while clearing floor (y >= +0.5u)!
+        key petiole.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.3: [ 4.5, 0.0, 0.0],
+            0.7: [-8.0, 0.0, 0.0],
+            1.2: [-8.5, 0.0, 0.0],
+            1.6: [-3.0, 0.0, 0.0],
+            2.0: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen.rotation {
+            0.0: [ 0.0, 0.0, 0.0],
+            0.3: [ 5.5, 0.0, 0.0],
+            0.7: [-8.5, 0.0, 0.0],
+            1.2: [-9.0, 0.0, 0.0],
+            1.6: [-4.0, 0.0, 0.0],
+            2.0: [ 0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key abdomen_tip.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.7: [-12.0, 0.0, 0.0],
+            1.2: [-14.0, 0.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+
+        // Forelegs rear FORWARD-UPWARD (+Ry on left, -Ry on right -> ZERO leg_2_coxa clash, ZERO anticipation plunge!)
+        key leg_1_l.rotation {
+            0.0: [  0.0,  0.0, 0.0],
+            0.3: [ -4.0,  4.0, 0.0],
+            0.7: [-24.0, 14.0, 0.0],
+            1.2: [-20.0, 12.0, 0.0],
+            1.6: [ -8.0,  5.0, 0.0],
+            2.0: [  0.0,  0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_l_tibia.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.7: [-22.0, 0.0, 0.0],
+            1.2: [-16.0, 0.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_l_foot.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.7: [ 24.0, 0.0, 0.0],
+            1.2: [ 20.0, 0.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r.rotation {
+            0.0: [  0.0,   0.0, 0.0],
+            0.3: [ -4.0,  -4.0, 0.0],
+            0.7: [-24.0, -14.0, 0.0],
+            1.2: [-20.0, -12.0, 0.0],
+            1.6: [ -8.0,  -5.0, 0.0],
+            2.0: [  0.0,   0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r__leg_1_l_tibia.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.7: [-22.0, 0.0, 0.0],
+            1.2: [-16.0, 0.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key leg_1_r__leg_1_l_foot.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.7: [ 24.0, 0.0, 0.0],
+            1.2: [ 20.0, 0.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+
+        // Aggressive head raise + WIDE-OPEN snapping pincer mandibles!
+        key head.rotation {
+            0.0: [  0.0, 0.0, 0.0],
+            0.3: [  3.0, 0.0, 0.0],
+            0.7: [-24.0, 0.0, 0.0],
+            1.0: [-20.0, 6.0, 0.0],
+            1.3: [-22.0,-6.0, 0.0],
+            2.0: [  0.0, 0.0, 0.0],
+            catmullrom
+        }
+        key mandible_l.rotation {
+            0.0: [0.0,   0.0, 0.0],
+            0.3: [0.0,   5.0, 0.0],
+            0.65:[0.0, -24.0, 0.0],
+            0.90:[0.0,   5.5, 0.0],
+            1.15:[0.0, -24.0, 0.0],
+            1.45:[0.0,  -8.0, 0.0],
+            2.0: [0.0,   0.0, 0.0],
+            catmullrom
+        }
+        key mandible_r.rotation {
+            0.0: [0.0,   0.0, 0.0],
+            0.3: [0.0,  -5.0, 0.0],
+            0.65:[0.0,  24.0, 0.0],
+            0.90:[0.0,  -5.5, 0.0],
+            1.15:[0.0,  24.0, 0.0],
+            1.45:[0.0,   8.0, 0.0],
+            2.0: [0.0,   0.0, 0.0],
+            catmullrom
+        }
+
+        // Fierce sweeping threat antennae
+        key ant_l_1.rotation {
+            0.0: [  0.0, 0.0,  0.0],
+            0.3: [-12.0, 0.0, 12.0],
+            0.7: [ 18.0, 0.0, 18.0],
+            1.2: [ 14.0, 0.0, 14.0],
+            2.0: [  0.0, 0.0,  0.0],
+            catmullrom
+        }
+        key ant_r_1.rotation {
+            0.0: [  0.0, 0.0,   0.0],
+            0.3: [-12.0, 0.0, -12.0],
+            0.7: [ 18.0, 0.0, -18.0],
+            1.2: [ 14.0, 0.0, -14.0],
+            2.0: [  0.0, 0.0,   0.0],
+            catmullrom
+        }
+        track ant_l_2: wave(axis=x, amp_deg=20.0, freq_hz=2.0, phase_deg=-35)
+        track ant_l_3: wave(axis=x, amp_deg=26.0, freq_hz=2.0, phase_deg=-75)
+        track ant_r_1__ant_l_2: wave(axis=x, amp_deg=20.0, freq_hz=2.0, phase_deg=145)
+        track ant_r_1__ant_l_3: wave(axis=x, amp_deg=26.0, freq_hz=2.0, phase_deg=105)
+    }
+}

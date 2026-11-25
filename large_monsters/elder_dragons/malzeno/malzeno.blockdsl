@@ -1,0 +1,1539 @@
+// Malzeno v37 Fresh Sculpted Polish — Pass W2/W3 Master Geometry
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 560
+  budget max_bones = 280
+  envelope grounded = true
+}
+
+@palette {
+  pearl_silver:   ramp(base_lch=[0.84, 0.03, 300], steps=5, hue_shift=[14, -12])
+  silver_shadow:  ramp(base_lch=[0.52, 0.04, 292], steps=5, hue_shift=[16, -12])
+  crimson_mantle: ramp(base_lch=[0.42, 0.17, 10],  steps=5, hue_shift=[16, -12])
+  bone_gold:      ramp(base_lch=[0.78, 0.11, 82],  steps=5, hue_shift=[16, -12])
+  vampire_wing:   ramp(base_lch=[0.36, 0.16, 355], steps=5, hue_shift=[16, -12])
+  blood_eye:      ramp(base_lch=[0.56, 0.24, 22],  steps=5, hue_shift=[10, -10], emissive=true)
+  maw_crimson:    ramp(base_lch=[0.36, 0.15, 12],  steps=5, hue_shift=[14, -10])
+  maw_tongue:     ramp(base_lch=[0.34, 0.13, 354], steps=5, hue_shift=[14, -10])
+  ivory_fang:     ramp(base_lch=[0.90, 0.03, 85],  steps=5, hue_shift=[12, -10])
+}
+
+@rig {
+  // ======================== 1. ATHLETIC SILVER-DUKE PELVIS ========================
+  root bone pelvis_root {
+    pivot_local: [0, 29.582, -14.5]
+    sculpt_group: [pelvis_pack, waist_pack, wing_flank_clear]
+
+    box pelvis_core { size: [14.0, 10.5, 16.0], material: pearl_silver }
+    box pelvis_belly_keel inset_carve(base_box=pelvis_core, anchor=[0, -0.95, 0], protrude=2.0) {
+      size: [10.0, 4.0, 14.0], material: silver_shadow
+    }
+    box pelvis_dorsal_cape inset_carve(base_box=pelvis_core, anchor=[0, 1, 0.05], protrude=2.5) {
+      size: [10.5, 4.0, 14.5], rotate: [-8, 0, 0], material: pearl_silver
+    }
+    box pelvis_spine_crest inset_carve(base_box=pelvis_dorsal_cape, anchor=[0, 1, -0.15], protrude=2.5) {
+      size: [2.5, 4.0, 9.5], rotate: [-22, 0, 0], material: bone_gold
+    }
+    bone pelvis_flank_l attach(parent_box=pelvis_core, anchor=[-0.90, 0.25, -0.05], align=[0.75, 0, 0]) mirror_x(pelvis_flank_r) {
+      rest_euler: [-10, -12, -20]
+      sculpt_group: [pelvis_pack, thigh_pack, wing_flank_clear]
+      box hip_cape_scute { size: [3.5, 6.0, 12.0], material: pearl_silver }
+      box hip_crimson_trim inset_carve(base_box=hip_cape_scute, anchor=[-0.60, -0.62, -0.42], protrude=1.5) {
+        size: [2.0, 3.0, 7.5], rotate: [-12, -10, -10], material: crimson_mantle
+      }
+    }
+
+    // ======================== 2. CINCHED GREYHOUND WAIST ========================
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.08, 1], align=[0, 0, -1], seat=0.28) {
+      bio_joint: spine_vertebra
+      rest_euler: [-3, 0, 0]
+      joint_limits: [[-28, 28], [-32, 32], [-18, 18]]
+      sculpt_group: [waist_pack, pelvis_pack, thorax_pack, wing_flank_clear]
+
+      box waist_core { size: [11.5, 10.0, 16.5], material: pearl_silver }
+      box waist_belly inset_carve(base_box=waist_core, anchor=[0, -0.92, -0.08], protrude=1.5) {
+        size: [8.5, 3.5, 13.5], material: silver_shadow
+      }
+      box waist_dorsal_plate inset_carve(base_box=waist_core, anchor=[0, 1, 0], protrude=2.0) {
+        size: [9.0, 4.0, 14.5], material: pearl_silver
+      }
+      box waist_spine_crest inset_carve(base_box=waist_dorsal_plate, anchor=[0, 1, -0.15], protrude=2.5) {
+        size: [2.5, 4.0, 9.5], rotate: [-22, 0, 0], material: bone_gold
+      }
+      // Upward-tucking pearl-silver ventral bridge connecting deep sternum_keel smoothly into waist_belly!
+      box waist_sternum_bridge inset_carve(base_box=waist_core, anchor=[0, -0.92, 0.62], protrude=3.2) {
+        size: [8.5, 4.5, 10.5], rotate: [20, 0, 0], material: pearl_silver
+      }
+      bone waist_flank_l attach(parent_box=waist_core, anchor=[-0.90, 0.10, 0.0], align=[0.65, 0, 0]) mirror_x(waist_flank_r) {
+        rest_euler: [-6, 8, -16]
+        sculpt_group: [waist_pack, pelvis_pack, thorax_pack, wing_flank_clear]
+        box waist_rib_scute { size: [3.0, 6.5, 13.5], material: pearl_silver }
+      }
+
+      // ======================== 3. ARISTOCRATIC CHEST + TRUE `\ /` PEARL-SILVER V-BUMP + CRIMSON V-JABOT ========================
+      bone chest attach(parent_box=waist_core, anchor=[0, 0.14, 1], align=[0, 0, -1], seat=0.28) {
+        bio_joint: spine_vertebra
+        rest_euler: [-2, 0, 0]
+        joint_limits: [[-24, 24], [-28, 28], [-16, 16]]
+        sculpt_group: [thorax_pack, waist_pack, neck_pack]
+
+        box chest_core { size: [18.0, 14.5, 21.5], material: pearl_silver }
+        box chest_dorsal_mantle inset_carve(base_box=chest_core, anchor=[0, 1, -0.05], protrude=2.5) {
+          size: [14.0, 5.0, 19.5], rotate: [5, 0, 0], material: pearl_silver
+        }
+        box chest_withers_crest inset_carve(base_box=chest_dorsal_mantle, anchor=[0, 1, 0.25], protrude=3.0) {
+          size: [3.0, 5.0, 10.5], rotate: [-24, 0, 0], material: bone_gold
+        }
+        box chest_rear_crest inset_carve(base_box=chest_dorsal_mantle, anchor=[0, 1, -0.45], protrude=2.5) {
+          size: [2.5, 4.5, 9.5], rotate: [-22, 0, 0], material: bone_gold
+        }
+        // Deep pearl-silver sternum keel (protruding smoothly BELOW waist_belly Y_min!)
+        box sternum_keel inset_carve(base_box=chest_core, anchor=[0, -0.95, 0.12], protrude=4.5) {
+          size: [9.0, 5.5, 14.0], rotate: [10, 0, 0], material: pearl_silver
+        }
+        // Sculpted Tapered Feathered Crimson V-Jabot (smooth convex cascade throat -> razor V-point framed by silver V-chest!)
+        box chest_jabot_upper inset_carve(base_box=chest_core, anchor=[0, 0.22, 0.94], protrude=2.8) {
+          size: [7.0, 8.0, 4.5], rotate: [32, 0, 0], material: crimson_mantle
+        }
+        box chest_jabot_tip inset_carve(base_box=chest_core, anchor=[0, -0.52, 0.86], protrude=3.2) {
+          size: [4.5, 7.0, 4.0], rotate: [20, 0, 0], material: crimson_mantle
+        }
+        // TRUE RIGHT-HANDED `\ /` PEARL-SILVER V-CHEST BUMP PLATES (cleanly framing V-jabot w/ 0.00u midline overlap!)
+        bone chest_vplate_l attach(parent_box=chest_core, anchor=[-0.54, 0.02, 0.84], align=[0.24, 0.0, -0.45]) mirror_x(chest_vplate_r) {
+          rest_euler: [23.18, -23.46, 16.00]
+          sculpt_group: [thorax_pack, neck_pack, arm_upper_pack]
+          box chest_bump_plate { size: [5.5, 13.0, 5.0], material: pearl_silver }
+        }
+        // Knightly Vampire Cape-Collar Pauldrons (continuous neck-to-shoulder slope!)
+        bone collar_gusset_l attach(parent_box=chest_core, anchor=[-0.72, 0.66, 0.54], align=[0.42, -0.32, -0.50]) mirror_x(collar_gusset_r) {
+          rest_euler: [18, 16, 28]
+          sculpt_group: [thorax_pack, neck_pack, arm_upper_pack]
+          box trap_muscle_wedge { size: [6.5, 9.0, 11.5], material: pearl_silver }
+          box shoulder_pauldron_lappet inset_carve(base_box=trap_muscle_wedge, anchor=[-0.72, 0.42, 0.35], protrude=2.5) {
+            size: [4.5, 7.0, 9.0], rotate: [-14, 18, 18], material: pearl_silver
+          }
+        }
+        // Sleek sculpted pearl-silver pectoral rib flank plates
+        bone chest_rib_l attach(parent_box=chest_core, anchor=[-0.92, -0.14, 0.30], align=[0.75, 0, -0.20]) mirror_x(chest_rib_r) {
+          rest_euler: [10, 14, -14]
+          sculpt_group: [thorax_pack, arm_upper_pack]
+          box pec_flank_plate { size: [4.5, 9.0, 12.5], material: pearl_silver }
+          box shoulder_cape_cap inset_carve(base_box=pec_flank_plate, anchor=[-0.40, 0.82, -0.10], protrude=2.0) {
+            size: [5.0, 4.5, 10.5], rotate: [-8, 10, -18], material: pearl_silver
+          }
+        }
+
+        // === PROVEN 0.000u SEALED COPLANAR VAMPIRE BAT-CAPE WINGS (LUMINOUS PEARL-SILVER BONES & COVERTS!) ===
+        bone wing_l_upper attach(parent_box=chest_core, anchor=[-0.92, 0.60, 0.05], align=[0.85, -0.15, 0], seat=0.22) mirror_x(wing_r_upper) {
+          bio_joint: wing_shoulder
+          rest_euler: [-6, -4, -42]
+          joint_limits: [[-65, 65], [-65, 65], [-85, 85]]
+          sculpt_group: [wing_upper_pack, thorax_pack]
+
+          box wing_humerus { size: [23.0, 5.5, 6.0], material: pearl_silver }
+          box wing_hum_covert_1 inset_carve(base_box=wing_humerus, anchor=[0.22, 0.9, 0.2], protrude=2.0) {
+            size: [14.0, 4.0, 5.5], rotate: [-8, 0, -6], material: pearl_silver
+          }
+          box wing_hum_covert_2 inset_carve(base_box=wing_humerus, anchor=[-0.35, 0.9, 0.15], protrude=2.0) {
+            size: [11.5, 3.5, 5.0], rotate: [-10, 0, -8], material: pearl_silver
+          }
+          plane wing_inner_sail place(base_box=wing_humerus, anchor=[0.0, 0.0, 0.0], align=[0.0, 0, 0.84]) {
+            size: [23.0, 17.0], pivot: [0, 0, 0], rotate: [-14.68, 0, 0], normal: y, layer: 0,
+            material: vampire_wing, sculpt_group: [wing_upper_pack, wing_fore_pack, thorax_pack, waist_pack, wing_flank_clear]
+          }
+
+          bone wing_l_fore attach(parent_box=wing_humerus, anchor=[-0.95, 0.08, 0], align=[0.95, 0, 0], seat=0.20) {
+            bio_joint: wing_elbow
+            rest_euler: [8, -14, -8]
+            joint_limits: [[-70, 70], [-70, 70], [-80, 80]]
+            sculpt_group: [wing_fore_pack, wing_upper_pack]
+
+            box wing_radius { size: [35.0, 5.0, 5.5], material: pearl_silver }
+            box wing_cape_covert_1 inset_carve(base_box=wing_radius, anchor=[0.32, 0.95, 0.35], protrude=2.0) {
+              size: [14.5, 3.5, 5.0], rotate: [12, -6, 8], material: pearl_silver
+            }
+            box wing_cape_covert_2 inset_carve(base_box=wing_radius, anchor=[-0.12, 0.95, 0.35], protrude=2.0) {
+              size: [14.0, 3.5, 5.0], rotate: [12, -6, 8], material: pearl_silver
+            }
+            box wing_cape_covert_3 inset_carve(base_box=wing_radius, anchor=[-0.58, 0.95, 0.35], protrude=2.0) {
+              size: [13.0, 3.5, 4.5], rotate: [12, -6, 8], material: pearl_silver
+            }
+            plane wing_bay_4 place(base_box=wing_radius, anchor=[-0.24, 0.0, 0.0], align=[0.0, 0, 0.94]) {
+              size: [47.0, 45.0], pivot: [0, 0, 0], rotate: [-20.56, 0, 0], normal: y, layer: 0,
+              material: vampire_wing, sculpt_group: [wing_fore_pack, wing_upper_pack, wing_wrist_pack, wing_flank_clear]
+            }
+
+            bone wing_l_wrist attach(parent_box=wing_radius, anchor=[-0.96, 0, 0], align=[0.9, 0, 0], seat=0.18) {
+              bio_joint: wing_wrist
+              rest_euler: [8, -6, 22]
+              joint_limits: [[-20, 20], [-18, 18], [-16, 16]]
+              sculpt_group: [wing_wrist_pack, wing_fore_pack]
+
+              box wrist_carpus { size: [8.5, 5.5, 10.5], material: pearl_silver }
+              box wrist_crest_cap inset_carve(base_box=wrist_carpus, anchor=[-0.2, 1, 0.1], protrude=2.0) {
+                size: [6.0, 3.5, 7.5], rotate: [8, 0, 0], material: bone_gold
+              }
+              // Curved CONCAVE_DOWN Golden Carpal Thumb-Scythe (razor 2-step taper!)
+              bone wing_l_thumb attach(parent_box=wrist_carpus, anchor=[-0.48, 0.92, 0.90], align=[0, -0.8, -0.35], seat=0.20) {
+                rest_euler: [-28, 22, 32]
+                sculpt_group: [wing_wrist_pack, wing_fore_pack]
+                box thumb_stalk { size: [3.5, 10.0, 4.0], material: pearl_silver }
+                bone wing_l_thumb_claw attach(parent_box=thumb_stalk, anchor=[0, 1, 0.1], align=[0, -0.9, -0.2], seat=0.22) {
+                  rest_euler: [54, -8, 12]
+                  sculpt_group: [wing_wrist_pack, wing_fore_pack]
+                  box thumb_scythe { size: [2.5, 9.5, 3.0], material: bone_gold }
+                  box thumb_scythe_tip inset_carve(base_box=thumb_scythe, anchor=[0, 0.90, 0.05], protrude=4.0) {
+                    size: [1.5, 5.5, 2.0], rotate: [14, 0, 0], material: bone_gold
+                  }
+                }
+              }
+
+              bone wing_l_f1 attach(parent_box=wrist_carpus, anchor=[-0.9, 0.35, 0.82], align=[1, 0, 0], seat=0.15) {
+                bio_joint: wing_finger
+                rest_euler: [0, 8, -36]
+                sculpt_group: wing_wrist_pack
+                box f1_spar { size: [66.0, 3.5, 4.5], material: pearl_silver }
+                box f1_covert_1 inset_carve(base_box=f1_spar, anchor=[0.60, 0.45, 0.95], protrude=2.0) {
+                  size: [14.0, 3.0, 4.0], rotate: [0, -12, 0], material: pearl_silver
+                }
+                box f1_covert_2 inset_carve(base_box=f1_spar, anchor=[0.24, 0.45, 0.95], protrude=2.0) {
+                  size: [14.0, 3.0, 4.0], rotate: [0, -12, 0], material: pearl_silver
+                }
+                box f1_covert_3 inset_carve(base_box=f1_spar, anchor=[-0.12, 0.40, 0.95], protrude=2.0) {
+                  size: [13.5, 2.5, 3.5], rotate: [0, -12, 0], material: pearl_silver
+                }
+                box f1_covert_4 inset_carve(base_box=f1_spar, anchor=[-0.48, 0.35, 0.95], protrude=1.5) {
+                  size: [12.5, 2.5, 3.5], rotate: [0, -12, 0], material: pearl_silver
+                }
+                box f1_spear_tip inset_carve(base_box=f1_spar, anchor=[-1, 0, 0.15], protrude=7.0) {
+                  size: [12.0, 2.5, 3.0], rotate: [0, -6, 0], material: bone_gold
+                }
+                plane wing_bay_1 place(base_box=f1_spar, anchor=[0.04, 0.0, -0.82], align=[0.0, 0, 0.95]) {
+                  size: [64.0, 44.0], pivot: [0, 0, 0], rotate: [-42.62, 0, 0], normal: y, layer: -1, material: vampire_wing, sculpt_group: wing_wrist_pack
+                }
+              }
+              bone wing_l_f2 attach(parent_box=wrist_carpus, anchor=[-0.95, 0.10, 0.26], align=[1, 0, 0], seat=0.15) {
+                bio_joint: wing_finger
+                rest_euler: [0, -14, -14]
+                sculpt_group: wing_wrist_pack
+                box f2_spar { size: [60.0, 3.0, 3.5], material: pearl_silver }
+                box f2_spear_tip inset_carve(base_box=f2_spar, anchor=[-1, 0, 0], protrude=6.0) {
+                  size: [10.0, 2.0, 2.5], material: bone_gold
+                }
+                plane wing_bay_2 place(base_box=f2_spar, anchor=[0.04, 0.0, -0.82], align=[0.0, 0, 0.95]) {
+                  size: [58.0, 38.0], pivot: [0, 0, 0], rotate: [-40.44, 0, 0], normal: y, layer: 1, material: vampire_wing, sculpt_group: wing_wrist_pack
+                }
+              }
+              bone wing_l_f3 attach(parent_box=wrist_carpus, anchor=[-0.90, -0.15, -0.30], align=[1, 0, 0], seat=0.15) {
+                bio_joint: wing_finger
+                rest_euler: [0, -34, 10]
+                sculpt_group: wing_wrist_pack
+                box f3_spar { size: [52.0, 2.5, 3.0], material: pearl_silver }
+                box f3_spear_tip inset_carve(base_box=f3_spar, anchor=[-1, 0, 0], protrude=5.5) {
+                  size: [9.0, 2.0, 2.5], material: bone_gold
+                }
+                plane wing_bay_3 place(base_box=f3_spar, anchor=[0.04, 0.0, -0.82], align=[0.0, 0, 0.95]) {
+                  size: [50.0, 34.0], pivot: [0, 0, 0], rotate: [-29.78, 0, 0], normal: y, layer: -2, material: vampire_wing, sculpt_group: [wing_wrist_pack, wing_upper_pack]
+                }
+              }
+            }
+
+            // Finger 4 anchored directly on wing_l_fore (`wing_anchor_locked`) -> 0.000u bay-4 seal across all wingbeats!
+            bone wing_l_f4 attach(parent_box=wing_radius, anchor=[-0.98, -0.32, -0.78], align=[1, 0, 0], seat=0.22) {
+              bio_joint: wing_anchor_locked
+              rest_euler: [7.9, -63.1, 47.7]
+              joint_limits: [[-45, 45], [-65, 65], [-65, 65]]
+              sculpt_group: [wing_fore_pack, wing_wrist_pack]
+              box f4_spar { size: [42.0, 2.5, 2.5], material: pearl_silver }
+              box f4_spear_tip inset_carve(base_box=f4_spar, anchor=[-1, 0, 0], protrude=5.0) {
+                size: [8.0, 2.0, 2.0], material: bone_gold
+              }
+            }
+          }
+        }
+
+
+        // ======================== 4. PROUD VAMPIRE S-NECK & CONTINUOUS CRIMSON JABOT ========================
+        bone neck_1 attach(parent_box=chest_core, anchor=[0, 0.32, 0.90], align=[0, 0, -1], seat=0.28) {
+          bio_joint: neck_vertebra
+          rest_euler: [-26, 0, 0]
+          joint_limits: [[-35, 35], [-38, 38], [-22, 22]]
+          sculpt_group: [neck_pack, thorax_pack]
+
+          box neck_1_core { size: [9.5, 10.0, 13.5], material: pearl_silver }
+          box neck_1_dorsal inset_carve(base_box=neck_1_core, anchor=[0, 1, 0], protrude=2.0) {
+            size: [7.0, 3.5, 12.0], material: pearl_silver
+          }
+          box neck_1_jabot inset_carve(base_box=neck_1_core, anchor=[0, -0.92, 0.14], protrude=3.2) {
+            size: [7.5, 5.5, 11.5], rotate: [14, 0, 0], material: crimson_mantle
+          }
+          box neck_1_crest inset_carve(base_box=neck_1_dorsal, anchor=[0, 1, -0.15], protrude=2.5) {
+            size: [2.5, 4.0, 8.5], rotate: [-24, 0, 0], material: bone_gold
+          }
+
+          bone neck_2 attach(parent_box=neck_1_core, anchor=[0, 0.08, 1], align=[0, 0, -1], seat=0.28) {
+            bio_joint: neck_vertebra
+            rest_euler: [-12, 0, 0]
+            joint_limits: [[-35, 35], [-38, 38], [-22, 22]]
+            sculpt_group: neck_pack
+
+            box neck_2_core { size: [8.0, 8.5, 13.0], material: pearl_silver }
+            box neck_2_dorsal inset_carve(base_box=neck_2_core, anchor=[0, 1, 0], protrude=1.8) {
+              size: [6.0, 3.5, 11.5], material: pearl_silver
+            }
+            box neck_2_jabot inset_carve(base_box=neck_2_core, anchor=[0, -0.92, 0.12], protrude=2.8) {
+              size: [6.5, 5.0, 11.0], rotate: [14, 0, 0], material: crimson_mantle
+            }
+            box neck_2_crest inset_carve(base_box=neck_2_dorsal, anchor=[0, 1, -0.15], protrude=2.0) {
+              size: [2.0, 3.5, 7.5], rotate: [-24, 0, 0], material: bone_gold
+            }
+
+            bone neck_3 attach(parent_box=neck_2_core, anchor=[0, 0.04, 1], align=[0, 0, -1], seat=0.28) {
+              bio_joint: neck_vertebra
+              rest_euler: [14, 0, 0]
+              joint_limits: [[-32, 32], [-35, 35], [-20, 20]]
+              sculpt_group: [neck_pack, head_pack]
+
+              box neck_3_core { size: [7.0, 7.5, 11.0], material: pearl_silver }
+              box neck_3_dorsal inset_carve(base_box=neck_3_core, anchor=[0, 1, 0], protrude=1.5) {
+                size: [5.5, 3.0, 9.5], material: pearl_silver
+              }
+              box neck_3_jabot inset_carve(base_box=neck_3_core, anchor=[0, -0.90, 0.10], protrude=2.4) {
+                size: [5.5, 4.5, 9.0], rotate: [12, 0, 0], material: crimson_mantle
+              }
+
+              // ======================== 5. V37 VAMPIRE-DUKE SKULL + HOOKED BEAK + 24x VOLUMETRIC TEETH + 64x EYES ========================
+              bone head attach(parent_box=neck_3_core, anchor=[0, 0.08, 0.95], align=[0, -0.05, -1], seat=0.26) {
+                bio_joint: head_atlas
+                rest_euler: [38, 0, 0] // net +14 deg aristocratic predatory glare!
+                joint_limits: [[-36, 42], [-48, 48], [-28, 28]]
+                sculpt_group: [head_pack, neck_pack]
+
+                box cranium_core { size: [9.0, 8.0, 10.5], material: pearl_silver }
+                box crown_occiput inset_carve(base_box=cranium_core, anchor=[0, 0.85, -0.25], protrude=2.0) {
+                  size: [7.0, 3.5, 9.0], rotate: [-14, 0, 0], material: pearl_silver
+                }
+                // Stepped Aquiline Nasal Bridge -> Sharp Downward-Hooked Vampire Beak Prow (CONCAVE_DOWN!)
+                box nasal_bridge place(base_box=cranium_core, anchor=[0, 0.24, 0.90], align=[0, 0, -0.82]) {
+                  size: [4.5, 4.0, 7.5], rotate: [10, 0, 0], material: pearl_silver, sculpt_group: head_pack
+                }
+                box nasal_keel_crest inset_carve(base_box=nasal_bridge, anchor=[0, 0.82, 0.05], protrude=1.5) {
+                  size: [2.5, 2.0, 6.5], rotate: [8, 0, 0], material: pearl_silver
+                }
+                box vampire_beak_prow inset_carve(base_box=nasal_bridge, anchor=[0, -0.14, 0.96], protrude=1.4) {
+                  size: [2.5, 3.0, 2.5], rotate: [28, 0, 0], material: pearl_silver
+                }
+                box vampire_beak_hook inset_carve(base_box=vampire_beak_prow, anchor=[0, -0.78, 0.24], protrude=1.0) {
+                  size: [1.5, 2.0, 1.5], rotate: [38, 0, 0], material: pearl_silver
+                }
+                // Deep Crimson Oral Roof & Pharynx Backing
+                box mouth_throat_back place(base_box=cranium_core, anchor=[0, -0.58, 0.94], align=[0, 0, -0.35]) {
+                  size: [5.0, 3.5, 3.0], material: maw_crimson, sculpt_group: [head_pack, maw_pack]
+                }
+                box upper_palate_roof place(base_box=nasal_bridge, anchor=[0, -0.68, -0.04], align=[0, 0.45, 0]) {
+                  size: [3.5, 1.0, 6.5], material: maw_crimson, sculpt_group: [head_pack, maw_pack]
+                }
+
+                // Converging V-Rail Maxilla + Interlocking Upper Sawtooth Bite Wave + Child Dental Arcade (0 G1 bone bloat!)
+                bone maxilla_l attach(parent_box=cranium_core, anchor=[-0.72, -0.22, 0.90], align=[0.5, 0, -0.82]) mirror_x(maxilla_r) {
+                  rest_euler: [10, 12, 0]
+                  sculpt_group: [head_pack, maw_pack]
+                  box maxilla_rail { size: [2.0, 3.0, 7.5], material: pearl_silver }
+                  // Subtle interlocking upper sawtooth vampire bite-wave scallops along outer maxillary rim!
+                  box lip_serr_1 place(base_box=maxilla_rail, anchor=[-0.22, -0.82, 0.56], align=[0, 0.42, 0]) {
+                    size: [1.0, 1.0, 1.5], rotate: [14, 0, 0], material: pearl_silver, sculpt_group: [head_pack, maw_pack]
+                  }
+                  box lip_serr_2 place(base_box=maxilla_rail, anchor=[-0.22, -0.82, 0.04], align=[0, 0.42, 0]) {
+                    size: [1.0, 1.0, 1.5], rotate: [14, 0, 0], material: pearl_silver, sculpt_group: [head_pack, maw_pack]
+                  }
+                  box lip_serr_3 place(base_box=maxilla_rail, anchor=[-0.22, -0.82, -0.48], align=[0, 0.42, 0]) {
+                    size: [1.0, 1.0, 1.5], rotate: [14, 0, 0], material: pearl_silver, sculpt_group: [head_pack, maw_pack]
+                  }
+                  // Zero-dummy-brick upper dental arcade child bone carrying crimson upper_gum_rail + 6 volumetric vampire teeth (tucked cleanly inside lip!)
+                  bone upper_dental_l attach(parent_box=maxilla_rail, anchor=[0.68, -0.36, -0.02], align=[-0.15, 0.35, 0]) {
+                    sculpt_group: [head_pack, maw_pack]
+                    box upper_gum_rail { size: [1.0, 1.0, 6.5], material: maw_crimson }
+                    box ufang_1 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, 0.78], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.5, 0.5], rotate: [8, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box ufang_2 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, 0.48], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [4, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box ufang_3 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, 0.18], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [2, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box ufang_4 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, -0.12], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [0, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box ufang_5 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, -0.42], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [-2, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box ufang_6 place(base_box=upper_gum_rail, anchor=[0.0, -0.78, -0.72], align=[0, 0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [-4, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                  }
+                }
+
+                // Swept Razor Zygomatic Cheek Blade + Taut Striated Maroon Buccal Cheek-Tendon Webs!
+                bone cheek_l attach(parent_box=cranium_core, anchor=[-0.92, -0.35, 0.18], align=[0.65, 0, 0]) mirror_x(cheek_r) {
+                  rest_euler: [12, 16, -14]
+                  sculpt_group: [head_pack, maw_pack]
+                  box zygoma_cheek_blade { size: [2.5, 3.0, 9.5], material: pearl_silver }
+                  plane jaw_cheek_web place(base_box=zygoma_cheek_blade, anchor=[0.65, -0.85, 0.15], align=[0, 0.5, -0.2]) {
+                    size: [4.5, 5.5], pivot: [0, 0, 0], rotate: [-12, -6, 14], normal: x, layer: 0, material: maw_crimson, sculpt_group: [head_pack, maw_pack]
+                  }
+                }
+
+                // Fierce `\ /` Silver Vampire Brow + 4-Part Periorbital Bezel + 64x Glowing Ruby-Crimson Slit Eye!
+                bone brow_l attach(parent_box=cranium_core, anchor=[-0.72, 0.56, 0.48], align=[0.45, -0.25, -0.25]) mirror_x(brow_r) {
+                  rest_euler: [16, 16, -24]
+                  sculpt_group: head_pack
+                  box brow_ridge { size: [3.0, 2.5, 8.5], material: pearl_silver }
+                  box eyelid_upper place(base_box=brow_ridge, anchor=[0.20, -0.78, 0.08], align=[0.10, 0.50, 0]) {
+                    size: [2.0, 1.0, 4.5], rotate: [8, 4, -8], material: pearl_silver, sculpt_group: head_pack
+                  }
+                  box orbital_post_bar place(base_box=brow_ridge, anchor=[0.24, -0.82, -0.60], align=[0.25, 0.65, 0.15]) {
+                    size: [1.5, 2.5, 1.5], rotate: [-12, 12, 16], material: pearl_silver, sculpt_group: head_pack
+                  }
+                }
+                bone eye_l attach(parent_box=cranium_core, anchor=[-0.86, 0.14, 0.52], align=[0.42, 0, 0]) mirror_x(eye_r) {
+                  rest_euler: [6, 20, -6]
+                  sculpt_group: head_pack
+                  box eye_socket { size: [1.5, 2.0, 3.5], material: blood_eye, uv_scale: 2 }
+                  box eyelid_lower place(base_box=eye_socket, anchor=[-0.10, -0.88, 0.0], align=[0.10, 0.55, 0]) {
+                    size: [2.0, 1.0, 4.0], rotate: [-8, 0, 8], material: pearl_silver, sculpt_group: head_pack
+                  }
+                }
+
+                // CONCAVE-UP (U) Gothic Antique-Gold Vampire Diadem Lyre Horns (smooth sweeping curve -> needle apex!)
+                bone horn_l_1 attach(parent_box=cranium_core, anchor=[-0.72, 0.85, 0.12], align=[0.2, -0.85, 0], seat=0.22) mirror_x(horn_r_1) {
+                  rest_euler: [-52, 14, 22]
+                  sculpt_group: head_pack
+                  box horn_1_seg { size: [3.0, 9.0, 3.5], material: bone_gold }
+                  box horn_1_collar place(base_box=horn_1_seg, anchor=[0, -0.85, 0], align=[0, 0.45, 0]) {
+                    size: [3.5, 2.5, 4.5], material: pearl_silver, sculpt_group: head_pack
+                  }
+                  box horn_brow_tine inset_carve(base_box=horn_1_seg, anchor=[0, 0.12, 0.85], protrude=4.5) {
+                    size: [1.5, 2.0, 5.5], rotate: [-28, 0, 0], material: bone_gold
+                  }
+                  box horn_brow_tip inset_carve(base_box=horn_brow_tine, anchor=[0, 0.15, 0.90], protrude=2.5) {
+                    size: [1.0, 1.5, 3.5], rotate: [-14, 0, 0], material: bone_gold
+                  }
+                  bone horn_l_2 attach(parent_box=horn_1_seg, anchor=[0, 0.94, 0], align=[0, -0.9, 0], seat=0.22) {
+                    rest_euler: [26, -4, -10]
+                    sculpt_group: head_pack
+                    box horn_2_seg { size: [2.5, 9.0, 3.0], material: bone_gold }
+                    box horn_2_ridge inset_carve(base_box=horn_2_seg, anchor=[0, 0.05, 0.80], protrude=1.0) {
+                      size: [1.5, 7.5, 1.5], material: bone_gold
+                    }
+                    bone horn_l_3 attach(parent_box=horn_2_seg, anchor=[0, 0.94, 0], align=[0, -0.9, 0], seat=0.22) {
+                      rest_euler: [24, -4, -10]
+                      sculpt_group: head_pack
+                      box horn_3_tip { size: [1.5, 6.5, 2.0], material: bone_gold }
+                      box horn_3_needle inset_carve(base_box=horn_3_tip, anchor=[0, 0.92, 0], protrude=3.5) {
+                        size: [1.0, 5.0, 1.5], rotate: [10, 0, -4], material: bone_gold
+                      }
+                    }
+                  }
+                }
+                // Central Gothic Crown Diadem Tiara Crest (0.0 deg razor taper!)
+                bone crown_center_crest attach(parent_box=crown_occiput, anchor=[0, 0.85, 0.15], align=[0, -0.80, 0], seat=0.14) {
+                  rest_euler: [-26, 0, 0]
+                  sculpt_group: head_pack
+                  box crown_crest_base { size: [2.0, 5.5, 3.0], material: pearl_silver }
+                  box crown_crest_tip inset_carve(base_box=crown_crest_base, anchor=[0, 0.90, 0], protrude=3.5) {
+                    size: [1.5, 4.5, 2.0], rotate: [14, 0, 0], material: bone_gold
+                  }
+                }
+                // Tall Swept-Back Velvet-Crimson Dracula Bat-Ear Collar Frills (aristocratic backward-up sweep clearing neck_2!)
+                bone ear_collar_l attach(parent_box=cranium_core, anchor=[-0.98, 0.24, -0.30], align=[0.65, -0.78, 0.35], seat=0.20) mirror_x(ear_collar_r) {
+                  rest_euler: [-46, 30, 30]
+                  sculpt_group: head_pack
+                  box ear_spine_upper { size: [2.0, 15.0, 2.5], material: pearl_silver }
+                  box ear_spine_lower inset_carve(base_box=ear_spine_upper, anchor=[0, -0.45, -0.75], protrude=2.0) {
+                    size: [1.5, 11.0, 2.0], rotate: [-28, 0, 14], material: bone_gold
+                  }
+                  plane ear_collar_web place(base_box=ear_spine_upper, anchor=[0.0, -0.05, -0.80], align=[0.0, 0.0, 0.92]) {
+                    size: [14.0, 8.5], pivot: [0, 0, 0], rotate: [0, 0, 0], normal: x, layer: 0, material: crimson_mantle, sculpt_group: head_pack
+                  }
+                }
+
+
+                // Open V-Basin Articulated Lower Jaw (+4 deg Aristocratic Snarl Pitch -> 0 teeth poking outside closed lip!) + 12x Lower Teeth + Grooved Tongue!
+                bone jaw attach(parent_box=cranium_core, anchor=[0, -0.58, 0.44], align=[0, 0.65, -0.82], seat=0.22) {
+                  bio_joint: jaw_hinge
+                  rest_euler: [4, 0, 0]
+                  joint_limits: [[-4, 54], [0, 0], [0, 0]]
+                  sculpt_group: [head_pack, maw_pack]
+
+                  box jaw_chin { size: [4.0, 2.0, 7.0], material: pearl_silver }
+                  box chin_prow inset_carve(base_box=jaw_chin, anchor=[0, -0.10, 0.96], protrude=1.5) {
+                    size: [2.5, 2.0, 2.5], rotate: [-14, 0, 0], material: pearl_silver
+                  }
+                  box jaw_gum_bed place(base_box=jaw_chin, anchor=[0, 0.68, -0.02], align=[0, -0.45, 0]) {
+                    size: [3.0, 1.0, 6.0], material: maw_crimson, sculpt_group: [head_pack, maw_pack]
+                  }
+                  bone mandible_side_l attach(parent_box=jaw_chin, anchor=[-0.88, 0.14, 0.04], align=[0.5, 0, 0]) mirror_x(mandible_side_r) {
+                    rest_euler: [0, 11, 0]
+                    sculpt_group: [head_pack, maw_pack]
+                    box mandible_bar { size: [1.5, 2.5, 6.5], material: pearl_silver }
+                    // Upward-interlocking lower sawtooth bite-wave scallops!
+                    box jaw_serr_1 place(base_box=mandible_bar, anchor=[-0.18, 0.78, 0.34], align=[0, -0.42, 0]) {
+                      size: [1.0, 1.0, 1.5], rotate: [-14, 0, 0], material: pearl_silver, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box jaw_serr_2 place(base_box=mandible_bar, anchor=[-0.18, 0.78, -0.22], align=[0, -0.42, 0]) {
+                      size: [1.0, 1.0, 1.5], rotate: [-14, 0, 0], material: pearl_silver, sculpt_group: [head_pack, maw_pack]
+                    }
+                    // Zero-dummy-brick lower dental arcade child bone carrying crimson lower_gum_rail + 6 volumetric lower teeth!
+                    bone lower_dental_l attach(parent_box=mandible_bar, anchor=[0.66, 0.34, 0.02], align=[-0.15, -0.35, 0]) {
+                      sculpt_group: [head_pack, maw_pack]
+                      box lower_gum_rail { size: [1.0, 1.0, 6.0], material: maw_crimson }
+                    box lfang_1 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, 0.76], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.5, 0.5], rotate: [-8, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box lfang_2 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, 0.46], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [-4, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box lfang_3 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, 0.16], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [-2, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box lfang_4 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, -0.14], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [0, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box lfang_5 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, -0.44], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [2, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    box lfang_6 place(base_box=lower_gum_rail, anchor=[0.0, 0.78, -0.74], align=[0, -0.75, 0]) {
+                      size: [0.5, 1.0, 0.5], rotate: [4, 0, 0], material: ivory_fang, sculpt_group: [head_pack, maw_pack]
+                    }
+                    }
+                  }
+                  // Articulated 2-Segment Grooved Crimson Vampire Tongue
+                  bone tongue_base attach(parent_box=jaw_gum_bed, anchor=[0, 0.55, -0.24], align=[0, -0.65, -0.75], seat=0.18) {
+                    rest_euler: [-6, 0, 0]
+                    joint_limits: [[-25, 30], [-20, 20], [-15, 15]]
+                    sculpt_group: [head_pack, maw_pack]
+                    box tongue_root_seg { size: [2.5, 1.0, 4.0], material: maw_tongue }
+                    bone tongue_tip attach(parent_box=tongue_root_seg, anchor=[0, 0.1, 1.0], align=[0, 0, -0.85], seat=0.18) {
+                      rest_euler: [8, 0, 0]
+                      joint_limits: [[-30, 30], [-25, 25], [-15, 15]]
+                      sculpt_group: [head_pack, maw_pack]
+                      box tongue_tip_seg { size: [1.5, 1.0, 3.0], material: maw_tongue }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // ======================== 6. MUSCULAR PEARL-SILVER FORELIMBS + 4-DIGIT RAPTOR PAWS ========================
+        bone arm_l_upper attach(parent_box=chest_core, anchor=[-0.92, -0.20, 0.30], align=[0.42, 0.72, 0], seat=0.24) mirror_x(arm_r_upper) {
+          rest_euler: [32, -8, -14]
+          joint_limits: [[-54, 54], [-20, 20], [-45, 12]]
+          sculpt_group: [arm_upper_pack, thorax_pack]
+
+          box arm_upper_core { size: [6.5, 18.0, 7.5], material: pearl_silver }
+          box arm_deltoid_swell inset_carve(base_box=arm_upper_core, anchor=[-0.5, 0.45, 0.3], protrude=2.0) {
+            size: [5.5, 10.0, 6.5], rotate: [-12, 0, -10], material: pearl_silver
+          }
+          box arm_tricep_wedge inset_carve(base_box=arm_upper_core, anchor=[0, 0.10, -1], protrude=2.0) {
+            size: [5.5, 11.5, 5.5], rotate: [14, 0, 0], material: silver_shadow
+          }
+
+          // Razor-Straight 0.0 deg-Bend Golden Elbow Spur (flared cleanly outward-up-back -> >3u clearance from chest & knee!)
+          bone elbow_spur_l attach(parent_box=arm_upper_core, anchor=[-0.90, -0.78, -0.84], align=[0.35, 0.25, 0.85]) {
+            rest_euler: [18, 28, 0]
+            sculpt_group: [arm_upper_pack, arm_fore_pack]
+            box arm_elbow_spur_base { size: [2.5, 2.5, 4.5], material: bone_gold }
+            box arm_elbow_spur_tip place(base_box=arm_elbow_spur_base, anchor=[0, 0, -0.92], align=[0, 0, 0.85]) {
+              size: [1.5, 1.5, 4.0], rotate: [0, 0, 0], material: bone_gold, sculpt_group: [arm_upper_pack, arm_fore_pack]
+            }
+          }
+
+
+          bone arm_l_fore attach(parent_box=arm_upper_core, anchor=[0, -0.94, 0.05], align=[0, 0.94, 0], seat=0.22) {
+            rest_euler: [-44.47, 0, 12]
+            joint_limits: [[-45, 44], [-10, 10], [-14, 14]]
+            sculpt_group: [arm_fore_pack, arm_upper_pack, thorax_pack]
+
+            box arm_fore_core { size: [5.5, 20.0, 6.0], material: pearl_silver }
+            box arm_fore_muscle inset_carve(base_box=arm_fore_core, anchor=[0, 0.30, 0.85], protrude=1.5) {
+              size: [4.5, 11.5, 4.5], rotate: [-8, 0, 0], material: pearl_silver
+            }
+            box arm_fore_gauntlet inset_carve(base_box=arm_fore_core, anchor=[-0.75, -0.10, 0.15], protrude=1.5) {
+              size: [3.0, 12.5, 5.0], rotate: [0, 0, -8], material: pearl_silver
+            }
+
+            // Sleek Layered Swept Feathered Crimson Forearm Cuff Plumes (replaces chunky v34 red brick slabs!)
+            bone wrist_cuff_l attach(parent_box=arm_fore_core, anchor=[-0.82, -0.22, -0.76], align=[0.45, 0.0, 0.85]) {
+              rest_euler: [24, -18, -16]
+              sculpt_group: [arm_fore_pack, paw_pack]
+              box cuff_blade_1 { size: [1.5, 7.5, 4.5], material: crimson_mantle }
+              plane cuff_feather_1 place(base_box=cuff_blade_1, anchor=[-0.15, 0.05, -0.45], align=[0, 0, 0.72]) {
+                size: [10.0, 6.5], pivot: [0, 0, 0], rotate: [8, 0, 0], normal: x, layer: 0, material: crimson_mantle, sculpt_group: [arm_fore_pack, paw_pack]
+              }
+              box fore_spur_tip place(base_box=cuff_blade_1, anchor=[-0.40, 0.65, -0.75], align=[0, 0, 0.85]) {
+                size: [1.5, 2.0, 5.5], rotate: [0, 0, 0], material: bone_gold, sculpt_group: [arm_fore_pack, paw_pack]
+              }
+            }
+
+
+            bone paw_l attach(parent_box=arm_fore_core, anchor=[0, -0.95, 0.08], align=[0, 1.0, -0.25], seat=0.20) {
+              bio_joint: wrist_ankle
+              rest_euler: [20.74, 12.80, 7.11]
+              joint_limits: [[-40, 45], [-25, 25], [-20, 20]]
+              sculpt_group: [paw_pack, arm_fore_pack]
+
+              box paw_base { size: [6.5, 4.0, 6.5], material: pearl_silver }
+              box paw_knuckle_guard inset_carve(base_box=paw_base, anchor=[0, 1, 0.42], protrude=2.0) {
+                size: [5.5, 2.5, 4.5], rotate: [10, 0, 0], material: pearl_silver
+              }
+              bone paw_thumb_1 attach(parent_box=paw_base, anchor=[0.88, -0.05, 0.25], align=[0, 0.0, -1], seat=0.20) {
+                bio_joint: thumb_saddle
+                rest_euler: [-8, 32, 0]
+                sculpt_group: [paw_pack, arm_fore_pack]
+                box hthumb_prox { size: [2.0, 2.5, 4.0], material: pearl_silver }
+                bone paw_thumb_2 attach(parent_box=hthumb_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                  bio_joint: finger_flex
+                  rest_euler: [20, 6, 0]
+                  sculpt_group: [paw_pack, arm_fore_pack]
+                  box hthumb_claw { size: [1.5, 2.0, 4.5], material: bone_gold }
+                }
+              }
+              bone paw_finger_1 attach(parent_box=paw_base, anchor=[0.52, -0.08, 0.92], align=[0, 0.0, -1], seat=0.20) {
+                bio_joint: finger_proximal
+                rest_euler: [-10, 12, 0]
+                sculpt_group: [paw_pack, arm_fore_pack]
+                box hf1_prox { size: [2.0, 2.5, 5.0], material: pearl_silver }
+                bone paw_finger_1_tip attach(parent_box=hf1_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                  bio_joint: finger_flex
+                  rest_euler: [22, 0, 0]
+                  sculpt_group: [paw_pack, arm_fore_pack]
+                  box hf1_claw { size: [1.5, 2.0, 5.0], material: bone_gold }
+                }
+              }
+              bone paw_finger_2 attach(parent_box=paw_base, anchor=[-0.06, -0.08, 0.98], align=[0, 0.0, -1], seat=0.20) {
+                bio_joint: finger_proximal
+                rest_euler: [-10, -2, 0]
+                sculpt_group: [paw_pack, arm_fore_pack]
+                box hf2_prox { size: [2.0, 2.5, 6.0], material: pearl_silver }
+                bone paw_finger_2_tip attach(parent_box=hf2_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                  bio_joint: finger_flex
+                  rest_euler: [22, 0, 0]
+                  sculpt_group: [paw_pack, arm_fore_pack]
+                  box hf2_claw { size: [1.5, 2.0, 5.5], material: bone_gold }
+                }
+              }
+              bone paw_finger_3 attach(parent_box=paw_base, anchor=[-0.68, -0.08, 0.88], align=[0, 0.0, -1], seat=0.20) {
+                bio_joint: finger_proximal
+                rest_euler: [-10, -18, 0]
+                sculpt_group: [paw_pack, arm_fore_pack]
+                box hf3_prox { size: [2.0, 2.5, 5.0], material: pearl_silver }
+                bone paw_finger_3_tip attach(parent_box=hf3_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                  bio_joint: finger_flex
+                  rest_euler: [22, 0, 0]
+                  sculpt_group: [paw_pack, arm_fore_pack]
+                  box hf3_claw { size: [1.5, 2.0, 4.5], material: bone_gold }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ======================== 7. MUSCULAR PEARL-SILVER HINDLIMBS + 4-DIGIT RAPTOR FEET ========================
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.88, 0.02, -0.05], align=[0.35, 0.75, 0], seat=0.24) mirror_x(leg_r_thigh) {
+      rest_euler: [-49, -12, -16]
+      joint_limits: [[-22, 52], [-12, 10], [-35, 4]]
+      sculpt_group: [thigh_pack, pelvis_pack, hindleg_knee, wing_flank_clear]
+
+      box thigh_core { size: [7.5, 17.0, 10.5], material: pearl_silver }
+      box thigh_hamstring inset_carve(base_box=thigh_core, anchor=[0, 0.25, -1], protrude=2.5) {
+        size: [6.0, 12.0, 7.0], rotate: [14, 0, 0], material: silver_shadow
+      }
+      box thigh_silver_scute_1 inset_carve(base_box=thigh_core, anchor=[-1, 0.40, 0.15], protrude=2.0) {
+        size: [4.0, 6.5, 8.5], rotate: [-12, 8, -16], material: pearl_silver
+      }
+      box thigh_silver_scute_2 inset_carve(base_box=thigh_core, anchor=[-1, -0.15, 0.20], protrude=2.0) {
+        size: [4.0, 6.0, 8.0], rotate: [-16, 10, -14], material: pearl_silver
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -0.92, 0.15], align=[0, 0.90, 0], seat=0.22) {
+        rest_euler: [80, 4, 10]
+        joint_limits: [[-34, 58], [-10, 10], [-10, 10]]
+        sculpt_group: [shin_pack, pelvis_pack, hindleg_knee, hindleg_hock, wing_flank_clear]
+
+        box shin_core { size: [5.5, 15.0, 6.0], material: pearl_silver }
+        box shin_calf inset_carve(base_box=shin_core, anchor=[0, 0.25, -1], protrude=2.0) {
+          size: [4.5, 9.5, 5.0], rotate: [12, 0, 0], material: silver_shadow
+        }
+        box shin_silver_ridge inset_carve(base_box=shin_core, anchor=[-0.5, -0.1, 1], protrude=1.5) {
+          size: [4.0, 8.5, 4.0], rotate: [-6, 0, -8], material: pearl_silver
+        }
+
+        // Razor-Straight 0.0 deg-Bend Golden Knee Spur (sleek & stride-clear of elbow spur!)
+        bone knee_spur_l attach(parent_box=shin_core, anchor=[0, 0.80, 0.88], align=[0, -0.25, -0.82]) {
+          rest_euler: [-18, 0, 0]
+          sculpt_group: [shin_pack, hindleg_knee]
+          box knee_spur_base { size: [2.5, 2.5, 3.5], material: bone_gold }
+          box knee_spur_tip place(base_box=knee_spur_base, anchor=[0, 0, 0.90], align=[0, 0, -0.85]) {
+            size: [1.5, 1.5, 2.5], rotate: [0, 0, 0], material: bone_gold, sculpt_group: [shin_pack, hindleg_knee]
+          }
+        }
+
+
+        bone leg_l_ankle attach(parent_box=shin_core, anchor=[0, -0.94, 0], align=[0, 0.94, 0], seat=0.20) {
+          rest_euler: [-40, 0, 6]
+          joint_limits: [[-50, 50], [-20, 20], [-20, 20]]
+          sculpt_group: [ankle_pack, hindleg_hock]
+
+          box ankle_core { size: [4.5, 10.5, 5.0], material: pearl_silver }
+          box ankle_silver_plate inset_carve(base_box=ankle_core, anchor=[-0.4, 0.15, 1], protrude=1.5) {
+            size: [3.5, 7.0, 4.0], rotate: [8, 0, -8], material: pearl_silver
+          }
+
+          // Sleek Feathered Crimson Hock Plume + 0.0 deg Golden Hock Spur (replaces chunky v34 red slab!)
+          bone ankle_cuff_l attach(parent_box=ankle_core, anchor=[-0.20, 0.58, -0.85], align=[0, 0.1, 0.82]) {
+            rest_euler: [30, -10, -8]
+            sculpt_group: [ankle_pack, hindleg_hock]
+            box ankle_cuff_blade { size: [1.5, 6.0, 4.0], material: crimson_mantle }
+            plane ankle_cuff_feather place(base_box=ankle_cuff_blade, anchor=[-0.15, 0.05, -0.45], align=[0, 0, 0.72]) {
+              size: [8.0, 5.5], pivot: [0, 0, 0], rotate: [0, 0, 0], normal: x, layer: 0, material: crimson_mantle, sculpt_group: [ankle_pack, hindleg_hock]
+            }
+            box hock_spur_tip place(base_box=ankle_cuff_blade, anchor=[0, 0.65, -0.78], align=[0, 0, 0.85]) {
+              size: [1.5, 2.0, 4.5], rotate: [0, 0, 0], material: bone_gold, sculpt_group: [ankle_pack, hindleg_hock]
+            }
+          }
+
+
+          bone foot_l attach(parent_box=ankle_core, anchor=[0, -0.95, 0.1], align=[0, 1, -0.25], seat=0.20) {
+            bio_joint: wrist_ankle
+            rest_euler: [10.62, 3.43, 8.04]
+            joint_limits: [[-35, 45], [-25, 25], [-20, 20]]
+            sculpt_group: [foot_pack, ankle_pack]
+
+            box foot_base { size: [6.0, 4.0, 6.0], material: pearl_silver }
+            box foot_dorsal_cap inset_carve(base_box=foot_base, anchor=[0, 1, 0.1], protrude=1.5) {
+              size: [5.0, 2.5, 4.5], rotate: [12, 0, 0], material: pearl_silver
+            }
+            bone foot_dewclaw_1 attach(parent_box=foot_base, anchor=[0.85, -0.05, -0.35], align=[0, 0.0, -1], seat=0.20) {
+              bio_joint: thumb_saddle
+              rest_euler: [-8, 28, 0]
+              sculpt_group: [foot_pack, ankle_pack]
+              box dewclaw_prox { size: [2.0, 2.0, 3.5], material: pearl_silver }
+              bone foot_dewclaw_2 attach(parent_box=dewclaw_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                bio_joint: finger_flex
+                rest_euler: [20, 6, 0]
+                sculpt_group: [foot_pack, ankle_pack]
+                box dewclaw_talon { size: [1.5, 2.0, 4.0], material: bone_gold }
+              }
+            }
+            bone foot_toe_1 attach(parent_box=foot_base, anchor=[0.55, -0.08, 0.92], align=[0, 0.0, -1], seat=0.20) {
+              bio_joint: finger_proximal
+              rest_euler: [-10, 12, 0]
+              sculpt_group: [foot_pack, ankle_pack]
+              box ftoe_1_prox { size: [2.0, 2.5, 4.5], material: pearl_silver }
+              bone foot_toe_1_tip attach(parent_box=ftoe_1_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                bio_joint: finger_flex
+                rest_euler: [22, 0, 0]
+                sculpt_group: [foot_pack, ankle_pack]
+                box ftoe_1_claw { size: [1.5, 2.0, 4.5], material: bone_gold }
+              }
+            }
+            bone foot_toe_2 attach(parent_box=foot_base, anchor=[-0.05, -0.08, 0.98], align=[0, 0.0, -1], seat=0.20) {
+              bio_joint: finger_proximal
+              rest_euler: [-10, -2, 0]
+              sculpt_group: [foot_pack, ankle_pack]
+              box ftoe_2_prox { size: [2.0, 2.5, 6.0], material: pearl_silver }
+              bone foot_toe_2_tip attach(parent_box=ftoe_2_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                bio_joint: finger_flex
+                rest_euler: [22, 0, 0]
+                sculpt_group: [foot_pack, ankle_pack]
+                box ftoe_2_claw { size: [1.5, 2.0, 5.0], material: bone_gold }
+              }
+            }
+            bone foot_toe_3 attach(parent_box=foot_base, anchor=[-0.68, -0.08, 0.88], align=[0, 0.0, -1], seat=0.20) {
+              bio_joint: finger_proximal
+              rest_euler: [-10, -18, 0]
+              sculpt_group: [foot_pack, ankle_pack]
+              box ftoe_3_prox { size: [2.0, 2.5, 4.5], material: pearl_silver }
+              bone foot_toe_3_tip attach(parent_box=ftoe_3_prox, anchor=[0, 0.0, 1], align=[0, 0.1, -1], seat=0.20) {
+                bio_joint: finger_flex
+                rest_euler: [22, 0, 0]
+                sculpt_group: [foot_pack, ankle_pack]
+                box ftoe_3_claw { size: [1.5, 2.0, 4.5], material: bone_gold }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // === V37 SHINGLED LUMINOUS PEARL-SILVER CHEVRON TAIL + 3-PRONG DIAMOND-SECTION GOTHIC CANDELABRUM TRIDENT ===
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.15, -1], align=[0, 0, 1], seat=0.28) {
+      bio_joint: tail_vertebra
+      rest_euler: [-10, 0, 0]
+      joint_limits: [[-35, 35], [-35, 35], [-20, 20]]
+      sculpt_group: [tail_pack, pelvis_pack]
+      box tail_1_core { size: [10.5, 8.5, 14.5], material: pearl_silver }
+      box tail_1_ventral inset_carve(base_box=tail_1_core, anchor=[0, -0.95, 0], protrude=1.5) {
+        size: [6.5, 2.5, 12.5], material: crimson_mantle
+      }
+      box tail_1_side_l inset_carve(base_box=tail_1_core, anchor=[-0.95, 0.05, 0], protrude=1.5) {
+        size: [2.5, 5.5, 11.5], rotate: [0, 4, -14], material: pearl_silver
+      }
+      box tail_1_side_r inset_carve(base_box=tail_1_core, anchor=[0.95, 0.05, 0], protrude=1.5) {
+        size: [2.5, 5.5, 11.5], rotate: [0, -4, 14], material: pearl_silver
+      }
+      box tail_1_shingle_a inset_carve(base_box=tail_1_core, anchor=[0, 0.95, 0.35], protrude=2.0) {
+        size: [7.5, 3.0, 7.0], rotate: [12, 0, 0], material: pearl_silver
+      }
+      box tail_1_shingle_b inset_carve(base_box=tail_1_core, anchor=[0, 0.95, -0.35], protrude=2.0) {
+        size: [7.0, 3.0, 7.0], rotate: [14, 0, 0], material: pearl_silver
+      }
+      box tail_1_spine inset_carve(base_box=tail_1_shingle_b, anchor=[0, 1, -0.1], protrude=2.5) {
+        size: [2.0, 3.5, 7.5], rotate: [20, 0, 0], material: bone_gold
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+        bio_joint: tail_vertebra
+        rest_euler: [-6, 0, 0]
+        joint_limits: [[-35, 35], [-38, 38], [-20, 20]]
+        sculpt_group: tail_pack
+        box tail_2_core { size: [8.5, 7.0, 14.5], material: pearl_silver }
+        box tail_2_ventral inset_carve(base_box=tail_2_core, anchor=[0, -0.95, 0], protrude=1.5) {
+          size: [5.5, 2.0, 12.5], material: crimson_mantle
+        }
+        box tail_2_side_l inset_carve(base_box=tail_2_core, anchor=[-0.95, 0.05, 0], protrude=1.5) {
+          size: [2.0, 4.5, 11.5], rotate: [0, 4, -14], material: pearl_silver
+        }
+        box tail_2_side_r inset_carve(base_box=tail_2_core, anchor=[0.95, 0.05, 0], protrude=1.5) {
+          size: [2.0, 4.5, 11.5], rotate: [0, -4, 14], material: pearl_silver
+        }
+        box tail_2_shingle_a inset_carve(base_box=tail_2_core, anchor=[0, 0.95, 0.35], protrude=2.0) {
+          size: [6.5, 2.5, 7.0], rotate: [12, 0, 0], material: pearl_silver
+        }
+        box tail_2_shingle_b inset_carve(base_box=tail_2_core, anchor=[0, 0.95, -0.35], protrude=2.0) {
+          size: [6.0, 2.5, 7.0], rotate: [14, 0, 0], material: pearl_silver
+        }
+        box tail_2_spine inset_carve(base_box=tail_2_shingle_b, anchor=[0, 1, -0.1], protrude=2.0) {
+          size: [2.0, 3.0, 7.0], rotate: [20, 0, 0], material: bone_gold
+        }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+          bio_joint: tail_vertebra
+          rest_euler: [8, 0, 0]
+          joint_limits: [[-38, 38], [-40, 40], [-22, 22]]
+          sculpt_group: tail_pack
+          box tail_3_core { size: [7.0, 6.0, 14.5], material: pearl_silver }
+          box tail_3_ventral inset_carve(base_box=tail_3_core, anchor=[0, -0.95, 0], protrude=1.5) {
+            size: [4.5, 2.0, 12.0], material: crimson_mantle
+          }
+          box tail_3_side_l inset_carve(base_box=tail_3_core, anchor=[-0.95, 0.05, 0], protrude=1.5) {
+            size: [2.0, 4.0, 11.5], rotate: [0, 4, -14], material: pearl_silver
+          }
+          box tail_3_side_r inset_carve(base_box=tail_3_core, anchor=[0.95, 0.05, 0], protrude=1.5) {
+            size: [2.0, 4.0, 11.5], rotate: [0, -4, 14], material: pearl_silver
+          }
+          box tail_3_shingle_a inset_carve(base_box=tail_3_core, anchor=[0, 0.95, 0.35], protrude=1.5) {
+            size: [5.5, 2.5, 7.0], rotate: [12, 0, 0], material: pearl_silver
+          }
+          box tail_3_shingle_b inset_carve(base_box=tail_3_core, anchor=[0, 0.95, -0.35], protrude=1.5) {
+            size: [5.0, 2.5, 7.0], rotate: [14, 0, 0], material: pearl_silver
+          }
+          box tail_3_spine inset_carve(base_box=tail_3_shingle_b, anchor=[0, 1, -0.1], protrude=2.0) {
+            size: [1.5, 2.5, 6.5], rotate: [20, 0, 0], material: crimson_mantle
+          }
+
+          bone tail_4 attach(parent_box=tail_3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+            bio_joint: tail_vertebra
+            rest_euler: [16, 0, 0]
+            joint_limits: [[-40, 40], [-42, 42], [-25, 25]]
+            sculpt_group: tail_pack
+            box tail_4_core { size: [6.0, 5.5, 14.0], material: pearl_silver }
+            box tail_4_ventral inset_carve(base_box=tail_4_core, anchor=[0, -0.95, 0], protrude=1.2) {
+              size: [4.0, 1.5, 11.5], material: crimson_mantle
+            }
+            box tail_4_side_l inset_carve(base_box=tail_4_core, anchor=[-0.95, 0.05, 0], protrude=1.5) {
+              size: [2.0, 3.5, 10.5], rotate: [0, 8, -16], material: pearl_silver
+            }
+            box tail_4_side_r inset_carve(base_box=tail_4_core, anchor=[0.95, 0.05, 0], protrude=1.5) {
+              size: [2.0, 3.5, 10.5], rotate: [0, -8, 16], material: pearl_silver
+            }
+            box tail_4_shingle_a inset_carve(base_box=tail_4_core, anchor=[0, 0.95, 0.35], protrude=1.5) {
+              size: [5.0, 2.0, 6.5], rotate: [14, 0, 0], material: pearl_silver
+            }
+            box tail_4_shingle_b inset_carve(base_box=tail_4_core, anchor=[0, 0.95, -0.35], protrude=1.5) {
+              size: [4.5, 2.0, 6.5], rotate: [16, 0, 0], material: pearl_silver
+            }
+            box tail_4_spine inset_carve(base_box=tail_4_shingle_b, anchor=[0, 1, 0], protrude=2.0) {
+              size: [1.5, 2.5, 6.0], rotate: [20, 0, 0], material: crimson_mantle
+            }
+
+            bone tail_5 attach(parent_box=tail_4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+              bio_joint: tail_vertebra
+              rest_euler: [18, 0, 0]
+              joint_limits: [[-42, 42], [-45, 45], [-25, 25]]
+              sculpt_group: [tail_pack, candelabrum_pack]
+              box tail_5_core { size: [5.5, 5.0, 13.0], material: pearl_silver }
+              box tail_5_ventral inset_carve(base_box=tail_5_core, anchor=[0, -0.95, 0], protrude=1.2) {
+                size: [3.5, 1.5, 10.5], material: crimson_mantle
+              }
+              box tail_5_shingle_a inset_carve(base_box=tail_5_core, anchor=[0, 0.95, 0.35], protrude=1.5) {
+                size: [4.5, 2.0, 6.0], rotate: [16, 0, 0], material: pearl_silver
+              }
+              box tail_5_shingle_b inset_carve(base_box=tail_5_core, anchor=[0, 0.95, -0.35], protrude=1.5) {
+                size: [4.5, 2.0, 6.0], rotate: [18, 0, 0], material: pearl_silver
+              }
+              bone tail_5_chev_l attach(parent_box=tail_5_core, anchor=[-0.95, 0.1, -0.35], align=[0.8, 0, 0]) mirror_x(tail_5_chev_r) {
+                sculpt_group: [tail_pack, candelabrum_pack]
+                box t5_chev_bar { size: [2.5, 2.5, 6.5], rotate: [10, 26, -14], material: pearl_silver }
+                box t5_chev_tip inset_carve(base_box=t5_chev_bar, anchor=[-0.55, 0.10, -0.82], protrude=2.5) {
+                  size: [1.5, 2.0, 4.5], rotate: [0, 8, 0], material: bone_gold
+                }
+              }
+
+              bone tail_6 attach(parent_box=tail_5_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+                bio_joint: tail_vertebra
+                rest_euler: [16, 0, 0]
+                joint_limits: [[-45, 45], [-45, 45], [-30, 30]]
+                sculpt_group: [tail_pack, candelabrum_pack]
+                box tail_6_core { size: [5.5, 5.0, 12.0], material: pearl_silver }
+                box tail_6_shingle_a inset_carve(base_box=tail_6_core, anchor=[0, 0.95, 0.30], protrude=1.5) {
+                  size: [4.5, 2.0, 6.0], rotate: [16, 0, 0], material: bone_gold
+                }
+                box tail_6_shingle_b inset_carve(base_box=tail_6_core, anchor=[0, 0.95, -0.35], protrude=1.5) {
+                  size: [5.0, 2.5, 6.0], rotate: [18, 0, 0], material: bone_gold
+                }
+                box tail_6_ventral inset_carve(base_box=tail_6_core, anchor=[0, -0.95, 0], protrude=1.5) {
+                  size: [4.0, 2.0, 10.0], material: crimson_mantle
+                }
+                bone tail_6_chev_l attach(parent_box=tail_6_core, anchor=[-0.98, 0.1, -0.2], align=[0.85, 0, 0]) mirror_x(tail_6_chev_r) {
+                  sculpt_group: [tail_pack, candelabrum_pack]
+                  box t6_chev_bar_1 { size: [3.0, 3.0, 6.5], rotate: [10, 28, -16], material: pearl_silver }
+                  box t6_chev_bar_2 inset_carve(base_box=t6_chev_bar_1, anchor=[-0.55, 0, -0.78], protrude=3.5) {
+                    size: [2.5, 2.5, 6.0], rotate: [4, 12, 0], material: bone_gold
+                  }
+                  box t6_chev_point inset_carve(base_box=t6_chev_bar_2, anchor=[-0.35, 0, -0.85], protrude=2.0) {
+                    size: [1.5, 1.5, 4.0], rotate: [0, 8, 0], material: crimson_mantle
+                  }
+                }
+
+                // 3-PRONG GOTHIC CANDELABRUM TRIDENT (0.0 deg straight diamond central lance + CONCAVE_INWARD pincers!)
+                bone tail_candelabrum_hub attach(parent_box=tail_6_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.25) {
+                  rest_euler: [10, 0, 0]
+                  joint_limits: [[-40, 40], [-40, 40], [-35, 35]]
+                  sculpt_group: candelabrum_pack
+
+                  box candelabrum_calyx { size: [9.5, 5.5, 8.0], material: pearl_silver }
+                  box candelabrum_collar inset_carve(base_box=candelabrum_calyx, anchor=[0, 0, 0.78], protrude=1.5) {
+                    size: [10.5, 6.0, 3.5], material: crimson_mantle
+                  }
+                  box candelabrum_dorsal_ridge inset_carve(base_box=candelabrum_calyx, anchor=[0, 1, -0.2], protrude=2.0) {
+                    size: [4.5, 2.5, 8.5], rotate: [14, 0, 0], material: crimson_mantle
+                  }
+                  box candelabrum_ventral_keel inset_carve(base_box=candelabrum_calyx, anchor=[0, -1, -0.2], protrude=2.0) {
+                    size: [4.0, 2.5, 8.0], rotate: [-12, 0, 0], material: silver_shadow
+                  }
+                  // 3-Step 0.0 deg Razor-Tapered Diamond-Section Central Golden Lance (100.00% x=0 midline!)
+                  box candelabrum_center_base inset_carve(base_box=candelabrum_calyx, anchor=[0, 0.06, -1], protrude=9.5) {
+                    size: [3.5, 3.5, 11.5], rotate: [0, 0, 45], material: bone_gold
+                  }
+                  box candelabrum_center_mid inset_carve(base_box=candelabrum_center_base, anchor=[0, 0, -0.92], protrude=8.5) {
+                    size: [2.5, 2.5, 10.0], rotate: [0, 0, 0], material: bone_gold
+                  }
+                  box candelabrum_center_point inset_carve(base_box=candelabrum_center_mid, anchor=[0, 0, -0.92], protrude=6.5) {
+                    size: [1.5, 1.5, 8.0], rotate: [0, 0, 0], material: bone_gold
+                  }
+                  // 3-Step Smooth CONCAVE-INWARD `( | )` Golden Pincer Blades (0.000u seam!)
+                  bone candelabrum_prong_l attach(parent_box=candelabrum_calyx, anchor=[-0.95, 0.0, -0.55], align=[-0.35, 0, 0.90], seat=0.18) mirror_x(candelabrum_prong_r) {
+                    rest_euler: [4, 34, -8]
+                    joint_limits: [[-25, 25], [-40, 40], [-25, 25]]
+                    sculpt_group: candelabrum_pack
+                    box prong_base { size: [3.0, 3.5, 10.5], material: bone_gold }
+                    box prong_collar inset_carve(base_box=prong_base, anchor=[0, 0, 0.72], protrude=1.0) {
+                      size: [3.5, 4.0, 3.5], material: pearl_silver
+                    }
+                    box prong_inner_barb inset_carve(base_box=prong_base, anchor=[0.85, 0, -0.35], protrude=2.0) {
+                      size: [1.5, 2.0, 5.5], rotate: [0, -28, 0], material: crimson_mantle
+                    }
+                    box prong_mid inset_carve(base_box=prong_base, anchor=[0.22, 0.04, -0.92], protrude=8.0) {
+                      size: [2.0, 2.5, 10.0], rotate: [4, -22, 0], material: bone_gold
+                    }
+                    box prong_needle place(base_box=prong_mid, anchor=[0.12, 0.02, -0.88], align=[0, 0, 0.78]) {
+                      size: [1.5, 1.5, 8.0], rotate: [4, -20, 0], material: bone_gold, sculpt_group: candelabrum_pack
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+  }
+}
+
+@muscles {
+  muscle thorax_diaphragm { origin_bone: waist, insertion_bone: chest, action_axis: x, moment_arm_deg: -4.5, belly_box: chest_core, bulge_inflate: 0.03, scale_bulge: 0.032 }
+  muscle mandible_depressor { origin_bone: head, insertion_bone: jaw, action_axis: x, moment_arm_deg: 36.0, tendon_coupling: [tongue_base, x, 0.38] }
+  muscle candelabrum_splay_l { origin_bone: tail_candelabrum_hub, insertion_bone: candelabrum_prong_l, action_axis: y, moment_arm_deg: 22.0 }
+  muscle candelabrum_splay_r { origin_bone: tail_candelabrum_hub, insertion_bone: candelabrum_prong_r, action_axis: y, moment_arm_deg: -22.0 }
+}
+
+@kinematics {
+  look_chain vampire_gaze { bones: [neck_1, neck_2, neck_3, head], weight_decay: 0.78 }
+  spring ear_collar_l { stiffness: 65, damping: 11 }
+  spring ear_collar_r { stiffness: 65, damping: 11 }
+  spring tail_4 { stiffness: 48, damping: 9 }
+  spring tail_6 { stiffness: 36, damping: 7 }
+}
+
+
+
+@behavior {
+  // === 1) IDLE VAMPIRE DUKE: 4-Foot SE(3) Ground-Pinned Living Ribcage Breathing (Sim(3)) + Draped Dracula Cape ===
+  clip idle_vampire_duke {
+    duration_s: 3.6, loop: true, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    head_stabilize: 0.72, auto_bio_limits: true, com_balance: 0.28, antagonist_bulge: 0.68, digit_grasp: 0.12
+    muscle_drive thorax_diaphragm: activation(peak=0.85, freq_hz=0.277778, baseline=0.15)
+    key pelvis_root.position { 0.0: [0, -0.1, 0], 1.8: [0, -0.65, 0], 3.6: [0, -0.1, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, -1.2, -0.4], 1.8: [-0.8, 1.2, 0.4], 3.6: [0, -1.2, -0.4], catmullrom }
+    key waist.rotation { 0.0: [0, 1.2, 0.4], 1.8: [-1.0, -1.2, -0.4], 3.6: [0, 1.2, 0.4], catmullrom }
+    key neck_1.rotation { 0.0: [2, 2, 0], 1.2: [2, 5, 1], 2.5: [2, -5, -1], 3.6: [2, 2, 0], catmullrom }
+    key neck_2.rotation { 0.0: [1, 2, 0], 1.4: [1, 5, 1], 2.7: [1, -5, -1], 3.6: [1, 2, 0], catmullrom }
+    key head.rotation { 0.0: [-2, -3, 0], 1.5: [0, 7, -1], 2.8: [0, -7, 1], 3.6: [-2, -3, 0], catmullrom }
+    key jaw.rotation { 0.0: [0, 0, 0], 1.8: [3.5, 0, 0], 3.6: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [-8, 12, 2], 1.8: [-10, 14, 0], 3.6: [-8, 12, 2], catmullrom }
+    key wing_r_upper.rotation { 0.0: [-8, -12, -2], 1.8: [-10, -14, 0], 3.6: [-8, -12, -2], catmullrom }
+    key wing_l_fore.rotation { 0.0: [4, -4, 14], 2.0: [3, -3, 12], 3.6: [4, -4, 14], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [4, 4, -14], 2.0: [3, 3, -12], 3.6: [4, 4, -14], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [2, -4, 6], 2.1: [2, -3, 5], 3.6: [2, -4, 6], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [2, 4, -6], 2.1: [2, 3, -5], 3.6: [2, 4, -6], catmullrom }
+    key wing_l_f1.rotation { 0.0: [0, -8, 10], 2.2: [0, -6, 8], 3.6: [0, -8, 10], catmullrom }
+    key wing_r_upper__wing_l_f1.rotation { 0.0: [0, 8, -10], 2.2: [0, 6, -8], 3.6: [0, 8, -10], catmullrom }
+    key wing_l_f2.rotation { 0.0: [0, -5, 5], 2.2: [0, -4, 4], 3.6: [0, -5, 5], catmullrom }
+    key wing_r_upper__wing_l_f2.rotation { 0.0: [0, 5, -5], 2.2: [0, 4, -4], 3.6: [0, 5, -5], catmullrom }
+    key tail_1.rotation { 0.0: [-8, -6, 0], 1.8: [-6, 6, 0], 3.6: [-8, -6, 0], catmullrom }
+    key tail_2.rotation { 0.0: [-6, -7, 0], 2.1: [-4, 7, 0], 3.6: [-6, -7, 0], catmullrom }
+    key tail_3.rotation { 0.0: [-4, -9, 0], 2.4: [-3, 9, 0], 3.6: [-4, -9, 0], catmullrom }
+    key candelabrum_prong_l.rotation { 0.0: [0, -14, 0], 3.6: [0, -14, 0], linear }
+    key candelabrum_prong_r.rotation { 0.0: [0, 14, 0], 3.6: [0, 14, 0], linear }
+  }
+
+  // === 2) WALK PROWL: Full SO(3) Foot-Rocker + 32-Phalanx Articulated Raptor Toes + 0.00u SE(3) Ground Lock! ===
+  clip walk_prowl {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, head_stabilize: 0.72, auto_bio_limits: true
+    gait vampire_stalk {
+      pattern: lateral_sequence,
+      froude: 0.042,
+      duty: 0.65,
+      lift_ratio: 0.095,
+      heave_ratio: 0.020,
+      pitch_deg: 2.2,
+      spine_wave_deg: 3.8,
+      tail_lag: 0.18,
+      style: { weight: 0.68, snap: 0.24 },
+      export_root_motion: true,
+      in_place: true,
+      head_stabilize: 0.72,
+      auto_bio_limits: true,
+      foot_roll: 0.84,
+      digit_articulation: 0.92,
+      com_balance: 0.24,
+      antagonist_bulge: 0.74
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.75, freq_hz=0.625, baseline=0.15)
+    key wing_l_upper.rotation { 0.0: [10, 8, -12], 1.6: [10, 8, -12], linear }
+    key wing_r_upper.rotation { 0.0: [10, -8, 12], 1.6: [10, -8, 12], linear }
+    key wing_l_fore.rotation { 0.0: [4, -4, 12], 1.6: [4, -4, 12], linear }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [4, 4, -12], 1.6: [4, 4, -12], linear }
+    key wing_l_wrist.rotation { 0.0: [2, -4, 6], 1.6: [2, -4, 6], linear }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [2, 4, -6], 1.6: [2, 4, -6], linear }
+    effect touchdown: { sound: "mob.malzeno.step", particle: "synccraft:crimson_dust" }
+  }
+
+  // === 3) RUN BLOOD CHARGE: High-Froude Diagonal Trot + Living Foot Roll & Toe Flexion! ===
+  clip run_blood_charge {
+    duration_s: 1.2, loop: true, in_place: true, auto_rig: true, head_stabilize: 0.75, auto_bio_limits: true
+    gait blood_charge_gait {
+      pattern: diagonal_pairs,
+      froude: 0.052,
+      duty: 0.62,
+      lift_ratio: 0.095,
+      heave_ratio: 0.020,
+      pitch_deg: 2.6,
+      spine_wave_deg: 4.2,
+      tail_lag: 0.16,
+      style: { weight: 0.62, snap: 0.32 },
+      export_root_motion: true,
+      in_place: true,
+      head_stabilize: 0.75,
+      auto_bio_limits: true,
+      foot_roll: 0.86,
+      digit_articulation: 0.94,
+      com_balance: 0.26,
+      antagonist_bulge: 0.80
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=0.833333, baseline=0.25)
+    key wing_l_upper.rotation { 0.0: [12, 8, -14], 1.2: [12, 8, -14], linear }
+    key wing_r_upper.rotation { 0.0: [12, -8, 14], 1.2: [12, -8, 14], linear }
+    key wing_l_fore.rotation { 0.0: [3, -6, 10], 1.2: [3, -6, 10], linear }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [3, 6, -10], 1.2: [3, 6, -10], linear }
+    effect touchdown: { sound: "mob.malzeno.heavy_step", particle: "synccraft:crimson_dust" }
+  }
+
+  // === 4) HOVER VAMPIRE LORD: Asymmetric Figure-8 Aerodynamic Wingbeat + Curled Hanging Raptor Talons! ===
+  clip hover_vampire_lord {
+    duration_s: 1.6, loop: true, auto_rig: true, digit_grasp: 0.72, antagonist_bulge: 0.76
+    flight dragon_hover {
+      mode: hover,
+      flap_hz: 0.625,
+      stroke_deg: 24,
+      sweep_deg: 14,
+      pronation_deg: 14,
+      elbow_fold_deg: 14,
+      wrist_lag_deg: 10,
+      finger_fan_deg: 8,
+      lift_recoil_u: 3.4,
+      body_pitch_deg: 15,
+      head_stabilize: 0.85,
+      tail_counter_deg: 14,
+      limb_tuck: 0.55,
+      in_place: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=0.625, phase_deg=40, baseline=0.20)
+    effect 0.36: { sound: "mob.malzeno.wing_downstroke", particle: "synccraft:wing_gust" }
+  }
+
+  // === 5) FLIGHT CRUISE: Streamlined Forward-Thrust Wingbeat + Tucked Raptor Talons! ===
+  clip flight_cruise {
+    duration_s: 1.4, loop: true, auto_rig: true, digit_grasp: 0.78, antagonist_bulge: 0.78
+    flight dragon_cruise {
+      mode: cruise,
+      flap_hz: 0.714286,
+      stroke_deg: 23,
+      sweep_deg: 12,
+      pronation_deg: 14,
+      elbow_fold_deg: 14,
+      wrist_lag_deg: 10,
+      finger_fan_deg: 8,
+      lift_recoil_u: 2.6,
+      body_pitch_deg: 10,
+      head_stabilize: 0.85,
+      tail_counter_deg: 10,
+      limb_tuck: 0.60,
+      in_place: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.90, freq_hz=0.714286, baseline=0.20)
+  }
+
+  // === 6) FLIGHT GLIDE SOAR: Majestic Open-Dihedral Thermal Glide + Swept Tucked Claws! ===
+  clip flight_glide_soar {
+    duration_s: 2.4, loop: true, auto_rig: true, digit_grasp: 0.82, antagonist_bulge: 0.65
+    flight dragon_glide {
+      mode: glide,
+      flap_hz: 0.416667,
+      stroke_deg: 24,
+      sweep_deg: 10,
+      pronation_deg: 10,
+      elbow_fold_deg: 10,
+      wrist_lag_deg: 12,
+      finger_fan_deg: 6,
+      lift_recoil_u: 1.6,
+      body_pitch_deg: 8,
+      head_stabilize: 0.90,
+      tail_counter_deg: 8,
+      limb_tuck: 0.85,
+      in_place: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.55, freq_hz=0.416667, baseline=0.15)
+  }
+
+  // === 7) WING MANTLE THREAT: 4-Foot SE(3) Ground-Pinned Aggressive Vampire Wing-Flare Beats! ===
+  clip wing_mantle_threat {
+    duration_s: 1.8, loop: true, auto_rig: true, ground_pin_limbs: true, digit_grasp: 0.12, antagonist_bulge: 0.80
+    flight vampire_mantle {
+      mode: mantle,
+      flap_hz: 0.555556,
+      stroke_deg: 17,
+      sweep_deg: 12,
+      pronation_deg: 12,
+      elbow_fold_deg: 12,
+      wrist_lag_deg: 10,
+      finger_fan_deg: 7,
+      lift_recoil_u: 1.4,
+      body_pitch_deg: 4,
+      head_stabilize: 0.82,
+      tail_counter_deg: 12,
+      limb_tuck: 0.0,
+      in_place: true
+    }
+    muscle_drive mandible_depressor: activation(peak=0.55, freq_hz=0.555556, baseline=0.05)
+    muscle_drive candelabrum_splay_l: activation(peak=0.80, freq_hz=0.555556, baseline=0.1)
+    muscle_drive candelabrum_splay_r: activation(peak=0.80, freq_hz=0.555556, baseline=0.1)
+  }
+
+  // === 8) ROAR SILVER DUKE: Hind-Pinned Vampire Rear-Up + Full 24-Fang Roar + Zero Floor Plunge! ===
+  clip roar_silver_duke {
+    duration_s: 2.2, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: [hind_l, hind_r],
+    auto_bio_limits: true, digit_grasp: 0.10, com_balance: 0.30, antagonist_bulge: 0.90
+    muscle_drive mandible_depressor: activation(peak=0.92, freq_hz=0.454545, phase_deg=0, baseline=0.0)
+    muscle_drive thorax_diaphragm: activation(peak=1.0, freq_hz=0.454545, phase_deg=0, baseline=0.1)
+    muscle_drive candelabrum_splay_l: activation(peak=0.95, freq_hz=0.454545, baseline=0.0)
+    muscle_drive candelabrum_splay_r: activation(peak=0.95, freq_hz=0.454545, baseline=0.0)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.45: [0, -0.6, 0], 0.95: [0, 1.4, 0], 1.55: [0, 1.0, 0], 2.2: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.45: [2, 0, 0], 0.95: [-11, 0, 0], 1.55: [-9, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.45: [2, 0, 0], 0.95: [-9, 0, 0], 1.55: [-7, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.45: [4, 0, 0], 0.95: [-10, 0, 0], 1.55: [-8, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.45: [4, 0, 0], 0.95: [-11, 0, 0], 1.55: [-9, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key tongue_tip.rotation { 0.0: [0, 0, 0], 0.95: [-14, 0, 0], 1.55: [-10, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.45: [-10, 4, -8], 0.95: [-24, 10, -18], 1.55: [-20, 8, -14], 2.2: [0, 0, 0], catmullrom }
+    key arm_r_upper.rotation { 0.0: [0, 0, 0], 0.45: [-10, -4, 8], 0.95: [-24, -10, 18], 1.55: [-20, -8, 14], 2.2: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.45: [-12, 0, 0], 0.95: [-12, 0, 0], 1.55: [-10, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [0, 0, 0], 0.45: [-12, 0, 0], 0.95: [-12, 0, 0], 1.55: [-10, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.45: [8, 16, 12], 0.95: [-10, -14, -18], 1.55: [-8, -12, -16], 2.2: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.45: [8, -16, -12], 0.95: [-10, 14, 18], 1.55: [-8, 12, 16], 2.2: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.45: [10, 28, 14], 0.95: [-6, -10, -8], 1.55: [-4, -8, -6], 2.2: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [0, 0, 0], 0.45: [10, -28, -14], 0.95: [-6, 10, 8], 1.55: [-4, 8, 6], 2.2: [0, 0, 0], catmullrom }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.95: [-8, 0, 0], 2.2: [0, 0, 0], catmullrom }
+    effect 0.92: { sound: "mob.malzeno.roar", particle: "synccraft:blood_shockwave" }
+  }
+
+  // === 9) TAKEOFF BLOOD VAULT: In-Place Launch Impulse + Curled Raptor Claws! ===
+  clip takeoff_blood_vault {
+    duration_s: 1.6, loop: false, auto_rig: true, digit_grasp: 0.74, antagonist_bulge: 0.85
+    flight dragon_takeoff {
+      mode: takeoff_burst,
+      flap_hz: 0.625,
+      stroke_deg: 17,
+      sweep_deg: 14,
+      pronation_deg: 14,
+      elbow_fold_deg: 14,
+      wrist_lag_deg: 10,
+      finger_fan_deg: 8,
+      lift_recoil_u: 3.6,
+      body_pitch_deg: 16,
+      head_stabilize: 0.82,
+      tail_counter_deg: 14,
+      limb_tuck: 0.55,
+      in_place: true
+    }
+    muscle_drive mandible_depressor: activation(peak=0.65, freq_hz=0.625, baseline=0.0)
+    muscle_drive thorax_diaphragm: activation(peak=1.0, freq_hz=0.625, baseline=0.2)
+  }
+
+  // === 10) WING CLOAK SWEEP: 4-Foot SE(3) Ground-Locked Low Vampire-Wing Cleave + Full-Body Counter-Torque ===
+  clip wing_cloak_sweep {
+    duration_s: 1.6, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    auto_bio_limits: true, com_balance: 0.28, antagonist_bulge: 0.82, digit_grasp: 0.14
+    muscle_drive mandible_depressor: activation(peak=0.70, freq_hz=0.625, baseline=0.0)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.42: [0, -0.5, 0], 0.72: [0, 0.2, 0], 0.98: [0, 0.1, 0], 1.60: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.42: [2, 5, -2], 0.72: [3, -6, 2], 0.98: [2, -5, 2], 1.60: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.42: [-1, 5, 0], 0.72: [-1, -5, 0], 0.98: [-1, -4, 0], 1.60: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.42: [-2, 6, -2], 0.72: [-2, -6, 2], 0.98: [-2, -5, 2], 1.60: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.42: [0, -5, 0], 0.72: [0, 6, 0], 1.60: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.42: [0, -5, 0], 0.72: [0, 6, 0], 1.60: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.42: [2, -8, 2], 0.72: [-3, 10, -2], 1.60: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.42: [-12, -16, -22], 0.72: [14, 18, 36], 0.98: [12, 16, 32], 1.60: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.42: [-6, -12, -10], 0.72: [10, 30, 16], 0.98: [8, 28, 14], 1.60: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.42: [4, -18, 8], 0.72: [-6, -10, 14], 0.98: [-4, -8, 10], 1.60: [0, 0, 0], catmullrom }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.42: [-4, -10, 0], 0.72: [-4, 18, 0], 0.98: [-3, 14, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.46: [-4, -12, 0], 0.76: [-6, 22, 0], 1.02: [-4, 18, 0], 1.60: [0, 0, 0], catmullrom }
+  }
+
+  // === 11) TAIL CANDELABRUM PIERCE: 4-Foot SE(3) Ground-Pinned Overhead Scorpion-Tail Trident Impale ===
+  clip tail_candelabrum_pierce {
+    duration_s: 1.6, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    auto_bio_limits: true, com_balance: 0.30, antagonist_bulge: 0.84, digit_grasp: 0.14
+    muscle_drive mandible_depressor: activation(peak=0.72, freq_hz=0.625, baseline=0.0)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.48: [0, -1.2, 0], 0.68: [0, 0.4, 0], 0.95: [0, 0.2, 0], 1.60: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.48: [4, 0, 0], 0.68: [6, 0, 0], 0.95: [5, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.48: [3, 0, 0], 0.68: [4, 0, 0], 0.95: [3, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.48: [-10, 0, 0], 0.68: [-12, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.48: [-6, 0, 0], 0.68: [-8, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.48: [-8, -6, -16], 0.68: [6, 8, 20], 0.95: [4, 6, 16], 1.60: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.48: [-8, 6, 16], 0.68: [6, -8, -20], 0.95: [4, -6, -16], 1.60: [0, 0, 0], catmullrom }
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.48: [24, 0, 0], 0.68: [28, 0, 0], 0.95: [26, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.48: [27, 0, 0], 0.68: [30, 0, 0], 0.95: [28, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.48: [30, 0, 0], 0.68: [26, 0, 0], 0.95: [24, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.48: [26, 0, 0], 0.68: [4, 0, 0], 0.95: [4, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key candelabrum_prong_l.rotation { 0.0: [0, 0, 0], 0.35: [0, -10, 0], 0.95: [0, -10, 0], 1.60: [0, 0, 0], catmullrom }
+    key candelabrum_prong_r.rotation { 0.0: [0, 0, 0], 0.35: [0, 10, 0], 0.95: [0, 10, 0], 1.60: [0, 0, 0], catmullrom }
+  }
+
+  // === 12) ECOLOGY CAPE DRAPE PERCH: 4-Foot SE(3) Ground-Pinned Crouched Vampire-Cloak Wrap ===
+  clip ecology_cape_drape_perch {
+    duration_s: 3.4, loop: true, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    head_stabilize: 0.65, auto_bio_limits: true, com_balance: 0.25, antagonist_bulge: 0.72, digit_grasp: 0.14
+    muscle_drive thorax_diaphragm: activation(peak=0.70, freq_hz=0.294118, baseline=0.15)
+    key pelvis_root.position { 0.0: [0, -4.6, 0], 1.7: [0, -4.1, 0], 3.4: [0, -4.6, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [-6.0, 0, 0], 1.7: [-7.0, 0, 0], 3.4: [-6.0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [-3, 0, 0], 1.7: [-4, 0, 0], 3.4: [-3, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [10, -4, 0], 1.7: [11, 6, 0], 3.4: [10, -4, 0], catmullrom }
+    key neck_2.rotation { 0.0: [8, -4, 0], 1.9: [8, 7, 0], 3.4: [8, -4, 0], catmullrom }
+    key head.rotation { 0.0: [6, -6, 0], 2.0: [8, 9, 0], 3.4: [6, -6, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [6, 16, 4], 1.7: [8, 18, 6], 3.4: [6, 16, 4], catmullrom }
+    key wing_r_upper.rotation { 0.0: [6, -16, -4], 1.7: [8, -18, -6], 3.4: [6, -16, -4], catmullrom }
+    key wing_l_fore.rotation { 0.0: [10, 38, 14], 1.7: [12, 40, 16], 3.4: [10, 38, 14], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [10, -38, -14], 1.7: [12, -40, -16], 3.4: [10, -38, -14], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [4, 12, 6], 1.7: [5, 14, 7], 3.4: [4, 12, 6], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [4, -12, -6], 1.7: [5, -14, -7], 3.4: [4, -12, -6], catmullrom }
+    key tail_1.rotation { 0.0: [16, -8, 0], 1.7: [18, 4, 0], 3.4: [16, -8, 0], catmullrom }
+    key tail_2.rotation { 0.0: [6, -10, 0], 2.0: [8, 6, 0], 3.4: [6, -10, 0], catmullrom }
+    key tail_3.rotation { 0.0: [-6, -10, 0], 2.2: [-4, 8, 0], 3.4: [-6, -10, 0], catmullrom }
+  }
+
+  // === 13) SLEEP VAMPIRE REST (YouTube KBRv32kJ7U8): True Floor-Lying Slumber + Sleek Back-Draped Cloak-Wings + Sphinx Limbs ===
+  clip sleep_vampire_rest {
+    duration_s: 4.0, loop: true, in_place: true, auto_rig: true,
+    head_stabilize: 0.0, auto_bio_limits: true, com_balance: 0.0, antagonist_bulge: 0.65, digit_grasp: 0.08
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=0.25, baseline=0.18)
+    // Drop belly low onto floor while sphinx-folding limbs horizontally so ALL 4 limbs stay cleanly >= 0.0u!
+    key pelvis_root.position { 0.0: [0, -8.5, 0], 2.0: [0, -8.0, 0], 4.0: [0, -8.5, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [2, 0, 0], 2.0: [1, 0, 0], 4.0: [2, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [2, 0, 0], 2.0: [1, 0, 0], 4.0: [2, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [2, 0, 0], 2.0: [1, 0, 0], 4.0: [2, 0, 0], catmullrom }
+    // Curved vampire neck & regal head centered cleanly between forepaws (neck_3 neutral keeps ear_collar_web clean!)
+    key neck_1.rotation { 0.0: [22, 0, 0], 2.0: [20, 0, 0], 4.0: [22, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [16, 0, 0], 2.1: [14, 0, 0], 4.0: [16, 0, 0], catmullrom }
+    key head.rotation { 0.0: [-12, 0, 0], 2.2: [-13, 0, 0], 4.0: [-12, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [-3.0, 0, 0], 2.0: [-1.5, 0, 0], 4.0: [-3.0, 0, 0], catmullrom }
+    // Sphinx-forward horizontal forelimbs (same-sign negative upper + fore!) splayed cleanly wide of neck & above y=0!
+    key arm_l_upper.rotation { 0.0: [-52, -18, -14], 2.0: [-50, -18, -14], 4.0: [-52, -18, -14], catmullrom }
+    key arm_r_upper.rotation { 0.0: [-52, 18, 14], 2.0: [-50, 18, 14], 4.0: [-52, 18, 14], catmullrom }
+    key arm_l_fore.rotation { 0.0: [-38, 0, 0], 2.0: [-36, 0, 0], 4.0: [-38, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [-38, 0, 0], 2.0: [-36, 0, 0], 4.0: [-38, 0, 0], catmullrom }
+    key paw_l.rotation { 0.0: [38, 0, 0], 2.0: [36, 0, 0], 4.0: [38, 0, 0], catmullrom }
+    key arm_r_upper__paw_l.rotation { 0.0: [38, 0, 0], 2.0: [36, 0, 0], 4.0: [38, 0, 0], catmullrom }
+    // Hind limbs folded neatly beneath haunches cleanly clear of thigh_hamstring & >= 0.0u!
+    key leg_l_thigh.rotation { 0.0: [-20, -10, -34], 2.0: [-18, -10, -34], 4.0: [-20, -10, -34], catmullrom }
+    key leg_r_thigh.rotation { 0.0: [-20, 10, 34], 2.0: [-18, 10, 34], 4.0: [-20, 10, 34], catmullrom }
+    key leg_l_shin.rotation { 0.0: [30, 0, 0], 2.0: [28, 0, 0], 4.0: [30, 0, 0], catmullrom }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [30, 0, 0], 2.0: [28, 0, 0], 4.0: [30, 0, 0], catmullrom }
+    key leg_l_ankle.rotation { 0.0: [-22, 0, 0], 2.0: [-20, 0, 0], 4.0: [-22, 0, 0], catmullrom }
+    key leg_r_thigh__leg_l_ankle.rotation { 0.0: [-22, 0, 0], 2.0: [-20, 0, 0], 4.0: [-22, 0, 0], catmullrom }
+    // Sleek vampire-cloak wings FOLDED BACK & DOWN draped smoothly over the back/flanks (+Rx tilts inner sail UP clear of elbow spur!)
+    key wing_l_upper.rotation { 0.0: [6, -18, 22], 2.0: [8, -16, 19], 4.0: [6, -18, 22], catmullrom }
+    key wing_r_upper.rotation { 0.0: [6, 18, -22], 2.0: [8, 16, -19], 4.0: [6, 18, -22], catmullrom }
+    key wing_l_fore.rotation { 0.0: [12, 52, 16], 2.1: [10, 48, 14], 4.0: [12, 52, 16], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [12, -52, -16], 2.1: [10, -48, -14], 4.0: [12, -52, -16], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [4, 14, 8], 2.2: [3, 12, 6], 4.0: [4, 14, 8], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [4, -14, -8], 2.2: [3, -12, -6], 4.0: [4, -14, -8], catmullrom }
+    key wing_l_f1.rotation { 0.0: [0, -18, -14], 2.2: [0, -15, -12], 4.0: [0, -18, -14], catmullrom }
+    key wing_r_upper__wing_l_f1.rotation { 0.0: [0, 18, 14], 2.2: [0, 15, 12], 4.0: [0, 18, 14], catmullrom }
+    key wing_l_f2.rotation { 0.0: [0, -14, -10], 2.2: [0, -12, -8], 4.0: [0, -14, -10], catmullrom }
+    key wing_r_upper__wing_l_f2.rotation { 0.0: [0, 14, 10], 2.2: [0, 12, 8], 4.0: [0, 14, 10], catmullrom }
+    key wing_l_f3.rotation { 0.0: [0, -10, -6], 2.2: [0, -8, -4], 4.0: [0, -10, -6], catmullrom }
+    key wing_r_upper__wing_l_f3.rotation { 0.0: [0, 10, 6], 2.2: [0, 8, 4], 4.0: [0, 10, 6], catmullrom }
+    // Progressive phase-lagged Rx + Ry floor-resting slumber coil down ALL 6 tail segments + candelabrum hub!
+    key tail_1.rotation { 0.0: [-4, -10, 0], 1.8: [-2, -7, 0], 4.0: [-4, -10, 0], catmullrom }
+    key tail_2.rotation { 0.0: [2, -12, 0], 2.0: [4, -9, 0], 4.0: [2, -12, 0], catmullrom }
+    key tail_3.rotation { 0.0: [4, -12, 0], 2.2: [6, -9, 0], 4.0: [4, -12, 0], catmullrom }
+    key tail_4.rotation { 0.0: [4, -12, 0], 2.4: [6, -9, 0], 4.0: [4, -12, 0], catmullrom }
+    key tail_5.rotation { 0.0: [3, -12, 0], 2.6: [5, -9, 0], 4.0: [3, -12, 0], catmullrom }
+    key tail_6.rotation { 0.0: [2, -10, 0], 2.8: [4, -7, 0], 4.0: [2, -10, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [2, -8, 0], 3.0: [4, -5, 0], 4.0: [2, -8, 0], catmullrom }
+    key candelabrum_prong_l.rotation { 0.0: [0, -18, 0], 2.2: [0, -14, 0], 4.0: [0, -18, 0], catmullrom }
+    key candelabrum_prong_r.rotation { 0.0: [0, 18, 0], 2.2: [0, 14, 0], 4.0: [0, 18, 0], catmullrom }
+  }
+
+  // === 14) LAND ARISTOCRAT TOUCHDOWN: Descending Wing-Flare Airbrake -> Smooth 4-Foot Grounded Settle + Full Tail Wave ===
+  clip land_aristocrat_touchdown {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, auto_bio_limits: true,
+    com_balance: 0.24, antagonist_bulge: 0.86, digit_grasp: 0.10
+    muscle_drive thorax_diaphragm: activation(peak=0.88, freq_hz=0.5556, baseline=0.14)
+    key pelvis_root.position { 0.0: [0, 9.5, 0], 0.45: [0, 4.8, 0], 0.85: [0, 0.4, 0], 1.15: [0, -0.7, 0], 1.80: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [-12, 0, 0], 0.45: [-10, 0, 0], 0.85: [-2, 0, 0], 1.15: [1, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [-4, 0, 0], 0.45: [-3, 0, 0], 0.85: [0, 0, 0], 1.15: [1, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [-6, 0, 0], 0.45: [-4, 0, 0], 0.85: [0, 0, 0], 1.15: [1, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [8, 0, 0], 0.45: [6, 0, 0], 0.85: [4, 0, 0], 1.15: [-6, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [6, 0, 0], 0.45: [4, 0, 0], 0.85: [2, 0, 0], 1.15: [-4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [6, 0, 0], 0.45: [4, 0, 0], 0.85: [2, 0, 0], 1.15: [-4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [12, 0, 0], 0.45: [16, 0, 0], 0.85: [8, 0, 0], 1.15: [2, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key arm_l_upper.rotation { 0.0: [-14, 6, -12], 0.45: [-8, 4, -8], 0.85: [-4, 2, -4], 1.15: [-10, 4, -6], 1.80: [0, 0, 0], catmullrom }
+    key arm_r_upper.rotation { 0.0: [-14, -6, 12], 0.45: [-8, -4, 8], 0.85: [-4, -2, 4], 1.15: [-10, -4, 6], 1.80: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [-10, 0, 0], 0.45: [-6, 0, 0], 0.85: [-4, 0, 0], 1.15: [-10, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [-10, 0, 0], 0.45: [-6, 0, 0], 0.85: [-4, 0, 0], 1.15: [-10, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key paw_l.rotation { 0.0: [18, 0, 0], 0.45: [10, 0, 0], 0.85: [2, 0, 0], 1.15: [4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key arm_r_upper__paw_l.rotation { 0.0: [18, 0, 0], 0.45: [10, 0, 0], 0.85: [2, 0, 0], 1.15: [4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key leg_l_thigh.rotation { 0.0: [12, 0, -4], 0.45: [6, 0, -2], 0.85: [0, 0, 0], 1.15: [-4, 0, -3], 1.80: [0, 0, 0], catmullrom }
+    key leg_r_thigh.rotation { 0.0: [12, 0, 4], 0.45: [6, 0, 2], 0.85: [0, 0, 0], 1.15: [-4, 0, 3], 1.80: [0, 0, 0], catmullrom }
+    key leg_l_shin.rotation { 0.0: [-12, 0, 0], 0.45: [-6, 0, 0], 0.85: [0, 0, 0], 1.15: [5, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [-12, 0, 0], 0.45: [-6, 0, 0], 0.85: [0, 0, 0], 1.15: [5, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key leg_l_ankle.rotation { 0.0: [8, 0, 0], 0.45: [4, 0, 0], 0.85: [0, 0, 0], 1.15: [-4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key leg_r_thigh__leg_l_ankle.rotation { 0.0: [8, 0, 0], 0.45: [4, 0, 0], 0.85: [0, 0, 0], 1.15: [-4, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [-12, -16, -16], 0.45: [-4, -14, -10], 0.85: [6, 6, -4], 1.25: [4, 14, -2], 1.80: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [-12, 16, 16], 0.45: [-4, 14, 10], 0.85: [6, -6, 4], 1.25: [4, -14, 2], 1.80: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [-6, -10, -8], 0.45: [-2, -8, -4], 0.85: [6, 10, 10], 1.25: [8, 22, 14], 1.80: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [-6, 10, 8], 0.45: [-2, 8, 4], 0.85: [6, -10, -10], 1.25: [8, -22, -14], 1.80: [0, 0, 0], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [0, -6, -6], 0.85: [2, 6, 6], 1.30: [3, 10, 6], 1.80: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [0, 6, 6], 0.85: [2, -6, -6], 1.30: [3, -10, -6], 1.80: [0, 0, 0], catmullrom }
+    // Progressive phase-lagged Rx + Ry aerial-braking -> touchdown counterbalance wave across ALL 6 tail segments + hub (clears wing_bay_1!)
+    key tail_1.rotation { 0.0: [-4, -4, 0], 0.45: [-6, 4, 0], 0.85: [-8, 5, 0], 1.15: [-10, -4, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [-4, -5, 0], 0.51: [-6, 5, 0], 0.91: [-8, 6, 0], 1.21: [-9, -5, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [-3, -6, 0], 0.57: [-5, 6, 0], 0.97: [-7, 7, 0], 1.27: [-8, -6, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [-3, -6, 0], 0.63: [-4, 6, 0], 1.03: [-6, 7, 0], 1.33: [-7, -6, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [-2, -6, 0], 0.69: [-4, 6, 0], 1.09: [-5, 7, 0], 1.39: [-6, -6, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_6.rotation { 0.0: [-2, -6, 0], 0.75: [-3, 6, 0], 1.15: [-4, 7, 0], 1.45: [-5, -6, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [-2, -5, 0], 0.81: [-2, 5, 0], 1.21: [-3, 6, 0], 1.51: [-4, -5, 0], 1.80: [0, 0, 0], catmullrom }
+    effect 0.85: { sound: "mob.malzeno.land", particle: "synccraft:crimson_dust" }
+  }
+
+  // === 15) HIT FLINCH STAGGER: Sharp Lateral Recoil + Reactive Wing-Cape Snap + 6-Seg Whip Tail (0.000u 4-Foot Pin!) ===
+  clip hit_flinch_stagger {
+    duration_s: 1.4, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    auto_bio_limits: true, com_balance: 0.26, antagonist_bulge: 0.88, digit_grasp: 0.12
+    muscle_drive thorax_diaphragm: activation(peak=0.90, freq_hz=0.7143, baseline=0.12)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.24: [0.0, -0.5, 0], 0.56: [0.0, -0.3, 0], 0.96: [0.0, -0.1, 0], 1.40: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.24: [2, -5, 2], 0.56: [1, -4, 1], 0.96: [0, 2, -1], 1.40: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.24: [-1, -5, 0], 0.56: [-1, -4, 0], 0.96: [0, 2, 0], 1.40: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.24: [-1, -6, 2], 0.56: [-1, -4, 1], 0.96: [0, 2, -1], 1.40: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.24: [-8, -10, 4], 0.56: [-6, -8, 3], 0.96: [2, 3, -1], 1.40: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.24: [-7, -10, 4], 0.56: [-5, -7, 3], 0.96: [2, 3, -1], 1.40: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.24: [-2, -12, 4], 0.56: [-2, -9, 3], 0.96: [1, 4, -1], 1.40: [0, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.24: [26, 0, 0], 0.56: [16, 0, 0], 0.96: [4, 0, 0], 1.40: [0, 0, 0], catmullrom }
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.24: [8, -14, -16], 0.56: [5, -10, -10], 0.96: [2, 4, -4], 1.40: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.24: [-6, -12, -8], 0.56: [-4, -8, -5], 1.40: [0, 0, 0], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.30: [0, -8, -8], 0.64: [0, -4, -4], 1.40: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.24: [8, 12, 16], 0.56: [5, 8, 10], 0.96: [2, -4, 4], 1.40: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [0, 0, 0], 0.24: [4, -12, -8], 0.56: [2, -8, -5], 1.40: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.30: [2, -6, -6], 0.64: [1, -4, -4], 1.40: [0, 0, 0], catmullrom }
+    // Progressive phase-lagged Rx + Ry whip recoil down ALL 6 tail segments + candelabrum hub (glides cleanly below wings!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.24: [-9, 5, 0], 0.56: [-6, 4, 0], 0.96: [-3, -3, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.30: [-8, 6, 0], 0.62: [-5, 5, 0], 1.02: [-3, -4, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.36: [-7, 7, 0], 0.68: [-4, 5, 0], 1.08: [-2, -4, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.42: [-6, 7, 0], 0.74: [-4, 5, 0], 1.14: [-2, -4, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.48: [-5, 7, 0], 0.80: [-3, 5, 0], 1.20: [-2, -4, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_6.rotation { 0.0: [0, 0, 0], 0.54: [-4, 7, 0], 0.86: [-2, 5, 0], 1.26: [-2, -4, 0], 1.40: [0, 0, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [0, 0, 0], 0.60: [-3, 6, 0], 0.92: [-2, 4, 0], 1.40: [0, 0, 0], catmullrom }
+  }
+
+  // === 16) BLOOD BITE FANG LUNGE (YouTube KBRv32kJ7U8 0:52-0:57, 5:51): Ultra-Low Ground-Skimming Neck Dive + Swept-High Wings -> Explosive 40° V-Fang Snap! ===
+  clip blood_bite_fang_lunge {
+    duration_s: 1.6, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: true,
+    head_stabilize: 0.0, auto_bio_limits: true, com_balance: 0.28, antagonist_bulge: 0.92, digit_grasp: 0.10
+    muscle_drive thorax_diaphragm: activation(peak=0.92, freq_hz=0.625, baseline=0.14)
+    muscle_drive candelabrum_splay_l: activation(peak=0.88, freq_hz=0.625, baseline=0.05)
+    muscle_drive candelabrum_splay_r: activation(peak=0.88, freq_hz=0.625, baseline=0.05)
+    // Keep 4-foot ground-pin reach zero-slip while plunging neck/head ultra-low toward the ground jaws-first!
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.34: [0, -1.2, 0], 0.62: [0, -1.6, 0], 0.90: [0, -1.0, 0], 1.60: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.34: [-2, -3, 0], 0.62: [2, 3, 0], 0.90: [1, 2, 0], 1.60: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.34: [-1, -3, 0], 0.62: [2, 3, 0], 0.90: [1, 2, 0], 1.60: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.34: [-1, -3, 0], 0.62: [2, 3, 0], 0.90: [1, 2, 0], 1.60: [0, 0, 0], catmullrom }
+    // Extremely low ground-skimming serpentine neck plunge straight forward jaws-first (neck_3 neutral keeps ear_collar_web clean!)
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.34: [-6, -4, 0], 0.60: [28, 4, 0], 0.84: [16, 2, 0], 1.60: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.34: [-4, -4, 0], 0.60: [24, 4, 0], 0.84: [14, 2, 0], 1.60: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.34: [-4, -4, 0], 0.58: [-22, 4, 0], 0.82: [-14, -2, 0], 1.60: [0, 0, 0], catmullrom }
+    // Rest jaw +4° + +36° = full 40° wide V-arch fang lunge held through 0.52..0.62s, then violent snap-shut (-2.0°) at 0.78s!
+    key jaw.rotation { 0.0: [0, 0, 0], 0.32: [16, 0, 0], 0.52: [36, 0, 0], 0.62: [36, 0, 0], 0.78: [-2.0, 0, 0], 0.94: [-1.5, 0, 0], 1.18: [3, 0, 0], 1.60: [0, 0, 0], linear }
+    key tongue_base.rotation { 0.0: [0, 0, 0], 0.58: [12, 0, 0], 0.78: [-2, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    key tongue_tip.rotation { 0.0: [0, 0, 0], 0.58: [-14, 0, 0], 0.78: [0, 0, 0], 1.60: [0, 0, 0], catmullrom }
+    // Wings swept dramatically BACK and flared WIDE UPWARD (+Rx clears elbow spur; moderate -Rz prevents dorsal f1_spear_tip clap!)
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.34: [0, -12, -12], 0.62: [4, -16, -14], 1.00: [2, -10, -10], 1.60: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.34: [0, 12, 12], 0.62: [4, 16, 14], 1.00: [2, 10, 10], 1.60: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [-4, -10, -6], 0.62: [-6, -12, -8], 1.60: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [0, 0, 0], 0.34: [-4, 10, 6], 0.62: [-6, 12, 8], 1.60: [0, 0, 0], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.40: [0, -6, -6], 0.68: [0, -6, -6], 1.60: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.40: [0, 6, 6], 0.68: [0, 6, 6], 1.60: [0, 0, 0], catmullrom }
+    // Progressive phase-lagged Rx + Ry lunge counterweight wave down ALL 6 tail segments + candelabrum hub (clears wings!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.36: [-6, 5, 0], 0.64: [-8, -6, 0], 1.02: [-3, -4, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.42: [-5, 6, 0], 0.70: [-6, -7, 0], 1.08: [-2, -5, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.48: [-4, 7, 0], 0.76: [-5, -8, 0], 1.14: [-2, -5, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.54: [-3, 8, 0], 0.82: [-4, -8, 0], 1.20: [-1, -6, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.60: [-3, 8, 0], 0.88: [-3, -8, 0], 1.26: [-1, -6, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_6.rotation { 0.0: [0, 0, 0], 0.66: [-2, 8, 0], 0.94: [-2, -8, 0], 1.32: [-1, -6, 0], 1.60: [0, 0, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [0, 0, 0], 0.72: [-2, 6, 0], 1.00: [-2, -6, 0], 1.60: [0, 0, 0], catmullrom }
+    effect 0.74: { sound: "mob.malzeno.bite", particle: "synccraft:blood_sparks" }
+  }
+
+  // === 17) QURIO TELEPORT BLINK SLASH: Low Crouched Vanish Coil -> Violent Cross-Foreclaw & Wing-Blade Cleave + 6-Seg Tail ===
+  clip qurio_teleport_blink_slash {
+    duration_s: 1.8, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: [fore_r, hind_l, hind_r],
+    auto_bio_limits: true, com_balance: 0.28, antagonist_bulge: 0.92, digit_grasp: 0.10
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=0.5556, baseline=0.14)
+    muscle_drive candelabrum_splay_l: activation(peak=0.90, freq_hz=0.5556, baseline=0.05)
+    muscle_drive candelabrum_splay_r: activation(peak=0.90, freq_hz=0.5556, baseline=0.05)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.38: [0, -2.2, 0], 0.74: [0, -0.3, 0], 1.06: [0, -0.6, 0], 1.80: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.38: [-3, 5, -2], 0.74: [3, -7, 2], 1.06: [2, -6, 2], 1.80: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.38: [-2, 5, -1], 0.74: [2, -7, 2], 1.06: [1, -5, 1], 1.80: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.38: [0, 6, -2], 0.74: [-2, -8, 3], 1.06: [-1, -6, 2], 1.80: [0, 0, 0], catmullrom }
+    // Keep neck_3 neutral and head >= +1° so ear_collar_web ALWAYS clears neck_2_core during fast blink slash!
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.38: [8, -6, 0], 0.74: [-6, 8, 0], 1.80: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.38: [5, -6, 0], 0.74: [-4, 8, 0], 1.80: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.38: [4, -7, 0], 0.74: [1, 8, 0], 1.80: [0, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.38: [8, 0, 0], 0.74: [30, 0, 0], 1.06: [18, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    // Unpinned left foreclaw winds back low inside shroud -> violently cross-slashes outward & across!
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.38: [-18, -10, -16], 0.62: [-42, -14, -30], 0.86: [-30, 14, -12], 1.18: [-14, 8, -6], 1.80: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.38: [-22, 0, 0], 0.62: [-14, 0, 0], 0.86: [-6, 0, 0], 1.18: [-10, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    key paw_l.rotation { 0.0: [0, 0, 0], 0.38: [12, 0, 0], 0.62: [16, 0, 0], 0.86: [10, 0, 0], 1.80: [0, 0, 0], catmullrom }
+    // Left wing wraps tightly in vanish crouch -> whips forward into synchronized cross-wing blade cleave!
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.38: [8, 20, 8], 0.76: [14, 20, 32], 1.06: [12, 16, 26], 1.80: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.38: [10, 32, 14], 0.76: [8, 24, 14], 1.06: [6, 20, 12], 1.80: [0, 0, 0], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.38: [4, 12, 6], 0.82: [4, 14, 8], 1.80: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.38: [6, -20, -6], 0.76: [-10, -14, 16], 1.06: [-8, -12, 12], 1.80: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [0, 0, 0], 0.38: [8, -30, -12], 0.76: [-6, -12, 8], 1.80: [0, 0, 0], catmullrom }
+    // Progressive phase-lagged Rx + Ry counter-torque whip across ALL 6 tail segments + candelabrum hub (clears wings!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.38: [-4, -6, 0], 0.74: [-6, 7, 0], 1.10: [-4, 5, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.44: [-4, -7, 0], 0.80: [-6, 8, 0], 1.16: [-4, 6, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.50: [-3, -8, 0], 0.86: [-5, 9, 0], 1.22: [-3, 7, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.56: [-3, -8, 0], 0.92: [-5, 9, 0], 1.28: [-3, 7, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.62: [-2, -8, 0], 0.98: [-4, 9, 0], 1.34: [-2, 7, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_6.rotation { 0.0: [0, 0, 0], 0.68: [-2, -8, 0], 1.04: [-4, 9, 0], 1.40: [-2, 7, 0], 1.80: [0, 0, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [0, 0, 0], 0.74: [-2, -6, 0], 1.10: [-3, 7, 0], 1.80: [0, 0, 0], catmullrom }
+    effect 0.76: { sound: "mob.malzeno.qurio_slash", particle: "synccraft:qurio_burst" }
+  }
+
+  // === 18) CRIMSON NOVA ULTIMATE: Towering Rear-Up Chest-Surge, Flared Cloak-Wings, 42° Skyward Roar & Shockwave Slam ===
+  clip crimson_nova_ultimate {
+    duration_s: 2.6, loop: false, in_place: true, auto_rig: true, ground_pin_limbs: [hind_l, hind_r],
+    auto_bio_limits: true, com_balance: 0.32, antagonist_bulge: 0.96, digit_grasp: 0.10
+    muscle_drive thorax_diaphragm: activation(peak=1.0, freq_hz=0.3846, baseline=0.14)
+    muscle_drive candelabrum_splay_l: activation(peak=1.0, freq_hz=0.3846, baseline=0.05)
+    muscle_drive candelabrum_splay_r: activation(peak=1.0, freq_hz=0.3846, baseline=0.05)
+    key pelvis_root.position { 0.0: [0, 0.0, 0], 0.48: [0, -0.5, 0], 1.10: [0, 1.4, 0], 1.52: [0, 1.1, 0], 1.94: [0, -0.4, 0], 2.60: [0, 0.0, 0], catmullrom }
+    key pelvis_root.rotation { 0.0: [0, 0, 0], 0.48: [2, 0, 0], 1.10: [-10, 0, 0], 1.52: [-8, 0, 0], 1.94: [1, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key waist.rotation { 0.0: [0, 0, 0], 0.48: [1, 0, 0], 1.10: [-2, 0, 0], 1.52: [-2, 0, 0], 1.94: [1, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key chest.rotation { 0.0: [0, 0, 0], 0.48: [1, 0, 0], 1.10: [-9, 0, 0], 1.52: [-7, 0, 0], 1.94: [1, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.48: [5, 0, 0], 1.10: [-12, 0, 0], 1.52: [-10, 0, 0], 1.94: [4, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.48: [4, 0, 0], 1.10: [-10, 0, 0], 1.52: [-8, 0, 0], 1.94: [3, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key head.rotation { 0.0: [0, 0, 0], 0.48: [4, 0, 0], 1.10: [-10, 0, 0], 1.52: [-8, 0, 0], 1.94: [3, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    // +4° rest + +38° delta = full 42° skyward crimson nova roar!
+    key jaw.rotation { 0.0: [0, 0, 0], 0.48: [6, 0, 0], 1.10: [38, 0, 0], 1.52: [36, 0, 0], 1.94: [18, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key tongue_base.rotation { 0.0: [0, 0, 0], 1.10: [12, 0, 0], 1.52: [10, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key tongue_tip.rotation { 0.0: [0, 0, 0], 1.10: [-16, 0, 0], 1.52: [-14, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.48: [-10, 4, -8], 1.10: [-26, 10, -18], 1.52: [-22, 8, -16], 1.94: [-10, 4, -8], 2.60: [0, 0, 0], catmullrom }
+    key arm_r_upper.rotation { 0.0: [0, 0, 0], 0.48: [-10, -4, 8], 1.10: [-26, -10, 18], 1.52: [-22, -8, 16], 1.94: [-10, -4, 8], 2.60: [0, 0, 0], catmullrom }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.48: [-10, 0, 0], 1.10: [-12, 0, 0], 1.52: [-10, 0, 0], 1.94: [-10, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [0, 0, 0], 0.48: [-10, 0, 0], 1.10: [-12, 0, 0], 1.52: [-10, 0, 0], 1.94: [-10, 0, 0], 2.60: [0, 0, 0], catmullrom }
+    // Wide cathedral cloak flare matching roar_silver_duke's zero-floor-plunge geometry -> crisp shockwave slam!
+    key wing_l_upper.rotation { 0.0: [0, 0, 0], 0.48: [8, 16, 12], 1.10: [-10, -14, -18], 1.52: [-8, -12, -16], 1.94: [6, 12, 6], 2.60: [0, 0, 0], catmullrom }
+    key wing_r_upper.rotation { 0.0: [0, 0, 0], 0.48: [8, -16, -12], 1.10: [-10, 14, 18], 1.52: [-8, 12, 16], 1.94: [6, -12, -6], 2.60: [0, 0, 0], catmullrom }
+    key wing_l_fore.rotation { 0.0: [0, 0, 0], 0.48: [10, 28, 14], 1.10: [-6, -10, -8], 1.52: [-4, -8, -6], 1.94: [6, 18, 10], 2.60: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_fore.rotation { 0.0: [0, 0, 0], 0.48: [10, -28, -14], 1.10: [-6, 10, 8], 1.52: [-4, 8, 6], 1.94: [6, -18, -10], 2.60: [0, 0, 0], catmullrom }
+    key wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.52: [3, 10, 5], 1.16: [0, -6, -6], 1.98: [3, 10, 6], 2.60: [0, 0, 0], catmullrom }
+    key wing_r_upper__wing_l_wrist.rotation { 0.0: [0, 0, 0], 0.52: [3, -10, -5], 1.16: [0, 6, 6], 1.98: [3, -10, -6], 2.60: [0, 0, 0], catmullrom }
+    // Progressive phase-lagged Rx + Ry floor-skimming S-wave down ALL 6 tail segments + hub (stays > y=0 AND clears wing_bay_2!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.48: [-4, 2, 0], 1.06: [-8, -2, 0], 1.52: [-7, 2, 0], 1.92: [-5, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.54: [-3, 3, 0], 1.12: [-3, -3, 0], 1.58: [-2, 3, 0], 1.98: [-3, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.60: [-1, 3, 0], 1.18: [-1, -3, 0], 1.64: [-1, 3, 0], 2.04: [-1, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.66: [0, 3, 0], 1.24: [1, -3, 0], 1.70: [1, 3, 0], 2.10: [0, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.72: [0, 3, 0], 1.30: [1, -3, 0], 1.76: [1, 3, 0], 2.16: [1, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_6.rotation { 0.0: [0, 0, 0], 0.78: [1, 3, 0], 1.36: [1, -3, 0], 1.82: [1, 3, 0], 2.22: [1, -3, 0], 2.60: [0, 0, 0], catmullrom }
+    key tail_candelabrum_hub.rotation { 0.0: [0, 0, 0], 0.84: [1, 2, 0], 1.42: [1, -2, 0], 1.88: [1, 2, 0], 2.28: [1, -2, 0], 2.60: [0, 0, 0], catmullrom }
+    effect 1.12: { sound: "mob.malzeno.crimson_nova_charge", particle: "synccraft:crimson_pillar" }
+    effect 1.94: { sound: "mob.malzeno.crimson_nova_slam", particle: "synccraft:blood_shockwave" }
+  }
+}

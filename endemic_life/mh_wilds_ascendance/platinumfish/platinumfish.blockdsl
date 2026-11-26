@@ -1,0 +1,1184 @@
+// Platinumfish (プラチナフィッシュ) & Goldenfish (黄金魚) — Master v39.4 Animated Block-DSL
+// 100% Bit-Exact Certified W3/T2 Capcom Ornate Arowana Skeleton (43 boxes, 22 bones, small tier, floating stance)
+// + 6 Iconic MHW:I / MH Wilds Aquatic Biomechanical Clips @ 288f (native swim{}, Sim(3) gill/myomere bulge, in_place=true)
+@meta {
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  dsl_version: 3.2,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  silver_scale:  ramp(base_lch=[0.84, 0.02, 240], steps=5)
+  silver_dorsal: ramp(base_lch=[0.74, 0.03, 248], steps=5)
+  silver_belly:  ramp(base_lch=[0.88, 0.04, 88],  steps=4)
+  head_plate:    ramp(base_lch=[0.80, 0.02, 240], steps=5)
+  operculum:     ramp(base_lch=[0.76, 0.03, 245], steps=4)
+  jaw_chin:      ramp(base_lch=[0.82, 0.04, 92],  steps=4)
+  oral_cavity:   ramp(base_lch=[0.36, 0.08, 12],  steps=3)
+  barbel:        ramp(base_lch=[0.93, 0.02, 95],  steps=3)
+  fin_gold:      ramp(base_lch=[0.68, 0.11, 82],  steps=5)
+  fin_tip:       ramp(base_lch=[0.60, 0.12, 76],  steps=4)
+  whip_gold:     ramp(base_lch=[0.74, 0.12, 85],  steps=4)
+  pectoral_fin:  ramp(base_lch=[0.78, 0.04, 275], steps=4)
+  pelvic_fin:    ramp(base_lch=[0.56, 0.07, 72],  steps=4)
+}
+
+@rig {
+  root bone body_front {
+    pivot_local: [0, 12.5, 5.5]
+    sculpt_group: trunk_sc
+
+    box body_front_core {
+      size: [5.5, 7.5, 8.0],
+      material: silver_scale,
+      sculpt_group: trunk_sc
+    }
+    box body_front_dorsal place(base_box=body_front_core, anchor=[0, 1, 0], align=[0, 0.45, 0], offset=[0, 0.0, 0.0]) {
+      size: [4.0, 1.5, 7.5],
+      material: silver_dorsal,
+      sculpt_group: trunk_sc
+    }
+    box body_front_belly place(base_box=body_front_core, anchor=[0, -1, 0], align=[0, -0.45, 0], offset=[0, 0.0, 0.0]) {
+      size: [4.0, 1.5, 7.5],
+      material: silver_belly,
+      sculpt_group: trunk_sc
+    }
+
+    // ==================== HEAD, FLUSH 64x EYE WALL, OPERCULA, DRAWBRIDGE JAW & BARBELS ====================
+    bone head attach(parent_box=body_front_core, anchor=[0, 0.05, 1], align=[0, 0, -1], seat=0.20) {
+      bio_joint: head_atlas
+      sculpt_group: head_sc
+
+      // Primary lateral eye-bearing cranium (uv_scale: 2 -> 64x flush ruby/cobalt eye painted directly on wall, 0 extruded eye bricks!)
+      box head_core {
+        size: [5.0, 6.5, 6.0],
+        material: head_plate,
+        uv_scale: 2,
+        sculpt_group: head_sc,
+        blend_with: [body_front_core, body_front_dorsal, body_front_belly]
+      }
+      // Continuous flat-sloped Arowana forehead bridge seamlessly transitioning dorsal back into snout tip
+      box head_crown_slope place(base_box=head_core, anchor=[0, 1, 0.08], align=[0, 0.55, 0], offset=[0, -0.15, 0.55]) {
+        size: [4.5, 1.5, 6.5],
+        material: silver_dorsal,
+        rotate: [11, 0, 0],
+        sculpt_group: head_sc,
+        blend_with: [body_front_dorsal, body_front_core]
+      }
+      // Sleek tapered Arowana upper snout (sloped forehead brow -> flush upper lip)
+      box snout_upper place(base_box=head_core, anchor=[0, 0.62, 1], align=[0, 0.50, -1], offset=[0, -0.15, -0.95]) {
+        size: [4.0, 2.5, 4.0],
+        material: head_plate,
+        rotate: [12, 0, 0],
+        sculpt_group: head_sc
+      }
+      box snout_lip_cap place(base_box=snout_upper, anchor=[0, 0.55, 1], align=[0, 0.45, -1], offset=[0, 0.05, -1.05]) {
+        size: [3.0, 1.5, 2.0],
+        material: head_plate,
+        rotate: [18, 0, 0],
+        sculpt_group: head_sc
+      }
+      // Dark interior oral roof tucked cleanly under snout_upper (W=2.0u -> 0 coplanar, 0 swallowed overlap, dark palate when open +40 deg!)
+      box oral_palate place(base_box=snout_upper, anchor=[0, -1, -0.15], align=[0, 0.25, 0], offset=[0, 0.12, 0.0]) {
+        size: [2.0, 0.5, 2.5],
+        material: oral_cavity,
+        rotate: [12, 0, 0],
+        sculpt_group: head_sc,
+        blend_with: [head_core, snout_upper, jaw_core]
+      }
+
+      // Paired diagonal V-rail maxilla upper-lip curtains framing the oblique mouth seam cleanly (satisfies G2 V-rail >=10 deg yaw!)
+      bone maxilla_l attach(parent_box=head_core, anchor=[-0.72, 0.02, 0.85], align=[0.55, 0, -0.45], offset=[0.08, 0.0, 0.15]) mirror_x(maxilla_r) {
+        rest_euler: [-35, 11, 0]
+        sculpt_group: head_sc
+
+        box maxilla_rail {
+          size: [1.0, 1.0, 3.0],
+          material: head_plate,
+          sculpt_group: head_sc,
+          blend_with: [head_core, snout_upper, snout_lip_cap, jaw_core]
+        }
+      }
+
+      // Streamlined metallic curved Arowana operculum (gill cover) hugging rear cheek cleanly BEHIND the eye wall
+      bone gill_l attach(parent_box=head_core, anchor=[-1, -0.05, -0.38], align=[0.70, 0, 0], offset=[0.18, 0.0, 0.0]) mirror_x(gill_r) {
+        bio_joint: fin_root
+        rest_euler: [0, -7, 5]
+        sculpt_group: gill_sc
+
+        box operculum_plate {
+          size: [1.0, 5.5, 3.0],
+          material: operculum,
+          sculpt_group: gill_sc,
+          blend_with: [head_core, body_front_core, body_front_belly, jaw_core]
+        }
+      }
+
+      // Articulated upturned superior drawbridge lower jaw (W=3.5u tucked inside W=4.0u snout -> 0 coplanar, 100% flush closed at rest, opens +40 deg!)
+      bone jaw attach(parent_box=head_core, anchor=[0, -0.82, 0.50], align=[0, -0.45, -1], offset=[0, 0.15, -0.25]) {
+        bio_joint: jaw_hinge
+        rest_euler: [-36, 0, 0]
+        sculpt_group: jaw_sc
+
+        box jaw_core {
+          size: [3.5, 1.5, 6.0],
+          material: jaw_chin,
+          sculpt_group: jaw_sc,
+          blend_with: [head_core, snout_upper, snout_lip_cap, oral_palate, maxilla_rail, maxilla_r__maxilla_rail, operculum_plate, gill_r__operculum_plate]
+        }
+        // Rounded lower chin keel curving smoothly from throat to protruding superior chin lip (W=2.5u -> 0 coplanar!)
+        box jaw_chin_keel place(base_box=jaw_core, anchor=[0, -1, 0.05], align=[0, 0.45, 0], offset=[0, 0.0, 0.0]) {
+          size: [2.5, 1.5, 5.0],
+          material: silver_belly,
+          rotate: [-5, 0, 0],
+          sculpt_group: jaw_sc,
+          blend_with: [head_core, body_front_belly]
+        }
+        // Dark bony Arowana oral floor / tongue (W=1.5u, H=0.5u -> seated cleanly on jaw_core, 0 swallowed overlap, exposed cleanly at +40 deg gape!)
+        box jaw_tongue place(base_box=jaw_core, anchor=[0, 1, -0.05], align=[0, -0.20, 0], offset=[0, -0.15, 0.0]) {
+          size: [1.5, 0.5, 2.5],
+          material: oral_cavity,
+          sculpt_group: jaw_sc,
+          blend_with: [jaw_core, head_core, snout_upper, oral_palate]
+        }
+
+        // Iconic twin forward-sweeping Arowana chin barbels sprouting cleanly from protruding lower-chin prow (clears snout_upper/lip cleanly!)
+        bone barbel_l attach(parent_box=jaw_chin_keel, anchor=[-0.92, -0.92, 1], align=[0, 0, -1], offset=[0.0, -0.05, 0.10], seat=0.10) mirror_x(barbel_r) {
+          bio_joint: fin_ray
+          rest_euler: [52, -28, 0]
+          sculpt_group: barbel_sc
+
+          box barbel_tip {
+            size: [0.5, 0.5, 3.0],
+            material: barbel,
+            sculpt_group: barbel_sc,
+            blend_with: [jaw_core, jaw_chin_keel]
+          }
+        }
+      }
+    }
+
+    // ==================== BROAD LOW-SET SWEPT PECTORAL FINS ====================
+    bone pectoral_l attach(parent_box=body_front_core, anchor=[-1, -0.68, 0.45], align=[1, 0, 0.25], offset=[0.05, 0.0, 0.0]) mirror_x(pectoral_r) {
+      bio_joint: fin_root
+      rest_euler: [-12, -42, 26]
+      sculpt_group: pec_sc
+
+      box pectoral_root {
+        size: [1.5, 1.5, 2.0],
+        material: silver_belly,
+        sculpt_group: pec_sc,
+        blend_with: [body_front_core, body_front_belly, operculum_plate]
+      }
+      box pectoral_blade place(base_box=pectoral_root, anchor=[-1, 0, -0.10], align=[1, 0, 0.15], offset=[0.65, 0.0, 0.0]) {
+        size: [6.5, 0.5, 4.5],
+        material: pectoral_fin,
+        sculpt_group: pec_sc,
+        blend_with: [body_front_core, body_front_belly]
+      }
+    }
+
+    // ==================== MID-TRUNK & VENTRAL PELVIC FINS ====================
+    bone body_mid attach(parent_box=body_front_core, anchor=[0, 0.04, -1], align=[0, 0.04, 1], seat=0.22) {
+      bio_joint: spine_vertebra
+      sculpt_group: trunk_sc
+
+      box body_mid_core {
+        size: [5.0, 7.0, 8.0],
+        material: silver_scale,
+        sculpt_group: trunk_sc,
+        blend_with: [body_front_core, body_front_dorsal, body_front_belly]
+      }
+      box body_mid_dorsal place(base_box=body_mid_core, anchor=[0, 1, 0], align=[0, 0.45, 0], offset=[0, 0.0, 0.0]) {
+        size: [3.5, 1.5, 7.5],
+        material: silver_dorsal,
+        sculpt_group: trunk_sc,
+        blend_with: [body_front_dorsal, body_front_core]
+      }
+      box body_mid_belly place(base_box=body_mid_core, anchor=[0, -1, 0], align=[0, -0.45, 0], offset=[0, 0.0, 0.0]) {
+        size: [3.5, 1.5, 7.5],
+        material: silver_belly,
+        sculpt_group: trunk_sc,
+        blend_with: [body_front_belly, body_front_core]
+      }
+
+      bone pelvic_l attach(parent_box=body_mid_belly, anchor=[-0.82, -0.75, -0.20], align=[0.25, 1, 0.55], seat=0.20) mirror_x(pelvic_r) {
+        bio_joint: fin_root
+        rest_euler: [-24, 14, -22]
+        sculpt_group: pelv_sc
+
+        box pelvic_root {
+          size: [1.0, 1.5, 2.0],
+          material: silver_belly,
+          sculpt_group: pelv_sc,
+          blend_with: [body_mid_belly, body_mid_core]
+        }
+        box pelvic_blade place(base_box=pelvic_root, anchor=[0, -0.5, -1], align=[0, 0.45, 1], offset=[0.0, 0.25, 0.65]) {
+          size: [0.5, 2.5, 5.0],
+          material: pelvic_fin,
+          sculpt_group: pelv_sc,
+          blend_with: [body_mid_belly, body_mid_core]
+        }
+      }
+
+      // ==================== REAR TRUNK, SEAMLESS DORSAL SAIL, ICONIC WHIP STREAMER & CONTINUOUS ANAL FIN ====================
+      bone body_rear attach(parent_box=body_mid_core, anchor=[0, 0.06, -1], align=[0, 0.04, 1], seat=0.22) {
+        bio_joint: spine_vertebra
+        sculpt_group: trunk_sc
+
+        box body_rear_core {
+          size: [4.0, 6.0, 8.0],
+          material: silver_scale,
+          sculpt_group: trunk_sc,
+          blend_with: [body_mid_core, body_mid_dorsal, body_mid_belly]
+        }
+        // Offset -0.15u Y prevents body_rear_dorsal top face from ever landing coplanar with body_mid_core top!
+        box body_rear_dorsal place(base_box=body_rear_core, anchor=[0, 1, 0], align=[0, 0.45, 0], offset=[0, -0.15, 0.0]) {
+          size: [2.5, 1.5, 7.5],
+          material: silver_dorsal,
+          sculpt_group: trunk_sc,
+          blend_with: [body_mid_dorsal, body_mid_core]
+        }
+        box body_rear_belly place(base_box=body_rear_core, anchor=[0, -1, 0], align=[0, -0.45, 0], offset=[0, 0.10, 0.0]) {
+          size: [2.5, 1.5, 7.5],
+          material: silver_belly,
+          sculpt_group: trunk_sc,
+          blend_with: [body_mid_belly, body_mid_core]
+        }
+
+        // Seamless rear Arowana dorsal sail anchored deeply along body_rear -> tail_1 -> tail_2_peduncle (clears body_mid, 0.0u air gap!)
+        bone dorsal_fin attach(parent_box=body_rear_dorsal, anchor=[0, 1, -0.55], align=[0, -1, 0.35], seat=0.30) {
+          bio_joint: fin_root
+          sculpt_group: dorsal_sc
+
+          box dorsal_root {
+            size: [1.0, 1.5, 11.5],
+            material: silver_dorsal,
+            sculpt_group: dorsal_sc,
+            blend_with: [body_rear_dorsal, body_rear_core, tail_1_dorsal, tail_1_core, tail_2_peduncle]
+          }
+          // Level zero-gap 0.5u dual-sided dorsal sail deeply overlapping body_rear -> tail_1 -> tail_2_peduncle (ZERO white silhouette slot!)
+          box dorsal_sail place(base_box=dorsal_root, anchor=[0, 1, -0.10], align=[0, -1, 0], offset=[0, -1.45, -0.85]) {
+            size: [0.5, 6.5, 14.5],
+            material: fin_gold,
+            sculpt_group: dorsal_sc,
+            blend_with: [body_rear_dorsal, tail_1_dorsal, tail_1_core, tail_2_peduncle, caudal_hub]
+          }
+
+          // Iconic long whip-like dorsal streamer filament (arches gracefully back & up far past caudal fan!)
+          bone whip_1 attach(parent_box=dorsal_sail, anchor=[0, 0.85, -0.78], align=[0, 0, 1], seat=0.14) {
+            bio_joint: fin_ray
+            rest_euler: [24, 0, 0]
+            sculpt_group: whip_sc
+
+            box whip_seg1 {
+              size: [1.0, 1.0, 8.0],
+              material: whip_gold,
+              sculpt_group: whip_sc,
+              blend_with: [dorsal_sail, dorsal_root]
+            }
+
+            bone whip_2 attach(parent_box=whip_seg1, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.14) {
+              bio_joint: fin_ray
+              rest_euler: [-10, 0, 0]
+              sculpt_group: whip_sc
+
+              box whip_seg2 {
+                size: [0.5, 0.5, 9.0],
+                material: whip_gold,
+                sculpt_group: whip_sc,
+                blend_with: [whip_seg1]
+              }
+            }
+          }
+        }
+
+        // Continuous seamless ventral anal fin seated deeply along body_rear -> tail_1 -> tail_2_peduncle (ZERO white silhouette slot!)
+        bone anal_fin attach(parent_box=body_rear_belly, anchor=[0, -1, -0.55], align=[0, 1, 0.35], seat=0.30) {
+          bio_joint: fin_root
+          sculpt_group: anal_sc
+
+          box anal_root {
+            size: [1.0, 1.5, 11.5],
+            material: silver_belly,
+            sculpt_group: anal_sc,
+            blend_with: [body_rear_belly, body_rear_core, tail_1_belly, tail_1_core, tail_2_peduncle]
+          }
+          box anal_sail place(base_box=anal_root, anchor=[0, -1, -0.10], align=[0, 1, 0], offset=[0, 1.45, -0.85]) {
+            size: [0.5, 5.0, 14.0],
+            material: fin_tip,
+            sculpt_group: anal_sc,
+            blend_with: [body_rear_belly, tail_1_belly, tail_1_core, tail_2_peduncle, caudal_hub]
+          }
+        }
+
+        // ==================== TAIL PEDUNCLE & ROUNDED RAGGED CAUDAL FAN ====================
+        bone tail_1 attach(parent_box=body_rear_core, anchor=[0, 0.10, -1], align=[0, 0.06, 1], seat=0.25) {
+          bio_joint: tail_vertebra
+          sculpt_group: trunk_sc
+
+          box tail_1_core {
+            size: [3.0, 4.5, 6.0],
+            material: silver_scale,
+            sculpt_group: trunk_sc,
+            blend_with: [body_rear_core, body_rear_dorsal, body_rear_belly, dorsal_root, dorsal_sail, anal_root, anal_sail]
+          }
+          // Width 1.5u vs tail_2_peduncle 2.0u -> 0.25u/side step, 0 coplanar!
+          box tail_1_dorsal place(base_box=tail_1_core, anchor=[0, 1, 0], align=[0, 0.45, 0], offset=[0, 0.15, 0.0]) {
+            size: [1.5, 1.5, 5.5],
+            material: silver_dorsal,
+            sculpt_group: trunk_sc,
+            blend_with: [body_rear_dorsal, dorsal_root, dorsal_sail]
+          }
+          box tail_1_belly place(base_box=tail_1_core, anchor=[0, -1, 0], align=[0, -0.45, 0], offset=[0, -0.15, 0.0]) {
+            size: [1.5, 1.5, 5.5],
+            material: silver_belly,
+            sculpt_group: trunk_sc,
+            blend_with: [body_rear_belly, anal_root, anal_sail]
+          }
+
+          bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.05, -1], align=[0, 0, 1], seat=0.25) {
+            bio_joint: tail_vertebra
+            sculpt_group: trunk_sc
+
+            box tail_2_peduncle {
+              size: [2.0, 3.5, 4.5],
+              material: silver_scale,
+              sculpt_group: trunk_sc,
+              blend_with: [tail_1_core, tail_1_dorsal, tail_1_belly, dorsal_root, dorsal_sail, anal_root, anal_sail]
+            }
+
+            bone caudal_fin attach(parent_box=tail_2_peduncle, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.24) {
+              bio_joint: fin_ray
+              sculpt_group: caudal_sc
+
+              box caudal_hub {
+                size: [1.0, 4.5, 2.5],
+                material: silver_dorsal,
+                sculpt_group: caudal_sc,
+                blend_with: [tail_2_peduncle, tail_1_core, dorsal_sail, anal_sail]
+              }
+              box caudal_fan place(base_box=caudal_hub, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 1.20]) {
+                size: [0.5, 9.0, 7.5],
+                material: fin_gold,
+                sculpt_group: caudal_sc,
+                blend_with: [tail_2_peduncle, caudal_hub, dorsal_sail, anal_sail]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@behavior {
+  // =========================================================================
+  // 1. IDLE_GILDED_HOVER (2.4s loop) — Serene cave-pool hover, pectoral feathering,
+  //    lazy caudal scull, trailing whip wave, subtle barbel twitch & Sim(3) gill breath
+  // =========================================================================
+  clip idle_gilded_hover {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 0.45, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, -0.40, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-1.5, 2.5, 1.5],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [1.5, -2.5, -1.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.03, 1.01, 1.00],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.02, 1.00, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key body_mid.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.03, 1.01, 1.00],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [0.98, 1.01, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [1.2, -2.0, -1.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [-1.2, 2.0, 1.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 5.5, -1.5],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 2.5, -0.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -5.5, 1.5],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, -2.5, 0.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.08, 1.02, 1.02],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.03, 1.01, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.08, 1.02, 1.02],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.03, 1.01, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key barbel_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-5.0, -4.0, 0.0],
+      1.2: [2.0, 2.0, 0.0],
+      1.8: [-3.0, -2.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key barbel_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-3.0, 2.0, 0.0],
+      1.2: [2.0, -2.0, 0.0],
+      1.8: [-5.0, 4.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [6.0, 14.0, -8.0],
+      1.2: [0.0, 4.0, 2.0],
+      1.8: [-5.0, -6.0, 6.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-5.0, 6.0, -6.0],
+      1.2: [0.0, -4.0, -2.0],
+      1.8: [6.0, -14.0, 8.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pelvic_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [4.0, 5.0, -4.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [-4.0, -3.0, 3.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pelvic_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-4.0, 3.0, -3.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [4.0, -5.0, 4.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -5.0, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 5.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_rear.rotation {
+      0.0: [0.0, 4.0, 0.0],
+      0.6: [0.0, -6.0, 0.0],
+      1.2: [0.0, -4.0, 0.0],
+      1.8: [0.0, 6.0, 0.0],
+      2.4: [0.0, 4.0, 0.0]
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 7.0, 0.0],
+      0.6: [0.0, -3.0, 0.0],
+      1.2: [0.0, -7.0, 0.0],
+      1.8: [0.0, 3.0, 0.0],
+      2.4: [0.0, 7.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 9.0, 0.0],
+      0.6: [0.0, 2.0, 0.0],
+      1.2: [0.0, -9.0, 0.0],
+      1.8: [0.0, -2.0, 0.0],
+      2.4: [0.0, 9.0, 0.0]
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 10.0, 0.0],
+      0.6: [0.0, 7.0, 0.0],
+      1.2: [0.0, -10.0, 0.0],
+      1.8: [0.0, -7.0, 0.0],
+      2.4: [0.0, 10.0, 0.0]
+    }
+    key dorsal_fin.rotation {
+      0.0: [0.0, 0.0, 4.0],
+      0.6: [0.0, 0.0, -4.0],
+      1.2: [0.0, 0.0, -4.0],
+      1.8: [0.0, 0.0, 4.0],
+      2.4: [0.0, 0.0, 4.0]
+    }
+    key anal_fin.rotation {
+      0.0: [0.0, 0.0, -4.0],
+      0.6: [0.0, 0.0, 4.0],
+      1.2: [0.0, 0.0, 4.0],
+      1.8: [0.0, 0.0, -4.0],
+      2.4: [0.0, 0.0, -4.0]
+    }
+    key whip_1.rotation {
+      0.0: [3.0, 5.0, 0.0],
+      0.6: [-2.0, -5.0, 0.0],
+      1.2: [3.0, -5.0, 0.0],
+      1.8: [-2.0, 5.0, 0.0],
+      2.4: [3.0, 5.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [4.0, 10.0, 0.0],
+      0.6: [-4.0, 4.0, 0.0],
+      1.2: [4.0, -10.0, 0.0],
+      1.8: [-4.0, -4.0, 0.0],
+      2.4: [4.0, 10.0, 0.0]
+    }
+  }
+
+  // =========================================================================
+  // 2. SWIM_AROWANA_GLIDE (1.6s loop) — Native SyncCraft swim {} subcarangiform
+  //    sinusoidal ribbon cruise, inertial head_stabilize, trailing whip & Sim(3) myomeres
+  // =========================================================================
+  clip swim_arowana_glide {
+    duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+
+    swim arowana_cruise {
+      mode: subcarangiform,
+      freq_hz: 0.625,
+      wave_amp_deg: 14.0,
+      wavelength_ratio: 0.95,
+      buoyancy_y: 1.2,
+      heave_amp_u: 0.65,
+      body_pitch_deg: -1.5,
+      roll_bank_deg: 3.0,
+      head_stabilize: 0.82,
+      limb_mode: none,
+      myomere_bulge: 0.85,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.4: [1.06, 1.02, 1.00],
+      0.8: [1.00, 1.00, 1.00],
+      1.2: [1.06, 1.02, 1.00],
+      1.6: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.4: [1.06, 1.02, 1.00],
+      0.8: [1.00, 1.00, 1.00],
+      1.2: [1.06, 1.02, 1.00],
+      1.6: [1.00, 1.00, 1.00]
+    }
+    key pectoral_l.rotation {
+      0.0: [-2.0, -4.0, 5.0],
+      0.4: [4.0, 6.0, -3.0],
+      0.8: [-2.0, -4.0, 5.0],
+      1.2: [4.0, 6.0, -3.0],
+      1.6: [-2.0, -4.0, 5.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [-2.0, 4.0, -5.0],
+      0.4: [4.0, -6.0, 3.0],
+      0.8: [-2.0, 4.0, -5.0],
+      1.2: [4.0, -6.0, 3.0],
+      1.6: [-2.0, 4.0, -5.0]
+    }
+    key pelvic_l.rotation {
+      0.0: [6.0, -4.0, 4.0],
+      0.8: [2.0, 0.0, 0.0],
+      1.6: [6.0, -4.0, 4.0]
+    }
+    key pelvic_r.rotation {
+      0.0: [6.0, 4.0, -4.0],
+      0.8: [2.0, 0.0, 0.0],
+      1.6: [6.0, 4.0, -4.0]
+    }
+    key barbel_l.rotation {
+      0.0: [4.0, -4.0, 0.0],
+      0.4: [0.0, 2.0, 0.0],
+      0.8: [4.0, -4.0, 0.0],
+      1.2: [0.0, 2.0, 0.0],
+      1.6: [4.0, -4.0, 0.0]
+    }
+    key barbel_r.rotation {
+      0.0: [4.0, 4.0, 0.0],
+      0.4: [0.0, -2.0, 0.0],
+      0.8: [4.0, 4.0, 0.0],
+      1.2: [0.0, -2.0, 0.0],
+      1.6: [4.0, 4.0, 0.0]
+    }
+    key whip_1.rotation {
+      0.0: [-4.0, 12.0, 0.0],
+      0.4: [-2.0, -10.0, 0.0],
+      0.8: [-4.0, -12.0, 0.0],
+      1.2: [-2.0, 10.0, 0.0],
+      1.6: [-4.0, 12.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [-6.0, 18.0, 0.0],
+      0.4: [-4.0, 8.0, 0.0],
+      0.8: [-6.0, -18.0, 0.0],
+      1.2: [-4.0, -8.0, 0.0],
+      1.6: [-6.0, 18.0, 0.0]
+    }
+  }
+
+  // =========================================================================
+  // 3. TREASURE_SHIMMER_TWIRL (2.4s loop) — Radiant banking metallic flank flash,
+  //    buoyant arch, glider-wide pectoral fan, soaring arched whip crown & Sim(3) shimmer pulse
+  // =========================================================================
+  clip treasure_shimmer_twirl {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 2.10, 0.0],
+      1.2: [0.0, 1.20, 0.0],
+      1.8: [0.0, 2.00, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-11.0, 12.0, 30.0],
+      1.2: [-5.0, 0.0, 0.0],
+      1.8: [-10.0, -12.0, -28.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.07, 1.03, 1.00],
+      1.2: [1.01, 1.00, 1.00],
+      1.8: [1.07, 1.03, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key body_mid.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.06, 1.02, 1.00],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.06, 1.02, 1.00],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-2.0, 4.0, -3.0],
+      1.2: [-1.0, 0.0, 0.0],
+      1.8: [-2.0, -4.0, 3.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 10.0, -3.0],
+      1.2: [0.0, 3.0, -1.0],
+      1.8: [0.0, 10.0, -3.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -10.0, 3.0],
+      1.2: [0.0, -3.0, 1.0],
+      1.8: [0.0, -10.0, 3.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.11, 1.03, 1.02],
+      1.2: [1.02, 1.00, 1.00],
+      1.8: [1.11, 1.03, 1.02],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.11, 1.03, 1.02],
+      1.2: [1.02, 1.00, 1.00],
+      1.8: [1.11, 1.03, 1.02],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [8.0, 26.0, -24.0],
+      1.2: [4.0, 14.0, -12.0],
+      1.8: [8.0, 26.0, -24.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [8.0, -26.0, 24.0],
+      1.2: [4.0, -14.0, 12.0],
+      1.8: [8.0, -26.0, 24.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pelvic_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-10.0, 14.0, -14.0],
+      1.2: [-4.0, 6.0, -6.0],
+      1.8: [-10.0, 14.0, -14.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pelvic_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-10.0, -14.0, 14.0],
+      1.2: [-4.0, -6.0, 6.0],
+      1.8: [-10.0, -14.0, 14.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [6.0, 10.0, 0.0],
+      1.2: [3.0, 0.0, 0.0],
+      1.8: [6.0, -10.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key body_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [7.0, 12.0, 0.0],
+      1.2: [3.0, 0.0, 0.0],
+      1.8: [7.0, -12.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [8.0, 12.0, 0.0],
+      1.2: [4.0, 0.0, 0.0],
+      1.8: [8.0, -12.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [6.0, 14.0, 0.0],
+      1.2: [3.0, 0.0, 0.0],
+      1.8: [6.0, -14.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [5.0, 16.0, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [5.0, -16.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key dorsal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 0.0, -10.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 0.0, 10.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key whip_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [18.0, -16.0, 0.0],
+      1.2: [10.0, 0.0, 0.0],
+      1.8: [18.0, 16.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [14.0, -24.0, 0.0],
+      1.2: [8.0, 0.0, 0.0],
+      1.8: [14.0, 24.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+  }
+
+  // =========================================================================
+  // 4. LURE_NIBBLE_SIP (1.6s one-shot) — Surface Golden-Bughead Suction Strike:
+  //    Buoyant +4.2u rise + hydrodynamic U-arch tail counter-lift (0 floor plunge!)
+  //    -> +42 deg linear drawbridge jaw gape + wide flared opercula + 1.16x Sim(3) suction swell!
+  // =========================================================================
+  clip lure_nibble_sip {
+    duration_s: 1.6, loop: false, in_place: true, auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [0.0, 2.80, 0.0],
+      0.64: [0.0, 4.20, 0.0],
+      0.88: [0.0, 3.00, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [-12.0, 0.0, 0.0],
+      0.64: [-16.0, 0.0, 0.0],
+      0.96: [-6.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.36: [1.02, 1.01, 1.00],
+      0.64: [1.06, 1.03, 1.00],
+      0.96: [1.01, 1.00, 1.00],
+      1.60: [1.00, 1.00, 1.00]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [-5.0, 0.0, 0.0],
+      0.64: [-8.0, 0.0, 0.0],
+      0.96: [2.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    // Crisp linear drawbridge jaw suction strike (+42 deg peak gape exposing rose palate & bony tongue!)
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [10.0, 0.0, 0.0],
+      0.56: [42.0, 0.0, 0.0],
+      0.74: [40.0, 0.0, 0.0],
+      0.98: [0.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      linear
+    }
+    key barbel_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [-12.0, 8.0, 0.0],
+      0.64: [-16.0, 10.0, 0.0],
+      0.96: [-4.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key barbel_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [-12.0, -8.0, 0.0],
+      0.64: [-16.0, -10.0, 0.0],
+      0.96: [-4.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key gill_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [0.0, 6.0, -2.0],
+      0.64: [0.0, 16.0, -4.0],
+      0.96: [0.0, 5.0, -1.5],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key gill_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [0.0, -6.0, 2.0],
+      0.64: [0.0, -16.0, 4.0],
+      0.96: [0.0, -5.0, 1.5],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.36: [1.04, 1.01, 1.00],
+      0.64: [1.16, 1.05, 1.03],
+      0.96: [1.04, 1.01, 1.00],
+      1.60: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.36: [1.04, 1.01, 1.00],
+      0.64: [1.16, 1.05, 1.03],
+      0.96: [1.04, 1.01, 1.00],
+      1.60: [1.00, 1.00, 1.00]
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [8.0, 18.0, -12.0],
+      0.64: [12.0, 28.0, -20.0],
+      0.96: [4.0, 8.0, -6.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [8.0, -18.0, 12.0],
+      0.64: [12.0, -28.0, 20.0],
+      0.96: [4.0, -8.0, 6.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    // Positive +Rx lifts posterior -Z trunk & tail UPWARD in a graceful hydrodynamic U-scoop (+3u+ floor margin!)
+    key body_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [4.0, 4.0, 0.0],
+      0.64: [5.0, -4.0, 0.0],
+      0.96: [2.0, 6.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key body_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [4.0, -5.0, 0.0],
+      0.64: [6.0, 6.0, 0.0],
+      0.96: [3.0, -8.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [5.0, -8.0, 0.0],
+      0.64: [7.0, 10.0, 0.0],
+      0.96: [3.0, -12.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [4.0, -10.0, 0.0],
+      0.64: [6.0, 12.0, 0.0],
+      0.96: [2.0, -14.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [0.0, -12.0, 0.0],
+      0.64: [0.0, 14.0, 0.0],
+      0.96: [0.0, -16.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key whip_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [6.0, 6.0, 0.0],
+      0.64: [10.0, -8.0, 0.0],
+      0.96: [4.0, 10.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.36: [8.0, 10.0, 0.0],
+      0.64: [12.0, -14.0, 0.0],
+      0.96: [6.0, 16.0, 0.0],
+      1.60: [0.0, 0.0, 0.0]
+    }
+  }
+
+  // =========================================================================
+  // 5. STARTLE_C_DART (1.2s one-shot) — Mauthner-Cell C-Start Panic Escape:
+  //    Explosive tight lateral C-coil + banked yaw -> opposite tail whip burst!
+  // =========================================================================
+  clip startle_c_dart {
+    duration_s: 1.2, loop: false, in_place: true, auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, -0.60, 0.0],
+      0.66: [0.0, 1.50, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [5.0, -24.0, -18.0],
+      0.66: [-6.0, 18.0, 12.0],
+      0.96: [-2.0, -6.0, -4.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.30: [1.03, 1.02, 1.00],
+      0.66: [1.07, 1.02, 1.00],
+      1.20: [1.00, 1.00, 1.00]
+    }
+    key body_mid.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.30: [0.94, 1.05, 1.00],
+      0.66: [1.08, 0.96, 1.00],
+      1.20: [1.00, 1.00, 1.00]
+    }
+    key body_rear.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.30: [0.94, 1.05, 1.00],
+      0.66: [1.07, 0.96, 1.00],
+      1.20: [1.00, 1.00, 1.00]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [2.0, -14.0, 6.0],
+      0.66: [-3.0, 10.0, -4.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.30: [1.08, 1.02, 1.00],
+      0.66: [1.04, 1.00, 1.00],
+      1.20: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.30: [1.08, 1.02, 1.00],
+      0.66: [1.04, 1.00, 1.00],
+      1.20: [1.00, 1.00, 1.00]
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [6.0, 18.0, -14.0],
+      0.66: [-6.0, -6.0, 8.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-6.0, 6.0, -8.0],
+      0.66: [6.0, -18.0, 14.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key body_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 16.0, 0.0],
+      0.66: [0.0, -16.0, 0.0],
+      0.96: [0.0, 6.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key body_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 16.0, 0.0],
+      0.66: [0.0, -16.0, 0.0],
+      0.96: [0.0, 8.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 22.0, 0.0],
+      0.66: [0.0, -24.0, 0.0],
+      0.96: [0.0, 12.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 22.0, 0.0],
+      0.66: [0.0, -24.0, 0.0],
+      0.96: [0.0, 14.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 20.0, 0.0],
+      0.66: [0.0, -24.0, 0.0],
+      0.96: [0.0, 14.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key dorsal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [0.0, 0.0, 14.0],
+      0.66: [0.0, 0.0, -14.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key whip_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-10.0, -18.0, 0.0],
+      0.66: [-12.0, 22.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-8.0, -26.0, 0.0],
+      0.66: [-10.0, 28.0, 0.0],
+      1.20: [0.0, 0.0, 0.0]
+    }
+  }
+
+  // =========================================================================
+  // 6. SLEEP_DRIFT_FLOAT (3.2s loop) — Tranquil subterranean cave-pool rest:
+  //    +15 deg nose-down drift, curved C-tail rudder, drooped pectorals, lowered whip & calm Sim(3) breath
+  // =========================================================================
+  clip sleep_drift_float {
+    duration_s: 3.2, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, -1.10, 0.0],
+      1.6: [0.0, -1.55, 0.0],
+      3.2: [0.0, -1.10, 0.0]
+    }
+    key body_front.rotation {
+      0.0: [15.0, 0.0, -4.0],
+      1.6: [17.0, 3.0, -6.0],
+      3.2: [15.0, 0.0, -4.0]
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.03, 1.01, 1.00],
+      3.2: [1.00, 1.00, 1.00]
+    }
+    key head.rotation {
+      0.0: [4.0, -3.0, 0.0],
+      1.6: [6.0, -1.0, 0.0],
+      3.2: [4.0, -3.0, 0.0]
+    }
+    key gill_l.rotation {
+      0.0: [0.0, 1.5, -0.5],
+      1.6: [0.0, 5.5, -1.5],
+      3.2: [0.0, 1.5, -0.5]
+    }
+    key gill_r.rotation {
+      0.0: [0.0, -1.5, 0.5],
+      1.6: [0.0, -5.5, 1.5],
+      3.2: [0.0, -1.5, 0.5]
+    }
+    key gill_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.07, 1.02, 1.01],
+      3.2: [1.00, 1.00, 1.00]
+    }
+    key gill_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.07, 1.02, 1.01],
+      3.2: [1.00, 1.00, 1.00]
+    }
+    key pectoral_l.rotation {
+      0.0: [-6.0, 8.0, 16.0],
+      1.6: [-4.0, 12.0, 18.0],
+      3.2: [-6.0, 8.0, 16.0]
+    }
+    key pectoral_r.rotation {
+      0.0: [-6.0, -8.0, -16.0],
+      1.6: [-4.0, -12.0, -18.0],
+      3.2: [-6.0, -8.0, -16.0]
+    }
+    key pelvic_l.rotation {
+      0.0: [-10.0, 4.0, -6.0],
+      1.6: [-12.0, 6.0, -8.0],
+      3.2: [-10.0, 4.0, -6.0]
+    }
+    key pelvic_r.rotation {
+      0.0: [-10.0, -4.0, 6.0],
+      1.6: [-12.0, -6.0, 8.0],
+      3.2: [-10.0, -4.0, 6.0]
+    }
+    key body_mid.rotation {
+      0.0: [-5.0, 8.0, 0.0],
+      1.6: [-6.0, 10.0, 0.0],
+      3.2: [-5.0, 8.0, 0.0]
+    }
+    key body_rear.rotation {
+      0.0: [-5.0, 10.0, 0.0],
+      1.6: [-6.0, 12.0, 0.0],
+      3.2: [-5.0, 10.0, 0.0]
+    }
+    key tail_1.rotation {
+      0.0: [-4.0, 12.0, 0.0],
+      1.6: [-5.0, 15.0, 0.0],
+      3.2: [-4.0, 12.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [-3.0, 12.0, 0.0],
+      1.6: [-4.0, 15.0, 0.0],
+      3.2: [-3.0, 12.0, 0.0]
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 10.0, 0.0],
+      1.6: [0.0, 13.0, 0.0],
+      3.2: [0.0, 10.0, 0.0]
+    }
+    key whip_1.rotation {
+      0.0: [-14.0, 6.0, 0.0],
+      1.6: [-16.0, 9.0, 0.0],
+      3.2: [-14.0, 6.0, 0.0]
+    }
+    key whip_2.rotation {
+      0.0: [-10.0, 10.0, 0.0],
+      1.6: [-12.0, 14.0, 0.0],
+      3.2: [-10.0, 10.0, 0.0]
+    }
+  }
+}

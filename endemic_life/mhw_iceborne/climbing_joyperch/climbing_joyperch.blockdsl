@@ -1,0 +1,300 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, dsl_version: "3.2", size_step: 0.5, audit_profile: sculpted, units_per_block: 16 }
+@palette {
+  dorsal_hide: ramp(base_lch=[0.38, 0.08, 222], steps=5, hue_shift=[-18, 14])
+  belly_hide: ramp(base_lch=[0.84, 0.02, 196], steps=5, hue_shift=[-12, 8])
+  cheek_orb: ramp(base_lch=[0.86, 0.19, 92], steps=5, hue_shift=[-22, 8])
+  fin_ribbon: ramp(base_lch=[0.46, 0.09, 212], steps=5, hue_shift=[-18, 12])
+  fin_paddle: ramp(base_lch=[0.76, 0.04, 192], steps=5, hue_shift=[-14, 10])
+  mouth_inner: ramp(base_lch=[0.36, 0.06, 336], steps=5, hue_shift=[-12, 8])
+}
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 3.1, -5.0]
+    sculpt_group: body_hull
+
+    box pelvis_core { size: [5.0, 4.0, 6.0], material: dorsal_hide, sculpt_group: body_hull }
+    box pelvis_dorsal place(base_box=pelvis_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) { size: [4.0, 1.5, 5.5], material: dorsal_hide, sculpt_group: body_hull }
+    box pelvis_belly place(base_box=pelvis_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) { size: [4.0, 1.0, 5.5], material: belly_hide, sculpt_group: body_hull }
+    box dorsal_fold_pelvis place(base_box=pelvis_dorsal, anchor=[0, 0.72, -0.35], align=[0, -0.85, 0], offset=[0, -0.70, -0.45]) { size: [2.0, 2.5, 5.0], material: fin_ribbon, rotate: [-10, 0, 0], sculpt_group: [body_hull, ribbon_fin] }
+
+    bone leg_l_pelvic attach(parent_box=pelvis_core, anchor=[-1, -0.65, -0.15], align=[1, 0, 0], offset=[0, -0.25, 0], seat=0.28) mirror_x(leg_r_pelvic) {
+      rest_euler: [0, -30, 28]
+      bio_joint: fin_root
+      sculpt_group: pelvic_l
+
+      box leg_l_stalk { size: [2.5, 1.5, 2.0], material: dorsal_hide, sculpt_group: [pelvic_l, body_hull], blend_with: [pelvis_core, pelvis_belly] }
+
+      bone leg_l_flap attach(parent_box=leg_l_stalk, anchor=[-1, -0.20, 0], align=[1, 0, 0], seat=0.25) {
+        rest_euler: [0, -8, -28]
+        bio_joint: fin_ray
+        sculpt_group: pelvic_l
+
+        box leg_l_pad { size: [2.5, 1.0, 2.0], material: fin_paddle, sculpt_group: pelvic_l, blend_with: [leg_l_stalk] }
+        box leg_l_fin_blade place(base_box=leg_l_pad, anchor=[-0.50, 0.05, -0.15], align=[0.25, 0, 0], offset=[0, 0.08, 0]) { size: [3.0, 0.5, 2.5], material: fin_paddle, sculpt_group: pelvic_l }
+      }
+    }
+
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.06, 1], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: body_hull
+
+      box waist_core { size: [6.5, 5.0, 6.5], material: dorsal_hide, sculpt_group: body_hull, blend_with: [pelvis_core, pelvis_dorsal, pelvis_belly, dorsal_fold_pelvis] }
+      box waist_back place(base_box=waist_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) { size: [4.5, 1.5, 6.0], material: dorsal_hide, sculpt_group: body_hull, blend_with: [pelvis_dorsal, dorsal_fold_pelvis] }
+      box waist_belly place(base_box=waist_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) { size: [5.5, 1.0, 6.0], material: belly_hide, sculpt_group: body_hull, blend_with: [pelvis_belly] }
+
+      bone chest attach(parent_box=waist_core, anchor=[0, 0.05, 1], align=[0, 0, -1], seat=0.28) {
+        rest_euler: [-2, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: body_hull
+
+        box chest_core { size: [7.5, 5.5, 6.5], material: dorsal_hide, sculpt_group: body_hull, blend_with: [waist_core, waist_back, waist_belly] }
+        box chest_back place(base_box=chest_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0]) { size: [5.5, 1.5, 6.0], material: dorsal_hide, sculpt_group: body_hull, blend_with: [waist_back] }
+        box chest_belly place(base_box=chest_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0]) { size: [6.0, 1.0, 6.0], material: belly_hide, sculpt_group: body_hull, blend_with: [waist_belly] }
+
+        bone arm_l_stalk attach(parent_box=chest_core, anchor=[-1, -0.45, 0.25], align=[1, 0, 0], offset=[0, 0.04, 0], seat=0.38) mirror_x(arm_r_stalk) {
+          rest_euler: [0, -26, 22]
+          bio_joint: fin_root
+          sculpt_group: pectoral_l
+
+          box arm_l_upper { size: [4.5, 2.0, 2.5], material: dorsal_hide, sculpt_group: [pectoral_l, body_hull], blend_with: [chest_core, chest_belly] }
+
+          bone arm_l_paddle attach(parent_box=arm_l_upper, anchor=[-1, -0.18, 0], align=[1, 0, 0], seat=0.34) {
+            rest_euler: [0, -10, -22]
+            bio_joint: fin_ray
+            sculpt_group: pectoral_l
+
+            box arm_l_pad { size: [3.5, 1.5, 3.0], material: fin_paddle, sculpt_group: pectoral_l, blend_with: [arm_l_upper] }
+            box arm_l_fin_blade place(base_box=arm_l_pad, anchor=[-0.55, -0.05, -0.05], align=[0.35, 0, 0], offset=[0, 0.12, 0]) { size: [5.5, 0.5, 4.0], material: fin_paddle, sculpt_group: pectoral_l }
+          }
+        }
+
+        bone head attach(parent_box=chest_core, anchor=[0, -0.05, 1], align=[0, 0, -1], seat=0.30) {
+          rest_euler: [2, 0, 0]
+          bio_joint: head_atlas
+          sculpt_group: head_hull
+
+          box cranium_core { size: [6.5, 4.0, 6.0], material: dorsal_hide, sculpt_group: [head_hull, body_hull], blend_with: [chest_core, chest_back, chest_belly] }
+          box forehead_slope place(base_box=cranium_core, anchor=[0, 0.85, 0.65], align=[0, -0.30, -0.25], offset=[0, -0.42, 0.65]) { size: [5.0, 1.5, 7.5], material: dorsal_hide, rotate: [16, 0, 0], sculpt_group: head_hull, blend_with: [chest_back, chest_core] }
+          box snout_bridge place(base_box=cranium_core, anchor=[0, -0.22, 1], align=[0, -0.20, -1], offset=[0, 0.25, -0.75]) { size: [4.5, 2.0, 5.5], material: dorsal_hide, rotate: [8, 0, 0], sculpt_group: head_hull }
+          box snout_rostrum place(base_box=snout_bridge, anchor=[0, -0.22, 1], align=[0, -0.18, -1], offset=[0, 0.18, -1.85]) { size: [3.0, 1.5, 3.5], material: dorsal_hide, rotate: [8, 0, 0], sculpt_group: head_hull }
+          box snout_palate place(base_box=cranium_core, anchor=[0, -0.42, 0.42], align=[0, 0.35, -0.50], offset=[0, 0.08, 0.30]) { size: [4.0, 1.0, 4.5], material: mouth_inner, sculpt_group: head_hull }
+
+          bone maxilla_l attach(parent_box=cranium_core, anchor=[-0.92, -0.24, 0.76], align=[0.24, 0, -0.66], seat=0.26) mirror_x(maxilla_r) {
+            rest_euler: [4, 13, 0]
+            sculpt_group: head_hull
+
+            box maxilla_l_wall { size: [1.5, 2.5, 7.5], material: dorsal_hide, uv_scale: 2, sculpt_group: head_hull, blend_with: [cranium_core, forehead_slope, snout_bridge, snout_rostrum, snout_palate] }
+
+            bone cheek_orb1_l attach(parent_box=maxilla_l_wall, anchor=[-0.88, 0.05, 0.24], align=[0.52, 0, 0], seat=0.25) {
+              rest_euler: [0, 3, 0]
+              sculpt_group: head_hull
+
+              box orb1_bulb_l { size: [1.0, 1.5, 1.0], material: cheek_orb, sculpt_group: head_hull, blend_with: [maxilla_l_wall, cranium_core, snout_bridge] }
+            }
+
+            bone cheek_orb2_l attach(parent_box=maxilla_l_wall, anchor=[-0.90, 0.10, -0.34], align=[0.48, 0, 0], seat=0.25) {
+              rest_euler: [0, -2, 0]
+              sculpt_group: head_hull
+
+              box orb2_bulb_l { size: [1.5, 2.0, 1.5], material: cheek_orb, sculpt_group: head_hull, blend_with: [maxilla_l_wall, cranium_core, snout_bridge] }
+            }
+          }
+
+          bone cheek_orb3_l attach(parent_box=cranium_core, anchor=[-0.96, 0.16, -0.15], align=[0.50, 0, 0], seat=0.24) mirror_x(cheek_orb3_r) {
+            rest_euler: [-26, 12, -10]
+            sculpt_group: head_hull
+
+            box orb3_core_l { size: [2.0, 3.5, 4.5], material: cheek_orb, sculpt_group: head_hull, blend_with: [cranium_core, forehead_slope, chest_core, chest_back, chest_belly, maxilla_l_wall] }
+            box orb3_dome_l place(base_box=orb3_core_l, anchor=[-1, 0, 0], align=[0.45, 0, 0], offset=[0, 0, 0]) { size: [1.5, 2.5, 3.5], material: cheek_orb, sculpt_group: head_hull, blend_with: [chest_core, chest_back, chest_belly] }
+          }
+
+          bone jaw attach(parent_box=cranium_core, anchor=[0, -0.78, -0.30], align=[0, 0, -1], seat=0.40) {
+            rest_euler: [0, 0, 0]
+            bio_joint: jaw_hinge
+            sculpt_group: jaw_hull
+
+            box jaw_rear { size: [5.0, 1.5, 4.5], material: belly_hide, sculpt_group: [jaw_hull, head_hull], blend_with: [cranium_core, snout_palate, chest_core, chest_belly, maxilla_l_wall, maxilla_r__maxilla_l_wall] }
+            box jaw_mid place(base_box=jaw_rear, anchor=[0, 0.12, 1], align=[0, 0, -1], offset=[0, 0.12, -1.25]) { size: [3.5, 1.0, 4.5], material: belly_hide, sculpt_group: [jaw_hull, head_hull], blend_with: [snout_bridge, snout_palate, maxilla_l_wall, maxilla_r__maxilla_l_wall] }
+            box jaw_chin place(base_box=jaw_mid, anchor=[0, 0.05, 1], align=[0, 0, -1], offset=[0, 0.05, -1.15]) { size: [2.0, 1.0, 2.5], material: belly_hide, sculpt_group: [jaw_hull, head_hull], blend_with: [snout_bridge, snout_rostrum, maxilla_l_wall, maxilla_r__maxilla_l_wall] }
+            box jaw_throat place(base_box=jaw_rear, anchor=[0, -1, -0.10], align=[0, 1, 0], offset=[0, 0.50, 0]) { size: [4.5, 1.5, 4.5], material: belly_hide, sculpt_group: [jaw_hull, head_hull], blend_with: [chest_belly, chest_core] }
+            box jaw_tongue place(base_box=jaw_mid, anchor=[0, 1, -0.20], align=[0, -1, 0], offset=[0, -0.30, 0]) { size: [2.5, 0.5, 4.0], material: mouth_inner, sculpt_group: [jaw_hull, head_hull], blend_with: [snout_palate, snout_bridge, cranium_core] }
+          }
+        }
+      }
+    }
+
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.16, -1], align=[0, 0, 1], seat=0.30) {
+      rest_euler: [6, 0, 0]
+      bio_joint: tail_vertebra
+      sculpt_group: tail_hull
+
+      box tail_1_core { size: [3.5, 3.5, 6.0], material: dorsal_hide, sculpt_group: [tail_hull, body_hull], blend_with: [pelvis_core, pelvis_dorsal, pelvis_belly, dorsal_fold_pelvis] }
+      box tail_1_ribbon place(base_box=tail_1_core, anchor=[0, 0.55, 0], align=[0, -0.35, 0], offset=[0, -0.35, 0.90]) { size: [1.5, 5.5, 6.5], material: fin_ribbon, sculpt_group: [tail_hull, ribbon_fin], blend_with: [pelvis_core, pelvis_dorsal, dorsal_fold_pelvis] }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.10, -1], align=[0, 0, 1], seat=0.30) {
+        rest_euler: [6, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_hull
+
+        box tail_2_core { size: [2.5, 2.5, 6.0], material: dorsal_hide, sculpt_group: tail_hull, blend_with: [tail_1_core, tail_1_ribbon] }
+        box tail_2_ribbon place(base_box=tail_2_core, anchor=[0, 0.28, 0], align=[0, -0.15, 0], offset=[0, 0.0, 0.95]) { size: [1.0, 7.0, 7.0], material: fin_ribbon, sculpt_group: [tail_hull, ribbon_fin], blend_with: [tail_1_core, tail_1_ribbon] }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0.05, -1], align=[0, 0, 1], seat=0.30) {
+          rest_euler: [4, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_hull
+
+          box tail_3_core { size: [1.5, 1.5, 5.0], material: dorsal_hide, sculpt_group: tail_hull, blend_with: [tail_2_core, tail_2_ribbon] }
+          box tail_caudal_oar place(base_box=tail_3_core, anchor=[0, 0.18, -0.25], align=[0, 0, 0], offset=[0, 0.15, 0.95]) { size: [0.5, 9.0, 9.0], material: fin_ribbon, sculpt_group: [tail_hull, ribbon_fin], blend_with: [tail_2_core, tail_2_ribbon] }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle vocal_sac_l { origin_bone: head, insertion_bone: cheek_orb3_l, action_axis: z, moment_arm_deg: 2, belly_box: orb3_core_l, scale_bulge: 0.14 }
+  muscle vocal_sac_r { origin_bone: head, insertion_bone: cheek_orb3_r, action_axis: z, moment_arm_deg: 2, belly_box: cheek_orb3_r__orb3_core_l, scale_bulge: 0.14 }
+}
+
+@behavior {
+  clip idle_cheek_chirp {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+    // Alert riverbank rainfall singing: proud skyward head lift, double vocal chirp, dramatic Sim(3) yellow cheek-orb balloon inflation!
+    key pelvis_root.position { 0: [0, 0.0, 0], 0.6: [0, 0.25, 0], 1.2: [0, 0.05, 0], 1.8: [0, 0.28, 0], 2.4: [0, 0.0, 0] }
+    key waist.rotation { 0: [-2, 0, 0], 0.6: [-6, 3, 0], 1.2: [-2, 0, 0], 1.8: [-6, -3, 0], 2.4: [-2, 0, 0] }
+    key chest.rotation { 0: [-4, 0, 0], 0.6: [-10, 4, 0], 1.2: [-4, 0, 0], 1.8: [-10, -4, 0], 2.4: [-4, 0, 0] }
+    key head.rotation { 0: [-5, 0, 0], 0.55: [-15, 5, 0], 0.85: [-13, 4, 0], 1.2: [-5, 0, 0], 1.65: [-16, -5, 0], 1.95: [-13, -4, 0], 2.4: [-5, 0, 0] }
+    key jaw.rotation { 0: [0, 0, 0], 0.40: [0, 0, 0], 0.68: [36, 0, 0], 0.96: [0, 0, 0], 1.40: [0, 0, 0], 1.68: [38, 0, 0], 1.98: [0, 0, 0], 2.4: [0, 0, 0] }
+    // Rhythmic Sim(3) vocal cheek-orb balloon inflation synchronized with rainfall chirps!
+    key cheek_orb3_l.scale { 0: [1.0, 1.0, 1.0], 0.45: [1.12, 1.10, 1.08], 0.70: [1.40, 1.34, 1.26], 1.00: [1.02, 1.02, 1.02], 1.45: [1.12, 1.10, 1.08], 1.70: [1.42, 1.36, 1.28], 2.02: [1.02, 1.02, 1.02], 2.4: [1.0, 1.0, 1.0] }
+    key cheek_orb3_r.scale { 0: [1.0, 1.0, 1.0], 0.45: [1.12, 1.10, 1.08], 0.70: [1.40, 1.34, 1.26], 1.00: [1.02, 1.02, 1.02], 1.45: [1.12, 1.10, 1.08], 1.70: [1.42, 1.36, 1.28], 2.02: [1.02, 1.02, 1.02], 2.4: [1.0, 1.0, 1.0] }
+    key cheek_orb2_l.scale { 0: [1.0, 1.0, 1.0], 0.55: [1.18, 1.15, 1.12], 0.75: [1.26, 1.22, 1.18], 1.05: [1.0, 1.0, 1.0], 1.55: [1.18, 1.15, 1.12], 1.75: [1.28, 1.24, 1.18], 2.05: [1.0, 1.0, 1.0], 2.4: [1.0, 1.0, 1.0] }
+    key maxilla_r__cheek_orb2_l.scale { 0: [1.0, 1.0, 1.0], 0.55: [1.18, 1.15, 1.12], 0.75: [1.26, 1.22, 1.18], 1.05: [1.0, 1.0, 1.0], 1.55: [1.18, 1.15, 1.12], 1.75: [1.28, 1.24, 1.18], 2.05: [1.0, 1.0, 1.0], 2.4: [1.0, 1.0, 1.0] }
+    key cheek_orb1_l.scale { 0: [1.0, 1.0, 1.0], 0.62: [1.20, 1.16, 1.14], 1.05: [1.0, 1.0, 1.0], 1.62: [1.22, 1.18, 1.14], 2.05: [1.0, 1.0, 1.0], 2.4: [1.0, 1.0, 1.0] }
+    key maxilla_r__cheek_orb1_l.scale { 0: [1.0, 1.0, 1.0], 0.62: [1.20, 1.16, 1.14], 1.05: [1.0, 1.0, 1.0], 1.62: [1.22, 1.18, 1.14], 2.05: [1.0, 1.0, 1.0], 2.4: [1.0, 1.0, 1.0] }
+    // Grounded pectoral/pelvic stabilization + graceful ribbon-tail sway
+    key arm_l_stalk.rotation { 0: [0, -2, 0], 0.6: [2, -4, -3], 1.2: [0, -2, 0], 1.8: [2, -6, -3], 2.4: [0, -2, 0] }
+    key arm_r_stalk.rotation { 0: [0, 2, 0], 0.6: [2, 6, 3], 1.2: [0, 2, 0], 1.8: [2, 4, 3], 2.4: [0, 2, 0] }
+    key tail_1.rotation { 0: [2, 0, 0], 0.6: [4, -10, 0], 1.2: [2, 0, 0], 1.8: [4, 10, 0], 2.4: [2, 0, 0] }
+    key tail_2.rotation { 0: [3, 4, 0], 0.6: [5, -16, 0], 1.2: [3, -4, 0], 1.8: [5, 16, 0], 2.4: [3, 4, 0] }
+    key tail_3.rotation { 0: [2, 8, 0], 0.6: [4, -20, 0], 1.2: [2, -8, 0], 1.8: [4, 20, 0], 2.4: [2, 8, 0] }
+  }
+
+  clip crawl_mudskipper_hop {
+    duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+    // Amphibious mudskipper/lungfish pectoral-paddle crutch crawl + sinuous S-wave spine!
+    key pelvis_root.position { 0: [0, 0.05, 0], 0.4: [0, 0.72, 0], 0.8: [0, 0.05, 0], 1.2: [0, 0.72, 0], 1.6: [0, 0.05, 0] }
+    key pelvis_root.rotation { 0: [0, 6, -2], 0.4: [-3, 0, 0], 0.8: [0, -6, 2], 1.2: [-3, 0, 0], 1.6: [0, 6, -2] }
+    key waist.rotation { 0: [0, -10, 0], 0.4: [-2, 0, 0], 0.8: [0, 10, 0], 1.2: [-2, 0, 0], 1.6: [0, -10, 0] }
+    key chest.rotation { 0: [0, -10, 2], 0.4: [-3, 0, 0], 0.8: [0, 10, -2], 1.2: [-3, 0, 0], 1.6: [0, -10, 2] }
+    key head.rotation { 0: [2, 12, 0], 0.4: [1, 0, 0], 0.8: [2, -12, 0], 1.2: [1, 0, 0], 1.6: [2, 12, 0] }
+    // Alternating mudskipper pectoral crutch reach & push (left reaches forward while right pushes aft!)
+    key arm_l_stalk.rotation { 0: [0, 26, -12], 0.4: [0, 34, -18], 0.8: [0, -8, 2], 1.2: [0, 6, -6], 1.6: [0, 26, -12] }
+    key arm_l_paddle.rotation { 0: [0, -6, 10], 0.4: [0, -10, 14], 0.8: [0, 6, -2], 1.2: [0, 2, 4], 1.6: [0, -6, 10] }
+    key arm_r_stalk.rotation { 0: [0, 8, -2], 0.4: [0, -6, 6], 0.8: [0, -26, 12], 1.2: [0, -34, 18], 1.6: [0, 8, -2] }
+    key arm_r_stalk__arm_l_paddle.rotation { 0: [0, -6, 2], 0.4: [0, -2, -4], 0.8: [0, 6, -10], 1.2: [0, 10, -14], 1.6: [0, -6, 2] }
+    // Cleanly cleared anti-phase pelvic paddle push-off (zero pelvis_core graze!)
+    key leg_l_pelvic.rotation { 0: [0, 4, -4], 0.4: [0, 16, -12], 0.8: [0, 20, -14], 1.2: [0, 6, -4], 1.6: [0, 4, -4] }
+    key leg_r_pelvic.rotation { 0: [0, -20, 14], 0.4: [0, -6, 4], 0.8: [0, -4, 4], 1.2: [0, -16, 12], 1.6: [0, -20, 14] }
+    // Trailing S-wave ribbon tail sweep
+    key tail_1.rotation { 0: [3, 12, 0], 0.4: [4, -4, 0], 0.8: [3, -12, 0], 1.2: [4, 4, 0], 1.6: [3, 12, 0] }
+    key tail_2.rotation { 0: [3, 16, 0], 0.4: [4, 8, 0], 0.8: [3, -16, 0], 1.2: [4, -8, 0], 1.6: [3, 16, 0] }
+    key tail_3.rotation { 0: [2, 14, 0], 0.4: [3, 20, 0], 0.8: [2, -14, 0], 1.2: [3, -20, 0], 1.6: [2, 14, 0] }
+    // Active locomotion cheek-orb exertion breath (Sim(3))
+    key cheek_orb3_l.scale { 0: [1.0, 1.0, 1.0], 0.4: [1.14, 1.12, 1.08], 0.8: [1.0, 1.0, 1.0], 1.2: [1.14, 1.12, 1.08], 1.6: [1.0, 1.0, 1.0] }
+    key cheek_orb3_r.scale { 0: [1.0, 1.0, 1.0], 0.4: [1.14, 1.12, 1.08], 0.8: [1.0, 1.0, 1.0], 1.2: [1.14, 1.12, 1.08], 1.6: [1.0, 1.0, 1.0] }
+  }
+
+  clip swim_tadpole_undulate {
+    duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+    // Native SyncCraft swim {} anguilliform tadpole ribbon-tail propulsion with streamlined swept-aft hydro-clear paddles!
+    swim swim_tadpole_undulate { mode: anguilliform, freq_hz: 1.25, wave_amp_deg: 15, wavelength_ratio: 0.95, buoyancy_y: 4.8, heave_amp_u: 0.6, body_pitch_deg: -2, roll_bank_deg: 4, head_stabilize: 0.80, limb_mode: none, myomere_bulge: 0.80, fin_lag_deg: 14, in_place: true, auto_bio_limits: true, ground_clearance: true }
+    // Hydrodynamic swept-back streamlined pectoral & pelvic fin feathering (100% flank clearance!)
+    key arm_l_stalk.rotation { 0: [0, -6, -14], 0.4: [2, -10, -18], 0.8: [0, -6, -14], 1.2: [-2, -2, -10], 1.6: [0, -6, -14] }
+    key arm_l_paddle.rotation { 0: [0, -6, 10], 0.8: [0, -10, 14], 1.6: [0, -6, 10] }
+    key arm_r_stalk.rotation { 0: [0, 6, 14], 0.4: [-2, 2, 10], 0.8: [0, 6, 14], 1.2: [2, 10, 18], 1.6: [0, 6, 14] }
+    key arm_r_stalk__arm_l_paddle.rotation { 0: [0, 6, -10], 0.8: [0, 10, -14], 1.6: [0, 6, -10] }
+    key leg_l_pelvic.rotation { 0: [0, 2, -12], 0.8: [0, -2, -16], 1.6: [0, 2, -12] }
+    key leg_r_pelvic.rotation { 0: [0, -2, 12], 0.8: [0, 2, 16], 1.6: [0, -2, 12] }
+    // Subtle aquatic hydro-breathing Sim(3) pulse on vocal cheek orbs
+    key cheek_orb3_l.scale { 0: [0.96, 0.96, 0.98], 0.8: [1.08, 1.06, 1.04], 1.6: [0.96, 0.96, 0.98] }
+    key cheek_orb3_r.scale { 0: [0.96, 0.96, 0.98], 0.8: [1.08, 1.06, 1.04], 1.6: [0.96, 0.96, 0.98] }
+  }
+
+  clip waterfall_climb_surge {
+    duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+    // Steep Guiding Lands Area 1 waterfall-climbing surge: -34 deg upward pitch + rock-gripping paddles + rapid oar scull!
+    key pelvis_root.position { 0: [0, 4.2, 0], 0.4: [0, 5.6, 0], 0.8: [0, 4.3, 0], 1.2: [0, 5.7, 0], 1.6: [0, 4.2, 0] }
+    key pelvis_root.rotation { 0: [-32, 0, 0], 0.4: [-38, 4, 0], 0.8: [-32, 0, 0], 1.2: [-38, -4, 0], 1.6: [-32, 0, 0] }
+    key waist.rotation { 0: [4, -6, 0], 0.4: [2, 6, 0], 0.8: [4, -6, 0], 1.2: [2, 6, 0], 1.6: [4, -6, 0] }
+    key chest.rotation { 0: [6, -6, 0], 0.4: [4, 6, 0], 0.8: [6, -6, 0], 1.2: [4, 6, 0], 1.6: [6, -6, 0] }
+    key head.rotation { 0: [8, 4, 0], 0.4: [4, -4, 0], 0.8: [8, 4, 0], 1.2: [4, -4, 0], 1.6: [8, 4, 0] }
+    key jaw.rotation { 0: [6, 0, 0], 0.4: [18, 0, 0], 0.8: [6, 0, 0], 1.2: [18, 0, 0], 1.6: [6, 0, 0] }
+    // Steeply braced rock-climbing pectoral paddles pulling downward against cascade rock
+    key arm_l_stalk.rotation { 0: [14, 10, 14], 0.4: [18, 2, 18], 0.8: [14, 10, 14], 1.2: [10, 14, 10], 1.6: [14, 10, 14] }
+    key arm_l_paddle.rotation { 0: [10, 0, -10], 0.4: [14, 0, -14], 0.8: [10, 0, -10], 1.2: [6, 0, -6], 1.6: [10, 0, -10] }
+    key arm_r_stalk.rotation { 0: [14, -10, -14], 0.4: [10, -14, -10], 0.8: [14, -10, -14], 1.2: [18, -2, -18], 1.6: [14, -10, -14] }
+    key arm_r_stalk__arm_l_paddle.rotation { 0: [10, 0, 10], 0.4: [6, 0, 6], 0.8: [10, 0, 10], 1.2: [14, 0, 14], 1.6: [10, 0, 10] }
+    // Outward-cleared pelvic rock-grip fins (zero pelvis_core graze!)
+    key leg_l_pelvic.rotation { 0: [10, 8, -4], 0.4: [14, 4, 0], 0.8: [10, 8, -4], 1.2: [8, 14, -8], 1.6: [10, 8, -4] }
+    key leg_r_pelvic.rotation { 0: [10, -8, 4], 0.4: [8, -14, 8], 0.8: [10, -8, 4], 1.2: [14, -4, 0], 1.6: [10, -8, 4] }
+    // Rapid high-power caudal ribbon sculling thrusting upward against waterfall current
+    key tail_1.rotation { 0: [10, 14, 0], 0.4: [14, -14, 0], 0.8: [10, 14, 0], 1.2: [14, -14, 0], 1.6: [10, 14, 0] }
+    key tail_2.rotation { 0: [10, 20, 0], 0.4: [12, -20, 0], 0.8: [10, 20, 0], 1.2: [12, -20, 0], 1.6: [10, 20, 0] }
+    key tail_3.rotation { 0: [8, 24, 0], 0.4: [10, -24, 0], 0.8: [8, 24, 0], 1.2: [10, -24, 0], 1.6: [8, 24, 0] }
+    // Exertion Sim(3) cheek-orb surge inflation
+    key cheek_orb3_l.scale { 0: [1.08, 1.06, 1.04], 0.4: [1.26, 1.22, 1.18], 0.8: [1.08, 1.06, 1.04], 1.2: [1.26, 1.22, 1.18], 1.6: [1.08, 1.06, 1.04] }
+    key cheek_orb3_r.scale { 0: [1.08, 1.06, 1.04], 0.4: [1.26, 1.22, 1.18], 0.8: [1.08, 1.06, 1.04], 1.2: [1.26, 1.22, 1.18], 1.6: [1.08, 1.06, 1.04] }
+  }
+
+  clip startle_orb_puff_leap {
+    duration_s: 1.6, loop: false, in_place: true, auto_bio_limits: true
+    // Startled escape vault: tight C-coil anticipation -> +7.0u explosive airborne arc + huge 1.38x alarm vocal puff + flared paddles!
+    key pelvis_root.position { 0: [0, 0.0, 0], 0.25: [0, 0.55, 0], 0.55: [0, 6.2, 0], 0.72: [0, 7.0, 0], 1.00: [0, 4.4, 0], 1.28: [0, 0.2, 0], 1.6: [0, 0.0, 0] }
+    key pelvis_root.rotation { 0: [0, 0, 0], 0.25: [2, -8, 0], 0.55: [-14, 6, -5], 0.72: [4, 10, -7], 1.00: [8, 4, -2], 1.28: [1, 0, 0], 1.6: [0, 0, 0] }
+    key waist.rotation { 0: [0, 0, 0], 0.25: [2, -10, 0], 0.55: [-6, 8, 0], 0.72: [6, 12, 0], 1.00: [5, 4, 0], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key chest.rotation { 0: [0, 0, 0], 0.25: [2, -8, 0], 0.55: [-8, 8, 0], 0.72: [7, 10, 0], 1.00: [5, 4, 0], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key head.rotation { 0: [0, 0, 0], 0.25: [2, 8, 0], 0.55: [-6, -4, 0], 0.72: [6, -6, 0], 1.00: [4, -2, 0], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key jaw.rotation { 0: [0, 0, 0], 0.25: [10, 0, 0], 0.55: [36, 0, 0], 0.75: [36, 0, 0], 1.05: [14, 0, 0], 1.30: [0, 0, 0], 1.6: [0, 0, 0] }
+    // Wide flared mid-air paddles swept clear aft of inflated vocal orbs -> splashdown brace
+    key arm_l_stalk.rotation { 0: [0, 0, 0], 0.25: [0, -2, 2], 0.55: [6, -12, -14], 0.72: [6, -14, -18], 1.00: [6, -6, -8], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key arm_l_paddle.rotation { 0: [0, 0, 0], 0.25: [0, 0, -2], 0.55: [0, 0, 12], 0.72: [0, 0, 14], 1.00: [0, 0, 6], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key arm_r_stalk.rotation { 0: [0, 0, 0], 0.25: [0, 2, -2], 0.55: [6, 12, 14], 0.72: [6, 14, 18], 1.00: [6, 6, 8], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key arm_r_stalk__arm_l_paddle.rotation { 0: [0, 0, 0], 0.25: [0, 0, 2], 0.55: [0, 0, -12], 0.72: [0, 0, -14], 1.00: [0, 0, -6], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key leg_l_pelvic.rotation { 0: [0, 0, 0], 0.25: [0, 4, -2], 0.55: [0, -4, -22], 0.72: [0, -6, -24], 1.00: [0, 2, -10], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    key leg_r_pelvic.rotation { 0: [0, 0, 0], 0.25: [0, -4, 2], 0.55: [0, 4, 22], 0.72: [0, 6, 24], 1.00: [0, -2, 10], 1.28: [0, 0, 0], 1.6: [0, 0, 0] }
+    // Explosive C-coil -> reverse airborne tail whip (clean floor clearance!)
+    key tail_1.rotation { 0: [0, 0, 0], 0.25: [3, 20, 0], 0.55: [-2, -20, 0], 0.72: [2, -24, 0], 1.00: [5, -10, 0], 1.28: [2, 0, 0], 1.6: [0, 0, 0] }
+    key tail_2.rotation { 0: [0, 0, 0], 0.25: [3, 24, 0], 0.55: [-2, -24, 0], 0.72: [2, -28, 0], 1.00: [5, -12, 0], 1.28: [2, 0, 0], 1.6: [0, 0, 0] }
+    key tail_3.rotation { 0: [0, 0, 0], 0.25: [3, 26, 0], 0.55: [-2, -26, 0], 0.72: [2, -30, 0], 1.00: [4, -10, 0], 1.28: [2, 0, 0], 1.6: [0, 0, 0] }
+    // MAXIMUM Sim(3) threat/alarm vocal balloon inflation across all 3 pairs!
+    key cheek_orb3_l.scale { 0: [1.0, 1.0, 1.0], 0.25: [1.18, 1.15, 1.12], 0.65: [1.38, 1.32, 1.24], 1.00: [1.20, 1.16, 1.12], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+    key cheek_orb3_r.scale { 0: [1.0, 1.0, 1.0], 0.25: [1.18, 1.15, 1.12], 0.65: [1.38, 1.32, 1.24], 1.00: [1.20, 1.16, 1.12], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+    key cheek_orb2_l.scale { 0: [1.0, 1.0, 1.0], 0.25: [1.14, 1.12, 1.10], 0.65: [1.28, 1.24, 1.18], 1.05: [1.12, 1.10, 1.08], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+    key maxilla_r__cheek_orb2_l.scale { 0: [1.0, 1.0, 1.0], 0.25: [1.14, 1.12, 1.10], 0.65: [1.28, 1.24, 1.18], 1.05: [1.12, 1.10, 1.08], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+    key cheek_orb1_l.scale { 0: [1.0, 1.0, 1.0], 0.65: [1.24, 1.20, 1.16], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+    key maxilla_r__cheek_orb1_l.scale { 0: [1.0, 1.0, 1.0], 0.65: [1.24, 1.20, 1.16], 1.35: [1.0, 1.0, 1.0], 1.6: [1.0, 1.0, 1.0] }
+  }
+
+  clip sleep_bank_rest {
+    duration_s: 3.2, loop: true, in_place: true, auto_bio_limits: true
+    // Cozy riverbank slumber: drowsy bowed head, ~74 deg tight curled C-tail, OCW-authentic shrunken calm Sim(3) cheek orbs!
+    key pelvis_root.position { 0: [0, 0.30, 0], 1.6: [0, 0.38, 0], 3.2: [0, 0.30, 0] }
+    key waist.rotation { 0: [2, 10, 0], 1.6: [3, 12, 0], 3.2: [2, 10, 0] }
+    key chest.rotation { 0: [3, 10, 0], 1.6: [5, 12, 0], 3.2: [3, 10, 0] }
+    key head.rotation { 0: [5, 8, 0], 1.6: [8, 10, 0], 3.2: [5, 8, 0] }
+    key arm_l_stalk.rotation { 0: [0, -10, -2], 1.6: [0, -12, -3], 3.2: [0, -10, -2] }
+    key arm_r_stalk.rotation { 0: [0, 8, 2], 1.6: [0, 10, 3], 3.2: [0, 8, 2] }
+    key leg_l_pelvic.rotation { 0: [0, 2, -2], 1.6: [0, 0, -2], 3.2: [0, 2, -2] }
+    key leg_r_pelvic.rotation { 0: [0, -2, 2], 1.6: [0, 0, 2], 3.2: [0, -2, 2] }
+    // Dramatic ~74 deg cozy C-curl ribbon tail tucked around resting flank!
+    key tail_1.rotation { 0: [1, -22, 0], 1.6: [2, -24, 0], 3.2: [1, -22, 0] }
+    key tail_2.rotation { 0: [1, -24, 0], 1.6: [2, -26, 0], 3.2: [1, -24, 0] }
+    key tail_3.rotation { 0: [1, -26, 0], 1.6: [2, -28, 0], 3.2: [1, -26, 0] }
+    // OCW p. 404: vocal orbs gently shrunken into thinner calm resting shape with slow sleep breath!
+    key cheek_orb3_l.scale { 0: [0.85, 0.90, 0.92], 1.6: [0.94, 0.96, 0.96], 3.2: [0.85, 0.90, 0.92] }
+    key cheek_orb3_r.scale { 0: [0.85, 0.90, 0.92], 1.6: [0.94, 0.96, 0.96], 3.2: [0.85, 0.90, 0.92] }
+  }
+}

@@ -1,0 +1,1189 @@
+// Blind Perch (MH Wilds) — Pass W3: Certified Sculpted White-Model (v39.4)
+// Fixes vs W2 -> W3 final polish:
+//   1. Fixed caudal_strut_up/down pitch sign (+28/-28 deg) so struts flare outward '<' hugging upper/lower caudal fan edges (0 coplanar!)
+//   2. Shifted pectoral_l/r cleanly aft behind operculum_plate (0 operculum<->pectoral collisions!)
+//   3. Splayed paired pelvic_l/r cleanly outward away from X=0 (0 pelvic_l<->pelvic_r collisions, authentic twin ventral fins!)
+//   4. Smoothed forehead_slope -> upper_lip_arch -> nuchal_hump -> dorsal_mid_ridge into ONE unbroken convex grouper curve + deeper cavernous dark +42 deg suction maw!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  gravity: 9.8,
+  dsl_version: "4.0",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  body_dorsal:  ramp(base_lch=[0.42, 0.08, 36], steps=5, hue_shift=[12, -16])
+  body_flank:   ramp(base_lch=[0.50, 0.08, 32], steps=5, hue_shift=[10, -14])
+  body_belly:   ramp(base_lch=[0.66, 0.05, 336], steps=5, hue_shift=[12, -16])
+  bony_plate:   ramp(base_lch=[0.52, 0.05, 342], steps=5, hue_shift=[10, -14])
+  lip_flesh:    ramp(base_lch=[0.58, 0.06, 345], steps=5, hue_shift=[10, -14])
+  oral_dark:    ramp(base_lch=[0.18, 0.05, 16], steps=4, hue_shift=[8, -10])
+  fin_membrane: ramp(base_lch=[0.30, 0.04, 338], steps=5, hue_shift=[10, -14])
+  fin_strut:    ramp(base_lch=[0.64, 0.05, 338], steps=4, hue_shift=[8, -12])
+}
+
+@rig {
+  root bone body_front {
+    pivot_local: [0, 14.5, 1.5]
+    sculpt_group: [torso_core, grouper_front]
+
+    // Primary deep anterior grouper torso core
+    box torso_front_core {
+      size: [8.5, 8.5, 7.5],
+      material: body_flank,
+      sculpt_group: [torso_core, grouper_front]
+    }
+
+    // Smooth arched dorsal nuchal hump seamlessly bridging forehead to mid-back
+    box nuchal_hump place(base_box=torso_front_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.5, 0.25]) {
+      size: [6.5, 4.0, 7.5],
+      rotate: [12, 0, 0],
+      material: body_dorsal,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core]
+    }
+
+    // Deep plump ventral belly/chest keel (pale mauve underside curving smoothly into chin)
+    box belly_front_keel place(base_box=torso_front_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.5, 0.5]) {
+      size: [6.5, 4.0, 7.5],
+      rotate: [-12, 0, 0],
+      material: body_belly,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core]
+    }
+
+    // Sleek contoured upper flank bevels (blended smoothly into nuchal_hump without poking corners)
+    box flank_upper_l place(base_box=torso_front_core, anchor=[-1, 0.45, 0], align=[1, 0, 0], offset=[1.5, 0.25, 0.25]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [10, 8, -22],
+      material: body_dorsal,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core, nuchal_hump]
+    }
+    box flank_upper_r place(base_box=torso_front_core, anchor=[1, 0.45, 0], align=[-1, 0, 0], offset=[-1.5, 0.25, 0.25]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [10, -8, 22],
+      material: body_dorsal,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core, nuchal_hump]
+    }
+
+    // Sleek contoured lower belly bevels
+    box flank_lower_l place(base_box=torso_front_core, anchor=[-1, -0.45, 0], align=[1, 0, 0], offset=[1.5, -0.25, 0.25]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [-8, 8, 22],
+      material: body_belly,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core, belly_front_keel]
+    }
+    box flank_lower_r place(base_box=torso_front_core, anchor=[1, -0.45, 0], align=[-1, 0, 0], offset=[-1.5, -0.25, 0.25]) {
+      size: [2.0, 3.5, 6.5],
+      rotate: [-8, -8, -22],
+      material: body_belly,
+      sculpt_group: [torso_core, grouper_front],
+      blend_with: [torso_front_core, belly_front_keel]
+    }
+
+    // === HEAD & EYELESS ARMORED GROUPER CRANIUM ===
+    bone head attach(parent_box=torso_front_core, anchor=[0, 0.05, 1], align=[0, 0, -1], seat=0.30) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-12, 12], [-16, 16], [-10, 10]]
+      sculpt_group: [grouper_head, grouper_front]
+
+      // Posterior eyeless cranium mass (compact aft core leaving huge hollow anterior oral chamber!)
+      box head_core {
+        size: [7.5, 7.0, 4.0],
+        material: bony_plate,
+        sculpt_group: [grouper_head, grouper_front],
+        blend_with: [torso_front_core, nuchal_hump, belly_front_keel, flank_upper_l, flank_upper_r, flank_lower_l, flank_lower_r]
+      }
+
+      // Smooth continuous sloped grouper forehead/snout dome (streams smoothly from nuchal_hump to upper lip!)
+      box forehead_slope place(base_box=head_core, anchor=[0, 1, 0.20], align=[0, -1, -0.20], offset=[0, -2.25, 0.25]) {
+        size: [5.5, 2.5, 6.5],
+        rotate: [28, 0, 0],
+        material: bony_plate,
+        sculpt_group: [grouper_head, grouper_front],
+        blend_with: [head_core, nuchal_hump]
+      }
+
+      // Curved premaxilla upper lip prow seamlessly capping forehead_slope (tucked sleekly, zero cliff!)
+      box upper_lip_arch place(base_box=forehead_slope, anchor=[0, -0.35, 1], align=[0, 0, -1], offset=[0, -0.25, -1.75]) {
+        size: [5.0, 2.0, 2.5],
+        rotate: [26, 0, 0],
+        material: lip_flesh,
+        sculpt_group: [grouper_head],
+        blend_with: [forehead_slope, head_core]
+      }
+
+      // Eyeless overlapping armored brow / infraorbital cheek plates (ZERO eyeballs!)
+      box cheek_plate_l place(base_box=head_core, anchor=[-1, 0.25, 0.35], align=[1, 0, 0], offset=[1.5, 0.0, 0.75]) {
+        size: [2.0, 3.0, 5.5],
+        rotate: [26, 18, -22],
+        material: bony_plate,
+        sculpt_group: [grouper_head],
+        blend_with: [head_core, forehead_slope, upper_lip_arch]
+      }
+      box cheek_plate_r place(base_box=head_core, anchor=[1, 0.25, 0.35], align=[-1, 0, 0], offset=[-1.5, 0.0, 0.75]) {
+        size: [2.0, 3.0, 5.5],
+        rotate: [26, -18, 22],
+        material: bony_plate,
+        sculpt_group: [grouper_head],
+        blend_with: [head_core, forehead_slope, upper_lip_arch]
+      }
+
+      // Iconic diagonal teardrop grouper maxilla cheek flanges framing the oblique jaw corner
+      box maxilla_l place(base_box=head_core, anchor=[-1, -0.25, 0.75], align=[1, 0, 0], offset=[1.25, -0.25, 0.75]) {
+        size: [1.5, 2.5, 5.0],
+        rotate: [-36, 18, -14],
+        material: bony_plate,
+        sculpt_group: [grouper_head],
+        blend_with: [head_core, upper_lip_arch, cheek_plate_l, forehead_slope]
+      }
+      box maxilla_r place(base_box=head_core, anchor=[1, -0.25, 0.75], align=[-1, 0, 0], offset=[-1.25, -0.25, 0.75]) {
+        size: [1.5, 2.5, 5.0],
+        rotate: [-36, -18, 14],
+        material: bony_plate,
+        sculpt_group: [grouper_head],
+        blend_with: [head_core, upper_lip_arch, cheek_plate_r, forehead_slope]
+      }
+
+      // Deep dark suction-feeder throat & palate wall recessed cleanly inside head (revealed when jaw opens +42 deg!)
+      box oral_throat_back place(base_box=head_core, anchor=[0, -0.05, 1], align=[0, 0, -1], offset=[0, -0.25, -0.75]) {
+        size: [4.5, 3.5, 2.0],
+        material: oral_dark,
+        sculpt_group: [grouper_head],
+        blend_with: [head_core, forehead_slope, upper_lip_arch]
+      }
+
+      // === ARTICULATED CAVERNOUS UNDERBITE GROUPER JAW (TRUE OPEN U-BASIN TROUGH!) ===
+      // Pivots at lower-rear hinge; closes 100% flush against upper_lip_arch & maxilla_l/r at rest;
+      // swings +42 deg open into dramatic cavernous grouper suction maw!
+      bone jaw attach(parent_box=head_core, anchor=[0, -1, 0.15], align=[0, 0.35, -1], seat=0.40, offset=[0, 0.5, -0.5]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: jaw_hinge
+        joint_limits: [[-4, 48], [-3, 3], [-3, 3]]
+        sculpt_group: [grouper_jaw, grouper_head]
+
+        // Sleek ventral mandible floor (distinct width 5.5u)
+        box jaw_floor {
+          size: [5.5, 2.0, 6.0],
+          rotate: [-24, 0, 0],
+          material: body_belly,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [head_core, maxilla_l, maxilla_r, oral_throat_back, belly_front_keel]
+        }
+
+        // Heavy curved upturned underbite chin prow (width 4.5u != upper_lip_arch 5.0u -> 0 coplanar!)
+        box jaw_chin_prow place(base_box=jaw_floor, anchor=[0, 0.35, 1], align=[0, 0, -1], offset=[0, 0.75, -0.75]) {
+          size: [4.5, 2.0, 2.0],
+          rotate: [-40, 0, 0],
+          material: lip_flesh,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [jaw_floor, upper_lip_arch, maxilla_l, maxilla_r, oral_throat_back]
+        }
+
+        // Left & right converging mandible side walls forming clean U-trough around dark oral cavity
+        box jaw_ramus_l place(base_box=jaw_floor, anchor=[-1, 0.55, 0.1], align=[1, 0, 0], offset=[1.0, 0.5, 0.25]) {
+          size: [1.5, 2.0, 5.5],
+          rotate: [-26, 14, 10],
+          material: lip_flesh,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [jaw_floor, jaw_chin_prow, maxilla_l, head_core]
+        }
+        box jaw_ramus_r place(base_box=jaw_floor, anchor=[1, 0.55, 0.1], align=[-1, 0, 0], offset=[-1.0, 0.5, 0.25]) {
+          size: [1.5, 2.0, 5.5],
+          rotate: [-26, -14, -10],
+          material: lip_flesh,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [jaw_floor, jaw_chin_prow, maxilla_r, head_core]
+        }
+
+        // Plump pale-mauve throat dewlap bridging mandible underside cleanly into belly_front_keel
+        box chin_dewlap place(base_box=jaw_floor, anchor=[0, -1, -0.2], align=[0, 1, 0], offset=[0, 1.0, 0.25]) {
+          size: [4.0, 2.0, 5.0],
+          rotate: [-16, 0, 0],
+          material: body_belly,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [jaw_floor, belly_front_keel, head_core]
+        }
+
+        // Recessed dark inner oral floor (hidden cleanly at rest, revealed on +42 deg gape!)
+        box oral_floor place(base_box=jaw_floor, anchor=[0, 1, 0.0], align=[0, -1, 0], offset=[0, -0.75, 0.0]) {
+          size: [3.5, 1.0, 4.5],
+          rotate: [-24, 0, 0],
+          material: oral_dark,
+          sculpt_group: [grouper_jaw, grouper_head],
+          blend_with: [jaw_floor, jaw_chin_prow, jaw_ramus_l, jaw_ramus_r, oral_throat_back]
+        }
+      }
+
+      // === ARTICULATED BONY GILL OPERCULA (MIRRORED, CLEAN CONTOURED OVERLAP!) ===
+      bone operculum_l attach(parent_box=head_core, anchor=[-1, 0.0, -0.35], align=[1, 0, 0], seat=0.22, offset=[0.25, -0.25, 0.0]) mirror_x(operculum_r) {
+        rest_euler: [0, 14, -6]
+        joint_limits: [[-6, 6], [-4, 20], [-8, 8]]
+        sculpt_group: [grouper_gill, grouper_head, grouper_front]
+
+        box operculum_plate {
+          size: [2.0, 6.0, 4.5],
+          material: bony_plate,
+          sculpt_group: [grouper_gill, grouper_head, grouper_front],
+          blend_with: [head_core, torso_front_core, flank_upper_l, flank_upper_r, flank_lower_l, flank_lower_r, cheek_plate_l, cheek_plate_r]
+        }
+
+        // Sharp bony opercular spine crest along upper-rear gill cover
+        box operculum_ridge place(base_box=operculum_plate, anchor=[-1, 0.3, -0.1], align=[1, 0, 0], offset=[0.75, 0.25, -0.25]) {
+          size: [1.5, 2.0, 3.5],
+          rotate: [14, 10, -16],
+          material: bony_plate,
+          sculpt_group: [grouper_gill],
+          blend_with: [operculum_plate, head_core, torso_front_core]
+        }
+      }
+    }
+
+    // === 1ST FRONT SPINY DORSAL FIN (4-5 BOLD SWEPT SPINES ON HIGH ARCH) ===
+    bone dorsal_front attach(parent_box=nuchal_hump, anchor=[0, 1, -0.15], align=[0, -1, 0], seat=0.35, offset=[0, -0.5, -0.5]) {
+      rest_euler: [-14, 0, 0]
+      joint_limits: [[-18, 12], [-8, 8], [-18, 18]]
+      sculpt_group: [fin_dorsal_f, torso_core]
+
+      box dorsal_front_base {
+        size: [1.5, 1.5, 7.0],
+        material: body_dorsal,
+        sculpt_group: [fin_dorsal_f, torso_core],
+        blend_with: [nuchal_hump, torso_front_core]
+      }
+      box dorsal_front_sail place(base_box=dorsal_front_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, -0.25]) {
+        size: [0.5, 4.5, 8.0],
+        material: fin_membrane,
+        sculpt_group: [fin_dorsal_f],
+        blend_with: [dorsal_front_base, nuchal_hump]
+      }
+    }
+
+    // === PAIRED PECTORAL FINS (PROUD OUTWARD-SWEPT ROUNDED PADDLE OARS, MIRRORED!) ===
+    // Positioned cleanly aft of operculum_plate (anchor z=-0.10 -> zero gill/pectoral collision!)
+    bone pectoral_l attach(parent_box=torso_front_core, anchor=[-1, -0.35, -0.10], align=[1, 0, 0], seat=0.05, offset=[0.35, -0.25, -0.25]) mirror_x(pectoral_r) {
+      rest_euler: [-14, 28, -34]
+      joint_limits: [[-24, 24], [-18, 38], [-26, 26]]
+      sculpt_group: [fin_pec, torso_core]
+
+      // Fleshy pale-mauve pectoral fin-root lobe (cleanly seated, zero swallowed violation!)
+      box pectoral_lobe {
+        size: [1.5, 2.0, 2.5],
+        material: fin_strut,
+        sculpt_group: [fin_pec, torso_core],
+        blend_with: [torso_front_core, flank_lower_l, flank_lower_r, belly_front_keel]
+      }
+      // Broad striped rounded paddle fan blade sweeping proudly outward & backward!
+      box pectoral_blade place(base_box=pectoral_lobe, anchor=[-0.5, 0, -1], align=[0, 0, 1], offset=[-0.25, 0.0, 1.0]) {
+        size: [0.5, 4.0, 5.5],
+        material: fin_membrane,
+        sculpt_group: [fin_pec],
+        blend_with: [pectoral_lobe, torso_front_core]
+      }
+    }
+
+    // === PAIRED VENTRAL PELVIC FINS (SPLAYED TWIN BELLY FINS, MIRRORED — 0 MIDLINE COLLISION!) ===
+    bone pelvic_l attach(parent_box=belly_front_keel, anchor=[-0.62, -1, 0.15], align=[0, 1, 0], seat=0.35, offset=[-0.25, 0.5, 0.0]) mirror_x(pelvic_r) {
+      rest_euler: [-24, 14, -22]
+      joint_limits: [[-24, 20], [-18, 18], [-22, 22]]
+      sculpt_group: [fin_pelvic, torso_core]
+
+      box pelvic_root {
+        size: [1.0, 1.5, 2.0],
+        material: fin_strut,
+        sculpt_group: [fin_pelvic, torso_core],
+        blend_with: [belly_front_keel, torso_front_core, flank_lower_l, flank_lower_r]
+      }
+      box pelvic_blade place(base_box=pelvic_root, anchor=[0, -1, -0.2], align=[0, 1, 0], offset=[0, 0.75, -0.5]) {
+        size: [0.5, 2.5, 3.0],
+        material: fin_membrane,
+        sculpt_group: [fin_pelvic],
+        blend_with: [pelvic_root, belly_front_keel]
+      }
+    }
+
+    // === MID-BODY SPINE SEGMENT (SMOOTH TAPERING HYDRODYNAMIC FLANK) ===
+    bone body_mid attach(parent_box=torso_front_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.32) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-10, 10], [-22, 22], [-10, 10]]
+      sculpt_group: [torso_mid, torso_core]
+
+      box torso_mid_core {
+        size: [7.0, 8.0, 6.0],
+        material: body_flank,
+        sculpt_group: [torso_mid, torso_core],
+        blend_with: [torso_front_core, nuchal_hump, belly_front_keel, flank_upper_l, flank_upper_r, flank_lower_l, flank_lower_r]
+      }
+
+      // Smooth descending dorsal back arch bridging nuchal_hump cleanly into dorsal_rear_slope
+      box dorsal_mid_ridge place(base_box=torso_mid_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, 0.5]) {
+        size: [4.5, 3.0, 6.0],
+        rotate: [-16, 0, 0],
+        material: body_dorsal,
+        sculpt_group: [torso_mid, torso_core],
+        blend_with: [torso_mid_core, nuchal_hump, dorsal_front_base]
+      }
+
+      // Smooth ascending ventral belly curve (distinct X-width = 5.5u != torso_rear_core 5.0u!)
+      box belly_mid_keel place(base_box=torso_mid_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.25, 0.25]) {
+        size: [5.5, 3.0, 6.0],
+        rotate: [16, 0, 0],
+        material: body_belly,
+        sculpt_group: [torso_mid, torso_core],
+        blend_with: [torso_mid_core, belly_front_keel]
+      }
+
+      // Tapered lateral flank bevels (height 6.5u != torso_rear_core 6.0u -> 0 Y-coplanar hits!)
+      box flank_mid_l place(base_box=torso_mid_core, anchor=[-1, 0.0, 0.15], align=[1, 0, 0], offset=[1.25, 0.0, 0.25]) {
+        size: [2.0, 6.5, 6.0],
+        rotate: [0, -14, 0],
+        material: body_flank,
+        sculpt_group: [torso_mid, torso_core],
+        blend_with: [torso_mid_core, torso_front_core, flank_upper_l, flank_lower_l]
+      }
+      box flank_mid_r place(base_box=torso_mid_core, anchor=[1, 0.0, 0.15], align=[-1, 0, 0], offset=[-1.25, 0.0, 0.25]) {
+        size: [2.0, 6.5, 6.0],
+        rotate: [0, 14, 0],
+        material: body_flank,
+        sculpt_group: [torso_mid, torso_core],
+        blend_with: [torso_mid_core, torso_front_core, flank_upper_r, flank_lower_r]
+      }
+
+      // === REAR BODY SEGMENT ===
+      bone body_rear attach(parent_box=torso_mid_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.34) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[-10, 10], [-26, 26], [-12, 12]]
+        sculpt_group: [torso_rear, torso_mid]
+
+        box torso_rear_core {
+          size: [5.0, 6.0, 5.0],
+          material: body_flank,
+          sculpt_group: [torso_rear, torso_mid],
+          blend_with: [torso_mid_core, dorsal_mid_ridge, belly_mid_keel, flank_mid_l, flank_mid_r]
+        }
+
+        // Distinct X-width = 3.5u (!= peduncle_1_core 3.0u -> 0 coplanar!)
+        box dorsal_rear_slope place(base_box=torso_rear_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.0, 0.25]) {
+          size: [3.5, 2.5, 4.5],
+          rotate: [-22, 0, 0],
+          material: body_dorsal,
+          sculpt_group: [torso_rear, torso_mid],
+          blend_with: [torso_rear_core, dorsal_mid_ridge]
+        }
+
+        // Distinct X-width = 4.0u (!= dorsal_rear_slope 3.5u & peduncle_1 3.0u -> 0 coplanar!)
+        box belly_rear_slope place(base_box=torso_rear_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, 0.25]) {
+          size: [4.0, 2.5, 4.5],
+          rotate: [22, 0, 0],
+          material: body_belly,
+          sculpt_group: [torso_rear, torso_mid],
+          blend_with: [torso_rear_core, belly_mid_keel]
+        }
+
+        // Tapered rear flank bevels (height 4.5u != peduncle_1 4.0u -> 0 Y-coplanar!)
+        box flank_rear_l place(base_box=torso_rear_core, anchor=[-1, 0.0, 0.15], align=[1, 0, 0], offset=[1.0, 0.0, 0.25]) {
+          size: [1.5, 4.5, 5.0],
+          rotate: [0, -16, 0],
+          material: body_flank,
+          sculpt_group: [torso_rear, torso_mid],
+          blend_with: [torso_rear_core, torso_mid_core, flank_mid_l]
+        }
+        box flank_rear_r place(base_box=torso_rear_core, anchor=[1, 0.0, 0.15], align=[-1, 0, 0], offset=[-1.0, 0.0, 0.25]) {
+          size: [1.5, 4.5, 5.0],
+          rotate: [0, 16, 0],
+          material: body_flank,
+          sculpt_group: [torso_rear, torso_mid],
+          blend_with: [torso_rear_core, torso_mid_core, flank_mid_r]
+        }
+
+        // === 2ND REAR SOFT DORSAL FIN (DISTINCT NOTCH BEHIND FRONT DORSAL) ===
+        bone dorsal_rear attach(parent_box=dorsal_rear_slope, anchor=[0, 1, -0.1], align=[0, -1, 0], seat=0.40, offset=[0, -0.5, 0.0]) {
+          rest_euler: [-24, 0, 0]
+          joint_limits: [[-16, 16], [-10, 10], [-22, 22]]
+          sculpt_group: [fin_dorsal_r, torso_rear]
+
+          box dorsal_rear_base {
+            size: [1.0, 1.5, 3.5],
+            material: body_dorsal,
+            sculpt_group: [fin_dorsal_r, torso_rear],
+            blend_with: [dorsal_rear_slope, torso_rear_core]
+          }
+          box dorsal_rear_sail place(base_box=dorsal_rear_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, -0.25]) {
+            size: [0.5, 3.0, 4.5],
+            material: fin_membrane,
+            sculpt_group: [fin_dorsal_r],
+            blend_with: [dorsal_rear_base, dorsal_rear_slope]
+          }
+        }
+
+        // === VENTRAL ANAL FIN (OPPOSING REAR DORSAL) ===
+        bone anal_fin attach(parent_box=belly_rear_slope, anchor=[0, -1, -0.1], align=[0, 1, 0], seat=0.40, offset=[0, 0.5, 0.0]) {
+          rest_euler: [24, 0, 0]
+          joint_limits: [[-16, 16], [-10, 10], [-22, 22]]
+          sculpt_group: [fin_anal, torso_rear]
+
+          box anal_fin_base {
+            size: [1.0, 1.5, 3.5],
+            material: body_belly,
+            sculpt_group: [fin_anal, torso_rear],
+            blend_with: [belly_rear_slope, torso_rear_core]
+          }
+          box anal_fin_sail place(base_box=anal_fin_base, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.75, -0.25]) {
+            size: [0.5, 3.5, 4.5],
+            material: fin_membrane,
+            sculpt_group: [fin_anal],
+            blend_with: [anal_fin_base, belly_rear_slope]
+          }
+        }
+
+        // === CAUDAL PEDUNCLE (TAIL_1 -> TAIL_2 -> CAUDAL_FIN) ===
+        bone tail_1 attach(parent_box=torso_rear_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.34) {
+          rest_euler: [0, 0, 0]
+          joint_limits: [[-12, 12], [-34, 34], [-14, 14]]
+          sculpt_group: [tail_ped, torso_rear]
+
+          box peduncle_1_core {
+            size: [3.0, 4.0, 3.5],
+            material: body_flank,
+            sculpt_group: [tail_ped, torso_rear],
+            blend_with: [torso_rear_core, dorsal_rear_slope, belly_rear_slope, flank_rear_l, flank_rear_r]
+          }
+
+          bone tail_2 attach(parent_box=peduncle_1_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.34) {
+            rest_euler: [0, 0, 0]
+            joint_limits: [[-12, 12], [-38, 38], [-16, 16]]
+            sculpt_group: [tail_ped2, tail_ped]
+
+            box peduncle_2_core {
+              size: [2.0, 3.5, 3.0],
+              material: body_flank,
+              sculpt_group: [tail_ped2, tail_ped],
+              blend_with: [peduncle_1_core]
+            }
+
+            // === BROAD SCALLOPED FAN CAUDAL TAIL FIN (STRUTS FLARE OUTWARD '<' & FLEX WITH TAIL!) ===
+            bone caudal_fin attach(parent_box=peduncle_2_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.40, offset=[0, 0, 0.5]) {
+              rest_euler: [0, 0, 0]
+              joint_limits: [[-10, 10], [-42, 42], [-18, 18]]
+              sculpt_group: [fin_caudal, tail_ped2]
+
+              // Fleshy mauve caudal base (width 1.5u != peduncle_2 2.0u, != struts 1.0u -> 0 coplanar!)
+              box caudal_root {
+                size: [1.5, 3.0, 2.0],
+                material: fin_strut,
+                sculpt_group: [fin_caudal, tail_ped2],
+                blend_with: [peduncle_2_core]
+              }
+              // Iconic pale-mauve fleshy dorsal & ventral caudal leading struts flaring outward '<' along fan edges!
+              box caudal_strut_up place(base_box=caudal_root, anchor=[0, 1, -0.25], align=[0, -0.5, 1], offset=[0, -0.25, 0.5]) {
+                size: [1.0, 1.5, 4.0],
+                rotate: [28, 0, 0],
+                material: fin_strut,
+                sculpt_group: [fin_caudal, tail_ped2],
+                blend_with: [caudal_root, peduncle_2_core]
+              }
+              box caudal_strut_down place(base_box=caudal_root, anchor=[0, -1, -0.25], align=[0, 0.5, 1], offset=[0, 0.25, 0.5]) {
+                size: [1.0, 1.5, 4.0],
+                rotate: [-28, 0, 0],
+                material: fin_strut,
+                sculpt_group: [fin_caudal, tail_ped2],
+                blend_with: [caudal_root, peduncle_2_core]
+              }
+              box caudal_sail place(base_box=caudal_root, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0, 1.25]) {
+                size: [0.5, 8.5, 5.5],
+                material: fin_membrane,
+                sculpt_group: [fin_caudal],
+                blend_with: [caudal_root, peduncle_2_core, caudal_strut_up, caudal_strut_down]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle gill_pump_l {
+    origin_bone: head,
+    insertion_bone: operculum_l,
+    action_axis: y,
+    moment_arm_deg: 10.0,
+    scale_bulge: 0.05
+  }
+  muscle gill_pump_r {
+    origin_bone: head,
+    insertion_bone: operculum_r,
+    action_axis: y,
+    moment_arm_deg: -10.0,
+    scale_bulge: 0.05
+  }
+}
+
+@behavior {
+  // 1. IDLE CAVE HOVER — Serene neutral-buoyancy Wyvern-Milk hover w/ pectoral sculling & Sim(3) gill breathing!
+  clip idle_cave_hover {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [0.0, 0.85, 0.0],
+      1.4: [0.0, 0.0, 0.0],
+      2.1: [0.0, -0.75, 0.0],
+      2.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [-3.5, 2.5, 2.0],
+      1.4: [0.0, 0.0, 0.0],
+      2.1: [3.5, -2.5, -2.0],
+      2.8: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Active Sim(3) rhythmic gill-chamber & thoracic respiration
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.7: [1.045, 1.025, 0.99],
+      1.4: [1.00, 1.00, 1.00],
+      2.1: [0.975, 0.99, 1.01],
+      2.8: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.7: [1.08, 1.03, 1.02],
+      1.4: [1.00, 1.00, 1.00],
+      2.1: [0.96, 0.99, 0.99],
+      2.8: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.7: [1.08, 1.03, 1.02],
+      1.4: [1.00, 1.00, 1.00],
+      2.1: [0.96, 0.99, 0.99],
+      2.8: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    track head: wave(axis=y, amp_deg=3.0, freq_hz=0.35714, phase_deg=180.0)
+    track jaw: wave(axis=x, amp_deg=3.5, freq_hz=0.35714, phase_deg=20.0, bias_deg=3.5)
+    track operculum_l: wave(axis=y, amp_deg=4.5, freq_hz=0.35714, phase_deg=40.0, bias_deg=3.5)
+    track operculum_r: wave(axis=y, amp_deg=4.5, freq_hz=0.35714, phase_deg=220.0, bias_deg=-3.5)
+    track pectoral_l: wave(axis=y, amp_deg=12.0, freq_hz=0.71428, phase_deg=0.0, bias_deg=6.0)
+    track pectoral_l: wave(axis=z, amp_deg=8.0, freq_hz=0.71428, phase_deg=90.0)
+    track pectoral_r: wave(axis=y, amp_deg=12.0, freq_hz=0.71428, phase_deg=0.0, bias_deg=-6.0)
+    track pectoral_r: wave(axis=z, amp_deg=8.0, freq_hz=0.71428, phase_deg=90.0)
+    track pelvic_l: wave(axis=x, amp_deg=6.0, freq_hz=0.35714, phase_deg=45.0)
+    track pelvic_r: wave(axis=x, amp_deg=6.0, freq_hz=0.35714, phase_deg=225.0)
+    track dorsal_front: wave(axis=z, amp_deg=5.0, freq_hz=0.35714, phase_deg=30.0)
+    track body_mid: wave(axis=y, amp_deg=6.5, freq_hz=0.35714, phase_deg=-40.0)
+    track body_rear: wave(axis=y, amp_deg=9.0, freq_hz=0.35714, phase_deg=-85.0)
+    track dorsal_rear: wave(axis=z, amp_deg=7.5, freq_hz=0.35714, phase_deg=-100.0)
+    track anal_fin: wave(axis=z, amp_deg=7.5, freq_hz=0.35714, phase_deg=-100.0)
+    track tail_1: wave(axis=y, amp_deg=12.0, freq_hz=0.35714, phase_deg=-130.0)
+    track tail_2: wave(axis=y, amp_deg=15.0, freq_hz=0.35714, phase_deg=-175.0)
+    track caudal_fin: wave(axis=y, amp_deg=18.0, freq_hz=0.35714, phase_deg=-220.0)
+  }
+
+  // 2. SWIM SUBCARANGIFORM CRUISE — Native SyncCraft swim {} traveling hydrodynamic S-wave!
+  clip swim_subcarangiform_cruise {
+    duration_s: 1.8,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim subcarangiform_propulsion {
+      mode: subcarangiform,
+      freq_hz: 1.1111,
+      wave_amp_deg: 17.0,
+      wavelength_ratio: 0.92,
+      buoyancy_y: 1.2,
+      heave_amp_u: 0.75,
+      body_pitch_deg: -2.0,
+      roll_bank_deg: 4.5,
+      head_stabilize: 0.84,
+      limb_mode: none,
+      myomere_bulge: 0.82,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true,
+      duration_s: 1.8,
+      loop: true
+    }
+
+    key operculum_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.45: [1.07, 1.02, 1.01],
+      0.90: [1.00, 1.00, 1.00],
+      1.35: [1.07, 1.02, 1.01],
+      1.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.45: [1.07, 1.02, 1.01],
+      0.90: [1.00, 1.00, 1.00],
+      1.35: [1.07, 1.02, 1.01],
+      1.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    track jaw: wave(axis=x, amp_deg=2.5, freq_hz=1.1111, phase_deg=0.0, bias_deg=2.5)
+    track operculum_l: wave(axis=y, amp_deg=3.5, freq_hz=1.1111, phase_deg=30.0, bias_deg=2.5)
+    track operculum_r: wave(axis=y, amp_deg=3.5, freq_hz=1.1111, phase_deg=210.0, bias_deg=-2.5)
+    track pectoral_l: wave(axis=y, amp_deg=8.0, freq_hz=1.1111, phase_deg=0.0, bias_deg=-8.0)
+    track pectoral_r: wave(axis=y, amp_deg=8.0, freq_hz=1.1111, phase_deg=0.0, bias_deg=8.0)
+    track dorsal_front: wave(axis=x, amp_deg=3.0, freq_hz=1.1111, phase_deg=0.0, bias_deg=-6.0)
+    track dorsal_front: wave(axis=z, amp_deg=6.0, freq_hz=1.1111, phase_deg=-30.0)
+    track dorsal_rear: wave(axis=z, amp_deg=10.0, freq_hz=1.1111, phase_deg=-110.0)
+    track anal_fin: wave(axis=z, amp_deg=10.0, freq_hz=1.1111, phase_deg=-110.0)
+    track caudal_fin: wave(axis=y, amp_deg=26.0, freq_hz=1.1111, phase_deg=-210.0)
+  }
+
+  // 3. SUCTION GULP STRIKE — Signature MH Wilds Cave-Grouper Explosive Vacuum Ambush!
+  // A2 fix: Keep head level (+3 deg forward trim) while pitching body_front -18 deg into lunge,
+  // opening jaw wide +42 deg w/ flared opercula & dramatic Sim(3) buccal expansion (0 torso_front_core collisions!)
+  clip suction_gulp_strike {
+    duration_s: 2.0,
+    loop: false,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body_front.position {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, -0.8, 0.0],
+      0.90: [0.0, 1.8, 0.0],
+      1.30: [0.0, 0.9, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [7.0, -5.0, 0.0],
+      0.90: [-18.0, 2.0, 0.0],
+      1.25: [-9.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Dramatic Sim(3) buccal & thoracic vacuum expansion at peak strike (t=0.90s)!
+    key body_front.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [0.97, 0.98, 1.01],
+      0.90: [1.09, 1.05, 0.98],
+      1.30: [1.04, 1.02, 0.99],
+      2.00: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_l.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [0.98, 1.00, 1.00],
+      0.90: [1.14, 1.07, 1.04],
+      1.30: [1.05, 1.02, 1.01],
+      2.00: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [0.98, 1.00, 1.00],
+      0.90: [1.14, 1.07, 1.04],
+      1.30: [1.05, 1.02, 1.01],
+      2.00: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    // Head pitches UP (-11 deg) swinging jaw hinge cleanly FORWARD (+Z) away from torso_front_core
+    // during explosive +42 deg cavernous suction maw strike!
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-3.0, 0.0, 0.0],
+      0.90: [-11.5, 0.0, 0.0],
+      1.25: [-7.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Wide cavernous +42 deg underbite suction maw opening & snappy vacuum gulp closure!
+    key jaw.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [4.0, 0.0, 0.0],
+      0.90: [40.0, 0.0, 0.0],
+      1.20: [24.0, 0.0, 0.0],
+      1.45: [0.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, -2.0, 0.0],
+      0.90: [0.0, 15.0, -4.0],
+      1.30: [0.0, 8.0, -2.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 2.0, 0.0],
+      0.90: [0.0, -15.0, 4.0],
+      1.30: [0.0, -8.0, 2.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, -10.0, 0.0],
+      0.90: [8.0, 24.0, 12.0],
+      1.40: [4.0, 12.0, 6.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 10.0, 0.0],
+      0.90: [8.0, -24.0, -12.0],
+      1.40: [4.0, -12.0, -6.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key dorsal_front.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-6.0, 0.0, 0.0],
+      0.90: [10.0, 0.0, 0.0],
+      1.40: [6.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pelvic_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.90: [16.0, 8.0, -10.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pelvic_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.90: [16.0, -8.0, 10.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 9.0, 0.0],
+      0.90: [3.0, -9.0, 0.0],
+      1.40: [0.0, 4.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_rear.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 9.0, 0.0],
+      0.90: [3.0, -9.0, 0.0],
+      1.40: [0.0, 5.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 18.0, 0.0],
+      0.90: [0.0, -20.0, 0.0],
+      1.40: [0.0, 8.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 22.0, 0.0],
+      0.90: [0.0, -24.0, 0.0],
+      1.40: [0.0, 10.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [0.0, 24.0, 0.0],
+      0.90: [0.0, -28.0, 0.0],
+      1.40: [0.0, 12.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+  }
+
+  // 4. LATERAL SONAR TURN — Eyeless cave fish banking & sweeping its lateral-line flank to sense water tremors!
+  // A2 fix: Clean head (+2 deg trim, +/-6 deg yaw) & body_rear (+/-9 deg) + lush tail_1/2/caudal rudder arc (0 coll!)
+  clip lateral_sonar_turn {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 1.1, 0.0],
+      1.2: [0.0, 0.2, 0.0],
+      1.8: [0.0, -0.9, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-6.0, 22.0, -20.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [-6.0, -22.0, 20.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.06, 1.03, 0.99],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.06, 1.03, 0.99],
+      2.4: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.08, 1.03, 1.01],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.08, 1.03, 1.01],
+      2.4: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.08, 1.03, 1.01],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [1.08, 1.03, 1.01],
+      2.4: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-5.0, 6.0, -4.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [-5.0, -6.0, 4.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -12.0, 3.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 12.0, -3.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [2.0, -7.0, 0.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [2.0, 7.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0: [6.0, 0.0, 0.0],
+      0.6: [14.0, 0.0, 10.0],
+      1.2: [6.0, 0.0, 0.0],
+      1.8: [14.0, 0.0, -10.0],
+      2.4: [6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -24.0, 6.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 24.0, -6.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -28.0, 6.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 28.0, -6.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -34.0, 8.0],
+      1.2: [0.0, 0.0, 0.0],
+      1.8: [0.0, 34.0, -8.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    track dorsal_front: wave(axis=x, amp_deg=4.0, freq_hz=0.41667, phase_deg=0.0, bias_deg=8.0)
+    track dorsal_front: wave(axis=z, amp_deg=10.0, freq_hz=0.41667, phase_deg=0.0)
+    track pectoral_l: wave(axis=y, amp_deg=16.0, freq_hz=0.41667, phase_deg=0.0, bias_deg=12.0)
+    track pectoral_r: wave(axis=y, amp_deg=16.0, freq_hz=0.41667, phase_deg=0.0, bias_deg=-12.0)
+    track operculum_l: wave(axis=y, amp_deg=5.0, freq_hz=0.83333, phase_deg=0.0, bias_deg=4.5)
+    track operculum_r: wave(axis=y, amp_deg=5.0, freq_hz=0.83333, phase_deg=180.0, bias_deg=-4.5)
+    track jaw: wave(axis=x, amp_deg=3.0, freq_hz=0.83333, phase_deg=0.0, bias_deg=3.5)
+  }
+
+  // 5. STARTLE TAIL DART — Teleost Fast-Start C-Bend Escape Burst!
+  // A2 fix: Sleek head (+/-5 deg) + streamlined aft-swept pectorals + crisp body_rear (+/-9 deg)
+  // channeling explosive C-bend whip across body_front -> body_mid -> tail_1 -> tail_2 -> caudal_fin (0 coll!)
+  clip startle_tail_dart {
+    duration_s: 1.6,
+    loop: false,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body_front.position {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [0.0, 1.4, 0.0],
+      0.75: [0.0, 2.2, 0.0],
+      1.15: [0.0, 0.8, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-6.0, -28.0, -14.0],
+      0.80: [4.0, 22.0, 12.0],
+      1.20: [-2.0, -9.0, -4.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Intense Sim(3) myomere power-stroke lateral contraction!
+    key body_front.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.40: [1.08, 0.96, 0.97],
+      0.80: [0.94, 1.04, 1.03],
+      1.20: [1.04, 0.99, 0.99],
+      1.60: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key body_mid.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [1.10, 0.95, 0.96],
+      0.85: [0.93, 1.05, 1.03],
+      1.60: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-4.0, -5.0, 0.0],
+      0.80: [-3.0, 5.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.35: [4.0, 0.0, 0.0],
+      0.75: [1.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.42: [0.0, 16.0, 0.0],
+      0.82: [0.0, -15.0, 0.0],
+      1.20: [0.0, 6.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_rear.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [2.0, 7.0, 0.0],
+      0.85: [2.0, -7.0, 0.0],
+      1.25: [0.0, 4.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.00: [4.0, 0.0, 0.0],
+      0.45: [14.0, 0.0, -10.0],
+      0.85: [14.0, 0.0, 10.0],
+      1.60: [4.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.48: [0.0, 32.0, 0.0],
+      0.88: [0.0, -32.0, 0.0],
+      1.28: [0.0, 14.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [0.0, 36.0, 0.0],
+      0.90: [0.0, -36.0, 0.0],
+      1.30: [0.0, 16.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.52: [0.0, 40.0, 0.0],
+      0.92: [0.0, -40.0, 0.0],
+      1.32: [0.0, 18.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key dorsal_front.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-14.0, 0.0, 0.0],
+      0.90: [-16.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-6.0, -10.0, -6.0],
+      0.85: [-8.0, -14.0, -8.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [-6.0, 10.0, 6.0],
+      0.85: [-8.0, 14.0, 8.0],
+      1.60: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+  }
+
+  // 6. SLEEP BUOYANT DRIFT — Tranquil nose-down neutral-buoyancy slumber w/ drooping fins & deep slow gill breath!
+  // A2 fix: Gently lift body_mid/body_rear (+2/+3 deg) & pitch body_front +21..+24 deg nose-down -> 0 anal_fin collision
+  // AND ultra-distinct suspended slumber silhouette (Pose F)!
+  clip sleep_buoyant_drift {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body_front.position {
+      0.0: [0.0, -0.8, 0.0],
+      1.6: [0.0, 0.1, 0.0],
+      3.2: [0.0, -0.8, 0.0],
+      catmullrom
+    }
+    key body_front.rotation {
+      0.0: [21.0, 0.0, 3.0],
+      1.6: [24.0, 2.0, -3.0],
+      3.2: [21.0, 0.0, 3.0],
+      catmullrom
+    }
+    // Slow deep Sim(3) sleeping gill/body breathing!
+    key body_front.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.065, 1.035, 0.985],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_l.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.10, 1.04, 1.02],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.6: [1.10, 1.04, 1.02],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [4.0, 0.0, 0.0],
+      1.6: [6.5, 0.0, 0.0],
+      3.2: [4.0, 0.0, 0.0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0: [2.0, 0.0, 0.0],
+      1.6: [7.5, 0.0, 0.0],
+      3.2: [2.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_l.rotation {
+      0.0: [0.0, 1.0, 0.0],
+      1.6: [0.0, 7.0, -2.0],
+      3.2: [0.0, 1.0, 0.0],
+      catmullrom
+    }
+    key operculum_r.rotation {
+      0.0: [0.0, -1.0, 0.0],
+      1.6: [0.0, -7.0, 2.0],
+      3.2: [0.0, -1.0, 0.0],
+      catmullrom
+    }
+    key dorsal_front.rotation {
+      0.0: [-15.0, 0.0, 0.0],
+      1.6: [-17.0, 0.0, 0.0],
+      3.2: [-15.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_l.rotation {
+      0.0: [-14.0, -10.0, -16.0],
+      1.6: [-18.0, -14.0, -20.0],
+      3.2: [-14.0, -10.0, -16.0],
+      catmullrom
+    }
+    key pectoral_r.rotation {
+      0.0: [-14.0, 10.0, 16.0],
+      1.6: [-18.0, 14.0, 20.0],
+      3.2: [-14.0, 10.0, 16.0],
+      catmullrom
+    }
+    key pelvic_l.rotation {
+      0.0: [-12.0, 0.0, -10.0],
+      1.6: [-16.0, 0.0, -12.0],
+      3.2: [-12.0, 0.0, -10.0],
+      catmullrom
+    }
+    key pelvic_r.rotation {
+      0.0: [-12.0, 0.0, 10.0],
+      1.6: [-16.0, 0.0, 12.0],
+      3.2: [-12.0, 0.0, 10.0],
+      catmullrom
+    }
+    // Gentle positive dorsal arch keeps anal_fin 100% clear of belly_mid_keel while trailing tail softly!
+    key body_mid.rotation {
+      0.0: [2.0, 3.0, 0.0],
+      1.6: [3.0, -3.0, 0.0],
+      3.2: [2.0, 3.0, 0.0],
+      catmullrom
+    }
+    key body_rear.rotation {
+      0.0: [2.0, 5.0, 0.0],
+      1.6: [3.0, -5.0, 0.0],
+      3.2: [2.0, 5.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0: [-6.0, 0.0, 0.0],
+      1.6: [-8.0, 0.0, 0.0],
+      3.2: [-6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [4.0, 7.0, 0.0],
+      1.6: [6.0, -7.0, 0.0],
+      3.2: [4.0, 7.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [5.0, 9.0, 0.0],
+      1.6: [7.0, -9.0, 0.0],
+      3.2: [5.0, 9.0, 0.0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.0: [5.0, 10.0, 0.0],
+      1.6: [7.0, -10.0, 0.0],
+      3.2: [5.0, 10.0, 0.0],
+      catmullrom
+    }
+  }
+}

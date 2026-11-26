@@ -1,0 +1,1445 @@
+// Palamute (ガルク, MHR:S Default Kamura Village Canyne Ninja-Hound) — W3 Final Sculpted White-Model (Gate #1)
+// Standard tier, quadruped stance, 32 px/block + 64x (uv_scale: 2) focal face/eyes/scarf.
+// Fixes from W2 visual & automated audit:
+//  1. 1-block recessed orbital skull step (cranium_core + narrower cranium_orbital) -> 100% unobstructed, unclipped 0.00u flush 64x orbital_wall_l/r!
+//  2. Fixed waist_belly_tuck pitch sign (+24 deg) -> seamless sweeping greyhound chest-to-waist belly curve!
+//  3. Elevated & thickened iconic swept-back dorsal wither hackles (wither_mane_1/2) cleanly visible behind scarf knot.
+//  4. Repositioned flared snow-white cheek fur tufts aft behind orbital cheek for clean ninja-wolf diamond frame.
+//  5. Tucked 6 zero-thickness perimeter tooth planes deep inside closed lips (0 exposed teeth at 0 deg rest; crisp howling fangs at +36 deg!).
+//  6. Exact 0.00u 4-foot grounding (FL/FR/HL/HR = 0.00u), cc=1 single connected component, 0 audit_scene violations, 0 BB5 coplanar hits!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 160
+  budget max_bones = 64
+  envelope grounded = true
+}
+
+@palette {
+  coat_indigo:   ramp(base_lch=[0.46, 0.11, 272], steps=5, hue_shift=[-16, 18])
+  coat_dark:     ramp(base_lch=[0.34, 0.12, 276], steps=5, hue_shift=[-14, 16])
+  fur_cream:     ramp(base_lch=[0.88, 0.03, 92],  steps=5, hue_shift=[-8, 10])
+  scarf_crimson: ramp(base_lch=[0.48, 0.19, 26],  steps=5, hue_shift=[-18, 16])
+  scarf_gold:    ramp(base_lch=[0.76, 0.13, 86],  steps=5, hue_shift=[-12, 14])
+  obsidian:      ramp(base_lch=[0.22, 0.02, 260], steps=5, hue_shift=[-8, 10])
+  eye_orbit:     ramp(base_lch=[0.50, 0.10, 270], steps=5, hue_shift=[-12, 16])
+  mouth_dark:    ramp(base_lch=[0.30, 0.10, 12],  steps=5, hue_shift=[-10, 12])
+  teeth_ivory:   ramp(base_lch=[0.93, 0.02, 95],  steps=5, hue_shift=[-6, 8])
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 18.0, -7.5]
+    sculpt_group: torso_core_sc
+
+    box pelvis_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+      size: [7.5, 6.0, 8.5],
+      material: coat_indigo,
+      sculpt_group: torso_core_sc,
+      blend_with: [shin_core, leg_r_thigh__shin_core]
+    }
+
+    box rump_slope place(base_box=pelvis_core, anchor=[0, 0.70, -0.68], align=[0, 0, 0.2], offset=[0, 0.2, -0.4]) {
+      size: [6.0, 2.5, 4.5],
+      rotate: [-16, 0, 0], // smooth athletic croup slope into tail base
+      material: coat_indigo,
+      sculpt_group: torso_core_sc
+    }
+
+    // --- TUCKED ATHLETIC GREYHOUND WAIST ---
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.18, 1.0], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [-3, 0, 0] // lithe athletic lumbar arch
+      bio_joint: spine_vertebra
+      sculpt_group: torso_core_sc
+
+      box waist_core {
+        size: [6.0, 5.0, 8.5],
+        material: coat_indigo,
+        sculpt_group: torso_core_sc,
+        blend_with: [pelvis_core, thigh_core, leg_r_thigh__thigh_core, thigh_meat, leg_r_thigh__thigh_meat, arm_hum_core, arm_r_upper__arm_hum_core]
+      }
+
+      // Seamless sloped greyhound belly-tuck bridging deep chest brisket UPWARD into lean waist (+Rx lowers front +Z, raises rear -Z!)
+      box waist_belly_tuck place(base_box=waist_core, anchor=[0, -0.82, 0.62], align=[0, 0.15, 0], offset=[0, -0.45, 0.55]) {
+        size: [5.5, 3.0, 6.5],
+        rotate: [26, 0, 0], // seamless upward belly tuck curve from brisket to flank
+        material: fur_cream,
+        sculpt_group: torso_core_sc,
+        blend_with: [chest_core, chest_brisket, arm_hum_core, arm_r_upper__arm_hum_core]
+      }
+
+      // --- DEEP MUSCULAR WOLF CHEST ---
+      bone chest attach(parent_box=waist_core, anchor=[0, -0.22, 1.0], align=[0, 0, -1], seat=0.28) {
+        rest_euler: [-5, 0, 0] // proud canine thoracic carriage
+        bio_joint: spine_vertebra
+        sculpt_group: torso_core_sc
+
+        box chest_core {
+          size: [9.5, 9.0, 10.0],
+          material: coat_indigo,
+          sculpt_group: torso_core_sc,
+          blend_with: [waist_core, waist_belly_tuck, arm_fore_core, arm_r_upper__arm_fore_core, elbow_tuft, arm_r_upper__elbow_tuft]
+        }
+
+        // Proud forward-swept snow-white wolf chest brisket keel (7.0w != 6.5w neck_1_core -> 0 coplanar!)
+        box chest_brisket place(base_box=chest_core, anchor=[0, -0.78, 0.48], align=[0, 0, -0.15], offset=[0, -0.35, 0.45]) {
+          size: [7.0, 4.0, 7.5],
+          rotate: [-24, 0, 0], // smooth upward snow-white chest prow
+          material: fur_cream,
+          sculpt_group: torso_core_sc,
+          blend_with: [arm_fore_core, arm_r_upper__arm_fore_core]
+        }
+
+        box chest_withers place(base_box=chest_core, anchor=[0, 0.85, 0.05], align=[0, -0.4, 0], offset=[0, -0.15, 0]) {
+          size: [7.5, 2.5, 8.0],
+          rotate: [-8, 0, 0], // athletic wolf withers arch
+          material: coat_indigo,
+          sculpt_group: torso_core_sc
+        }
+
+        // Iconic MHR:S swept-back double-peak dorsal shoulder hackle fin-mane!
+        box wither_mane_1 place(base_box=chest_core, anchor=[0, 1.0, 0.22], align=[0, -0.55, 0.25], offset=[0, 1.0, -0.60]) {
+          size: [3.0, 3.0, 7.5],
+          rotate: [32, 0, 0], // proud swept-back shark-fin wolf hackle peak 1
+          material: coat_dark,
+          sculpt_group: torso_core_sc
+        }
+
+        box wither_mane_2 place(base_box=chest_core, anchor=[0, 0.90, -0.45], align=[0, -0.55, 0.25], offset=[0, 0.75, -0.95]) {
+          size: [2.0, 2.5, 6.0],
+          rotate: [26, 0, 0], // crisp swept-back rear dorsal hackle peak 2
+          material: coat_dark,
+          sculpt_group: torso_core_sc
+        }
+
+        // Mirrored trapezius / clavicle shoulder gussets (G5 — sits cleanly on upper shoulder-to-neck slope, 100% clear of arms, neck_2 & scarf_knot!)
+        bone trapezius_l attach(parent_box=chest_core, anchor=[-0.72, 0.72, 0.32], align=[0, -0.25, -0.10]) mirror_x(trapezius_r) {
+          rest_euler: [0, 0, 0]
+          sculpt_group: torso_core_sc
+
+          box trapezius_wedge_l {
+            size: [2.5, 4.0, 4.5],
+            rotate: [-14, 14, -22], // clean muscular shoulder-to-neck triangle, 0 collisions!
+            material: coat_indigo,
+            sculpt_group: torso_core_sc,
+            blend_with: [chest_core, neck_1_core, scarf_collar, arm_hum_core, arm_deltoid, arm_r_upper__arm_hum_core, arm_r_upper__arm_deltoid]
+          }
+        }
+
+        // --- PROUD UPRIGHT CANINE NECK + KAMURA CRIMSON NINJA SCARF ---
+        bone neck_1 attach(parent_box=chest_core, anchor=[0, 0.38, 0.88], align=[0, 0, -1], seat=0.34) {
+          rest_euler: [-34, 0, 0] // proud athletic samurai-wolf neck
+          bio_joint: neck_vertebra
+          sculpt_group: neck_sc
+
+          box neck_1_core {
+            size: [6.5, 6.0, 6.0],
+            material: coat_indigo,
+            sculpt_group: neck_sc,
+            blend_with: [chest_core, chest_brisket, chest_withers, arm_hum_core, arm_deltoid, arm_r_upper__arm_hum_core, arm_r_upper__arm_deltoid]
+          }
+
+          // Snug folded Kamura crimson-scarlet ninja scarf collar ring (8.0w != 7.5w chest_withers -> 0 coplanar!)
+          box scarf_collar place(base_box=neck_1_core, anchor=[0, 0.05, 0.08], align=[0, 0, 0], offset=[0, 0, 0]) {
+            size: [8.0, 7.0, 3.0],
+            rotate: [14, 0, 0], // tilted samurai bandana collar
+            material: scarf_crimson,
+            uv_scale: 2,
+            sculpt_group: neck_sc
+          }
+
+          // Triangular Kamura front bandana V-bib draped over white chest ruff (5.0w != 5.5w neck_2_core -> 0 coplanar!)
+          box scarf_bib_top place(base_box=neck_1_core, anchor=[0, -0.82, 0.38], align=[0, 0.2, 0], offset=[0, -0.5, 0.45]) {
+            size: [5.0, 3.5, 2.0],
+            rotate: [48, 0, 0], // upper triangular bandana drape
+            material: scarf_crimson,
+            uv_scale: 2,
+            sculpt_group: neck_sc,
+            blend_with: [chest_brisket, chest_core]
+          }
+
+          box scarf_bib_tip place(base_box=scarf_bib_top, anchor=[0, -0.85, 0.0], align=[0, 0.3, 0], offset=[0, -0.35, -0.15]) {
+            size: [3.0, 2.5, 1.5],
+            rotate: [44, 0, 0], // pointed V-tip of Kamura ninja scarf
+            material: scarf_crimson,
+            uv_scale: 2,
+            sculpt_group: neck_sc,
+            blend_with: [chest_brisket, chest_core]
+          }
+
+          // Sculpted nape knot anchoring the twin trailing Kamura scarf ribbons (high on nape -> 0 collisions with trapezius or hackles!)
+          box scarf_knot place(base_box=scarf_collar, anchor=[0, 0.96, 0.15], align=[0, -0.35, 0.0], offset=[0, 0.45, 0.25]) {
+            size: [2.5, 2.0, 2.0],
+            rotate: [18, 0, 0], // knotted crimson scarf gather high at nape
+            material: scarf_crimson,
+            sculpt_group: neck_sc,
+            blend_with: [neck_1_core, scarf_collar]
+          }
+
+          // Articulated twin trailing Kamura ninja scarf tails flowing sleekly BACKWARD over the shoulders (gentle V-flare, NO sideways wings!)
+          bone scarf_tail_l attach(parent_box=scarf_knot, anchor=[-0.88, 0.72, -0.55], align=[0.25, -0.25, 0.85], seat=0.16, offset=[-0.25, 0.35, -0.15]) mirror_x(scarf_tail_r) {
+            rest_euler: [68, 22, 12] // flows cleanly UP & BACK in a sleek samurai V-trail clear of wither_mane_1 & within shoulder width!
+            bio_joint: ear_pinna
+            sculpt_group: scarf_tail_sc
+
+            box scarf_ribbon_1_l {
+              size: [1.5, 0.5, 5.0],
+              material: scarf_crimson,
+              uv_scale: 2,
+              sculpt_group: scarf_tail_sc,
+              blend_with: [scarf_knot, scarf_collar]
+            }
+
+            bone scarf_tail_tip_l attach(parent_box=scarf_ribbon_1_l, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.24) {
+              rest_euler: [-24, 6, 4] // graceful downward trailing flutter arc behind shoulders
+              bio_joint: ear_pinna
+              sculpt_group: scarf_tail_sc
+
+              box scarf_ribbon_2_l {
+                size: [1.5, 0.5, 4.0],
+                material: scarf_crimson,
+                uv_scale: 2,
+                sculpt_group: scarf_tail_sc,
+                blend_with: [scarf_ribbon_1_l]
+              }
+            }
+          }
+
+          bone neck_2 attach(parent_box=neck_1_core, anchor=[0, 0.08, 1.0], align=[0, 0, -1], seat=0.32) {
+            rest_euler: [-10, 0, 0] // smooth S-curve rise into occiput
+            bio_joint: neck_vertebra
+            sculpt_group: neck_sc
+
+            box neck_2_core {
+              size: [5.5, 5.5, 5.5],
+              material: coat_indigo,
+              sculpt_group: neck_sc,
+              blend_with: [neck_1_core, scarf_collar]
+            }
+
+            // --- NOBLE TAPERED WOLF HEAD (Net world pitch = -3 - 5 - 34 - 10 + 57 = +5 deg alert noble gaze!) ---
+            bone head attach(parent_box=neck_2_core, anchor=[0, 0.14, 0.92], align=[0, 0, -1], seat=0.32) {
+              rest_euler: [57, 0, 0] // levels skull to +5 deg noble loyal gaze
+              bio_joint: head_atlas
+              sculpt_group: head_sc
+
+              // 1-Block Recessed Orbital Skull Step (rear cranium_core + narrower anterior cranium_orbital -> 100% UNCLIPPED orbital_wall_l/r!)
+              box cranium_core {
+                size: [6.5, 5.5, 4.0], // rear braincase behind eye bay
+                material: coat_indigo,
+                sculpt_group: head_sc,
+                blend_with: [neck_2_core]
+              }
+
+              box cranium_orbital place(base_box=cranium_core, anchor=[0, -0.05, 0.95], align=[0, 0, -0.75], offset=[0, 0, 0]) {
+                size: [4.5, 4.5, 2.5], // 1.0u narrower per side -> orbital_wall_l/r sits 100% flush & UNOBSTRUCTED!
+                material: coat_indigo,
+                sculpt_group: head_sc
+              }
+
+              box crown_roof place(base_box=cranium_core, anchor=[0, 0.88, 0.35], align=[0, -0.35, 0], offset=[0, -0.05, 0.4]) {
+                size: [5.5, 1.5, 5.5], // 5.5w != 5.0w occiput_slope -> 0 coplanar! Carries 64x forehead 4-pointed star!
+                rotate: [-8, 0, 0],
+                material: coat_indigo,
+                uv_scale: 2,
+                sculpt_group: head_sc
+              }
+
+              box occiput_slope place(base_box=cranium_core, anchor=[0, 0.52, -0.78], align=[0, 0, 0.15], offset=[0, 0.25, -0.05]) {
+                size: [5.0, 3.0, 3.0], // 5.0w (< 5.5w neck_2_core & crown_roof -> 0 coplanar, <55% buried!)
+                rotate: [-32, 0, 0], // smoothly slopes skull back into neck_2
+                material: coat_indigo,
+                sculpt_group: head_sc,
+                blend_with: [neck_2_core]
+              }
+
+              // Sleek compact canine nasal bridge & muzzle (head_L/H ~ 1.50, snout_ahead_of_eye ~ 46% head_L!)
+              box snout_rear place(base_box=cranium_orbital, anchor=[0, 0.02, 0.90], align=[0, 0, -0.72], offset=[0, 0.15, 0]) {
+                size: [4.0, 2.5, 3.0],
+                rotate: [8, 0, 0], // straight-sloped wolf nasal bridge raised cleanly over hollow oral chamber
+                material: coat_indigo,
+                uv_scale: 2,
+                sculpt_group: head_sc
+              }
+
+              box snout_front place(base_box=snout_rear, anchor=[0, -0.10, 0.85], align=[0, 0, -0.78], offset=[0, 0.05, 0]) {
+                size: [3.0, 2.0, 2.5],
+                rotate: [10, 0, 0], // compact tapered snow-white canine muzzle
+                material: fur_cream,
+                uv_scale: 2,
+                sculpt_group: head_sc
+              }
+
+              box nose_pad place(base_box=snout_front, anchor=[0, 0.25, 0.92], align=[0, 0, -0.60], offset=[0, 0.05, 0.05]) {
+                size: [1.5, 1.0, 1.0], // sculpted glossy obsidian canine rhinarium
+                rotate: [12, 0, 0],
+                material: obsidian,
+                uv_scale: 2,
+                sculpt_group: head_sc
+              }
+
+              // Recessed zero-thickness upper front teeth plane (tucked deep inside upper lip -> 0% visible at rest!)
+              plane upper_front_teeth place(base_box=snout_front, anchor=[0, -0.65, 0.35], align=[0, 0.65, 0], offset=[0, 0.05, 0]) {
+                size: [1.5, 1.0],
+                normal: z,
+                layer: 1,
+                material: teeth_ivory,
+                uv_scale: 2,
+                sculpt_group: head_sc
+              }
+
+              // Unobstructed 0.00u flush 64x lateral-front orbital face + brow + maxilla + cheek tufts (ZERO extruded eye bricks, cc=1!)
+              bone face_side_l attach(parent_box=cranium_orbital, anchor=[-0.88, 0.05, 0.05], align=[0, 0, 0]) mirror_x(face_side_r) {
+                rest_euler: [0, 0, 0]
+                sculpt_group: head_sc
+
+                // 100% UNOBSTRUCTED flush angled lateral-front orbital skull wall (uv_scale: 2 = 64x golden-amber wolf eye!)
+                box orbital_wall_l {
+                  size: [1.5, 2.0, 3.0],
+                  rotate: [4, 24, -6], // sits proudly on recessed cranium_orbital shelf, strictly <= cranium_core width!
+                  material: eye_orbit,
+                  uv_scale: 2,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, cranium_orbital, snout_rear, neck_2_core]
+                }
+
+                // Sleek noble alert canine brow framing top of orbital face (chained to orbital_wall_l -> cc=1!)
+                box brow_ridge_l place(base_box=orbital_wall_l, anchor=[0.18, 0.88, -0.05], align=[0, -0.35, 0], offset=[0.15, 0.25, -0.05]) {
+                  size: [2.0, 1.0, 3.0],
+                  rotate: [8, 20, -10], // keen loyal focused wolf brow (NOT monstrous scowl)
+                  material: coat_indigo,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, cranium_orbital, crown_roof]
+                }
+
+                // Yawed V-rail maxilla upper lip wall (G2 V-wedge pass, stays strictly on -X side -> 0 L/R overlap!)
+                box maxilla_l place(base_box=orbital_wall_l, anchor=[0.20, -0.60, 0.90], align=[0, 0, -0.75], offset=[0.12, -0.15, 0.10]) {
+                  size: [1.0, 1.5, 3.5],
+                  rotate: [9, 13, -4], // +13 deg converging canine muzzle V-taper (strictly X < 0!)
+                  material: fur_cream,
+                  uv_scale: 2,
+                  sculpt_group: head_sc,
+                  blend_with: [snout_rear, snout_front]
+                }
+
+                // Recessed zero-thickness lateral upper canine/tooth row plane (contacts maxilla_l inside mouth, strictly X < 0 -> 0% visible at 0 deg rest!)
+                plane upper_teeth_row_l place(base_box=maxilla_l, anchor=[0.32, -0.15, -0.05], align=[0, 0.45, 0], offset=[0.0, 0.05, 0]) {
+                  size: [1.0, 2.5],
+                  normal: x,
+                  rotate: [9, 11, 0],
+                  layer: 1,
+                  material: teeth_ivory,
+                  uv_scale: 2,
+                  sculpt_group: head_sc,
+                  blend_with: [snout_rear, snout_front]
+                }
+
+                // Sleek snow-white lower zygomatic cheek cushion (pulled cleanly clear of neck_2_core!)
+                box cheek_pad_l place(base_box=orbital_wall_l, anchor=[-0.18, -0.82, 0.12], align=[0, 0.2, 0.0], offset=[-0.05, -0.20, 0.35]) {
+                  size: [2.0, 2.0, 2.5],
+                  rotate: [-4, 14, 10],
+                  material: fur_cream,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, cranium_orbital]
+                }
+
+                // Iconic pointed snow-white lateral cheek fur spikes flaring cleanly outward-back (clear of neck_2_core!)
+                box cheek_tuft_l place(base_box=cheek_pad_l, anchor=[-0.78, 0.08, -0.58], align=[0.25, 0, 0.55], offset=[-0.35, 0.12, -0.35]) {
+                  size: [1.0, 1.5, 3.5],
+                  rotate: [20, 38, -20], // flared pointed ninja-wolf cheek ruff clear of neck!
+                  material: fur_cream,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core]
+                }
+
+                box cheek_tuft_hi_l place(base_box=cheek_pad_l, anchor=[-0.65, 0.65, -0.70], align=[0.25, 0, 0.55], offset=[-0.25, 0.35, -0.45]) {
+                  size: [1.0, 1.5, 2.5],
+                  rotate: [28, 32, -16], // twin upper cheek fur lock framing ear base
+                  material: fur_cream,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core]
+                }
+              }
+
+              // Tall alert pointed triangular wolf ears (3-step sleek taper, clean crown seating)
+              bone ear_l attach(parent_box=cranium_core, anchor=[-0.72, 0.90, -0.15], align=[0, -0.75, 0], seat=0.22) mirror_x(ear_r) {
+                rest_euler: [-10, -18, 15] // tall alert pointed wolf ear cupped forward & out
+                bio_joint: ear_pinna
+                sculpt_group: ear_sc
+
+                box ear_base_l {
+                  size: [2.5, 3.0, 2.0],
+                  material: coat_indigo,
+                  uv_scale: 2,
+                  sculpt_group: ear_sc,
+                  blend_with: [cranium_core, crown_roof, brow_ridge_l, face_side_r__brow_ridge_l, neck_2_core]
+                }
+
+                bone ear_tip_l attach(parent_box=ear_base_l, anchor=[0, 0.95, 0], align=[0, -0.95, 0], seat=0.25) {
+                  rest_euler: [6, 2, -4]
+                  bio_joint: ear_pinna
+                  sculpt_group: ear_sc
+
+                  box ear_mid_l {
+                    size: [2.0, 3.0, 1.5],
+                    material: coat_indigo,
+                    uv_scale: 2,
+                    sculpt_group: ear_sc,
+                    blend_with: [ear_base_l]
+                  }
+
+                  box ear_point_l place(base_box=ear_mid_l, anchor=[0, 0.95, 0], align=[0, -0.75, 0], offset=[0, 0, 0]) {
+                    size: [1.0, 2.0, 1.0],
+                    rotate: [4, 0, 0], // crisp pointed wolf ear tip
+                    material: coat_dark,
+                    sculpt_group: ear_sc
+                  }
+                }
+              }
+
+              // 100% FLUSH CLOSED Wolf Jaw (ZERO gap, ZERO exposed teeth or tongue at rest, 0 hinge gap at +36 deg howl!)
+              bone jaw attach(parent_box=cranium_orbital, anchor=[0, -0.74, -0.05], align=[0, 0.10, -0.2], seat=0.18) {
+                rest_euler: [4, 0, 0] // seals 100% flush shut under upper lip & maxilla at rest!
+                bio_joint: jaw_hinge
+                sculpt_group: jaw_sc
+
+                box jaw_rear place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.35, 0.55]) {
+                  size: [3.0, 1.5, 3.0], // anchored cleanly inside rear cheek socket (<50% buried, 0 hinge gap!)
+                  material: fur_cream,
+                  sculpt_group: [jaw_sc, head_sc],
+                  blend_with: [cranium_core, cranium_orbital, snout_rear]
+                }
+
+                box jaw_mid place(base_box=jaw_rear, anchor=[0, 0.08, 0.92], align=[0, 0, -0.75], offset=[0, 0.14, 0]) {
+                  size: [2.5, 1.5, 2.5],
+                  rotate: [2, 0, 0], // seals completely flush inside maxilla_l/r
+                  material: fur_cream,
+                  sculpt_group: [jaw_sc, head_sc],
+                  blend_with: [snout_rear, snout_front]
+                }
+
+                box jaw_chin place(base_box=jaw_mid, anchor=[0, 0.10, 0.90], align=[0, 0, -0.65], offset=[0, 0.12, 0]) {
+                  size: [2.0, 1.0, 2.0],
+                  rotate: [-10, 0, 0], // clean upward tapered canine chin tucked flush under snout_front!
+                  material: fur_cream,
+                  sculpt_group: [jaw_sc, head_sc],
+                  blend_with: [snout_front]
+                }
+
+                // Recessed zero-thickness lower front incisors (100% concealed inside closed lips!)
+                plane lower_front_teeth place(base_box=jaw_chin, anchor=[0, 0.45, 0.15], align=[0, -0.35, 0], offset=[0, 0, 0]) {
+                  size: [1.5, 1.0],
+                  normal: z,
+                  layer: 1,
+                  material: teeth_ivory,
+                  uv_scale: 2,
+                  sculpt_group: [jaw_sc, head_sc]
+                }
+
+                // Recessed lower lateral teeth rows (100% concealed behind maxilla_l/r at rest, gleaming when howling!)
+                bone lower_dental_l attach(parent_box=jaw_mid, anchor=[-0.60, 0.45, 0.0], align=[0, -0.35, 0]) mirror_x(lower_dental_r) {
+                  rest_euler: [0, 0, 0]
+                  sculpt_group: [jaw_sc, head_sc]
+
+                  plane lower_teeth_row_l {
+                    size: [1.0, 2.5],
+                    normal: x,
+                    rotate: [2, 8, 0],
+                    layer: 1,
+                    material: teeth_ivory,
+                    uv_scale: 2,
+                    sculpt_group: [jaw_sc, head_sc],
+                    blend_with: [jaw_mid, jaw_rear]
+                  }
+                }
+
+                // Articulated 2-segment curved tongue tucked 100% inside closed oral cavity
+                bone tongue attach(parent_box=jaw_rear, anchor=[0, 0.45, 0.42], align=[0, -0.4, -0.6], seat=0.15) {
+                  rest_euler: [2, 0, 0]
+                  sculpt_group: [jaw_sc, head_sc]
+
+                  box tongue_base {
+                    size: [1.5, 0.5, 2.5],
+                    material: mouth_dark,
+                    sculpt_group: [jaw_sc, head_sc],
+                    blend_with: [jaw_rear, jaw_mid]
+                  }
+
+                  box tongue_tip place(base_box=tongue_base, anchor=[0, 0, 0.95], align=[0, 0, -0.7], offset=[0, 0, 0]) {
+                    size: [1.0, 0.5, 2.0],
+                    rotate: [8, 0, 0],
+                    material: mouth_dark,
+                    sculpt_group: [jaw_sc, head_sc],
+                    blend_with: [jaw_mid, jaw_chin]
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // --- ATHLETIC DIGITIGRADE FORELIMBS (Mirrored from centered chest_core, Grounded Y=0.00u!) ---
+        bone arm_l_upper attach(parent_box=chest_core, anchor=[-0.88, -0.18, 0.25], align=[0.2, 0.75, 0]) mirror_x(arm_r_upper) {
+          rest_euler: [18, 0, -4] // muscular wolf shoulder sloping down-and-back to elbow
+          bio_joint: ball_shoulder
+          sculpt_group: arm_l_sc
+
+          box arm_hum_core {
+            size: [3.5, 8.5, 4.0],
+            material: coat_indigo,
+            sculpt_group: arm_l_sc,
+            blend_with: [chest_core, chest_brisket]
+          }
+
+          box arm_deltoid place(base_box=arm_hum_core, anchor=[-0.22, 0.42, 0.12], align=[0, 0, 0], offset=[0, 0, 0]) {
+            size: [3.0, 5.0, 4.5],
+            rotate: [-14, 0, -8], // proximal shoulder/tricep taper wedge
+            material: coat_indigo,
+            sculpt_group: arm_l_sc,
+            blend_with: [chest_core]
+          }
+
+          bone arm_l_fore attach(parent_box=arm_hum_core, anchor=[0, -0.92, 0], align=[0, 0.88, 0], seat=0.22) {
+            rest_euler: [-12, 0, 4] // athletic slender canine forearm
+            bio_joint: hinge_elbow
+            sculpt_group: arm_l_sc
+
+            box arm_fore_core {
+              size: [2.5, 12.0, 3.0], // exact athletic reach to Y=0.00u!
+              material: fur_cream,
+              sculpt_group: arm_l_sc,
+              blend_with: [arm_hum_core]
+            }
+
+            // Feathered canine elbow fur tuft
+            box elbow_tuft place(base_box=arm_fore_core, anchor=[0, 0.78, -0.85], align=[0, 0, 0.5], offset=[0, 0.2, -0.2]) {
+              size: [2.0, 3.0, 2.0],
+              rotate: [-26, 0, 0], // swept feathered elbow fur
+              material: coat_indigo,
+              sculpt_group: arm_l_sc,
+              blend_with: [arm_hum_core]
+            }
+
+            bone paw_l attach(parent_box=arm_fore_core, anchor=[0, -0.95, 0.15], align=[0, 0.75, -0.35], seat=0.14, offset=[0, -0.42, 0]) {
+              rest_euler: [2, 0, 0] // world-flat sole: -3 - 5 + 18 - 12 + 2 = 0 deg!
+              bio_joint: wrist_ankle
+              sculpt_group: paw_l_sc
+
+              box paw_pad {
+                size: [3.0, 2.0, 3.0], // sturdy arched forepaw pad strictly flat at Y=0.00u!
+                material: fur_cream,
+                sculpt_group: paw_l_sc,
+                blend_with: [arm_fore_core]
+              }
+
+              // Sloped carpal instep gusset (2.0w != 2.5w arm_fore_core -> 0 coplanar, <45% buried!)
+              box paw_instep place(base_box=paw_pad, anchor=[0, 0.85, 0.48], align=[0, -0.35, 0.15], offset=[0, 0.10, 0.55]) {
+                size: [2.0, 1.5, 2.5],
+                rotate: [40, 0, 0], // smooth half-angle instep slope
+                material: fur_cream,
+                sculpt_group: paw_l_sc,
+                blend_with: [arm_fore_core]
+              }
+
+              // 3 Splayed articulated canine fore-toes (isolated per-toe sculpt_groups, wide negative space -> 0 sibling overlap!)
+              bone toe_in_l attach(parent_box=paw_pad, anchor=[0.85, -0.05, 0.85], align=[0, 0, -0.78]) {
+                rest_euler: [5, 20, 0] // Ry(+20) splays medial (+X)
+                bio_joint: finger_proximal
+                sculpt_group: ftoe_in_l_sc
+
+                box ftoe_in_core {
+                  size: [1.0, 1.5, 2.0],
+                  material: fur_cream,
+                  sculpt_group: ftoe_in_l_sc,
+                  blend_with: [paw_pad]
+                }
+              }
+
+              bone toe_mid_l attach(parent_box=paw_pad, anchor=[0.0, 0.0, 0.90], align=[0, 0, -0.78]) {
+                rest_euler: [5, 0, 0] // middle toe longest
+                bio_joint: finger_proximal
+                sculpt_group: ftoe_mid_l_sc
+
+                box ftoe_mid_core {
+                  size: [1.0, 1.5, 2.5],
+                  material: fur_cream,
+                  sculpt_group: ftoe_mid_l_sc,
+                  blend_with: [paw_pad]
+                }
+              }
+
+              bone toe_out_l attach(parent_box=paw_pad, anchor=[-0.85, -0.05, 0.85], align=[0, 0, -0.78]) {
+                rest_euler: [5, -20, 0] // Ry(-20) splays lateral (-X)
+                bio_joint: finger_proximal
+                sculpt_group: ftoe_out_l_sc
+
+                box ftoe_out_core {
+                  size: [1.0, 1.5, 2.0],
+                  material: fur_cream,
+                  sculpt_group: ftoe_out_l_sc,
+                  blend_with: [paw_pad]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // --- ATHLETIC DIGITIGRADE HINDLIMBS (Classic Canine Z-Fold, Grounded Y=0.00u!) ---
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-0.88, -0.15, -0.15], align=[0.2, 0.75, 0]) mirror_x(leg_r_thigh) {
+      rest_euler: [-22, 0, -4] // powerful forward-angled canine femur
+      bio_joint: ball_hip
+      sculpt_group: leg_l_sc
+
+      box thigh_core {
+        size: [3.5, 8.0, 4.5],
+        material: coat_indigo,
+        sculpt_group: leg_l_sc,
+        blend_with: [pelvis_core]
+      }
+
+      box thigh_meat place(base_box=thigh_core, anchor=[0.0, 0.35, -0.45], align=[0, 0, 0], offset=[0, 0.2, -0.4]) {
+        size: [3.0, 6.0, 4.0],
+        rotate: [-22, 0, 8], // hamstring muscular taper wedge (G6)
+        material: coat_indigo,
+        sculpt_group: leg_l_sc,
+        blend_with: [pelvis_core]
+      }
+
+      bone leg_l_shin attach(parent_box=thigh_core, anchor=[0, -0.92, 0], align=[0, 0.88, 0], seat=0.22) {
+        rest_euler: [54, 0, 3] // classic canine digitigrade tibia sweeping back (+32 deg world)
+        bio_joint: hinge_knee
+        sculpt_group: leg_l_sc
+
+        box shin_core {
+          size: [2.5, 7.5, 3.0], // exact athletic Z-fold tibia length!
+          material: coat_indigo,
+          sculpt_group: leg_l_sc,
+          blend_with: [thigh_core]
+        }
+
+        bone leg_l_ankle attach(parent_box=shin_core, anchor=[0, -0.92, 0], align=[0, 0.88, 0], seat=0.22) {
+          rest_euler: [-36, 0, 1] // slender vertical-forward metatarsus (-4 deg world)
+          bio_joint: hinge_hock
+          sculpt_group: leg_l_sc
+
+          box ankle_core {
+            size: [2.0, 6.0, 2.5], // exact metatarsus height so foot_pad lands at Y=0.00u!
+            material: fur_cream,
+            sculpt_group: leg_l_sc,
+            blend_with: [shin_core]
+          }
+
+          // Iconic crisp pointed rear hock fur tuft (capcom_palamute_creator & concept_004)
+          box hock_tuft place(base_box=ankle_core, anchor=[0, 0.78, -0.85], align=[0, 0, 0.5], offset=[0, 0.35, -0.35]) {
+            size: [1.5, 3.0, 2.0],
+            rotate: [-34, 0, 0], // crisp swept-up canine hock fur spike
+            material: coat_indigo,
+            sculpt_group: leg_l_sc,
+            blend_with: [shin_core]
+          }
+
+          bone foot_l attach(parent_box=ankle_core, anchor=[0, -0.95, 0.15], align=[0, 0.75, -0.35], seat=0.18, offset=[0, -0.35, 0]) {
+            rest_euler: [4, 0, 0] // world-flat sole: -22 + 54 - 36 + 4 = 0 deg!
+            bio_joint: wrist_ankle
+            sculpt_group: foot_l_sc
+
+            box foot_pad {
+              size: [2.5, 2.0, 3.0], // trimmer hind paw per concept_005 strictly flat at Y=0.00u!
+              material: fur_cream,
+              sculpt_group: foot_l_sc,
+              blend_with: [ankle_core]
+            }
+
+            // Sloped tarsal instep gusset (1.5w != 2.0w ankle_core -> 0 coplanar, <45% buried!)
+            box foot_instep place(base_box=foot_pad, anchor=[0, 0.85, 0.42], align=[0, -0.35, 0.15], offset=[0, 0.10, 0.50]) {
+              size: [1.5, 1.5, 2.0],
+              rotate: [40, 0, 0],
+              material: fur_cream,
+              sculpt_group: foot_l_sc,
+              blend_with: [ankle_core]
+            }
+
+            // 3 Splayed articulated hind toes (wide crisp splay -> 0 sibling overlap!)
+            bone htoe_in_l attach(parent_box=foot_pad, anchor=[0.95, -0.05, 0.85], align=[0, 0, -0.78]) {
+              rest_euler: [5, 22, 0]
+              bio_joint: finger_proximal
+              sculpt_group: htoe_in_l_sc
+
+              box htoe_in_core {
+                size: [1.0, 1.5, 2.0],
+                material: fur_cream,
+                sculpt_group: htoe_in_l_sc,
+                blend_with: [foot_pad]
+              }
+            }
+
+            bone htoe_mid_l attach(parent_box=foot_pad, anchor=[0.0, 0.0, 0.90], align=[0, 0, -0.78]) {
+              rest_euler: [5, 0, 0]
+              bio_joint: finger_proximal
+              sculpt_group: htoe_mid_l_sc
+
+              box htoe_mid_core {
+                size: [1.0, 1.5, 2.5],
+                material: fur_cream,
+                sculpt_group: htoe_mid_l_sc,
+                blend_with: [foot_pad]
+              }
+            }
+
+            bone htoe_out_l attach(parent_box=foot_pad, anchor=[-0.95, -0.05, 0.85], align=[0, 0, -0.78]) {
+              rest_euler: [5, -22, 0]
+              bio_joint: finger_proximal
+              sculpt_group: htoe_out_l_sc
+
+              box htoe_out_core {
+                size: [1.0, 1.5, 2.0],
+                material: fur_cream,
+                sculpt_group: htoe_out_l_sc,
+                blend_with: [foot_pad]
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // --- BUSHY PLUSH WOLF-FOX PLUME TAIL (CONCAVE_UP sweep, progressively tapered -> 0 BB5 coplanar hits!) ---
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.28, -1.0], align=[0, 0, 1], seat=0.28) {
+      rest_euler: [12, 0, 0] // positive Rx lifts -Z tail upward!
+      bio_joint: tail_vertebra
+      sculpt_group: tail_sc
+
+      box tail_1_core {
+        size: [3.5, 3.5, 7.0],
+        material: coat_indigo,
+        sculpt_group: tail_sc,
+        blend_with: [pelvis_core, rump_slope]
+      }
+
+      box tail_1_plume place(base_box=tail_1_core, anchor=[0, -0.72, -0.12], align=[0, 0.35, 0], offset=[0, -0.3, -0.2]) {
+        size: [2.5, 3.0, 6.0],
+        rotate: [-12, 0, 0], // lush feathered snow-white ventral wolf tail tuft
+        material: fur_cream,
+        sculpt_group: tail_sc
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.05, -1.0], align=[0, 0, 1], seat=0.28) {
+        rest_euler: [16, 0, 0] // CONCAVE_UP upward plume sweep
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+
+        box tail_2_core {
+          size: [3.0, 4.0, 7.5], // 3.0w (< 3.5w tail_1_core -> 0 BB5 coplanar hits!)
+          material: coat_indigo,
+          sculpt_group: tail_sc,
+          blend_with: [tail_1_core, tail_1_plume]
+        }
+
+        box tail_2_plume place(base_box=tail_2_core, anchor=[0, -0.75, -0.12], align=[0, 0.30, 0], offset=[0, -0.45, -0.2]) {
+          size: [2.5, 3.0, 6.5],
+          rotate: [-14, 0, 0], // deepest plush white fox-wolf plume belly
+          material: fur_cream,
+          sculpt_group: tail_sc
+        }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0.08, -1.0], align=[0, 0, 1], seat=0.28) {
+          rest_euler: [14, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_sc
+
+          box tail_3_core {
+            size: [2.5, 3.0, 7.0],
+            material: coat_indigo,
+            sculpt_group: tail_sc,
+            blend_with: [tail_2_core, tail_2_plume]
+          }
+
+          box tail_3_plume place(base_box=tail_3_core, anchor=[0, -0.68, -0.12], align=[0, 0.30, 0], offset=[0, -0.35, -0.2]) {
+            size: [2.0, 2.5, 5.5],
+            rotate: [-12, 0, 0],
+            material: fur_cream,
+            sculpt_group: tail_sc
+          }
+
+          bone tail_tip attach(parent_box=tail_3_core, anchor=[0, 0.05, -1.0], align=[0, 0, 1], seat=0.28) {
+            rest_euler: [10, 0, 0] // sleek pointed white fox-wolf tail apex
+            bio_joint: tail_vertebra
+            sculpt_group: tail_sc
+
+            box tail_tip_core {
+              size: [1.5, 2.0, 6.0],
+              material: fur_cream,
+              sculpt_group: tail_sc,
+              blend_with: [tail_3_core, tail_3_plume]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+@muscles {
+  muscle thorax_diaphragm {
+    origin_bone: waist,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 1.8,
+    scale_bulge: 0.038
+  }
+  muscle belly_breathe {
+    origin_bone: pelvis_root,
+    insertion_bone: waist,
+    action_axis: x,
+    moment_arm_deg: 1.2,
+    scale_bulge: 0.030
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    tendon_coupling: [tongue, x, 0.25]
+  }
+}
+
+@kinematics {
+  look_chain canyne_gaze {
+    bones: [neck_1, neck_2, head],
+    weight_decay: 0.84
+  }
+}
+
+@behavior {
+  // 1. Loyal Kamura Standby (A2): 0 deg sealed start/end -> gentle happy canine pant, neck-led lookout scan, swiveling radar ears, natural draped scarf & happy plume wag!
+  clip idle_loyal_pant {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    digit_grasp: 0.0,
+    antagonist_bulge: 0.56
+
+    muscle_drive thorax_diaphragm: activation(peak=0.72, freq_hz=0.357143, phase_deg=0, baseline=0.12)
+    muscle_drive belly_breathe: activation(peak=0.56, freq_hz=0.357143, phase_deg=30, baseline=0.10)
+
+    key pelvis_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      1.4: [0.0, -0.35, 0.0],
+      2.8: [0.0, 0.0, 0.0]
+    }
+    // Neck-led alert canine lookout (zero orbital_wall_l <-> neck_2_core & zero chest_withers collision!)
+    track neck_1: wave(axis=x, amp_deg=1.8, freq_hz=0.357143, phase_deg=15, bias_deg=2.0)
+    track neck_1: wave(axis=y, amp_deg=7.5, freq_hz=0.357143, phase_deg=0)
+    track neck_2: wave(axis=y, amp_deg=6.0, freq_hz=0.357143, phase_deg=-15)
+    track head: wave(axis=z, amp_deg=3.5, freq_hz=0.357143, phase_deg=90)
+    // Outward-swiveling canine radar ears (clear of brow_ridge, crown_roof & neck_2!)
+    track ear_l: wave(axis=y, amp_deg=11.0, freq_hz=0.714286, phase_deg=0)
+    track ear_r: wave(axis=y, amp_deg=11.0, freq_hz=0.714286, phase_deg=135)
+    track ear_l: wave(axis=z, amp_deg=3.0, freq_hz=0.714286, phase_deg=0, bias_deg=5.0)
+    track ear_r: wave(axis=z, amp_deg=3.0, freq_hz=0.714286, phase_deg=120, bias_deg=-5.0)
+    track ear_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=0.714286, phase_deg=45, bias_deg=2.0)
+    track ear_r__ear_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=0.714286, phase_deg=165, bias_deg=2.0)
+
+    // Clean 0 deg sealed start/end -> gentle happy loyal hound pant mid-cycle!
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [2.0, 0.0, 0.0],
+      1.1: [11.0, 0.0, 0.0],
+      1.5: [7.0, 0.0, 0.0],
+      2.0: [12.0, 0.0, 0.0],
+      2.5: [2.0, 0.0, 0.0],
+      2.8: [0.0, 0.0, 0.0]
+    }
+    key tongue.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.1: [5.0, 0.0, 0.0],
+      2.0: [6.0, 0.0, 0.0],
+      2.8: [0.0, 0.0, 0.0]
+    }
+
+    // Happy sweeping snow-tipped wolf plume tail wag!
+    track tail_1: wave(axis=y, amp_deg=16.0, freq_hz=0.714286, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=20.0, freq_hz=0.714286, phase_deg=-45)
+    track tail_3: wave(axis=y, amp_deg=22.0, freq_hz=0.714286, phase_deg=-90)
+    track tail_tip: wave(axis=y, amp_deg=20.0, freq_hz=0.714286, phase_deg=-135)
+    track tail_2: wave(axis=x, amp_deg=5.0, freq_hz=0.714286, phase_deg=0, bias_deg=4.0)
+
+    // Natural gravity-draped Kamura crimson scarf fluttering gently in village breeze!
+    track scarf_tail_l: wave(axis=x, amp_deg=5.0, freq_hz=0.714286, phase_deg=0, bias_deg=-3.0)
+    track scarf_tail_r: wave(axis=x, amp_deg=5.0, freq_hz=0.714286, phase_deg=45, bias_deg=-3.0)
+    track scarf_tail_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=0.714286, phase_deg=-55, bias_deg=-4.0)
+    track scarf_tail_r__scarf_tail_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=0.714286, phase_deg=-10, bias_deg=-4.0)
+  }
+
+  // 2. Proud Lithe Shinobi Trot (A2): crisp diagonal-pair hound trot, elevated carriage, natural trailing scarf & alert ear bounce!
+  clip walk_shinobi_trot {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    head_stabilize: 0.65,
+    antagonist_bulge: 0.74
+
+    gait shinobi_trot {
+      pattern: diagonal_pairs,
+      froude: 0.19,
+      duty: 0.62,
+      lift_ratio: 0.14,
+      heave_ratio: 0.030,
+      pitch_deg: 2.4,
+      spine_wave_deg: 3.5,
+      tail_lag: 0.28,
+      foot_roll: 0.80,
+      digit_articulation: 0.86,
+      in_place: true,
+      style: { weight: 0.45, snap: 0.42 }
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.76, freq_hz=1.25, phase_deg=20, baseline=0.14)
+    muscle_drive belly_breathe: activation(peak=0.60, freq_hz=1.25, phase_deg=45, baseline=0.10)
+
+    // Alert perked canine ears bouncing cleanly with stride (zero brow/crown clip!)
+    track ear_l: wave(axis=z, amp_deg=3.0, freq_hz=1.25, phase_deg=25, bias_deg=5.0)
+    track ear_r: wave(axis=z, amp_deg=3.0, freq_hz=1.25, phase_deg=25, bias_deg=-5.0)
+    track ear_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=40)
+    track ear_r__ear_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=40)
+
+    // Sleek gravity-draped trailing Kamura scarf fluttering smoothly behind withers!
+    track scarf_tail_l: wave(axis=x, amp_deg=6.5, freq_hz=1.25, phase_deg=-30, bias_deg=-5.0)
+    track scarf_tail_r: wave(axis=x, amp_deg=6.5, freq_hz=1.25, phase_deg=15, bias_deg=-5.0)
+    track scarf_tail_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-85, bias_deg=-4.0)
+    track scarf_tail_r__scarf_tail_tip_l: wave(axis=x, amp_deg=11.0, freq_hz=1.25, phase_deg=-40, bias_deg=-4.0)
+
+    // High proud banner-plume tail sway (distinct from low bullet sprint tail!)
+    track tail_2: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=-40, bias_deg=8.0)
+    track tail_2: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=-35)
+    track tail_3: wave(axis=y, amp_deg=14.0, freq_hz=0.625, phase_deg=-80)
+  }
+
+  // 3. Iconic MHR:S Canyne Riding Sprint & Drift Lean (A2): full-stretch rotary gallop, dead-horizontal wind-streaming scarf, bullet neck & swept-back wind ears!
+  clip run_canyne_drift {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    head_stabilize: 0.55,
+    antagonist_bulge: 0.86
+
+    gait canyne_sprint {
+      pattern: rotary_gallop,
+      froude: 0.34,
+      duty: 0.55,
+      lift_ratio: 0.15,
+      heave_ratio: 0.042,
+      pitch_deg: 5.2,
+      spine_wave_deg: 5.2,
+      tail_lag: 0.25,
+      foot_roll: 0.80,
+      digit_articulation: 0.86,
+      in_place: true,
+      style: { weight: 0.52, snap: 0.58 }
+    }
+
+    muscle_drive thorax_diaphragm: activation(peak=0.90, freq_hz=1.666667, phase_deg=0, baseline=0.18)
+    muscle_drive belly_breathe: activation(peak=0.76, freq_hz=1.666667, phase_deg=35, baseline=0.15)
+
+    // Aerodynamic crouching shinobi sprint neck & locked target gaze + athletic running pant
+    track neck_1: wave(axis=x, amp_deg=3.5, freq_hz=0.833333, phase_deg=20, bias_deg=15.0)
+    track neck_2: wave(axis=x, amp_deg=3.0, freq_hz=0.833333, phase_deg=45, bias_deg=5.0)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.833333, phase_deg=60, bias_deg=-10.0)
+    key jaw.rotation {
+      0.0: [8.0, 0.0, 0.0],
+      0.6: [15.0, 0.0, 0.0],
+      1.2: [8.0, 0.0, 0.0]
+    }
+    key tongue.rotation {
+      0.0: [4.0, 0.0, 0.0],
+      0.6: [8.0, 0.0, 0.0],
+      1.2: [4.0, 0.0, 0.0]
+    }
+
+    // Wind-swept ears angled cleanly outward & swept via ear_tip Z (0 crown_roof / occiput_slope / neck_2 collisions!)
+    track ear_l: wave(axis=x, amp_deg=2.0, freq_hz=1.666667, phase_deg=0, bias_deg=5.0)
+    track ear_r: wave(axis=x, amp_deg=2.0, freq_hz=1.666667, phase_deg=0, bias_deg=5.0)
+    track ear_l: wave(axis=z, amp_deg=3.0, freq_hz=1.666667, phase_deg=0, bias_deg=14.0)
+    track ear_r: wave(axis=z, amp_deg=3.0, freq_hz=1.666667, phase_deg=0, bias_deg=-14.0)
+    track ear_l: wave(axis=y, amp_deg=4.0, freq_hz=1.666667, phase_deg=0, bias_deg=-14.0)
+    track ear_r: wave(axis=y, amp_deg=4.0, freq_hz=1.666667, phase_deg=0, bias_deg=14.0)
+    track ear_tip_l: wave(axis=z, amp_deg=4.0, freq_hz=1.666667, phase_deg=15, bias_deg=14.0)
+    track ear_r__ear_tip_l: wave(axis=z, amp_deg=4.0, freq_hz=1.666667, phase_deg=15, bias_deg=-14.0)
+    track ear_tip_l: wave(axis=x, amp_deg=2.5, freq_hz=1.666667, phase_deg=15, bias_deg=3.0)
+    track ear_r__ear_tip_l: wave(axis=x, amp_deg=2.5, freq_hz=1.666667, phase_deg=15, bias_deg=3.0)
+
+    // Bullet-straight horizontal aerodynamic speed tail!
+    track tail_1: wave(axis=x, amp_deg=5.0, freq_hz=0.833333, phase_deg=-30, bias_deg=-16.0)
+    track tail_2: wave(axis=x, amp_deg=7.0, freq_hz=0.833333, phase_deg=-75, bias_deg=-14.0)
+    track tail_3: wave(axis=x, amp_deg=7.0, freq_hz=0.833333, phase_deg=-120, bias_deg=-10.0)
+
+    // DEAD-HORIZONTAL wind-streaming Kamura ninja scarf ribbons! (Negative bias_deg counteracts +15 deg forward neck pitch!)
+    track scarf_tail_l: wave(axis=x, amp_deg=5.0, freq_hz=1.666667, phase_deg=0, bias_deg=-16.0)
+    track scarf_tail_r: wave(axis=x, amp_deg=5.0, freq_hz=1.666667, phase_deg=35, bias_deg=-16.0)
+    track scarf_tail_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=1.666667, phase_deg=-65, bias_deg=-10.0)
+    track scarf_tail_r__scarf_tail_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=1.666667, phase_deg=-30, bias_deg=-10.0)
+  }
+
+  // 4. Noble Moon-Call Wolf Howl (A2): 0 deg sealed start/end -> dramatic sky-tilted +36 deg wolf howl revealing gleaming fangs & tongue + Sim(3) chest swell!
+  clip howl_moon_call {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    digit_grasp: 0.0,
+    antagonist_bulge: 0.80
+
+    muscle_drive thorax_diaphragm: activation(peak=0.95, freq_hz=0.3125, phase_deg=-60, baseline=0.12)
+    muscle_drive belly_breathe: activation(peak=0.74, freq_hz=0.3125, phase_deg=-45, baseline=0.10)
+
+    // Proud haunch-braced heroic arch (pelvis_root.y=-3.8 keeps ALL 4 paws 100% planted flat inside IK reach -> 0.0000u slip!)
+    key pelvis_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [0.0, -2.8, 0.0],
+      1.6: [0.0, -3.8, 0.0],
+      2.5: [0.0, -2.2, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key pelvis_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [-7.0, 0.0, 0.0],
+      1.6: [-9.0, 0.0, 0.0],
+      2.5: [-5.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key waist.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [-5.0, 0.0, 0.0],
+      1.6: [-6.5, 0.0, 0.0],
+      2.5: [-3.5, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key chest.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [-5.5, 0.0, 0.0],
+      1.6: [-7.0, 0.0, 0.0],
+      2.5: [-3.5, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key neck_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [5.0, 0.0, 0.0],
+      1.3: [-3.0, 0.0, 0.0],
+      2.1: [-4.0, 0.0, 0.0],
+      2.7: [-1.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key neck_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [3.0, 0.0, 0.0],
+      1.3: [-6.0, 0.0, 0.0],
+      2.1: [-8.0, 0.0, 0.0],
+      2.7: [-2.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [5.0, 0.0, 0.0],
+      1.3: [-28.0, 0.0, 0.0],
+      2.1: [-32.0, 0.0, 0.0],
+      2.7: [-10.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // 100% flush sealed 0 deg at start/end -> wide dramatic +36 deg wolf howl revealing fangs & tongue!
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [0.0, 0.0, 0.0],
+      1.2: [28.0, 0.0, 0.0],
+      1.8: [36.0, 0.0, 0.0],
+      2.4: [24.0, 0.0, 0.0],
+      2.8: [4.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key tongue.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.2: [10.0, 0.0, 0.0],
+      1.8: [14.0, 0.0, 0.0],
+      2.4: [8.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Expressive flared howling wolf ears (zero crown_roof / occiput_slope / neck_2 collisions!)
+    key ear_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.3: [6.0, -14.0, 14.0],
+      2.1: [8.0, -16.0, 16.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key ear_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.3: [6.0, 14.0, -14.0],
+      2.1: [8.0, 16.0, -16.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key ear_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [-3.0, 0.0, 10.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key ear_r__ear_tip_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [-3.0, 0.0, -10.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Majestic lifted wolf plume tail (lift via tail_2 & tail_3 -> 0 rump_slope collision!)
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [14.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key tail_3.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [12.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    track scarf_tail_l: wave(axis=x, amp_deg=6.0, freq_hz=0.625, phase_deg=0, bias_deg=2.0)
+    track scarf_tail_r: wave(axis=x, amp_deg=6.0, freq_hz=0.625, phase_deg=35, bias_deg=2.0)
+  }
+
+  // 5. Kamura Village "Wait!" & Good-Boy "Shake!" (A2): unmistakable seated haunches + proud abducted left forepaw shake + happy smile + joyful plume wag!
+  clip wait_sit_shake {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: [fore_r, hind_l, hind_r],
+    digit_grasp: 0.0,
+    antagonist_bulge: 0.64
+
+    muscle_drive thorax_diaphragm: activation(peak=0.68, freq_hz=0.625, phase_deg=0, baseline=0.14)
+    muscle_drive belly_breathe: activation(peak=0.52, freq_hz=0.625, phase_deg=30, baseline=0.10)
+
+    // Unmistakable deep seated dog haunches (pelvis_root.y=-4.8 keeps FR, HL, HR 100% pinned inside IK reach -> 0.0000u slip!)
+    key pelvis_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, -4.4, 0.0],
+      1.6: [0.0, -4.8, 0.0],
+      2.5: [0.0, -4.2, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key pelvis_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-15.0, 0.0, 0.0],
+      1.6: [-17.0, 0.0, 0.0],
+      2.5: [-14.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key waist.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-5.0, 0.0, 0.0],
+      1.6: [-6.0, 0.0, 0.0],
+      2.5: [-5.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key chest.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-4.0, 0.0, 0.0],
+      1.6: [-5.0, 0.0, 0.0],
+      2.5: [-4.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Level attentive happy hound neck & cute puppy head-tilt looking up at the Hunter (neck-led yaw -> 0 orbital/neck_2 collisions!)
+    key neck_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [10.0, -5.0, 0.0],
+      1.6: [12.0, 5.0, 0.0],
+      2.5: [10.0, -4.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key neck_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [4.0, -4.0, 0.0],
+      1.6: [5.0, 4.0, 0.0],
+      2.5: [4.0, -3.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [10.0, 0.0, 6.0],
+      1.6: [12.0, 0.0, -8.0],
+      2.5: [10.0, 0.0, 5.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Happy good-boy canine smile during Shake! (0 deg flush sealed at start/end!)
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [10.0, 0.0, 0.0],
+      1.6: [15.0, 0.0, 0.0],
+      2.4: [11.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key tongue.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [8.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Adorable Good-Boy "Shake!" Left Forepaw Outstretched Cleanly Outward-Forward (0 neck_1/scarf_collar collisions!)
+    key arm_l_upper.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [-34.0, 6.0, -26.0],
+      1.1: [-42.0, 8.0, -28.0],
+      1.6: [-32.0, 6.0, -26.0],
+      2.1: [-40.0, 8.0, -28.0],
+      2.6: [-24.0, 4.0, -18.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key arm_l_fore.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [-18.0, 0.0, 6.0],
+      1.1: [-10.0, 0.0, 6.0],
+      1.6: [-22.0, 0.0, 6.0],
+      2.1: [-12.0, 0.0, 6.0],
+      2.6: [-14.0, 0.0, 4.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key paw_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.5: [24.0, 0.0, 0.0],
+      1.1: [34.0, 0.0, 0.0],
+      1.6: [20.0, 0.0, 0.0],
+      2.1: [32.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    // Perked joyful ears (tilted gently forward/out -> 0 neck_2 collision!) + high joyful wagging plume tail
+    track ear_l: wave(axis=x, amp_deg=2.0, freq_hz=0.625, phase_deg=0, bias_deg=4.0)
+    track ear_r: wave(axis=x, amp_deg=2.0, freq_hz=0.625, phase_deg=45, bias_deg=4.0)
+    track ear_l: wave(axis=z, amp_deg=3.0, freq_hz=0.625, phase_deg=0, bias_deg=6.0)
+    track ear_r: wave(axis=z, amp_deg=3.0, freq_hz=0.625, phase_deg=45, bias_deg=-6.0)
+    track ear_tip_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=20, bias_deg=2.0)
+    track ear_r__ear_tip_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=65, bias_deg=2.0)
+    track tail_1: wave(axis=y, amp_deg=18.0, freq_hz=0.9375, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=22.0, freq_hz=0.9375, phase_deg=-45)
+    track tail_3: wave(axis=y, amp_deg=24.0, freq_hz=0.9375, phase_deg=-90)
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [4.0, 0.0, 0.0],
+      2.5: [4.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [14.0, 0.0, 0.0],
+      2.5: [14.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key tail_3.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [14.0, 0.0, 0.0],
+      2.5: [14.0, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    track scarf_tail_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=0, bias_deg=-3.0)
+    track scarf_tail_r: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=35, bias_deg=-3.0)
+  }
+
+  // 6. Cozy Curled Kamura Hound Slumber (A2): true anatomical dog sphinx-curl lying low on floor (forearms flat forward, hindlegs Z-folded, gravity-draped scarf, C-curled spine & tail, 0 floor dips, slow Sim(3) sleep breath!)
+  clip sleep_curled_hound {
+    duration_s: 4.0,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    digit_grasp: 0.0,
+    antagonist_bulge: 0.52
+
+    muscle_drive thorax_diaphragm: activation(peak=0.84, freq_hz=0.25, phase_deg=0, baseline=0.10)
+    muscle_drive belly_breathe: activation(peak=0.70, freq_hz=0.25, phase_deg=25, baseline=0.08)
+
+    // True low grounded canine sphinx-curl (ALL 4 folded paws & belly cleanly at Y >= 0.0u -> ZERO floor dips!)
+    key pelvis_root.position {
+      0.0: [0.0, -7.6, 0.0],
+      2.0: [0.0, -7.8, 0.0],
+      4.0: [0.0, -7.6, 0.0]
+    }
+    key pelvis_root.rotation {
+      0.0: [2.0, 0.0, 0.0],
+      2.0: [3.0, 0.0, 0.0],
+      4.0: [2.0, 0.0, 0.0]
+    }
+    // Cozy lateral C-curl of torso & neck!
+    key waist.rotation {
+      0.0: [3.0, 13.0, 0.0],
+      2.0: [4.0, 14.5, 0.0],
+      4.0: [3.0, 13.0, 0.0]
+    }
+    key chest.rotation {
+      0.0: [3.0, 11.0, 0.0],
+      2.0: [4.0, 12.5, 0.0],
+      4.0: [3.0, 11.0, 0.0]
+    }
+    key neck_1.rotation {
+      0.0: [18.0, 15.0, 0.0],
+      2.0: [20.0, 16.5, 0.0],
+      4.0: [18.0, 15.0, 0.0]
+    }
+    key neck_2.rotation {
+      0.0: [11.0, 13.0, 0.0],
+      2.0: [12.5, 14.0, 0.0],
+      4.0: [11.0, 13.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [-12.0, 4.0, 8.0],
+      2.0: [-13.5, 5.0, 10.0],
+      4.0: [-12.0, 4.0, 8.0]
+    }
+    // Forearms stretched dead-flat forward on floor like a real sleeping wolf/dog (Y >= 0.0u -> 0 floor dips!)
+    key arm_l_upper.rotation {
+      0.0: [26.0, 0.0, -25.0],
+      2.0: [28.0, 0.0, -26.0],
+      4.0: [26.0, 0.0, -25.0]
+    }
+    key arm_r_upper.rotation {
+      0.0: [26.0, 0.0, 25.0],
+      2.0: [28.0, 0.0, 26.0],
+      4.0: [26.0, 0.0, 25.0]
+    }
+    key arm_l_fore.rotation {
+      0.0: [-112.0, 0.0, 8.0],
+      2.0: [-114.0, 0.0, 8.0],
+      4.0: [-112.0, 0.0, 8.0]
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.0: [-112.0, 0.0, -8.0],
+      2.0: [-114.0, 0.0, -8.0],
+      4.0: [-112.0, 0.0, -8.0]
+    }
+    key paw_l.rotation {
+      0.0: [38.0, 0.0, 0.0],
+      2.0: [38.0, 0.0, 0.0],
+      4.0: [38.0, 0.0, 0.0]
+    }
+    key arm_r_upper__paw_l.rotation {
+      0.0: [38.0, 0.0, 0.0],
+      2.0: [38.0, 0.0, 0.0],
+      4.0: [38.0, 0.0, 0.0]
+    }
+    // Hindlegs Z-folded snugly beside haunches (wide right clearance -> 0 elbow_tuft <-> htoe collisions, Y >= 0.1u!)
+    key leg_l_thigh.rotation {
+      0.0: [-34.0, -6.0, -28.0],
+      2.0: [-36.0, -6.0, -29.0],
+      4.0: [-34.0, -6.0, -28.0]
+    }
+    key leg_r_thigh.rotation {
+      0.0: [-27.0, 17.0, 35.0],
+      2.0: [-28.0, 17.0, 35.0],
+      4.0: [-27.0, 17.0, 35.0]
+    }
+    key leg_l_shin.rotation {
+      0.0: [68.0, 0.0, 6.0],
+      2.0: [70.0, 0.0, 6.0],
+      4.0: [68.0, 0.0, 6.0]
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.0: [68.0, 0.0, -6.0],
+      2.0: [70.0, 0.0, -6.0],
+      4.0: [68.0, 0.0, -6.0]
+    }
+    key leg_l_ankle.rotation {
+      0.0: [-78.0, 0.0, 4.0],
+      2.0: [-80.0, 0.0, 4.0],
+      4.0: [-78.0, 0.0, 4.0]
+    }
+    key leg_r_thigh__leg_l_ankle.rotation {
+      0.0: [-78.0, 0.0, -4.0],
+      2.0: [-80.0, 0.0, -4.0],
+      4.0: [-78.0, 0.0, -4.0]
+    }
+    key foot_l.rotation {
+      0.0: [42.0, 0.0, 0.0],
+      2.0: [42.0, 0.0, 0.0],
+      4.0: [42.0, 0.0, 0.0]
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.0: [42.0, 0.0, 0.0],
+      2.0: [42.0, 0.0, 0.0],
+      4.0: [42.0, 0.0, 0.0]
+    }
+    // Softly relaxed sleeping ears (clear of crown_roof & neck_2_core!)
+    key ear_l.rotation {
+      0.0: [8.0, -10.0, 16.0],
+      2.0: [9.0, -12.0, 18.0],
+      4.0: [8.0, -10.0, 16.0]
+    }
+    key ear_r.rotation {
+      0.0: [8.0, 10.0, -16.0],
+      2.0: [9.0, 12.0, -18.0],
+      4.0: [8.0, 10.0, -16.0]
+    }
+    key ear_tip_l.rotation {
+      0.0: [-4.0, 0.0, 14.0],
+      2.0: [-5.0, 0.0, 16.0],
+      4.0: [-4.0, 0.0, 14.0]
+    }
+    key ear_r__ear_tip_l.rotation {
+      0.0: [-4.0, 0.0, -14.0],
+      2.0: [-5.0, 0.0, -16.0],
+      4.0: [-4.0, 0.0, -14.0]
+    }
+    // Plush white-tipped wolf plume tail curled warmly around flank!
+    key tail_1.rotation {
+      0.0: [-6.0, 28.0, 0.0],
+      2.0: [-4.0, 31.0, 0.0],
+      4.0: [-6.0, 28.0, 0.0]
+    }
+    key tail_2.rotation {
+      0.0: [-4.0, 34.0, 0.0],
+      2.0: [-2.0, 36.0, 0.0],
+      4.0: [-4.0, 34.0, 0.0]
+    }
+    key tail_3.rotation {
+      0.0: [0.0, 34.0, 0.0],
+      2.0: [2.0, 36.0, 0.0],
+      4.0: [0.0, 34.0, 0.0]
+    }
+    key tail_tip.rotation {
+      0.0: [4.0, 30.0, 0.0],
+      2.0: [6.0, 32.0, 0.0],
+      4.0: [4.0, 30.0, 0.0]
+    }
+    // GRAVITY-DRAPED crimson Kamura scarf resting softly flat along sleeping nape/back (NO sky-pointing antennae!)
+    key scarf_tail_l.rotation {
+      0.0: [-20.0, 4.0, 4.0],
+      2.0: [-18.0, 5.0, 5.0],
+      4.0: [-20.0, 4.0, 4.0]
+    }
+    key scarf_tail_r.rotation {
+      0.0: [-20.0, -4.0, -4.0],
+      2.0: [-18.0, -5.0, -5.0],
+      4.0: [-20.0, -4.0, -4.0]
+    }
+    key scarf_tail_tip_l.rotation {
+      0.0: [-16.0, 0.0, 0.0],
+      2.0: [-14.0, 0.0, 0.0],
+      4.0: [-16.0, 0.0, 0.0]
+    }
+    key scarf_tail_r__scarf_tail_tip_l.rotation {
+      0.0: [-16.0, 0.0, 0.0],
+      2.0: [-14.0, 0.0, 0.0],
+      4.0: [-16.0, 0.0, 0.0]
+    }
+  }
+}

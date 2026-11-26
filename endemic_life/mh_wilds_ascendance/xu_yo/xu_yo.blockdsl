@@ -1,0 +1,720 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 80
+  budget max_bones = 36
+  envelope max_span = [24, 24, 24]
+  envelope min_ground_y = 0.0
+}
+
+@palette {
+  bell_gold: ramp(base_lch=[0.80, 0.16, 102], steps=5, hue_shift=[-12, 10])
+  bell_crown_gold: ramp(base_lch=[0.86, 0.15, 100], steps=5, hue_shift=[-10, 10])
+  petal_rim: ramp(base_lch=[0.56, 0.10, 88], steps=5, hue_shift=[-14, 10])
+  tentacle_indigo: ramp(base_lch=[0.28, 0.08, 286], steps=5, hue_shift=[-14, 14])
+  tentacle_tip: ramp(base_lch=[0.36, 0.09, 290], steps=5, hue_shift=[-12, 12])
+  oral_plum: ramp(base_lch=[0.22, 0.07, 305], steps=5, hue_shift=[-10, 10])
+}
+
+@rig {
+  root bone bell_root {
+    pivot_local: [0, 12.5, 0]
+
+    // === TIER 1: PLUMP REGULAR-OCTAGON EQUATORIAL BELL (D=11.0u, W=4.5u, H=4.0u) ===
+    box bell_eq_z {
+      size: [4.5, 4.0, 11.0],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+    box bell_eq_x place(base_box=bell_eq_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.05, 0]) {
+      size: [11.0, 4.0, 4.5],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+    box bell_diag_a place(base_box=bell_eq_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.05, 0]) {
+      size: [4.5, 4.0, 11.0],
+      rotate: [0, 45, 0],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+    box bell_diag_b place(base_box=bell_eq_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.10, 0]) {
+      size: [11.0, 4.0, 4.5],
+      rotate: [0, 45, 0],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+
+    // Tapered lower bell collar (smooth step 11.0u -> 9.0u) + unrotated centered anchor cores
+    box bell_low_core place(base_box=bell_eq_z, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+      size: [7.5, 2.5, 7.5],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+    box bell_low_oct place(base_box=bell_low_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.06, 0]) {
+      size: [7.5, 2.5, 7.5],
+      rotate: [0, 45, 0],
+      material: bell_gold,
+      prism_group: bell_oct
+    }
+    box oral_hub place(base_box=bell_low_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+      size: [6.0, 2.0, 6.0],
+      material: tentacle_indigo,
+      prism_group: bell_oct
+    }
+
+    // === TIER 2 & 3: ARTICULATED CIRCULAR-ARC OCTAGONAL DOME & APEX (9.5u -> 6.5u) ===
+    bone bell_crown attach(parent_box=bell_eq_z, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.25) {
+      joint_limits: [[-18, 18], [-15, 15], [-18, 18]]
+      box crown_z place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+        size: [4.0, 2.5, 9.5],
+        material: bell_crown_gold,
+        prism_group: crown_oct,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b]
+      }
+      box crown_x place(base_box=crown_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.05, 0]) {
+        size: [9.5, 2.5, 4.0],
+        material: bell_crown_gold,
+        prism_group: crown_oct,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b]
+      }
+      box crown_diag_a place(base_box=crown_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.05, 0]) {
+        size: [4.0, 2.5, 9.5],
+        rotate: [0, 45, 0],
+        material: bell_crown_gold,
+        prism_group: crown_oct,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b]
+      }
+      box crown_diag_b place(base_box=crown_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.10, 0]) {
+        size: [9.5, 2.5, 4.0],
+        rotate: [0, 45, 0],
+        material: bell_crown_gold,
+        prism_group: crown_oct,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b]
+      }
+
+      // Smooth rounded octagonal apex cap (D=6.5u, W=2.5u, H=1.5u)
+      box apex_z place(base_box=crown_z, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+        size: [2.5, 1.5, 6.5],
+        material: bell_crown_gold,
+        prism_group: crown_oct
+      }
+      box apex_x place(base_box=apex_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.05, 0]) {
+        size: [6.5, 1.5, 2.5],
+        material: bell_crown_gold,
+        prism_group: crown_oct
+      }
+      box apex_diag_a place(base_box=apex_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.05, 0]) {
+        size: [2.5, 1.5, 6.5],
+        rotate: [0, 45, 0],
+        material: bell_crown_gold,
+        prism_group: crown_oct
+      }
+      box apex_diag_b place(base_box=apex_z, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.10, 0]) {
+        size: [6.5, 1.5, 2.5],
+        rotate: [0, 45, 0],
+        material: bell_crown_gold,
+        prism_group: crown_oct
+      }
+    }
+
+    // === LAYERED VENTRAL ORAL MOUTH ROSETTE (Hidden Juvenile Xu Wu Mouth!) ===
+    bone oral_mouth attach(parent_box=oral_hub, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.25) {
+      joint_limits: [[-12, 12], [-15, 15], [-12, 12]]
+      box oral_basin place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.35, 0]) {
+        size: [2.0, 1.5, 2.0],
+        material: oral_plum,
+        prism_group: oral_sc,
+        blend_with: [oral_hub, bell_low_core, bell_low_oct]
+      }
+      box oral_rosette place(base_box=oral_basin, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.15, 0]) {
+        size: [2.0, 1.0, 2.0],
+        rotate: [0, 45, 0],
+        material: tentacle_tip,
+        prism_group: oral_sc,
+        blend_with: [oral_hub]
+      }
+      box oral_throat place(base_box=oral_basin, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+        size: [1.0, 1.0, 1.0],
+        material: oral_plum,
+        prism_group: oral_sc
+      }
+    }
+
+    // === 6 RADIAL SCALLOPED MANTLE PETAL-HOOD FLAPS (Exact Hexaradial Symmetry on Unrotated Hosts!) ===
+    bone petal_f_l attach(parent_box=bell_low_core, anchor=[-0.62, -0.15, 0.98], align=[0, 1, 0]) mirror_x(petal_f_r) {
+      rest_euler: [-26, -30, 0]
+      joint_limits: [[-48, 35], [-15, 15], [-15, 15]]
+      box petal_f_lobe place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.55, 0.15]) {
+        size: [3.0, 2.5, 1.5],
+        material: petal_rim,
+        prism_group: petal_fl_sc,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b, bell_low_core, bell_low_oct, oral_hub]
+      }
+      box petal_f_tip place(base_box=petal_f_lobe, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.35, 0.15]) {
+        size: [2.0, 1.5, 1.0],
+        rotate: [18, 0, 0],
+        material: tentacle_indigo,
+        prism_group: petal_fl_sc
+      }
+    }
+
+    bone petal_m_l attach(parent_box=bell_eq_x, anchor=[-0.80, -0.95, 0.0], align=[0, 1, 0], offset=[0, -0.35, 0]) mirror_x(petal_m_r) {
+      rest_euler: [-26, -90, 0]
+      joint_limits: [[-48, 35], [-15, 15], [-15, 15]]
+      box petal_m_lobe place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.55, 0.15]) {
+        size: [3.0, 2.5, 1.5],
+        material: petal_rim,
+        prism_group: petal_ml_sc,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b, bell_low_core, bell_low_oct, oral_hub]
+      }
+      box petal_m_tip place(base_box=petal_m_lobe, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.35, 0.15]) {
+        size: [2.0, 1.5, 1.0],
+        rotate: [18, 0, 0],
+        material: tentacle_indigo,
+        prism_group: petal_ml_sc
+      }
+    }
+
+    bone petal_b_l attach(parent_box=bell_low_core, anchor=[-0.62, -0.15, -0.98], align=[0, 1, 0]) mirror_x(petal_b_r) {
+      rest_euler: [-26, -150, 0]
+      joint_limits: [[-48, 35], [-15, 15], [-15, 15]]
+      box petal_b_lobe place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.55, 0.15]) {
+        size: [3.0, 2.5, 1.5],
+        material: petal_rim,
+        prism_group: petal_bl_sc,
+        blend_with: [bell_eq_z, bell_eq_x, bell_diag_a, bell_diag_b, bell_low_core, bell_low_oct, oral_hub]
+      }
+      box petal_b_tip place(base_box=petal_b_lobe, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.35, 0.15]) {
+        size: [2.0, 1.5, 1.0],
+        rotate: [18, 0, 0],
+        material: tentacle_indigo,
+        prism_group: petal_bl_sc
+      }
+    }
+
+    // === 6 ARTICULATED SINUOUS 3-JOINT CEPHALOPOD TENTACLES (S-Curved Crown with Subtle Front/Mid/Rear Rhythm!) ===
+    bone tentacle_f_l attach(parent_box=oral_hub, anchor=[-0.54, -0.55, 0.90], align=[0, 1, 0]) mirror_x(tentacle_f_r) {
+      rest_euler: [-27, -30, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-55, 55], [-28, 28], [-25, 25]]
+      box tent_f_s1 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+        size: [2.0, 2.5, 2.0],
+        material: tentacle_indigo,
+        prism_group: tent_fl_s1,
+        blend_with: [oral_hub, bell_low_core, bell_low_oct, petal_f_lobe, petal_f_tip]
+      }
+      bone tentacle_f_l_mid attach(parent_box=tent_f_s1, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+        rest_euler: [38, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box tent_f_s2 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.25, 0]) {
+          size: [1.5, 2.5, 1.5],
+          material: tentacle_indigo,
+          prism_group: tent_fl_s2,
+          blend_with: [tent_f_s1]
+        }
+        bone tentacle_f_l_tip attach(parent_box=tent_f_s2, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.16) {
+          rest_euler: [-36, 0, 0]
+          bio_joint: tentacle_segment
+          joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+          box tent_f_s3 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.18, 0]) {
+            size: [1.0, 2.0, 1.0],
+            material: tentacle_tip,
+            prism_group: tent_fl_s3,
+            blend_with: [tent_f_s2]
+          }
+        }
+      }
+    }
+
+    bone tentacle_m_l attach(parent_box=oral_hub, anchor=[-0.98, -0.55, 0.0], align=[0, 1, 0]) mirror_x(tentacle_m_r) {
+      rest_euler: [-30, -90, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-55, 55], [-28, 28], [-25, 25]]
+      box tent_m_s1 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+        size: [2.0, 2.5, 2.0],
+        material: tentacle_indigo,
+        prism_group: tent_ml_s1,
+        blend_with: [oral_hub, bell_low_core, bell_low_oct, petal_m_lobe, petal_m_tip]
+      }
+      bone tentacle_m_l_mid attach(parent_box=tent_m_s1, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+        rest_euler: [42, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box tent_m_s2 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.25, 0]) {
+          size: [1.5, 2.5, 1.5],
+          material: tentacle_indigo,
+          prism_group: tent_ml_s2,
+          blend_with: [tent_m_s1]
+        }
+        bone tentacle_m_l_tip attach(parent_box=tent_m_s2, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.16) {
+          rest_euler: [-40, 0, 0]
+          bio_joint: tentacle_segment
+          joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+          box tent_m_s3 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.18, 0]) {
+            size: [1.0, 2.0, 1.0],
+            material: tentacle_tip,
+            prism_group: tent_ml_s3,
+            blend_with: [tent_m_s2]
+          }
+        }
+      }
+    }
+
+    bone tentacle_b_l attach(parent_box=oral_hub, anchor=[-0.54, -0.55, -0.90], align=[0, 1, 0]) mirror_x(tentacle_b_r) {
+      rest_euler: [-28, -150, 0]
+      bio_joint: tentacle_segment
+      joint_limits: [[-55, 55], [-28, 28], [-25, 25]]
+      box tent_b_s1 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+        size: [2.0, 2.5, 2.0],
+        material: tentacle_indigo,
+        prism_group: tent_bl_s1,
+        blend_with: [oral_hub, bell_low_core, bell_low_oct, petal_b_lobe, petal_b_tip]
+      }
+      bone tentacle_b_l_mid attach(parent_box=tent_b_s1, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+        rest_euler: [39, 0, 0]
+        bio_joint: tentacle_segment
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box tent_b_s2 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.25, 0]) {
+          size: [1.5, 2.5, 1.5],
+          material: tentacle_indigo,
+          prism_group: tent_bl_s2,
+          blend_with: [tent_b_s1]
+        }
+        bone tentacle_b_l_tip attach(parent_box=tent_b_s2, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.16) {
+          rest_euler: [-38, 0, 0]
+          bio_joint: tentacle_segment
+          joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+          box tent_b_s3 place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.18, 0]) {
+            size: [1.0, 2.0, 1.0],
+            material: tentacle_tip,
+            prism_group: tent_bl_s3,
+            blend_with: [tent_b_s2]
+          }
+        }
+      }
+    }
+  }
+}
+
+@materials {
+  bell_gold: process(family=patterned_skin, coat=plain)
+  bell_crown_gold: process(family=patterned_skin, coat=plain)
+  petal_rim: process(family=patterned_skin, coat=plain)
+  tentacle_indigo: process(family=patterned_skin, coat=plain)
+  tentacle_tip: process(family=patterned_skin, coat=plain)
+  oral_plum: process(family=patterned_skin, coat=plain)
+}
+
+@muscles {
+  muscle mantle_bell_diaphragm {
+    origin_bone: bell_root,
+    insertion_bone: bell_crown,
+    action_axis: y,
+    moment_arm_deg: 2.0,
+    belly_box: bell_eq_z,
+    scale_bulge: 0.065
+  }
+  muscle crown_dome_pulse {
+    origin_bone: bell_root,
+    insertion_bone: bell_crown,
+    action_axis: y,
+    moment_arm_deg: 1.5,
+    scale_bulge: 0.055
+  }
+  muscle oral_rosette_sphincter {
+    origin_bone: bell_root,
+    insertion_bone: oral_mouth,
+    action_axis: y,
+    moment_arm_deg: 1.0,
+    scale_bulge: 0.095
+  }
+}
+
+@behavior {
+  // === CLIP 1: idle_mantle_pulse (3.2s) — Serene Wyveria Area 12 buoyant hover + radial bell pulse ===
+  clip idle_mantle_pulse {
+    duration_s: 3.2, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=0.78, freq_hz=0.3125, phase_deg=0, baseline=0.12)
+    muscle_drive crown_dome_pulse: activation(peak=0.82, freq_hz=0.3125, phase_deg=35, baseline=0.10)
+    muscle_drive oral_rosette_sphincter: activation(peak=0.45, freq_hz=0.3125, phase_deg=90, baseline=0.05)
+
+    key bell_root.position {
+      0.0: [0, 0.2, 0],
+      0.8: [0, 1.5, 0],
+      1.6: [0, 2.2, 0],
+      2.4: [0, 1.0, 0],
+      3.2: [0, 0.2, 0]
+    }
+    key bell_root.rotation {
+      0.0: [2, 0, -3],
+      0.8: [-4, 4, 2],
+      1.6: [3, 0, 4],
+      2.4: [-3, -4, -1],
+      3.2: [2, 0, -3]
+    }
+    key bell_crown.rotation {
+      0.0: [-2, 0, 2],
+      0.8: [3, 0, -2],
+      1.6: [-2, 0, -3],
+      2.4: [2, 0, 2],
+      3.2: [-2, 0, 2]
+    }
+
+    // Gentle synchronized scalloped mantle petal breathing
+    track petal_f_l: wave(axis=x, amp_deg=9, freq_hz=0.3125, phase_deg=20)
+    track petal_f_r: wave(axis=x, amp_deg=9, freq_hz=0.3125, phase_deg=20)
+    track petal_m_l: wave(axis=x, amp_deg=10, freq_hz=0.3125, phase_deg=55)
+    track petal_m_r: wave(axis=x, amp_deg=10, freq_hz=0.3125, phase_deg=55)
+    track petal_b_l: wave(axis=x, amp_deg=9, freq_hz=0.3125, phase_deg=90)
+    track petal_b_r: wave(axis=x, amp_deg=9, freq_hz=0.3125, phase_deg=90)
+
+    // Lazy traveling cephalopod waves down all 6 tentacles (60 deg distal phase lag!)
+    track tentacle_f_l: wave(axis=x, amp_deg=11, freq_hz=0.3125, phase_deg=0)
+    track tentacle_f_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.3125, phase_deg=60)
+    track tentacle_f_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.3125, phase_deg=120)
+    track tentacle_f_r: wave(axis=x, amp_deg=11, freq_hz=0.3125, phase_deg=25)
+    track tentacle_f_r__tentacle_f_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.3125, phase_deg=85)
+    track tentacle_f_r__tentacle_f_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.3125, phase_deg=145)
+
+    track tentacle_m_l: wave(axis=x, amp_deg=12, freq_hz=0.3125, phase_deg=45)
+    track tentacle_m_l_mid: wave(axis=x, amp_deg=15, freq_hz=0.3125, phase_deg=105)
+    track tentacle_m_l_tip: wave(axis=x, amp_deg=19, freq_hz=0.3125, phase_deg=165)
+    track tentacle_m_r: wave(axis=x, amp_deg=12, freq_hz=0.3125, phase_deg=70)
+    track tentacle_m_r__tentacle_m_l_mid: wave(axis=x, amp_deg=15, freq_hz=0.3125, phase_deg=130)
+    track tentacle_m_r__tentacle_m_l_tip: wave(axis=x, amp_deg=19, freq_hz=0.3125, phase_deg=190)
+
+    track tentacle_b_l: wave(axis=x, amp_deg=11, freq_hz=0.3125, phase_deg=90)
+    track tentacle_b_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.3125, phase_deg=150)
+    track tentacle_b_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.3125, phase_deg=210)
+    track tentacle_b_r: wave(axis=x, amp_deg=11, freq_hz=0.3125, phase_deg=115)
+    track tentacle_b_r__tentacle_b_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.3125, phase_deg=175)
+    track tentacle_b_r__tentacle_b_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.3125, phase_deg=235)
+  }
+
+  // === CLIP 2: swim_jet_glide (2.4s) — Dome-foremost cephalopod siphon-jet glide + trailing wake ===
+  clip swim_jet_glide {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=0.95, freq_hz=0.4167, phase_deg=0, baseline=0.08)
+    muscle_drive crown_dome_pulse: activation(peak=0.90, freq_hz=0.4167, phase_deg=20, baseline=0.08)
+
+    key bell_root.position {
+      0.0: [0, 1.4, 0],
+      0.6: [0, 2.9, 0],
+      1.2: [0, 2.0, 0],
+      1.8: [0, 0.9, 0],
+      2.4: [0, 1.4, 0]
+    }
+    key bell_root.rotation {
+      0.0: [40, 0, 0],
+      0.6: [48, 0, 3],
+      1.2: [42, 0, 0],
+      1.8: [36, 0, -3],
+      2.4: [40, 0, 0]
+    }
+    key bell_root.scale {
+      0.0: [1.04, 0.96, 1.04],
+      0.6: [0.92, 1.10, 0.92],
+      1.2: [0.97, 1.04, 0.97],
+      1.8: [1.07, 0.95, 1.07],
+      2.4: [1.04, 0.96, 1.04]
+    }
+    key bell_crown.rotation {
+      0.0: [4, 0, 0],
+      0.6: [-5, 0, 0],
+      1.2: [2, 0, 0],
+      1.8: [6, 0, 0],
+      2.4: [4, 0, 0]
+    }
+
+    // Scalloped petals sleekly hug OUTSIDE the jet-streamlined tentacles (zero graze!)
+    key petal_f_l.rotation { 0.0: [-2, 0, 0], 0.6: [8, 0, 0], 1.2: [3, 0, 0], 1.8: [-10, 0, 0], 2.4: [-2, 0, 0] }
+    key petal_f_r.rotation { 0.0: [-2, 0, 0], 0.6: [8, 0, 0], 1.2: [3, 0, 0], 1.8: [-10, 0, 0], 2.4: [-2, 0, 0] }
+    key petal_m_l.rotation { 0.0: [0, 0, 0], 0.6: [10, 0, 0], 1.2: [4, 0, 0], 1.8: [-10, 0, 0], 2.4: [0, 0, 0] }
+    key petal_m_r.rotation { 0.0: [0, 0, 0], 0.6: [10, 0, 0], 1.2: [4, 0, 0], 1.8: [-10, 0, 0], 2.4: [0, 0, 0] }
+    key petal_b_l.rotation { 0.0: [-4, 0, 0], 0.6: [6, 0, 0], 1.2: [1, 0, 0], 1.8: [-12, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_b_r.rotation { 0.0: [-4, 0, 0], 0.6: [6, 0, 0], 1.2: [1, 0, 0], 1.8: [-12, 0, 0], 2.4: [-4, 0, 0] }
+
+    // Tentacles streamline cleanly aft behind the forward-pitched torpedo bell with phase-delayed whip!
+    key tentacle_f_l.rotation { 0.0: [12, 0, 0], 0.6: [20, 0, 0], 1.2: [14, 0, 0], 1.8: [4, 0, 0], 2.4: [12, 0, 0] }
+    key tentacle_f_r.rotation { 0.0: [12, 0, 0], 0.6: [20, 0, 0], 1.2: [14, 0, 0], 1.8: [4, 0, 0], 2.4: [12, 0, 0] }
+    key tentacle_f_l_mid.rotation { 0.0: [-22, 0, 0], 0.6: [-32, 0, 0], 1.2: [-24, 0, 0], 1.8: [-12, 0, 0], 2.4: [-22, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_mid.rotation { 0.0: [-22, 0, 0], 0.6: [-32, 0, 0], 1.2: [-24, 0, 0], 1.8: [-12, 0, 0], 2.4: [-22, 0, 0] }
+    key tentacle_f_l_tip.rotation { 0.0: [24, 0, 0], 0.6: [36, 0, 0], 1.2: [26, 0, 0], 1.8: [12, 0, 0], 2.4: [24, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_tip.rotation { 0.0: [24, 0, 0], 0.6: [36, 0, 0], 1.2: [26, 0, 0], 1.8: [12, 0, 0], 2.4: [24, 0, 0] }
+
+    key tentacle_m_l.rotation { 0.0: [14, 0, 0], 0.6: [22, 0, 0], 1.2: [16, 0, 0], 1.8: [6, 0, 0], 2.4: [14, 0, 0] }
+    key tentacle_m_r.rotation { 0.0: [14, 0, 0], 0.6: [22, 0, 0], 1.2: [16, 0, 0], 1.8: [6, 0, 0], 2.4: [14, 0, 0] }
+    key tentacle_m_l_mid.rotation { 0.0: [-24, 0, 0], 0.6: [-34, 0, 0], 1.2: [-26, 0, 0], 1.8: [-14, 0, 0], 2.4: [-24, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_mid.rotation { 0.0: [-24, 0, 0], 0.6: [-34, 0, 0], 1.2: [-26, 0, 0], 1.8: [-14, 0, 0], 2.4: [-24, 0, 0] }
+    key tentacle_m_l_tip.rotation { 0.0: [26, 0, 0], 0.6: [38, 0, 0], 1.2: [28, 0, 0], 1.8: [14, 0, 0], 2.4: [26, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_tip.rotation { 0.0: [26, 0, 0], 0.6: [38, 0, 0], 1.2: [28, 0, 0], 1.8: [14, 0, 0], 2.4: [26, 0, 0] }
+
+    key tentacle_b_l.rotation { 0.0: [6, 0, 0], 0.6: [16, 0, 0], 1.2: [8, 0, 0], 1.8: [-4, 0, 0], 2.4: [6, 0, 0] }
+    key tentacle_b_r.rotation { 0.0: [6, 0, 0], 0.6: [16, 0, 0], 1.2: [8, 0, 0], 1.8: [-4, 0, 0], 2.4: [6, 0, 0] }
+    key tentacle_b_l_mid.rotation { 0.0: [-26, 0, 0], 0.6: [-36, 0, 0], 1.2: [-28, 0, 0], 1.8: [-16, 0, 0], 2.4: [-26, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_mid.rotation { 0.0: [-26, 0, 0], 0.6: [-36, 0, 0], 1.2: [-28, 0, 0], 1.8: [-16, 0, 0], 2.4: [-26, 0, 0] }
+    key tentacle_b_l_tip.rotation { 0.0: [28, 0, 0], 0.6: [40, 0, 0], 1.2: [30, 0, 0], 1.8: [16, 0, 0], 2.4: [28, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_tip.rotation { 0.0: [28, 0, 0], 0.6: [40, 0, 0], 1.2: [30, 0, 0], 1.8: [16, 0, 0], 2.4: [28, 0, 0] }
+  }
+
+  // === CLIP 3: crawl_tentacle_amble (2.4s) — Low-skimming hexaradial tripod foraging amble ===
+  clip crawl_tentacle_amble {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=0.72, freq_hz=0.8333, phase_deg=0, baseline=0.14)
+    muscle_drive crown_dome_pulse: activation(peak=0.68, freq_hz=0.8333, phase_deg=45, baseline=0.12)
+
+    key bell_root.position {
+      0.0: [0, -0.8, 0],
+      0.6: [0, -0.2, 0],
+      1.2: [0, -0.8, 0],
+      1.8: [0, -0.2, 0],
+      2.4: [0, -0.8, 0]
+    }
+    key bell_root.rotation {
+      0.0: [10, -8, -8],
+      0.6: [14, 0, 0],
+      1.2: [10, 8, 8],
+      1.8: [14, 0, 0],
+      2.4: [10, -8, -8]
+    }
+    key bell_crown.rotation {
+      0.0: [4, -4, 5],
+      0.6: [-3, 0, 0],
+      1.2: [4, 4, -5],
+      1.8: [-3, 0, 0],
+      2.4: [4, -4, 5]
+    }
+
+    // Petals actively lift OUTWARD (-24 deg) ahead of their reaching tripod arm (zero petal-vs-s2 graze!)
+    key petal_f_l.rotation { 0.0: [-26, 0, 0], 0.6: [-10, 0, 0], 1.2: [4, 0, 0], 1.8: [-12, 0, 0], 2.4: [-26, 0, 0] }
+    key petal_f_r.rotation { 0.0: [4, 0, 0], 0.6: [-12, 0, 0], 1.2: [-26, 0, 0], 1.8: [-10, 0, 0], 2.4: [4, 0, 0] }
+    key petal_m_l.rotation { 0.0: [4, 0, 0], 0.6: [-12, 0, 0], 1.2: [-26, 0, 0], 1.8: [-10, 0, 0], 2.4: [4, 0, 0] }
+    key petal_m_r.rotation { 0.0: [-26, 0, 0], 0.6: [-10, 0, 0], 1.2: [4, 0, 0], 1.8: [-12, 0, 0], 2.4: [-26, 0, 0] }
+    key petal_b_l.rotation { 0.0: [-26, 0, 0], 0.6: [-10, 0, 0], 1.2: [4, 0, 0], 1.8: [-12, 0, 0], 2.4: [-26, 0, 0] }
+    key petal_b_r.rotation { 0.0: [4, 0, 0], 0.6: [-12, 0, 0], 1.2: [-26, 0, 0], 1.8: [-10, 0, 0], 2.4: [4, 0, 0] }
+
+    // Alternating 3-on-3 hexaradial cephalopod tripod stepping stride!
+    key tentacle_f_l.rotation { 0.0: [-28, 12, 0], 0.6: [-8, 0, 0], 1.2: [10, -10, 0], 1.8: [-10, 0, 0], 2.4: [-28, 12, 0] }
+    key tentacle_f_l_mid.rotation { 0.0: [-14, 0, 0], 0.6: [10, 0, 0], 1.2: [16, 0, 0], 1.8: [-6, 0, 0], 2.4: [-14, 0, 0] }
+    key tentacle_f_l_tip.rotation { 0.0: [-10, 0, 0], 0.6: [14, 0, 0], 1.2: [14, 0, 0], 1.8: [-10, 0, 0], 2.4: [-10, 0, 0] }
+
+    key tentacle_f_r.rotation { 0.0: [10, 10, 0], 0.6: [-10, 0, 0], 1.2: [-28, -12, 0], 1.8: [-8, 0, 0], 2.4: [10, 10, 0] }
+    key tentacle_f_r__tentacle_f_l_mid.rotation { 0.0: [16, 0, 0], 0.6: [-6, 0, 0], 1.2: [-14, 0, 0], 1.8: [10, 0, 0], 2.4: [16, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_tip.rotation { 0.0: [14, 0, 0], 0.6: [-10, 0, 0], 1.2: [-10, 0, 0], 1.8: [14, 0, 0], 2.4: [14, 0, 0] }
+
+    key tentacle_m_l.rotation { 0.0: [8, -12, 0], 0.6: [-12, 0, 0], 1.2: [-30, 14, 0], 1.8: [-10, 0, 0], 2.4: [8, -12, 0] }
+    key tentacle_m_l_mid.rotation { 0.0: [14, 0, 0], 0.6: [-6, 0, 0], 1.2: [-16, 0, 0], 1.8: [10, 0, 0], 2.4: [14, 0, 0] }
+    key tentacle_m_l_tip.rotation { 0.0: [12, 0, 0], 0.6: [-10, 0, 0], 1.2: [-12, 0, 0], 1.8: [14, 0, 0], 2.4: [12, 0, 0] }
+
+    key tentacle_m_r.rotation { 0.0: [-30, -14, 0], 0.6: [-10, 0, 0], 1.2: [8, 12, 0], 1.8: [-12, 0, 0], 2.4: [-30, -14, 0] }
+    key tentacle_m_r__tentacle_m_l_mid.rotation { 0.0: [-16, 0, 0], 0.6: [10, 0, 0], 1.2: [14, 0, 0], 1.8: [-6, 0, 0], 2.4: [-16, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_tip.rotation { 0.0: [-12, 0, 0], 0.6: [14, 0, 0], 1.2: [12, 0, 0], 1.8: [-10, 0, 0], 2.4: [-12, 0, 0] }
+
+    key tentacle_b_l.rotation { 0.0: [-26, 10, 0], 0.6: [-8, 0, 0], 1.2: [8, -10, 0], 1.8: [-10, 0, 0], 2.4: [-26, 10, 0] }
+    key tentacle_b_l_mid.rotation { 0.0: [-14, 0, 0], 0.6: [10, 0, 0], 1.2: [14, 0, 0], 1.8: [-6, 0, 0], 2.4: [-14, 0, 0] }
+    key tentacle_b_l_tip.rotation { 0.0: [-10, 0, 0], 0.6: [14, 0, 0], 1.2: [12, 0, 0], 1.8: [-10, 0, 0], 2.4: [-10, 0, 0] }
+
+    key tentacle_b_r.rotation { 0.0: [8, 10, 0], 0.6: [-10, 0, 0], 1.2: [-26, -10, 0], 1.8: [-8, 0, 0], 2.4: [8, 10, 0] }
+    key tentacle_b_r__tentacle_b_l_mid.rotation { 0.0: [14, 0, 0], 0.6: [-6, 0, 0], 1.2: [-14, 0, 0], 1.8: [10, 0, 0], 2.4: [14, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_tip.rotation { 0.0: [12, 0, 0], 0.6: [-10, 0, 0], 1.2: [-10, 0, 0], 1.8: [14, 0, 0], 2.4: [12, 0, 0] }
+  }
+
+  // === CLIP 4: petal_flare_display (2.4s) — Juvenile Xu Wu blooming threat flare & underside mouth reveal! ===
+  clip petal_flare_display {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=1.0, freq_hz=0.4167, phase_deg=0, baseline=0.25)
+    muscle_drive crown_dome_pulse: activation(peak=0.95, freq_hz=0.4167, phase_deg=15, baseline=0.20)
+    muscle_drive oral_rosette_sphincter: activation(peak=1.0, freq_hz=0.8333, phase_deg=0, baseline=0.20)
+
+    key bell_root.position {
+      0.0: [0, 0.5, 0],
+      0.5: [0, 0.0, 0],
+      1.1: [0, 2.8, 0],
+      1.6: [0, 2.5, 0],
+      2.4: [0, 0.5, 0]
+    }
+    key bell_root.rotation {
+      0.0: [-6, 0, 0],
+      0.5: [8, 0, 0],
+      1.1: [-34, 0, 0],
+      1.6: [-30, 0, 0],
+      2.4: [-6, 0, 0]
+    }
+    key bell_root.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.5: [0.95, 1.05, 0.95],
+      1.1: [1.10, 0.92, 1.10],
+      1.6: [1.08, 0.94, 1.08],
+      2.4: [1.00, 1.00, 1.00]
+    }
+    key bell_crown.rotation {
+      0.0: [0, 0, 0],
+      0.5: [6, 0, 0],
+      1.1: [-10, 0, 0],
+      1.6: [-8, 0, 0],
+      2.4: [0, 0, 0]
+    }
+    key oral_mouth.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.5: [0.96, 0.98, 0.96],
+      1.1: [1.16, 1.10, 1.16],
+      1.6: [1.12, 1.08, 1.12],
+      2.4: [1.00, 1.00, 1.00]
+    }
+
+    key petal_f_l.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_f_r.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_m_l.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_m_r.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_b_l.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key petal_b_r.rotation { 0.0: [-4, 0, 0], 0.5: [8, 0, 0], 1.1: [-44, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+
+    key tentacle_f_l.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-44, 0, 0], 1.6: [-38, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_f_r.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-44, 0, 0], 1.6: [-38, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_f_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_f_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+
+    key tentacle_m_l.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-46, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_m_r.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-46, 0, 0], 1.6: [-40, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_m_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_m_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+
+    key tentacle_b_l.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-44, 0, 0], 1.6: [-38, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_b_r.rotation { 0.0: [-4, 0, 0], 0.5: [12, 0, 0], 1.1: [-44, 0, 0], 1.6: [-38, 0, 0], 2.4: [-4, 0, 0] }
+    key tentacle_b_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_mid.rotation { 0.0: [0, 0, 0], 0.5: [14, 0, 0], 1.1: [-24, 0, 0], 1.6: [-18, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_b_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_tip.rotation { 0.0: [0, 0, 0], 0.5: [10, 0, 0], 1.1: [24, 0, 0], 1.6: [30, 0, 0], 2.4: [0, 0, 0] }
+  }
+
+  // === CLIP 5: startle_ink_dart (1.8s) — Explosive capture-net startle crouch -> vertical rocket dart! ===
+  clip startle_ink_dart {
+    duration_s: 1.8, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=1.0, freq_hz=0.5556, phase_deg=0, baseline=0.10)
+    muscle_drive crown_dome_pulse: activation(peak=0.95, freq_hz=0.5556, phase_deg=15, baseline=0.10)
+
+    key bell_root.position {
+      0.0: [0, 0.4, 0],
+      0.35: [0, -0.7, 0],
+      0.80: [0, 4.5, 0],
+      1.25: [0, 2.2, 0],
+      1.8: [0, 0.4, 0]
+    }
+    key bell_root.rotation {
+      0.0: [0, 0, 0],
+      0.35: [12, 0, -6],
+      0.80: [-22, 14, 18],
+      1.25: [-8, 6, 6],
+      1.8: [0, 0, 0]
+    }
+    key bell_root.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.35: [1.10, 0.90, 1.10],
+      0.80: [0.87, 1.15, 0.87],
+      1.25: [0.96, 1.04, 0.96],
+      1.8: [1.00, 1.00, 1.00]
+    }
+    key bell_crown.rotation {
+      0.0: [0, 0, 0],
+      0.35: [6, 0, 0],
+      0.80: [-10, 0, 8],
+      1.25: [-4, 0, 3],
+      1.8: [0, 0, 0]
+    }
+
+    // Petals flare on crouch anticipation, then sleekly hug outside rocket tentacles (+8 deg, zero graze!)
+    key petal_f_l.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [8, 0, 0], 1.25: [3, 0, 0], 1.8: [0, 0, 0] }
+    key petal_f_r.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [8, 0, 0], 1.25: [3, 0, 0], 1.8: [0, 0, 0] }
+    key petal_m_l.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [10, 0, 0], 1.25: [4, 0, 0], 1.8: [0, 0, 0] }
+    key petal_m_r.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [10, 0, 0], 1.25: [4, 0, 0], 1.8: [0, 0, 0] }
+    key petal_b_l.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [8, 0, 0], 1.25: [3, 0, 0], 1.8: [0, 0, 0] }
+    key petal_b_r.rotation { 0.0: [0, 0, 0], 0.35: [-26, 0, 0], 0.80: [8, 0, 0], 1.25: [3, 0, 0], 1.8: [0, 0, 0] }
+
+    key tentacle_f_l.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [18, 0, 0], 1.25: [6, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_f_r.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [18, 0, 0], 1.25: [6, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_f_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-34, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-34, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_f_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [34, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [34, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+
+    key tentacle_m_l.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [20, 0, 0], 1.25: [8, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_m_r.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [20, 0, 0], 1.25: [8, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_m_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-36, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-36, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_m_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [36, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [36, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+
+    key tentacle_b_l.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [18, 0, 0], 1.25: [6, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_b_r.rotation { 0.0: [0, 0, 0], 0.35: [-24, 0, 0], 0.80: [18, 0, 0], 1.25: [6, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_b_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-34, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_mid.rotation { 0.0: [0, 0, 0], 0.35: [20, 0, 0], 0.80: [-34, 0, 0], 1.25: [-14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_b_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [34, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_tip.rotation { 0.0: [0, 0, 0], 0.35: [-16, 0, 0], 0.80: [34, 0, 0], 1.25: [14, 0, 0], 1.8: [0, 0, 0] }
+  }
+
+  // === CLIP 6: sleep_bell_curled (3.6s) — Cozy tucked radial lotus-spiral pelagic slumber ===
+  clip sleep_bell_curled {
+    duration_s: 3.6, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive mantle_bell_diaphragm: activation(peak=0.70, freq_hz=0.2778, phase_deg=0, baseline=0.18)
+    muscle_drive crown_dome_pulse: activation(peak=0.64, freq_hz=0.2778, phase_deg=30, baseline=0.14)
+
+    key bell_root.position {
+      0.0: [0, -0.8, 0],
+      1.8: [0, -0.1, 0],
+      3.6: [0, -0.8, 0]
+    }
+    key bell_root.rotation {
+      0.0: [16, 0, -14],
+      1.8: [19, 3, -11],
+      3.6: [16, 0, -14]
+    }
+    key bell_crown.rotation {
+      0.0: [4, 0, -3],
+      1.8: [1, 0, -1],
+      3.6: [4, 0, -3]
+    }
+
+    // Petals cup warmly outside the tucked sleeping tentacle spiral (zero petal-vs-s1 graze!)
+    key petal_f_l.rotation { 0.0: [3, 0, 0], 1.8: [-1, 0, 0], 3.6: [3, 0, 0] }
+    key petal_f_r.rotation { 0.0: [3, 0, 0], 1.8: [-1, 0, 0], 3.6: [3, 0, 0] }
+    key petal_m_l.rotation { 0.0: [4, 0, 0], 1.8: [0, 0, 0], 3.6: [4, 0, 0] }
+    key petal_m_r.rotation { 0.0: [4, 0, 0], 1.8: [0, 0, 0], 3.6: [4, 0, 0] }
+    key petal_b_l.rotation { 0.0: [3, 0, 0], 1.8: [-1, 0, 0], 3.6: [3, 0, 0] }
+    key petal_b_r.rotation { 0.0: [3, 0, 0], 1.8: [-1, 0, 0], 3.6: [3, 0, 0] }
+
+    // Cozy tucked sleeping bud: symmetric gentle inward curl with clean radial spacing (zero tip/mid collision!)
+    key tentacle_f_l.rotation { 0.0: [8, 0, 0], 1.8: [5, 0, 0], 3.6: [8, 0, 0] }
+    key tentacle_f_r.rotation { 0.0: [8, 0, 0], 1.8: [5, 0, 0], 3.6: [8, 0, 0] }
+    key tentacle_f_l_mid.rotation { 0.0: [16, 0, 0], 1.8: [12, 0, 0], 3.6: [16, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_mid.rotation { 0.0: [16, 0, 0], 1.8: [12, 0, 0], 3.6: [16, 0, 0] }
+    key tentacle_f_l_tip.rotation { 0.0: [22, 0, 0], 1.8: [16, 0, 0], 3.6: [22, 0, 0] }
+    key tentacle_f_r__tentacle_f_l_tip.rotation { 0.0: [22, 0, 0], 1.8: [16, 0, 0], 3.6: [22, 0, 0] }
+
+    key tentacle_m_l.rotation { 0.0: [10, 0, 0], 1.8: [6, 0, 0], 3.6: [10, 0, 0] }
+    key tentacle_m_r.rotation { 0.0: [10, 0, 0], 1.8: [6, 0, 0], 3.6: [10, 0, 0] }
+    key tentacle_m_l_mid.rotation { 0.0: [18, 0, 0], 1.8: [13, 0, 0], 3.6: [18, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_mid.rotation { 0.0: [18, 0, 0], 1.8: [13, 0, 0], 3.6: [18, 0, 0] }
+    key tentacle_m_l_tip.rotation { 0.0: [24, 0, 0], 1.8: [18, 0, 0], 3.6: [24, 0, 0] }
+    key tentacle_m_r__tentacle_m_l_tip.rotation { 0.0: [24, 0, 0], 1.8: [18, 0, 0], 3.6: [24, 0, 0] }
+
+    key tentacle_b_l.rotation { 0.0: [8, 0, 0], 1.8: [5, 0, 0], 3.6: [8, 0, 0] }
+    key tentacle_b_r.rotation { 0.0: [8, 0, 0], 1.8: [5, 0, 0], 3.6: [8, 0, 0] }
+    key tentacle_b_l_mid.rotation { 0.0: [16, 0, 0], 1.8: [12, 0, 0], 3.6: [16, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_mid.rotation { 0.0: [16, 0, 0], 1.8: [12, 0, 0], 3.6: [16, 0, 0] }
+    key tentacle_b_l_tip.rotation { 0.0: [22, 0, 0], 1.8: [16, 0, 0], 3.6: [22, 0, 0] }
+    key tentacle_b_r__tentacle_b_l_tip.rotation { 0.0: [22, 0, 0], 1.8: [16, 0, 0], 3.6: [22, 0, 0] }
+  }
+}

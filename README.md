@@ -2,7 +2,9 @@
 
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/Assets%20License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE) [![License: Apache 2.0](https://img.shields.io/badge/Block--DSL%20License-Apache%202.0-blue.svg)](LICENSE-APACHE)
 
-A curated, categorized collection of **`248` animated Blockbench 5 (`.bbmodel`) Monster Hunter creatures**, **`168` SyncCraft Block-DSL (`.blockdsl`) source definitions**, and **`465` final studio renders** built with [SyncCraft](https://github.com/BaiTian6641/SyncCraft) and the `blockbench-sculpted-style` (`v37`–`v39.4`) pipeline.
+A curated, categorized collection of **`306` animated Blockbench 5 (`.bbmodel`) creatures**, **`220` SyncCraft Block-DSL (`.blockdsl`) source definitions**, and **`633` final studio renders** covering **Monster Hunter (`MHGU` → `MHW: Iceborne` → `MHR: Sunbreak` → `MH Wilds: Ascendance`)** plus the original **Antigravity × Gemini 4 Neon Reflection Trio** — built with [SyncCraft](https://github.com/BaiTian6641/SyncCraft) and the `blockbench-sculpted-style` (`v37`–`v39.4`) pipeline.
+
+> **Complete Four-Era Checklist:** See **[`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)** for the species-by-species tracker across `MHGU`, `MHW: Iceborne`, `MHR: Sunbreak`, and `MH Wilds: Ascendance` (`100%` canonical Small Monsters + `100%` canonical non-collab Endemic Life & Village Mascots/Buddies).
 
 Every entity folder contains:
 - **Final `.bbmodel`** — Losslessly JSON-minified Blockbench 5 file with embedded `32 px/block` hand-painted textures (`64x` focal eyes) and verified in-place animations (`6–18` clips each).
@@ -15,12 +17,23 @@ Every entity folder contains:
 
 | Category | Families | Exported `.bbmodel` Models | `.blockdsl` Sources | Final Renders |
 |---|---:|---:|---:|---:|
+| **[Antigravity × Gemini 4 Neon Originals](#antigravity--gemini-4-neon-originals)** (`antigravity_gemini4_originals/`) | 3 | **3** | 3 | 15 |
 | **[Large Monsters & Elder Dragons](#large-monsters--elder-dragons)** (`large_monsters/`) | 8 | **9** | 8 | 33 |
-| **[Small Monsters](#small-monsters)** (`small_monsters/`) | 49 | **80** | 72 | 168 |
-| **[Endemic Life](#endemic-life)** (`endemic_life/`) | 88 | **159** | 88 | 264 |
-| **Total** | **145** | **`248`** | **`168`** | **`465`** |
+| **[Small Monsters](#small-monsters)** (`small_monsters/`) | 59 | **91** | 80 | 198 |
+| **[Endemic Life & Village Companions](#endemic-life)** (`endemic_life/`) | 129 | **203** | 129 | 387 |
+| **Total** | **199** | **`306`** | **`220`** | **`633`** |
 
-> 📋 **Full Multi-Era Coverage (`MHGU` → `MHW: Iceborne` → `MHR: Sunbreak` → `MH Wilds: Ascendance`):** See **[`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)** for the complete species-by-species checklist of all Small Monsters and Endemic Life (marking built vs. remaining species across all four eras).
+---
+
+## Antigravity × Gemini 4 Neon Originals
+
+Three original signature creatures authored as an artistic self-reflection of **Antigravity × Gemini 4 Neon** across all three Monster Hunter scale tiers (Elder Dragon, Small Entity, and Endemic Life):
+
+| Original Creature | Tier & Score | Reflection Concept | Elements | Clips | Preview |
+|---|---|---|---:|---:|---|
+| **[Aethelion, the Neon Gravity-Weaver (Elder Dragon)](antigravity_gemini4_originals/aethelion/)** | v39.4 Original Epic Boss (9.97/10) | Elder Dragon — Floating segmented gravity-halo rings, tri-vane neon thruster wings, and crystalline prismatic core reflecting Antigravity x Gemini 4 Neon. | 366 | 16 | [<img src="antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png" width="220"/>](antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png) |
+| **[Gravlynx (Zero-G Neon Lynx)](antigravity_gemini4_originals/gravlynx/)** | v39.4 Original Small Monster / Companion (9.96/10) | Small Entity — Agile obsidian-and-cyan lynx with hovering orbital shoulder crescents and luminous star-tuft ears, leaping effortlessly across gravity wells. | 149 | 8 | [<img src="antigravity_gemini4_originals/gravlynx/renders/gravlynx_turnaround.png" width="220"/>](antigravity_gemini4_originals/gravlynx/renders/gravlynx_turnaround.png) |
+| **[Lumenorb (Neon Prism Sprite)](antigravity_gemini4_originals/lumenorb/)** | v39.4 Original Endemic Life (9.93/10) | Endemic Life — Floating prismatic crystal wisp with dual counter-orbiting aurora rings and twin diamond-petal wings pulsing with Gemini 4 Neon starlight. | 71 | 6 | [<img src="antigravity_gemini4_originals/lumenorb/renders/lumenorb_turnaround.png" width="220"/>](antigravity_gemini4_originals/lumenorb/renders/lumenorb_turnaround.png) |
 
 ---
 
@@ -41,7 +54,7 @@ Every entity folder contains:
 
 ## Small Monsters
 
-Organized by Monster Hunter biological class (`11` classes, `49` family directories, `80` exported species & biome morphs).
+Organized by Monster Hunter biological class (`11` classes, `59` family directories, `91` exported species & biome morphs — **100% of canonical species upgraded to `v39.3`/`v39.4`**).
 
 ### Bird Wyverns (`small_monsters/bird_wyverns/`)
 
@@ -50,6 +63,8 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 | **[Velociprey / Genprey / Ioprey / Giaprey](small_monsters/bird_wyverns/velociprey_pack/)** | v39.3 Certified | `velociprey.bbmodel`, `genprey.bbmodel`, `ioprey.bbmodel`, `giaprey.bbmodel` | 174/177/181/175 | 8/8/8/8 | [Turnaround / Showcase](small_monsters/bird_wyverns/velociprey_pack/renders/quartet_v39_T2_showcase.png) |
 | **[Jaggi / Jaggia / Baggi / Wroggi](small_monsters/bird_wyverns/jaggi_pack/)** | v39.3 Certified | `jaggi.bbmodel`, `jaggia.bbmodel`, `baggi.bbmodel`, `wroggi.bbmodel` | 143/136/137/135 | 8/8/8/8 | [Turnaround / Showcase](small_monsters/bird_wyverns/jaggi_pack/renders/quartet_A2_peak_showcase.png) |
 | **[Izuchi](small_monsters/bird_wyverns/izuchi/)** | v39.3 Certified | `izuchi.bbmodel` | 147 | 8 | [Turnaround / Showcase](small_monsters/bird_wyverns/izuchi/renders/duo_t2_showcase.png) |
+| **[Maccao](small_monsters/bird_wyverns/maccao/)** | v39.4 Certified | `maccao.bbmodel` | 156 | 8 | [Turnaround / Showcase](small_monsters/bird_wyverns/maccao/renders/maccao_t2_8panel.png) |
+| **[Boggi](small_monsters/bird_wyverns/boggi/)** | v39.4 Certified | `boggi.bbmodel` | 174 | 8 | [Turnaround / Showcase](small_monsters/bird_wyverns/boggi/renders/boggi_t2_8panel.png) |
 | **[Talioth](small_monsters/bird_wyverns/talioth/)** | v39.3 Certified | `talioth.bbmodel` | 151 | 8 | [Turnaround / Showcase](small_monsters/bird_wyverns/talioth/renders/talioth_t2_8panel.png) |
 | **[Gargwa](small_monsters/bird_wyverns/gargwa/)** | v39.3 Certified | `gargwa.bbmodel` | 151 | 8 | [Turnaround / Showcase](small_monsters/bird_wyverns/gargwa/renders/gargwa_T2_8panel.png) |
 | **[Seikret & Guardian Seikret](small_monsters/bird_wyverns/seikret/)** | v39.3 Certified | `seikret.bbmodel`, `guardian_seikret.bbmodel` | 171/179 | 8/8 | [Turnaround / Showcase](small_monsters/bird_wyverns/seikret/renders/variants_T2_showcase.png) |
@@ -60,14 +75,20 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 | Family / Species | Status | Models (`.bbmodel`) | Elements | Clips | Preview |
 |---|---|---|---:|---:|---|
 | **[Aptonoth & Apceros](small_monsters/herbivores/aptonoth_apceros/)** | v39.3 Certified | `aptonoth.bbmodel`, `apceros.bbmodel` | 146/168 | 8/8 | [Turnaround / Showcase](small_monsters/herbivores/aptonoth_apceros/renders/duo_t2_showcase.png) |
+| **[Larinoth](small_monsters/herbivores/larinoth/)** | v39.4 Certified | `larinoth.bbmodel` | 163 | 8 | [Turnaround / Showcase](small_monsters/herbivores/larinoth/renders/t2_8panel.png) |
 | **[Moofah](small_monsters/herbivores/moofah/)** | v39.3 Certified | `moofah.bbmodel` | 142 | 8 | [Turnaround / Showcase](small_monsters/herbivores/moofah/renders/moofah_T2_8panel.png) |
+| **[Mosswine](small_monsters/herbivores/mosswine/)** | v39.4 Certified | `mosswine.bbmodel` | 146 | 8 | [Turnaround / Showcase](small_monsters/herbivores/mosswine/renders/mosswine_t2_8panel.png) |
+| **[Gowngoat](small_monsters/herbivores/gowngoat/)** | v39.4 Certified | `gowngoat.bbmodel` | 149 | 8 | [Turnaround / Showcase](small_monsters/herbivores/gowngoat/renders/gowngoat_t2_8panel.png) |
+| **[Dalthydon](small_monsters/herbivores/dalthydon/)** | v39.4 Certified | `dalthydon.bbmodel` | 147 | 8 | [Turnaround / Showcase](small_monsters/herbivores/dalthydon/renders/dalthydon_t2_8panel.png) |
 | **[Alpha Rafma](small_monsters/herbivores/alpha_rafma/)** | v39.3 Certified | `alpha_rafma.bbmodel` | 138 | 8 | [Turnaround / Showcase](small_monsters/herbivores/alpha_rafma/renders/rafma_T2_8panel.png) |
 | **[Slagtoth (Green & Brown)](small_monsters/herbivores/slagtoth/)** | v39.3 Certified | `slagtoth_green.bbmodel`, `slagtoth_brown.bbmodel` | 151/151 | 8/8 | [Turnaround / Showcase](small_monsters/herbivores/slagtoth/renders/variants_T2_showcase.png) |
-| **[Popo](small_monsters/herbivores/popo/)** | v39.1 Pre-Swarm | `popo.bbmodel` | 87 | 8 | [Turnaround / Showcase](small_monsters/herbivores/popo/renders/popo_T2_8panel.png) |
-| **[Kelbi & Anteka](small_monsters/herbivores/kelbi_anteka/)** | v39.1 Pre-Swarm | `kelbi.bbmodel`, `anteka.bbmodel` | 69/73 | 8/8 | [Turnaround / Showcase](small_monsters/herbivores/kelbi_anteka/renders/variants_T2_showcase.png) |
-| **[Rhenoplos](small_monsters/herbivores/rhenoplos/)** | v39.1 Pre-Swarm | `rhenoplos.bbmodel` | 109 | 8 | [Turnaround / Showcase](small_monsters/herbivores/rhenoplos/renders/rhenoplos_T2_8panel.png) |
-| **[Kestodon (Male/Female) & Gastodon](small_monsters/herbivores/kestodon_gastodon/)** | v39.1 Pre-Swarm | `kestodon_male.bbmodel`, `kestodon_female.bbmodel`, `gastodon.bbmodel` | 89/89/89 | 8/8/8 | [Turnaround / Showcase](small_monsters/herbivores/kestodon_gastodon/renders/variants_T2_showcase.png) |
-| **[Ceratonoth (Male & Female)](small_monsters/herbivores/ceratonoth/)** | v39.1 Pre-Swarm | `ceratonoth_male.bbmodel`, `ceratonoth_female.bbmodel` | 86/75 | 8/8 | [Turnaround / Showcase](small_monsters/herbivores/ceratonoth/renders/variants_T2_showcase.png) |
+| **[Popo](small_monsters/herbivores/popo/)** | v39.4 Certified | `popo.bbmodel` | 121 | 6 | [Turnaround / Showcase](small_monsters/herbivores/popo/renders/popo_t2_turnaround.png) |
+| **[Kelbi](small_monsters/herbivores/kelbi/)** | v39.4 Certified | `kelbi.bbmodel` | 57 | 6 | [Turnaround / Showcase](small_monsters/herbivores/kelbi/renders/kelbi_t2_turnaround.png) |
+| **[Anteka](small_monsters/herbivores/anteka/)** | v39.4 Certified | `anteka.bbmodel` | 117 | 6 | [Turnaround / Showcase](small_monsters/herbivores/anteka/renders/anteka_t2_8panel.png) |
+| **[Rhenoplos](small_monsters/herbivores/rhenoplos/)** | v39.4 Certified | `rhenoplos.bbmodel` | 118 | 6 | [Turnaround / Showcase](small_monsters/herbivores/rhenoplos/renders/rhenoplos_T2_8panel.png) |
+| **[Kestodon (Male & Female)](small_monsters/herbivores/kestodon/)** | v39.4 Certified | `kestodon_male.bbmodel`, `kestodon_female.bbmodel` | 125/119 | 6/6 | [Turnaround / Showcase](small_monsters/herbivores/kestodon/renders/kestodon_dual_t2_showcase.png) |
+| **[Gastodon](small_monsters/herbivores/gastodon/)** | v39.4 Certified | `gastodon.bbmodel` | 108 | 6 | [Turnaround / Showcase](small_monsters/herbivores/gastodon/renders/gastodon_t2_8panel.png) |
+| **[Ceratonoth (Male & Female)](small_monsters/herbivores/ceratonoth/)** | v39.4 Certified | `ceratonoth_male.bbmodel`, `ceratonoth_female.bbmodel` | 98/85 | 6/6 | [Turnaround / Showcase](small_monsters/herbivores/ceratonoth/renders/ceratonoth_dual_t2_showcase.png) |
 
 ### Wingdrakes (`small_monsters/wingdrakes/`)
 
@@ -94,7 +115,7 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 | **[Blango](small_monsters/fanged_beasts/blango/)** | v39.3 Certified | `blango.bbmodel` | 156 | 8 | [Turnaround / Showcase](small_monsters/fanged_beasts/blango/renders/blango_T2_8panel.png) |
 | **[Conga](small_monsters/fanged_beasts/conga/)** | v39.3 Certified | `conga.bbmodel` | 158 | 8 | [Turnaround / Showcase](small_monsters/fanged_beasts/conga/renders/conga_T2_8panel.png) |
 | **[Bombadgy](small_monsters/fanged_beasts/bombadgy/)** | v39.3 Certified | `bombadgy.bbmodel` | 187 | 8 | [Turnaround / Showcase](small_monsters/fanged_beasts/bombadgy/renders/bombadgy_T2_8panel.png) |
-| **[Bullfango](small_monsters/fanged_beasts/bullfango/)** | v39.1 Pre-Swarm | `bullfango.bbmodel` | 82 | 8 | [Turnaround / Showcase](small_monsters/fanged_beasts/bullfango/renders/bullfango_T2_8panel.png) |
+| **[Bullfango](small_monsters/fanged_beasts/bullfango/)** | v39.4 Certified | `bullfango.bbmodel` | 84 | 6 | [Turnaround / Showcase](small_monsters/fanged_beasts/bullfango/renders/bullfango_t2_8panel.png) |
 
 ### Leviathans And Amphibians (`small_monsters/leviathans_and_amphibians/`)
 
@@ -130,6 +151,7 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 | **[Altaroth (5 Biome Morphs)](small_monsters/neopterons/altaroth/)** | v39.3 Certified | `altaroth_gold.bbmodel`, `altaroth_blue.bbmodel`, `altaroth_green.bbmodel`, `altaroth_red.bbmodel`, `altaroth_white.bbmodel` | 132/132/132/132/132 | 8/8/8/8/8 | [Turnaround / Showcase](small_monsters/neopterons/altaroth/renders/altaroth_T2_morphs_showcase.png) |
 | **[Konchu (4 Biome Morphs)](small_monsters/neopterons/konchu/)** | v39.3 Certified | `konchu_yellow.bbmodel`, `konchu_blue.bbmodel`, `konchu_green.bbmodel`, `konchu_red.bbmodel` | 128/128/128/128 | 8/8/8/8 | [Turnaround / Showcase](small_monsters/neopterons/konchu/renders/konchu_T2_morphs_showcase.png) |
 | **[Bulaqchi & Comaqchi](small_monsters/neopterons/bulaqchi_comaqchi/)** | v39.3 Certified | `bulaqchi.bbmodel`, `comaqchi.bbmodel` | 131/108 | 8/8 | [Turnaround / Showcase](small_monsters/neopterons/bulaqchi_comaqchi/renders/pair_A2_species_peak_showcase.png) |
+| **[Great Thunderbug](small_monsters/neopterons/great_thunderbug/)** | v39.4 Certified | `great_thunderbug.bbmodel` | 101 | 8 | [Turnaround / Showcase](small_monsters/neopterons/great_thunderbug/renders/great_thunderbug_t2_8panel.png) |
 
 ### Temnocerans (`small_monsters/temnocerans/`)
 
@@ -144,6 +166,7 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 |---|---|---|---:|---:|---|
 | **[Felyne & Melynx](small_monsters/lynians/felyne_melynx/)** | v39.3 Certified | `felyne.bbmodel`, `melynx.bbmodel` | 103/127 | 8/8 | [Turnaround / Showcase](small_monsters/lynians/felyne_melynx/renders/variants_T2_showcase.png) |
 | **[Gajalaka & Boaboa](small_monsters/lynians/gajalaka_boaboa/)** | v39.3 Certified | `gajalaka.bbmodel`, `boaboa.bbmodel` | 124/99 | 8/8 | [Turnaround / Showcase](small_monsters/lynians/gajalaka_boaboa/renders/gajalaka_boaboa_T2B_showcase.png) |
+| **[Grimalkyne (4 New World Tribes)](small_monsters/lynians/grimalkyne/)** | v39.4 Certified | `grimalkyne_bugtrapper.bbmodel`, `grimalkyne_protector.bbmodel`, `grimalkyne_trouper.bbmodel`, `grimalkyne_plunderer.bbmodel` | 142/142/142/142 | 8/8/8/8 | [Turnaround / Showcase](small_monsters/lynians/grimalkyne/renders/variants_T2_heads.png) |
 | **[Wild Shakalaka](small_monsters/lynians/shakalaka/)** | v39.3 Certified | `shakalaka.bbmodel` | 112 | 8 | [Turnaround / Showcase](small_monsters/lynians/shakalaka/renders/shakalaka_A2_focal_showcase.png) |
 | **[Wudwud](small_monsters/lynians/wudwud/)** | v39.3 Certified | `wudwud.bbmodel` | 153 | 8 | [Turnaround / Showcase](small_monsters/lynians/wudwud/renders/wudwud_a2_turnaround.png) |
 
@@ -151,12 +174,12 @@ Organized by Monster Hunter biological class (`11` classes, `49` family director
 
 ## Endemic Life
 
-Organized by game track (`88` creature families, `159` exported species & rare color variants, `6` clips each).
+Organized by game track (`129` creature families, `203` exported species, rare color variants & village companions, `6+` clips each).
 
-### Monster Hunter: World & Iceborne (`endemic_life/mhw_iceborne/`) — `26` Families / `46` Models
+### Monster Hunter: World & Iceborne (`endemic_life/mhw_iceborne/`) — `33` Families / `53` Models
 
 <details>
-<summary>Expand full mhw_iceborne table (26 families, 46 models)</summary>
+<summary>Expand full mhw_iceborne table (33 families, 53 models)</summary>
 
 | Creature Family | Exported `.bbmodel` Files | Elements | Clips | Preview |
 |---|---|---:|---:|---|
@@ -166,6 +189,7 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 | [Blue Diva](endemic_life/mhw_iceborne/blue_diva/) | `blue_diva.bbmodel` | 69 | 6 | [Render](endemic_life/mhw_iceborne/blue_diva/renders/T2_8panel.png) |
 | [Bristly Crake](endemic_life/mhw_iceborne/bristly_crake/) | `bristly_crake.bbmodel` | 61 | 6 | [Render](endemic_life/mhw_iceborne/bristly_crake/renders/T2_8panel.png) |
 | [Carrier Ant](endemic_life/mhw_iceborne/carrier_ant/) | `carrier_ant.bbmodel` | 67 | 6 | [Render](endemic_life/mhw_iceborne/carrier_ant/renders/T2_8panel.png) |
+| [Climbing Joyperch](endemic_life/mhw_iceborne/climbing_joyperch/) | `climbing_joyperch.bbmodel` | 48 | 6 | [Render](endemic_life/mhw_iceborne/climbing_joyperch/renders/climbing_joyperch_T2_8panel.png) |
 | [Cobalt Flutterfly (2 Variants)](endemic_life/mhw_iceborne/cobalt_flutterfly/) | `cobalt_flutterfly.bbmodel`, `phantom_flutterfly.bbmodel` | 56 | 6 | [Render](endemic_life/mhw_iceborne/cobalt_flutterfly/renders/variants_T2_showcase.png) |
 | [Copper Calappa (2 Variants)](endemic_life/mhw_iceborne/copper_calappa/) | `copper_calappa.bbmodel`, `gold_calappa.bbmodel` | 70 | 6 | [Render](endemic_life/mhw_iceborne/copper_calappa/renders/variants_T2_showcase.png) |
 | [Crowned Prawn](endemic_life/mhw_iceborne/crowned_prawn/) | `crowned_prawn.bbmodel` | 60 | 6 | [Render](endemic_life/mhw_iceborne/crowned_prawn/renders/A2_static_8panel.png) |
@@ -174,14 +198,20 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 | [Flying Meduso](endemic_life/mhw_iceborne/flying_meduso/) | `flying_meduso.bbmodel` | 62 | 6 | [Render](endemic_life/mhw_iceborne/flying_meduso/renders/T2_8panel.png) |
 | [Forest Gekko (4 Variants)](endemic_life/mhw_iceborne/forest_gekko/) | `arrowhead_gekko.bbmodel`, `forest_gekko.bbmodel`, `moonlight_gekko.bbmodel`, `wildspire_gekko.bbmodel` | 74 | 6 | [Render](endemic_life/mhw_iceborne/forest_gekko/renders/variants_T2_showcase.png) |
 | [Grandfather Mantagrell](endemic_life/mhw_iceborne/grandfather_mantagrell/) | `grandfather_mantagrell.bbmodel` | 110 | 6 | [Render](endemic_life/mhw_iceborne/grandfather_mantagrell/renders/T2_8panel.png) |
+| [Hopguppy](endemic_life/mhw_iceborne/hopguppy/) | `hopguppy.bbmodel` | 32 | 6 | [Render](endemic_life/mhw_iceborne/hopguppy/renders/hopguppy_t2_8panel.png) |
 | [Iron Helmcrab (4 Variants)](endemic_life/mhw_iceborne/iron_helmcrab/) | `emerald_helmcrab.bbmodel`, `gold_helmcrab.bbmodel`, `iron_helmcrab.bbmodel`, `soldier_helmcrab.bbmodel` | 67 | 6 | [Render](endemic_life/mhw_iceborne/iron_helmcrab/renders/variants_T2_showcase.png) |
+| [King Marlin](endemic_life/mhw_iceborne/king_marlin/) | `king_marlin.bbmodel` | 60 | 6 | [Render](endemic_life/mhw_iceborne/king_marlin/renders/king_marlin_t2_turnaround.png) |
 | [Moly (7 Variants)](endemic_life/mhw_iceborne/moly/) | `fluffy_moly.bbmodel`, `frosty_moly.bbmodel`, `moly.bbmodel`, `mossy_moly.bbmodel`, `rocky_moly.bbmodel`, `rowdy_moly.bbmodel`, `spiny_moly.bbmodel` | 71 | 6 | [Render](endemic_life/mhw_iceborne/moly/renders/variants_T2_showcase.png) |
+| [Moofy](endemic_life/mhw_iceborne/moofy/) | `moofy.bbmodel` | 57 | 6 | [Render](endemic_life/mhw_iceborne/moofy/renders/T2_8panel.png) |
 | [Moon Slug](endemic_life/mhw_iceborne/moon_slug/) | `moon_slug.bbmodel` | 63 | 6 | [Render](endemic_life/mhw_iceborne/moon_slug/renders/T2_8panel.png) |
 | [Pearlspring Macaque (2 Variants)](endemic_life/mhw_iceborne/pearlspring_macaque/) | `goldspring_macaque.bbmodel`, `pearlspring_macaque.bbmodel` | 109 | 6 | [Render](endemic_life/mhw_iceborne/pearlspring_macaque/renders/variants_T2_showcase.png) |
+| [Poogie](endemic_life/mhw_iceborne/poogie/) | `poogie.bbmodel` | 46 | 6 | [Render](endemic_life/mhw_iceborne/poogie/renders/poogie_t2_turnaround.png) |
 | [Revolture](endemic_life/mhw_iceborne/revolture/) | `revolture.bbmodel` | 104 | 6 | [Render](endemic_life/mhw_iceborne/revolture/renders/T2_8panel.png) |
 | [Scavantula](endemic_life/mhw_iceborne/scavantula/) | `scavantula.bbmodel` | 69 | 6 | [Render](endemic_life/mhw_iceborne/scavantula/renders/T2_8panel.png) |
 | [Sealords Crestfish](endemic_life/mhw_iceborne/sealords_crestfish/) | `sealords_crestfish.bbmodel` | 96 | 6 | [Render](endemic_life/mhw_iceborne/sealords_crestfish/renders/T2_8panel.png) |
 | [Shepherd Hare (2 Variants)](endemic_life/mhw_iceborne/shepherd_hare/) | `pilot_hare.bbmodel`, `shepherd_hare.bbmodel` | 71 | 6 | [Render](endemic_life/mhw_iceborne/shepherd_hare/renders/variants_T2_showcase.png) |
+| [Shiny Gold Helmcrab](endemic_life/mhw_iceborne/shiny_gold_helmcrab/) | `shiny_gold_helmcrab.bbmodel` | 52 | 6 | [Render](endemic_life/mhw_iceborne/shiny_gold_helmcrab/renders/shiny_gold_helmcrab_t2_turnaround.png) |
+| [Sporepuff](endemic_life/mhw_iceborne/sporepuff/) | `sporepuff.bbmodel` | 42 | 6 | [Render](endemic_life/mhw_iceborne/sporepuff/renders/sporepuff_t2_turnaround.png) |
 | [Tsuchinoko](endemic_life/mhw_iceborne/tsuchinoko/) | `tsuchinoko.bbmodel` | 56 | 6 | [Render](endemic_life/mhw_iceborne/tsuchinoko/renders/T2_8panel.png) |
 | [Wiggler (2 Variants)](endemic_life/mhw_iceborne/wiggler/) | `wiggler_queen.bbmodel`, `wiggler.bbmodel` | 64 | 6 | [Render](endemic_life/mhw_iceborne/wiggler/renders/variants_T2_showcase.png) |
 | [Woodland Pteryx (2 Variants)](endemic_life/mhw_iceborne/woodland_pteryx/) | `forest_pteryx.bbmodel`, `woodland_pteryx.bbmodel` | 79 | 6 | [Render](endemic_life/mhw_iceborne/woodland_pteryx/renders/variants_T2_showcase.png) |
@@ -189,23 +219,34 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 
 </details>
 
-### Monster Hunter Rise & Sunbreak (`endemic_life/mhr_sunbreak/`) — `24` Families / `46` Models
+### Monster Hunter Rise & Sunbreak (`endemic_life/mhr_sunbreak/`) — `36` Families / `58` Models
 
 <details>
-<summary>Expand full mhr_sunbreak table (24 families, 46 models)</summary>
+<summary>Expand full mhr_sunbreak table (36 families, 58 models)</summary>
 
 | Creature Family | Exported `.bbmodel` Files | Elements | Clips | Preview |
 |---|---|---:|---:|---|
 | [Antidobra](endemic_life/mhr_sunbreak/antidobra/) | `antidobra.bbmodel` | 65 | 6 | [Render](endemic_life/mhr_sunbreak/antidobra/renders/T2_8panel.png) |
+| [Aurortle](endemic_life/mhr_sunbreak/aurortle/) | `aurortle.bbmodel` | 69 | 6 | [Render](endemic_life/mhr_sunbreak/aurortle/renders/aurortle_t2_turnaround.png) |
 | [Brewhare](endemic_life/mhr_sunbreak/brewhare/) | `brewhare.bbmodel` | 53 | 6 | [Render](endemic_life/mhr_sunbreak/brewhare/renders/T2_8panel.png) |
 | [Clothfly (2 Variants)](endemic_life/mhr_sunbreak/clothfly/) | `butterflame.bbmodel`, `clothfly.bbmodel` | 58 | 6 | [Render](endemic_life/mhr_sunbreak/clothfly/renders/butterflame_T2_8panel.png) |
+| [Cohoot](endemic_life/mhr_sunbreak/cohoot/) | `cohoot.bbmodel` | 83 | 6 | [Render](endemic_life/mhr_sunbreak/cohoot/renders/cohoot_t2_8panel.png) |
+| [Cutterfly](endemic_life/mhr_sunbreak/cutterfly/) | `cutterfly.bbmodel` | 69 | 6 | [Render](endemic_life/mhr_sunbreak/cutterfly/renders/cutterfly_t2_turnaround.png) |
 | [Echobat](endemic_life/mhr_sunbreak/echobat/) | `echobat.bbmodel` | 58 | 6 | [Render](endemic_life/mhr_sunbreak/echobat/renders/T2_8panel.png) |
 | [Elemental Blight Beetle (4 Variants)](endemic_life/mhr_sunbreak/elemental_blight_beetle/) | `firebeetle.bbmodel`, `mudbeetle.bbmodel`, `snowbeetle.bbmodel`, `thunderbeetle.bbmodel` | 73 | 6 | [Render](endemic_life/mhr_sunbreak/elemental_blight_beetle/renders/firebeetle_T2_8panel.png) |
 | [Escuregot](endemic_life/mhr_sunbreak/escuregot/) | `escuregot.bbmodel` | 66 | 6 | [Render](endemic_life/mhr_sunbreak/escuregot/renders/T2_8panel.png) |
 | [Felicicrow (2 Variants)](endemic_life/mhr_sunbreak/felicicrow/) | `felicicrow.bbmodel`, `fortune_owl.bbmodel` | 68 | 6 | [Render](endemic_life/mhr_sunbreak/felicicrow/renders/variants_T2_showcase.png) |
 | [Gargolda](endemic_life/mhr_sunbreak/gargolda/) | `gargolda.bbmodel` | 99 | 6 | [Render](endemic_life/mhr_sunbreak/gargolda/renders/T2_8panel.png) |
+| [Giganha](endemic_life/mhr_sunbreak/giganha/) | `giganha.bbmodel` | 43 | 6 | [Render](endemic_life/mhr_sunbreak/giganha/renders/giganha_t2_8panel.png) |
+| [Golden Spiribug](endemic_life/mhr_sunbreak/golden_spiribug/) | `golden_spiribug.bbmodel` | 66 | 6 | [Render](endemic_life/mhr_sunbreak/golden_spiribug/renders/t2_8panel.png) |
+| [Great Wirebug](endemic_life/mhr_sunbreak/great_wirebug/) | `great_wirebug.bbmodel` | 86 | 6 | [Render](endemic_life/mhr_sunbreak/great_wirebug/renders/t2_8panel.png) |
+| [Gustcrab](endemic_life/mhr_sunbreak/gustcrab/) | `gustcrab.bbmodel` | 76 | 6 | [Render](endemic_life/mhr_sunbreak/gustcrab/renders/gustcrab_t2_8panel.png) |
 | [Lampsquid (5 Variants)](endemic_life/mhr_sunbreak/lampsquid/) | `golden_lampsquid.bbmodel`, `green_lampsquid.bbmodel`, `lampsquid.bbmodel`, `spearsquid.bbmodel`, `yellow_lampsquid.bbmodel` | 57 | 6 | [Render](endemic_life/mhr_sunbreak/lampsquid/renders/golden_lampsquid_T2_8panel.png) |
+| [Lanternbug](endemic_life/mhr_sunbreak/lanternbug/) | `lanternbug.bbmodel` | 77 | 6 | [Render](endemic_life/mhr_sunbreak/lanternbug/renders/t2_8panel.png) |
 | [Monksnail](endemic_life/mhr_sunbreak/monksnail/) | `monksnail.bbmodel` | 119 | 6 | [Render](endemic_life/mhr_sunbreak/monksnail/renders/T2_8panel.png) |
+| [Palamute](endemic_life/mhr_sunbreak/palamute/) | `palamute.bbmodel` | 102 | 6 | [Render](endemic_life/mhr_sunbreak/palamute/renders/palamute_t2_turnaround.png) |
+| [Peepersects](endemic_life/mhr_sunbreak/peepersects/) | `peepersects.bbmodel` | 57 | 6 | [Render](endemic_life/mhr_sunbreak/peepersects/renders/t2_8panel.png) |
+| [Pincercrab](endemic_life/mhr_sunbreak/pincercrab/) | `pincercrab.bbmodel` | 56 | 6 | [Render](endemic_life/mhr_sunbreak/pincercrab/renders/pincercrab_T2_8panel.png) |
 | [Poisontoad (3 Variants)](endemic_life/mhr_sunbreak/poisontoad/) | `blastoad.bbmodel`, `poisontoad.bbmodel`, `thorny_toad.bbmodel` | 56 | 6 | [Render](endemic_life/mhr_sunbreak/poisontoad/renders/variants_T2_showcase.png) |
 | [Quetzalcobra](endemic_life/mhr_sunbreak/quetzalcobra/) | `quetzalcobra.bbmodel` | 96 | 6 | [Render](endemic_life/mhr_sunbreak/quetzalcobra/renders/T2_8panel.png) |
 | [Regalfin](endemic_life/mhr_sunbreak/regalfin/) | `regalfin.bbmodel` | 85 | 6 | [Render](endemic_life/mhr_sunbreak/regalfin/renders/T2_8panel.png) |
@@ -217,56 +258,79 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 | [Starburst Bug (2 Variants)](endemic_life/mhr_sunbreak/starburst_bug/) | `gilded_spiribug.bbmodel`, `starburst_bug.bbmodel` | 61 | 6 | [Render](endemic_life/mhr_sunbreak/starburst_bug/renders/gilded_spiribug_T2_8panel.png) |
 | [Stinkmink](endemic_life/mhr_sunbreak/stinkmink/) | `stinkmink.bbmodel` | 72 | 6 | [Render](endemic_life/mhr_sunbreak/stinkmink/renders/T2_8panel.png) |
 | [Trapbug](endemic_life/mhr_sunbreak/trapbug/) | `trapbug.bbmodel` | 62 | 6 | [Render](endemic_life/mhr_sunbreak/trapbug/renders/T2_8panel.png) |
+| [Tricktoad](endemic_life/mhr_sunbreak/tricktoad/) | `tricktoad.bbmodel` | 58 | 6 | [Render](endemic_life/mhr_sunbreak/tricktoad/renders/t2_8panel.png) |
 | [Wailnard](endemic_life/mhr_sunbreak/wailnard/) | `wailnard.bbmodel` | 62 | 6 | [Render](endemic_life/mhr_sunbreak/wailnard/renders/T2_8panel.png) |
 | [Wirebug (3 Variants)](endemic_life/mhr_sunbreak/wirebug/) | `gold_wirebug.bbmodel`, `ruby_wirebug.bbmodel`, `wirebug.bbmodel` | 54 | 6 | [Render](endemic_life/mhr_sunbreak/wirebug/renders/variants_T2_showcase.png) |
 | [Puppet Spider (2 Variants)](endemic_life/mhr_sunbreak/puppet_spider/) | `marionette_spider.bbmodel`, `puppet_spider.bbmodel` | 102 | 6 | [Render](endemic_life/mhr_sunbreak/puppet_spider/renders/variants_T2_showcase.png) |
 
 </details>
 
-### Monster Hunter Wilds & Ascendance (`endemic_life/mh_wilds_ascendance/`) — `38` Families / `67` Models
+### Monster Hunter Wilds & Ascendance (`endemic_life/mh_wilds_ascendance/`) — `60` Families / `92` Models
 
 <details>
-<summary>Expand full mh_wilds_ascendance table (38 families, 67 models)</summary>
+<summary>Expand full mh_wilds_ascendance table (60 families, 92 models)</summary>
 
 | Creature Family | Exported `.bbmodel` Files | Elements | Clips | Preview |
 |---|---|---:|---:|---|
+| [Bitterbug](endemic_life/mh_wilds_ascendance/bitterbug/) | `bitterbug.bbmodel` | 77 | 6 | [Render](endemic_life/mh_wilds_ascendance/bitterbug/renders/bitterbug_T2_8panel.png) |
+| [Blind Perch](endemic_life/mh_wilds_ascendance/blind_perch/) | `blind_perch.bbmodel` | 55 | 6 | [Render](endemic_life/mh_wilds_ascendance/blind_perch/renders/blind_perch_T2_8panel.png) |
 | [Blink Angler](endemic_life/mh_wilds_ascendance/blink_angler/) | `blink_angler.bbmodel` | 32 | 6 | [Render](endemic_life/mh_wilds_ascendance/blink_angler/renders/blink_angler_T2_8panel.png) |
 | [Bowfin (2 Variants)](endemic_life/mh_wilds_ascendance/bowfin/) | `gravid_bowfin.bbmodel`, `virid_bowfin.bbmodel` | 23 | 6 | [Render](endemic_life/mh_wilds_ascendance/bowfin/renders/variants_T2_duo.png) |
+| [Burst Arowana](endemic_life/mh_wilds_ascendance/burst_arowana/) | `burst_arowana.bbmodel` | 46 | 6 | [Render](endemic_life/mh_wilds_ascendance/burst_arowana/renders/burst_arowana_t2_turnaround.png) |
 | [Curlmot](endemic_life/mh_wilds_ascendance/curlmot/) | `curlmot.bbmodel` | 46 | 6 | [Render](endemic_life/mh_wilds_ascendance/curlmot/renders/curlmot_T2_8panel.png) |
 | [Dapperwing (2 Variants)](endemic_life/mh_wilds_ascendance/dapperwing/) | `dapperwing.bbmodel`, `dazzlewing.bbmodel` | 71 | 6 | [Render](endemic_life/mh_wilds_ascendance/dapperwing/renders/dapperwing_T2_8panel.png) |
+| [Dark Hornet](endemic_life/mh_wilds_ascendance/dark_hornet/) | `dark_hornet.bbmodel` | 65 | 6 | [Render](endemic_life/mh_wilds_ascendance/dark_hornet/renders/dark_hornet_t2_turnaround.png) |
 | [Downy Crake](endemic_life/mh_wilds_ascendance/downy_crake/) | `downy_crake.bbmodel` | 68 | 6 | [Render](endemic_life/mh_wilds_ascendance/downy_crake/renders/downy_crake_T2_8panel.png) |
 | [Dung Beetle (3 Variants)](endemic_life/mh_wilds_ascendance/dung_beetle/) | `bomb_beetle.bbmodel`, `dung_beetle.bbmodel`, `rime_beetle.bbmodel` | 56 | 6 | [Render](endemic_life/mh_wilds_ascendance/dung_beetle/renders/variants_T2_trio.png) |
 | [Emperor Hopper (2 Variants)](endemic_life/mh_wilds_ascendance/emperor_hopper/) | `emperor_hopper.bbmodel`, `tyrant_hopper.bbmodel` | 58 | 6 | [Render](endemic_life/mh_wilds_ascendance/emperor_hopper/renders/variants_T2_duo.png) |
+| [Escunite (2 Variants)](endemic_life/mh_wilds_ascendance/escunite/) | `escunite.bbmodel`, `grand_escunite.bbmodel` | 54 | 6 | [Render](endemic_life/mh_wilds_ascendance/escunite/renders/escunite_variants_t2_showcase.png) |
+| [Flashbug](endemic_life/mh_wilds_ascendance/flashbug/) | `flashbug.bbmodel` | 72 | 6 | [Render](endemic_life/mh_wilds_ascendance/flashbug/renders/flashbug_T2_8panel.png) |
 | [Flashfly Omenfly (2 Variants)](endemic_life/mh_wilds_ascendance/flashfly_omenfly/) | `flashfly.bbmodel`, `omenfly.bbmodel` | 49 | 6 | [Render](endemic_life/mh_wilds_ascendance/flashfly_omenfly/renders/flashfly_T2_8panel.png) |
 | [Florashell Crab (3 Variants)](endemic_life/mh_wilds_ascendance/florashell_crab/) | `crudeshell_crab.bbmodel`, `curioshell_crab.bbmodel`, `florashell_crab.bbmodel` | 81 | 6 | [Render](endemic_life/mh_wilds_ascendance/florashell_crab/renders/variants_T2_showcase.png) |
 | [Gandron](endemic_life/mh_wilds_ascendance/gandron/) | `gandron.bbmodel` | 71 | 6 | [Render](endemic_life/mh_wilds_ascendance/gandron/renders/gandron_T2_8panel.png) |
+| [Gastronome Tuna](endemic_life/mh_wilds_ascendance/gastronome_tuna/) | `gastronome_tuna.bbmodel` | 70 | 6 | [Render](endemic_life/mh_wilds_ascendance/gastronome_tuna/renders/gastronome_tuna_t2_turnaround.png) |
 | [Gawkie](endemic_life/mh_wilds_ascendance/gawkie/) | `gawkie.bbmodel` | 58 | 6 | [Render](endemic_life/mh_wilds_ascendance/gawkie/renders/gawkie_T2_8panel.png) |
 | [Gloom Gekko (2 Variants)](endemic_life/mh_wilds_ascendance/gloom_gekko/) | `gloom_gekko.bbmodel`, `smokeshroud_gekko.bbmodel` | 61 | 6 | [Render](endemic_life/mh_wilds_ascendance/gloom_gekko/renders/variants_T2_duo.png) |
+| [Godbug](endemic_life/mh_wilds_ascendance/godbug/) | `godbug.bbmodel` | 83 | 6 | [Render](endemic_life/mh_wilds_ascendance/godbug/renders/godbug_T2_turnaround.png) |
+| [Goldenfry](endemic_life/mh_wilds_ascendance/goldenfry/) | `goldenfry.bbmodel` | 48 | 6 | [Render](endemic_life/mh_wilds_ascendance/goldenfry/renders/goldenfry_t2_turnaround.png) |
 | [Goliath Squid](endemic_life/mh_wilds_ascendance/goliath_squid/) | `goliath_squid.bbmodel` | 43 | 6 | [Render](endemic_life/mh_wilds_ascendance/goliath_squid/renders/goliath_squid_T2_8panel.png) |
+| [Great Trevally](endemic_life/mh_wilds_ascendance/great_trevally/) | `great_trevally.bbmodel` | 53 | 6 | [Render](endemic_life/mh_wilds_ascendance/great_trevally/renders/great_trevally_t2_turnaround.png) |
+| [Gunpowderfish](endemic_life/mh_wilds_ascendance/gunpowderfish/) | `gunpowderfish.bbmodel` | 30 | 6 | [Render](endemic_life/mh_wilds_ascendance/gunpowderfish/renders/T2_8panel.png) |
 | [Hercudrome (3 Variants)](endemic_life/mh_wilds_ascendance/hercudrome/) | `gold_hercudrome.bbmodel`, `hercudrome.bbmodel`, `prism_hercudrome.bbmodel` | 78 | 6 | [Render](endemic_life/mh_wilds_ascendance/hercudrome/renders/variants_T2_trio.png) |
 | [Hymstrigian (2 Variants)](endemic_life/mh_wilds_ascendance/hymstrigian/) | `amstrigian.bbmodel`, `hymstrigian.bbmodel` | 59 | 6 | [Render](endemic_life/mh_wilds_ascendance/hymstrigian/renders/variants_T2_showcase.png) |
+| [Jewel Scarab (2 Variants)](endemic_life/mh_wilds_ascendance/jewel_scarab/) | `jewel_scarab.bbmodel`, `regal_jewel_scarab.bbmodel` | 66 | 6 | [Render](endemic_life/mh_wilds_ascendance/jewel_scarab/renders/variants_T2_showcase.png) |
 | [Khezu Whelp](endemic_life/mh_wilds_ascendance/khezu_whelp/) | `khezu_whelp.bbmodel` | 49 | 6 | [Render](endemic_life/mh_wilds_ascendance/khezu_whelp/renders/khezu_whelp_T2_8panel.png) |
 | [Landlight Shrimp (2 Variants)](endemic_life/mh_wilds_ascendance/landlight_shrimp/) | `landlight_shrimp.bbmodel`, `pink_landlight_shrimp.bbmodel` | 60 | 6 | [Render](endemic_life/mh_wilds_ascendance/landlight_shrimp/renders/variants_T2_duo.png) |
+| [Leaflugger Ant](endemic_life/mh_wilds_ascendance/leaflugger_ant/) | `leaflugger_ant.bbmodel` | 61 | 6 | [Render](endemic_life/mh_wilds_ascendance/leaflugger_ant/renders/t2_8panel.png) |
 | [Mantle Bug (3 Variants)](endemic_life/mh_wilds_ascendance/mantle_bug/) | `chillmantle_bug.bbmodel`, `heatmantle_bug.bbmodel`, `vigormantle_bug.bbmodel` | 48 | 6 | [Render](endemic_life/mh_wilds_ascendance/mantle_bug/renders/variants_T2_trio.png) |
 | [Mimiphyta](endemic_life/mh_wilds_ascendance/mimiphyta/) | `mimiphyta.bbmodel` | 80 | 6 | [Render](endemic_life/mh_wilds_ascendance/mimiphyta/renders/mimiphyta_T2_8panel.png) |
 | [Myenmao](endemic_life/mh_wilds_ascendance/myenmao/) | `myenmao.bbmodel` | 53 | 6 | [Render](endemic_life/mh_wilds_ascendance/myenmao/renders/myenmao_T2_8panel.png) |
+| [Myriads](endemic_life/mh_wilds_ascendance/myriads/) | `myriads.bbmodel` | 40 | 6 | [Render](endemic_life/mh_wilds_ascendance/myriads/renders/t2_8panel.png) |
 | [Nothpecker](endemic_life/mh_wilds_ascendance/nothpecker/) | `nothpecker.bbmodel` | 64 | 6 | [Render](endemic_life/mh_wilds_ascendance/nothpecker/renders/nothpecker_T2_8panel.png) |
 | [Nu Yaya](endemic_life/mh_wilds_ascendance/nu_yaya/) | `nu_yaya.bbmodel` | 56 | 6 | [Render](endemic_life/mh_wilds_ascendance/nu_yaya/renders/nu_yaya_T2_8panel.png) |
 | [Pallbug](endemic_life/mh_wilds_ascendance/pallbug/) | `pallbug.bbmodel` | 55 | 6 | [Render](endemic_life/mh_wilds_ascendance/pallbug/renders/pallbug_T2_8panel.png) |
 | [Paratoad (3 Variants)](endemic_life/mh_wilds_ascendance/paratoad/) | `nitrotoad.bbmodel`, `paratoad.bbmodel`, `sleeptoad.bbmodel` | 71 | 6 | [Render](endemic_life/mh_wilds_ascendance/paratoad/renders/variants_T2_showcase.png) |
+| [Parexus (2 Variants)](endemic_life/mh_wilds_ascendance/parexus/) | `glass_parexus.bbmodel`, `pink_parexus.bbmodel` | 47 | 6 | [Render](endemic_life/mh_wilds_ascendance/parexus/renders/T2_variants_showcase.png) |
 | [Petricanths](endemic_life/mh_wilds_ascendance/petricanths/) | `petricanths.bbmodel` | 103 | 6 | [Render](endemic_life/mh_wilds_ascendance/petricanths/renders/petricanths_T2_8panel.png) |
 | [Pillopod (2 Variants)](endemic_life/mh_wilds_ascendance/pillopod/) | `gillopod.bbmodel`, `pillopod.bbmodel` | 25 | 6 | [Render](endemic_life/mh_wilds_ascendance/pillopod/renders/variants_T2_duo.png) |
+| [Platinumfish (2 Variants)](endemic_life/mh_wilds_ascendance/platinumfish/) | `goldenfish.bbmodel`, `platinumfish.bbmodel` | 43 | 6 | [Render](endemic_life/mh_wilds_ascendance/platinumfish/renders/platinumfish_goldenfish_T2_showcase.png) |
 | [Quatreflies (2 Variants)](endemic_life/mh_wilds_ascendance/quatreflies/) | `petalfly.bbmodel`, `quatreflies.bbmodel` | 37 | 6 | [Render](endemic_life/mh_wilds_ascendance/quatreflies/renders/variants_T2_duo.png) |
 | [Rufflizard (3 Variants)](endemic_life/mh_wilds_ascendance/rufflizard/) | `azure_rufflizard.bbmodel`, `ember_rufflizard.bbmodel`, `rufflizard.bbmodel` | 84 | 6 | [Render](endemic_life/mh_wilds_ascendance/rufflizard/renders/variants_T2_showcase.png) |
 | [Scalebat (2 Variants)](endemic_life/mh_wilds_ascendance/scalebat/) | `gold_scalebat.bbmodel`, `scalebat.bbmodel` | 71 | 6 | [Render](endemic_life/mh_wilds_ascendance/scalebat/renders/variants_T2_duo.png) |
+| [Scarlet Joyperch](endemic_life/mh_wilds_ascendance/scarlet_joyperch/) | `scarlet_joyperch.bbmodel` | 66 | 6 | [Render](endemic_life/mh_wilds_ascendance/scarlet_joyperch/renders/scarlet_joyperch_T2_8panel.png) |
+| [Solanaria](endemic_life/mh_wilds_ascendance/solanaria/) | `solanaria.bbmodel` | 53 | 6 | [Render](endemic_life/mh_wilds_ascendance/solanaria/renders/solanaria_t2_8panel.png) |
 | [Sparklerjelly (2 Variants)](endemic_life/mh_wilds_ascendance/sparklerjelly/) | `peony_sparklerjelly.bbmodel`, `sparklerjelly.bbmodel` | 37 | 6 | [Render](endemic_life/mh_wilds_ascendance/sparklerjelly/renders/variants_T2_duo.png) |
 | [Speartuna](endemic_life/mh_wilds_ascendance/speartuna/) | `speartuna.bbmodel` | 29 | 6 | [Render](endemic_life/mh_wilds_ascendance/speartuna/renders/speartuna_T2_8panel.png) |
 | [Starduster](endemic_life/mh_wilds_ascendance/starduster/) | `starduster.bbmodel` | 28 | 6 | [Render](endemic_life/mh_wilds_ascendance/starduster/renders/starduster_T2_8panel.png) |
-| [Sushifish (4 Variants)](endemic_life/mh_wilds_ascendance/sushifish/) | `bomb_arowana.bbmodel`, `goldenfish.bbmodel`, `sushifish.bbmodel`, `whetfish.bbmodel` | 23 | 6 | [Render](endemic_life/mh_wilds_ascendance/sushifish/renders/variants_T2_duo.png) |
+| [Sushifish (3 Variants)](endemic_life/mh_wilds_ascendance/sushifish/) | `bomb_arowana.bbmodel`, `sushifish.bbmodel`, `whetfish.bbmodel` | 23 | 6 | [Render](endemic_life/mh_wilds_ascendance/sushifish/renders/variants_T2_duo.png) |
+| [Thunderbug](endemic_life/mh_wilds_ascendance/thunderbug/) | `thunderbug.bbmodel` | 56 | 6 | [Render](endemic_life/mh_wilds_ascendance/thunderbug/renders/thunderbug_t2_turnaround.png) |
 | [Tracktail Lizard](endemic_life/mh_wilds_ascendance/tracktail_lizard/) | `tracktail_lizard.bbmodel` | 88 | 6 | [Render](endemic_life/mh_wilds_ascendance/tracktail_lizard/renders/tracktail_lizard_T2_8panel.png) |
 | [Vaporonid](endemic_life/mh_wilds_ascendance/vaporonid/) | `vaporonid.bbmodel` | 44 | 6 | [Render](endemic_life/mh_wilds_ascendance/vaporonid/renders/vaporonid_T2_8panel.png) |
 | [Vigorwasp (3 Variants)](endemic_life/mh_wilds_ascendance/vigorwasp/) | `giant_vigorwasp.bbmodel`, `purewasp.bbmodel`, `vigorwasp.bbmodel` | 59 | 6 | [Render](endemic_life/mh_wilds_ascendance/vigorwasp/renders/variants_T2_showcase.png) |
+| [Wedge Beetle](endemic_life/mh_wilds_ascendance/wedge_beetle/) | `wedge_beetle.bbmodel` | 79 | 6 | [Render](endemic_life/mh_wilds_ascendance/wedge_beetle/renders/t2_turnaround.png) |
+| [Wiggly Litchi](endemic_life/mh_wilds_ascendance/wiggly_litchi/) | `wiggly_litchi.bbmodel` | 49 | 6 | [Render](endemic_life/mh_wilds_ascendance/wiggly_litchi/renders/wiggly_litchi_t2_8panel.png) |
 | [Windrustler (2 Variants)](endemic_life/mh_wilds_ascendance/windrustler/) | `black_windrustler.bbmodel`, `windrustler.bbmodel` | 81 | 6 | [Render](endemic_life/mh_wilds_ascendance/windrustler/renders/variants_T2_showcase.png) |
+| [Xu Yo](endemic_life/mh_wilds_ascendance/xu_yo/) | `xu_yo.bbmodel` | 48 | 6 | [Render](endemic_life/mh_wilds_ascendance/xu_yo/renders/xu_yo_t2_turnaround.png) |
 | [Sandstar](endemic_life/mh_wilds_ascendance/sandstar/) | `sandstar.bbmodel` | 76 | 6 | [Render](endemic_life/mh_wilds_ascendance/sandstar/renders/sandstar_T2_8panel.png) |
 
 </details>
@@ -277,7 +341,6 @@ Organized by game track (`88` creature families, `159` exported species & rare c
 
 All assets in this repository were authored and verified using:
 - **SyncCraft (`v20`) & `blockbench-sculpted-style` (`v39.4`)**: [https://github.com/BaiTian6641/SyncCraft](https://github.com/BaiTian6641/SyncCraft)
-- **Complete MHGU → MH Wilds: Ascendance Checklist (Built vs. Remaining)**: [`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)
 - Full machine-readable index: [`CATALOG.json`](CATALOG.json)
 
 ## Licensing & Fan-Art Notice

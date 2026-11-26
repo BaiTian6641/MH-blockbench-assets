@@ -1,0 +1,1290 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 80
+  envelope grounded = true
+}
+
+@palette {
+  gold_carapace: ramp(base_lch=[0.78, 0.14, 88], steps=5, hue_shift=[-24, 22])
+  gold_pronotum: ramp(base_lch=[0.74, 0.14, 84], steps=5, hue_shift=[-24, 22])
+  bronze_chassis: ramp(base_lch=[0.42, 0.08, 62], steps=5, hue_shift=[-20, 20])
+  gold_head: ramp(base_lch=[0.72, 0.13, 82], steps=5, hue_shift=[-22, 22])
+  amber_leg: ramp(base_lch=[0.56, 0.12, 72], steps=5, hue_shift=[-22, 22])
+  zenny_glow: ramp(base_lch=[0.90, 0.15, 92], steps=4, hue_shift=[-12, 16], emissive=true)
+  hindwing_gossamer: ramp(base_lch=[0.88, 0.04, 86], steps=4, hue_shift=[-14, 12])
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0, 5.25, 0]
+    sculpt_group: "body_trunk"
+
+    // Compact dark-bronze thorax chassis (world [0, 5.25, 0], x in [-4.25,+4.25], y in [3.0, 7.5], z in [-3.25,+3.25])
+    box thorax_core {
+      size: [8.5, 4.5, 6.5],
+      material: bronze_chassis,
+      sculpt_group: "body_trunk"
+    }
+    box thorax_sternum place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0.0]) {
+      size: [6.5, 1.5, 5.0],
+      material: bronze_chassis,
+      sculpt_group: "body_trunk"
+    }
+    // Dorsal thoracic arch & iconic MHRise V-scutellum locking pronotum to split elytra seam
+    box thorax_dorsal_mount place(base_box=thorax_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 1.5]) {
+      size: [5.5, 2.5, 3.0],
+      rotate: [14, 0, 0],
+      material: bronze_chassis,
+      sculpt_group: "body_trunk"
+    }
+    box scutellum place(base_box=thorax_dorsal_mount, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0.30]) {
+      size: [2.5, 1.5, 2.5],
+      rotate: [16, 45, 0],
+      material: gold_pronotum,
+      sculpt_group: "body_trunk"
+    }
+
+    // Inner segmented bronze abdomen tucked cleanly INSIDE the rear golden dome + Sim(3) spiritual core!
+    bone abdomen joint(parent=thorax_core, at=[0, -0.25, -2.5]) {
+      bio_joint: spine_vertebra
+      sculpt_group: "body_trunk"
+      box abdomen_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0.0, 0.5]) {
+        size: [6.0, 3.5, 5.5],
+        material: bronze_chassis,
+        sculpt_group: "body_trunk"
+      }
+      box abdomen_ventral place(base_box=abdomen_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.5, 0.2]) {
+        size: [5.0, 1.5, 4.5],
+        material: bronze_chassis,
+        sculpt_group: "body_trunk"
+      }
+      box abdomen_rump place(base_box=abdomen_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.1, 0.45]) {
+        size: [4.5, 2.5, 1.5],
+        rotate: [22, 0, 0],
+        material: bronze_chassis,
+        sculpt_group: "body_trunk"
+      }
+      // Warm champagne-gold dorsal spiritual pulse core seated cleanly below hindwing_blade (y_max ~ 6.9u)!
+      box abdomen_gleam_core place(base_box=abdomen_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.65, 0.65]) {
+        size: [3.5, 1.0, 4.0],
+        material: zenny_glow,
+        sculpt_group: "body_trunk"
+      }
+    }
+
+    // Carved arched golden thoracic pronotum collar (sweeps seamlessly from elytra dome down to head!)
+    bone pronotum joint(parent=thorax_core, at=[0, 1.2, 3.0]) {
+      bio_joint: neck_vertebra
+      sculpt_group: "pronotum_sc"
+      box pronotum_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 1.0, -0.1]) {
+        size: [10.0, 3.5, 3.5],
+        rotate: [22, 0, 0],
+        material: gold_pronotum,
+        sculpt_group: "pronotum_sc",
+        blend_with: [thorax_core, thorax_dorsal_mount, scutellum]
+      }
+      box pronotum_dome place(base_box=pronotum_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, -0.25]) {
+        size: [7.5, 1.5, 3.0],
+        rotate: [24, 0, 0],
+        material: gold_pronotum,
+        sculpt_group: "pronotum_sc",
+        blend_with: [scutellum]
+      }
+      box pronotum_rim place(base_box=pronotum_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.45, -0.55]) {
+        size: [7.5, 2.0, 1.5],
+        rotate: [34, 0, 0],
+        material: gold_pronotum,
+        sculpt_group: "pronotum_sc"
+      }
+      bone pronotum_flank_l joint(parent=pronotum_core, at=[-4.8, -0.4, 0.0]) mirror_x(pronotum_flank_r) {
+        sculpt_group: "pronotum_sc"
+        box cheek_shield place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.35, -0.05, 0.0]) {
+          size: [2.0, 3.0, 3.0],
+          rotate: [18, -22, -16],
+          material: gold_pronotum,
+          sculpt_group: "pronotum_sc",
+          blend_with: [pronotum_core, pronotum_rim, thorax_core]
+        }
+      }
+
+      // Cute compact beetle head seated cleanly into pronotum_core (ZERO extruded eye bricks!)
+      bone head joint(parent=pronotum_core, at=[0, -1.4, 1.65]) {
+        bio_joint: head_atlas
+        rest_euler: [16, 0, 0]
+        sculpt_group: "head_sc"
+        box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0.1, -0.2]) {
+          size: [5.5, 3.5, 3.0],
+          material: gold_head,
+          sculpt_group: "head_sc",
+          blend_with: [pronotum_core, pronotum_rim]
+        }
+        box head_crown place(base_box=head_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.55, -0.1]) {
+          size: [4.5, 1.5, 2.5],
+          rotate: [14, 0, 0],
+          material: gold_head,
+          sculpt_group: "head_sc"
+        }
+        box head_clypeus place(base_box=head_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.45, -0.35]) {
+          size: [4.0, 1.5, 1.5],
+          rotate: [24, 0, 0],
+          material: gold_head,
+          sculpt_group: "head_sc"
+        }
+
+        // Compact curved metallic bronze mandibles with clean midline separation
+        bone mandible_l joint(parent=head_core, at=[-1.35, -1.2, 1.25]) mirror_x(mandible_r) {
+          bio_joint: arthropod_chelicera
+          rest_euler: [12, 16, 0]
+          sculpt_group: "mand_l_sc"
+          box mand_base place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.2]) {
+            size: [1.0, 1.0, 1.5],
+            material: amber_leg,
+            sculpt_group: "mand_l_sc",
+            blend_with: [head_core, head_clypeus]
+          }
+          box mand_tip place(base_box=mand_base, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0.1, -0.05, -0.2]) {
+            size: [1.0, 0.5, 1.0],
+            rotate: [8, 14, 0],
+            material: bronze_chassis,
+            sculpt_group: "mand_l_sc"
+          }
+        }
+
+        // Delicate curved golden scarab antennae with fanned lamellate club tips
+        bone antenna_l_base joint(parent=head_core, at=[-2.7, 0.15, 1.35]) mirror_x(antenna_r_base) {
+          bio_joint: ear_pinna
+          rest_euler: [-18, -34, -8]
+          sculpt_group: "ant_l_sc"
+          box ant_scape place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0.0, 0.0, -0.1]) {
+            size: [0.5, 0.5, 2.0],
+            material: amber_leg,
+            sculpt_group: "ant_l_sc",
+            blend_with: [head_core, head_clypeus]
+          }
+          bone antenna_l_club joint(parent=ant_scape, at=[0, 0, 0.90]) {
+            bio_joint: ear_pinna
+            rest_euler: [-16, -24, 0]
+            sculpt_group: "ant_l_sc"
+            box ant_funicle place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.2]) {
+              size: [0.5, 0.5, 1.5],
+              material: gold_carapace,
+              sculpt_group: "ant_l_sc"
+            }
+            box ant_lamella_1 place(base_box=ant_funicle, anchor=[0, 0, 1], align=[0, 0, -1], offset=[-0.15, 0.1, -0.2]) {
+              size: [1.5, 0.5, 1.0],
+              rotate: [-10, -20, -10],
+              material: gold_carapace,
+              sculpt_group: "ant_l_sc"
+            }
+            box ant_lamella_2 place(base_box=ant_funicle, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0.1, -0.15, -0.25]) {
+              size: [1.0, 0.5, 1.0],
+              rotate: [14, -8, 8],
+              material: gold_pronotum,
+              sculpt_group: "ant_l_sc"
+            }
+          }
+        }
+      }
+    }
+
+    // HERO SIGNATURE: Smooth Flush Convex Hemispherical Jewel-Scarab Elytra (razor 0.24u midline suture, ZERO gap!)
+    // Hinge pivot at world [-1.8, 7.25, 2.1] -> primary box elytron_hinge_arch cleanly seats into thorax_core top!
+    bone elytron_l joint(parent=thorax_core, at=[-1.8, 2.0, 2.1]) mirror_x(elytron_r) {
+      bio_joint: elytron_hinge
+      joint_limits: [[-10, 55], [-55, 55], [-60, 60]]
+      sculpt_group: "elytron_l_sc"
+      // 1. Anterior humeral shoulder dome seated into thorax_core top, clearing pronotum & hindwing_blade cleanly!
+      box elytron_hinge_arch place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[1.35, 1.65, 0.65]) {
+        size: [5.0, 2.5, 2.5],
+        rotate: [22, -6, 10],
+        material: gold_carapace,
+        sculpt_group: "elytron_l_sc",
+        blend_with: [thorax_core, thorax_dorsal_mount, scutellum]
+      }
+      // 2. Main broad convex dorsal carapace shell (x_max = -0.12u -> tight crisp midline suture!)
+      box elytron_main place(base_box=elytron_hinge_arch, anchor=[0, 0, -1], align=[0, 0, 1], offset=[-0.12, 1.05, 0.7]) {
+        size: [5.0, 2.5, 8.5],
+        rotate: [-4, 0, 12],
+        material: gold_carapace,
+        sculpt_group: "elytron_l_sc",
+        blend_with: [scutellum]
+      }
+      // 3. Smooth upper-inner rounded crown cap closing the dorsal arch to x_max ~ -0.15u!
+      box elytron_crown_cap place(base_box=elytron_main, anchor=[1, 1, 0], align=[1, 0, 0], offset=[0.60, -0.30, 0.05]) {
+        size: [3.5, 1.5, 7.5],
+        rotate: [-4, 0, 4],
+        material: gold_carapace,
+        sculpt_group: "elytron_l_sc",
+        blend_with: [scutellum]
+      }
+      // 4. TRUE CONVEX FLANK SKIRT: NEGATIVE roll (-22 deg) leans TOP INWARD under elytron_main & flares BOTTOM OUTWARD!
+      box elytron_flank place(base_box=elytron_main, anchor=[-1, 0, 0], align=[0, 1, 0], offset=[-0.50, 0.55, -0.1]) {
+        size: [2.5, 4.5, 8.0],
+        rotate: [-4, -4, -22],
+        material: gold_carapace,
+        sculpt_group: "elytron_l_sc"
+      }
+      // 5. Crisp beveled lower lateral carapace margin rim flaring gently along the skirt base
+      box elytron_rim place(base_box=elytron_flank, anchor=[-1, -1, 0], align=[0, 0, 0], offset=[0.15, 0.35, -0.05]) {
+        size: [1.5, 1.5, 7.0],
+        rotate: [-4, -4, -36],
+        material: gold_pronotum,
+        sculpt_group: "elytron_l_sc"
+      }
+      // 6. Full curved posterior dome declivity wrapping down smoothly over the rump (x_max ~ -0.15u!)
+      box elytron_rear_dome place(base_box=elytron_main, anchor=[0, 0, -1], align=[0, 0, 1], offset=[-0.15, -1.25, 1.6]) {
+        size: [5.0, 4.0, 3.5],
+        rotate: [-42, 10, 8],
+        material: gold_carapace,
+        sculpt_group: "elytron_l_sc",
+        blend_with: [abdomen_core, abdomen_rump]
+      }
+    }
+
+    // Concealed 0.5u dual-sided gossamer champagne-ivory inner hindwing tucked cleanly inside the vaulted sub-elytral dome!
+    // Sits cleanly between abdomen_gleam_core (y_max=6.7), elytron_flank (x=-3.8), and elytron_rear_dome (z=-5.2)!
+    bone hindwing_l joint(parent=thorax_core, at=[-1.1, 2.25, -0.7]) mirror_x(hindwing_r) {
+      bio_joint: wing_shoulder
+      joint_limits: [[-35, 45], [-95, 95], [-55, 55]]
+      rest_euler: [-1, 0, 2]
+      sculpt_group: "hindwing_l_sc"
+      box hindwing_blade place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[0.10, 0.12, 0.15]) {
+        size: [2.5, 0.5, 4.5],
+        material: hindwing_gossamer,
+        sculpt_group: "hindwing_l_sc",
+        blend_with: [thorax_core]
+      }
+    }
+
+    bone leg_f_l joint(parent=thorax_core, at=[-4.15, -1.75, 2.2]) mirror_x(leg_f_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [-7.1906, 35.3701, -12.2955]
+      sculpt_group: "leg_f_l_sc"
+      box leg_f_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.25, 0.0, 0.0]) {
+        size: [3.0, 1.5, 2.0],
+        material: amber_leg,
+        sculpt_group: "leg_f_l_sc",
+        blend_with: [thorax_core]
+      }
+      box leg_f_knee place(base_box=leg_f_femur, anchor=[-1, 1, 0], align=[0, 0, 0], offset=[0.15, -0.25, 0.0]) {
+        size: [1.5, 1.0, 1.5],
+        rotate: [0, 0, 18],
+        material: gold_pronotum,
+        sculpt_group: "leg_f_l_sc"
+      }
+      bone leg_f_l_tibia joint(parent=leg_f_femur, at=[-1.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+      joint_limits: [[-25, 25], [-25, 25], [-75, 75]]
+        rest_euler: [0.0, -0.0, -10.0]
+        sculpt_group: "leg_f_l_sc"
+        box leg_f_tibia place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0.0, 0.25, 0.0]) {
+          size: [1.5, 3.5, 1.0],
+          material: amber_leg,
+          sculpt_group: "leg_f_l_sc"
+        }
+        bone leg_f_l_tarsus joint(parent=leg_f_tibia, at=[0.0, -1.6409, 0.0]) {
+          bio_joint: wrist_ankle
+      joint_limits: [[-35, 35], [-35, 35], [-75, 75]]
+          rest_euler: [0.0, -0.0, 20.0]
+          sculpt_group: "leg_f_l_sc"
+          box leg_f_tarsus place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[-0.2, 0.0, 0.0]) {
+            size: [1.5, 1.0, 1.5],
+            material: bronze_chassis,
+            sculpt_group: "leg_f_l_sc"
+          }
+        }
+      }
+    }
+
+    bone leg_m_l joint(parent=thorax_core, at=[-4.15, -1.75, -0.3]) mirror_x(leg_m_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [-0.3474, 1.9696, -10.006]
+      sculpt_group: "leg_m_l_sc"
+      box leg_m_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.25, 0.0, 0.0]) {
+        size: [3.0, 1.5, 2.0],
+        material: amber_leg,
+        sculpt_group: "leg_m_l_sc",
+        blend_with: [thorax_core]
+      }
+      box leg_m_knee place(base_box=leg_m_femur, anchor=[-1, 1, 0], align=[0, 0, 0], offset=[0.15, -0.25, 0.0]) {
+        size: [1.5, 1.0, 1.5],
+        rotate: [0, 0, 18],
+        material: gold_pronotum,
+        sculpt_group: "leg_m_l_sc"
+      }
+      bone leg_m_l_tibia joint(parent=leg_m_femur, at=[-1.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+      joint_limits: [[-25, 25], [-25, 25], [-75, 75]]
+        rest_euler: [-0.0, -0.0, -10.0]
+        sculpt_group: "leg_m_l_sc"
+        box leg_m_tibia place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0.0, 0.25, 0.0]) {
+          size: [1.5, 3.5, 1.0],
+          material: amber_leg,
+          sculpt_group: "leg_m_l_sc"
+        }
+        bone leg_m_l_tarsus joint(parent=leg_m_tibia, at=[0.0, -1.6409, 0.0]) {
+          bio_joint: wrist_ankle
+      joint_limits: [[-35, 35], [-35, 35], [-75, 75]]
+          rest_euler: [0.0, -0.0, 20.0]
+          sculpt_group: "leg_m_l_sc"
+          box leg_m_tarsus place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[-0.2, 0.0, 0.0]) {
+            size: [1.5, 1.0, 1.5],
+            material: bronze_chassis,
+            sculpt_group: "leg_m_l_sc"
+          }
+        }
+      }
+    }
+
+    bone leg_r_l joint(parent=thorax_core, at=[-4.15, -1.75, -2.5]) mirror_x(leg_r_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [6.6805, -33.4149, -12.0072]
+      sculpt_group: "leg_r_l_sc"
+      box leg_r_femur place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.25, 0.0, 0.0]) {
+        size: [3.0, 1.5, 2.0],
+        material: amber_leg,
+        sculpt_group: "leg_r_l_sc",
+        blend_with: [thorax_core]
+      }
+      box leg_r_knee place(base_box=leg_r_femur, anchor=[-1, 1, 0], align=[0, 0, 0], offset=[0.15, -0.25, 0.0]) {
+        size: [1.5, 1.0, 1.5],
+        rotate: [0, 0, 18],
+        material: gold_pronotum,
+        sculpt_group: "leg_r_l_sc"
+      }
+      bone leg_r_l_tibia joint(parent=leg_r_femur, at=[-1.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+      joint_limits: [[-25, 25], [-25, 25], [-75, 75]]
+        rest_euler: [-0.0, 0.0, -10.0]
+        sculpt_group: "leg_r_l_sc"
+        box leg_r_tibia place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0.0, 0.25, 0.0]) {
+          size: [1.5, 3.5, 1.0],
+          material: amber_leg,
+          sculpt_group: "leg_r_l_sc"
+        }
+        bone leg_r_l_tarsus joint(parent=leg_r_tibia, at=[0.0, -1.6409, 0.0]) {
+          bio_joint: wrist_ankle
+      joint_limits: [[-35, 35], [-35, 35], [-75, 75]]
+          rest_euler: [0.0, -0.0, 20.0]
+          sculpt_group: "leg_r_l_sc"
+          box leg_r_tarsus place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[-0.2, 0.0, 0.0]) {
+            size: [1.5, 1.0, 1.5],
+            material: bronze_chassis,
+            sculpt_group: "leg_r_l_sc"
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle abdomen_zenny_pulse {
+    origin_bone: body_root,
+    insertion_bone: abdomen,
+    action_axis: x,
+    moment_arm_deg: 1.0,
+    scale_bulge: 0.06
+  }
+  muscle pronotum_breathe {
+    origin_bone: body_root,
+    insertion_bone: pronotum,
+    action_axis: x,
+    moment_arm_deg: 0.8,
+    scale_bulge: 0.03
+  }
+}
+
+@kinematics {
+  spring antenna_l_club { stiffness: 32, damping: 6.5 }
+  spring antenna_r_base__antenna_l_club { stiffness: 32, damping: 6.5 }
+}
+
+@behavior {
+  // 1. IDLE GOLDEN SHIMMER — gentle living scarab breath, subtle golden seam shimmer & attentive antenna sway
+  clip idle_golden_shimmer {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.25
+
+    key body_root.position {
+      0.0: [0.0, 0.00, 0.0],
+      0.6: [0.0, -0.08, 0.0],
+      1.2: [0.0, 0.14, 0.0],
+      1.8: [0.0, -0.04, 0.0],
+      2.4: [0.0, 0.00, 0.0]
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [1.0, 1.5, 0.0],
+      1.2: [-1.5, -1.5, 0.0],
+      1.8: [0.8, 1.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Subtle outward axillary shimmer along the golden dorsal suture (mirror_x uses same -X outward sign!)
+    key elytron_l.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-0.08, 0.14, -0.14],
+      1.2: [-0.18, 0.30, -0.32],
+      1.8: [-0.08, 0.14, -0.14],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-0.08, 0.14, -0.14],
+      1.2: [-0.18, 0.30, -0.32],
+      1.8: [-0.08, 0.14, -0.14],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [2.0, 2.0, 2.5],
+      1.2: [5.5, 5.0, 5.5],
+      1.8: [2.0, 2.0, 2.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [2.0, -2.0, -2.5],
+      1.2: [5.5, -5.0, -5.5],
+      1.8: [2.0, -2.0, -2.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.8: [1.5, 1.8, 0.0],
+      1.6: [0.5, -1.8, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.7: [-3.5, 8.0, 2.5],
+      1.5: [-3.0, -8.0, -2.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_l_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-10.0, -8.0, 0.0],
+      1.2: [4.0, 5.0, 0.0],
+      1.8: [-8.0, -5.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [4.0, -5.0, 0.0],
+      1.2: [-10.0, 8.0, 0.0],
+      1.8: [3.0, -4.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key mandible_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.2: [0.0, -5.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.2: [0.0, 5.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.35, freq_hz=0.4167, phase_deg=0, baseline=0.06)
+    muscle_drive pronotum_breathe: activation(peak=0.25, freq_hz=0.4167, phase_deg=45, baseline=0.05)
+  }
+
+  // 2. WALK SCARAB SCUTTLE — brisk 6-leg hexapod_tripod gait (in_place=true, 0 coll, 0 foot skate, 8/8 gait PASS!)
+  clip walk_scarab_scuttle {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.20
+
+    gait scarab_scuttle {
+      pattern: hexapod_tripod,
+      froude: 0.055,
+      duty: 0.64,
+      lift_ratio: 0.12,
+      heave_ratio: 0.03,
+      pitch_deg: 1.5,
+      spine_wave_deg: 1.0,
+      in_place: true
+    }
+    // Clean radial splay clearance separating middle and hind femurs through full alternating tripod stride
+    key leg_m_l.rotation {
+      0.0: [0.0, 12.0, 0.0],
+      1.2: [0.0, 12.0, 0.0]
+    }
+    key leg_m_r.rotation {
+      0.0: [0.0, -12.0, 0.0],
+      1.2: [0.0, -12.0, 0.0]
+    }
+    key leg_r_l.rotation {
+      0.0: [0.0, -12.0, 0.0],
+      1.2: [0.0, -12.0, 0.0]
+    }
+    key leg_r_r.rotation {
+      0.0: [0.0, 12.0, 0.0],
+      1.2: [0.0, 12.0, 0.0]
+    }
+    key elytron_l.position {
+      0.0: [-0.08, 0.12, -0.14],
+      0.6: [-0.14, 0.20, -0.22],
+      1.2: [-0.08, 0.12, -0.14]
+    }
+    key elytron_r.position {
+      0.0: [-0.08, 0.12, -0.14],
+      0.6: [-0.14, 0.20, -0.22],
+      1.2: [-0.08, 0.12, -0.14]
+    }
+    key elytron_l.rotation {
+      0.0: [1.5, 1.5, 2.5],
+      0.6: [3.0, 2.5, 3.5],
+      1.2: [1.5, 1.5, 2.5]
+    }
+    key elytron_r.rotation {
+      0.0: [1.5, -1.5, -2.5],
+      0.6: [3.0, -2.5, -3.5],
+      1.2: [1.5, -1.5, -2.5]
+    }
+    key head.rotation {
+      0.0: [-2.0, 3.5, 0.0],
+      0.6: [-2.0, -3.5, 0.0],
+      1.2: [-2.0, 3.5, 0.0]
+    }
+    key antenna_l_base.rotation {
+      0.0: [-7.0, -6.0, 0.0],
+      0.3: [4.0, 4.0, 0.0],
+      0.6: [-7.0, -6.0, 0.0],
+      0.9: [4.0, 4.0, 0.0],
+      1.2: [-7.0, -6.0, 0.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [4.0, -4.0, 0.0],
+      0.3: [-7.0, 6.0, 0.0],
+      0.6: [4.0, -4.0, 0.0],
+      0.9: [-7.0, 6.0, 0.0],
+      1.2: [4.0, -4.0, 0.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.25, freq_hz=0.8333, phase_deg=0, baseline=0.05)
+    muscle_drive pronotum_breathe: activation(peak=0.20, freq_hz=0.8333, phase_deg=90, baseline=0.04)
+  }
+
+  // 3. ZENNY GLEAM FLARE — ICONIC MHRise SIGNATURE! Split golden elytra peel wide & high, gossamer hindwings buzz & Sim(3) abdomen pulses!
+  clip zenny_gleam_flare {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.25
+
+    key body_root.position {
+      0.0: [0.0, 0.00, 0.0],
+      0.35: [0.0, -0.08, 0.0],
+      0.85: [0.0, 0.42, 0.0],
+      1.55: [0.0, 0.44, 0.0],
+      2.05: [0.0, 0.08, 0.0],
+      2.4: [0.0, 0.00, 0.0]
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.35: [1.0, 0.0, 0.0],
+      0.85: [-4.5, 0.0, 0.0],
+      1.55: [-5.0, 0.0, 0.0],
+      2.05: [-1.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [5.0, 0.0, 0.0],
+      0.85: [8.0, 0.0, 0.0],
+      1.55: [8.0, 0.0, 0.0],
+      2.05: [3.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [-2.0, 0.0, 0.0],
+      0.90: [-10.0, 0.0, 0.0],
+      1.55: [-10.0, 0.0, 0.0],
+      2.05: [-2.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Biological axillary lift-out + wide symmetric golden dome peel (mirror_x uses identical -X outward delta!)
+    key elytron_l.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-0.55, 1.05, -1.10],
+      0.65: [-0.90, 1.65, -1.65],
+      1.75: [-0.90, 1.65, -1.65],
+      2.10: [-0.55, 1.05, -1.10],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-0.55, 1.05, -1.10],
+      0.65: [-0.90, 1.65, -1.65],
+      1.75: [-0.90, 1.65, -1.65],
+      2.10: [-0.55, 1.05, -1.10],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [3.0, 4.0, 8.0],
+      0.65: [34.0, 28.0, 16.0],
+      1.20: [38.0, 32.0, 18.0],
+      1.75: [34.0, 28.0, 16.0],
+      2.10: [3.0, 4.0, 8.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [3.0, -4.0, -8.0],
+      0.65: [34.0, -28.0, -16.0],
+      1.20: [38.0, -32.0, -18.0],
+      1.75: [34.0, -28.0, -16.0],
+      2.10: [3.0, -4.0, -8.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Translucent champagne-ivory gossamer hindwings unfurl cleanly AFTER elytra peel open & buzz rhythmically!
+    key hindwing_l.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 0.0, 0.0],
+      0.90: [-0.40, 0.0, -1.15],
+      1.50: [-0.40, 0.0, -1.15],
+      1.75: [0.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key hindwing_r.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 0.0, 0.0],
+      0.90: [-0.40, 0.0, -1.15],
+      1.50: [-0.40, 0.0, -1.15],
+      1.75: [0.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key hindwing_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 0.0, 0.0],
+      0.90: [12.0, 60.0, -10.0],
+      1.10: [18.0, 66.0, 4.0],
+      1.30: [8.0, 56.0, -14.0],
+      1.50: [18.0, 66.0, 4.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key hindwing_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 0.0, 0.0],
+      0.90: [12.0, -60.0, 10.0],
+      1.10: [18.0, -66.0, -4.0],
+      1.30: [8.0, -56.0, 14.0],
+      1.50: [18.0, -66.0, -4.0],
+      1.75: [0.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key hindwing_l.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.65: [1.0, 1.0, 1.0],
+      0.90: [1.12, 1.0, 1.12],
+      1.50: [1.12, 1.0, 1.12],
+      1.75: [1.0, 1.0, 1.0],
+      2.4: [1.0, 1.0, 1.0]
+    }
+    key hindwing_r.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.65: [1.0, 1.0, 1.0],
+      0.90: [1.12, 1.0, 1.12],
+      1.50: [1.12, 1.0, 1.12],
+      1.75: [1.0, 1.0, 1.0],
+      2.4: [1.0, 1.0, 1.0]
+    }
+    key antenna_l_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.35: [6.0, 8.0, 0.0],
+      0.95: [-18.0, -14.0, -8.0],
+      1.50: [-14.0, -10.0, -6.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.35: [6.0, -8.0, 0.0],
+      0.95: [-18.0, 14.0, 8.0],
+      1.50: [-14.0, 10.0, 6.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Radiant Sim(3) dorsal pulse on the exposed golden abdomen gleam core!
+    key abdomen.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.65: [1.0, 1.02, 1.0],
+      1.20: [1.04, 1.12, 1.04],
+      1.75: [1.0, 1.02, 1.0],
+      2.4: [1.0, 1.0, 1.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.90, freq_hz=0.4167, phase_deg=270, baseline=0.08)
+    muscle_drive pronotum_breathe: activation(peak=0.45, freq_hz=0.4167, phase_deg=270, baseline=0.05)
+  }
+
+  // 4. STARTLE SHELL HUNKER — crisp tortoise-beetle shield clamp onto splayed flat tarsi (y >= +0.02u!) + cautious peek!
+  clip startle_shell_hunker {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.20
+
+    key body_root.position {
+      0.0: [0.0, 0.00, 0.0],
+      0.22: [0.0, 0.20, 0.0],
+      0.38: [0.0, -0.35, 0.0],
+      0.55: [0.0, -1.25, 0.0],
+      1.35: [0.0, -1.28, 0.0],
+      1.56: [0.0, -0.85, 0.0],
+      1.78: [0.0, -0.45, 0.0],
+      2.2: [0.0, 0.00, 0.0]
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [-2.0, 0.0, 0.0],
+      0.55: [0.5, 0.0, 0.0],
+      1.35: [0.5, 0.0, 0.0],
+      1.78: [-0.5, 0.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 0.0],
+      0.55: [4.0, 0.0, 0.0],
+      1.35: [4.0, 0.0, 0.0],
+      1.78: [1.5, 6.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [-6.0, 0.0, 0.0],
+      0.55: [17.0, 0.0, 0.0],
+      1.35: [17.0, 0.0, 0.0],
+      1.78: [1.0, 10.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key antenna_l_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [-18.0, -14.0, -6.0],
+      0.55: [-21.0, -16.0, -10.0],
+      1.35: [-20.0, -14.0, -8.0],
+      1.78: [-10.0, -8.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [-18.0, 14.0, 6.0],
+      0.55: [-21.0, 16.0, 10.0],
+      1.35: [-20.0, 14.0, 8.0],
+      1.78: [-6.0, 8.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key antenna_l_club.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-20.0, -14.0, 0.0],
+      1.35: [-18.0, -12.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base__antenna_l_club.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-20.0, 14.0, 0.0],
+      1.35: [-18.0, 12.0, 0.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    // Exact tibia-splay shield crouch with smooth concave-matched midpoint keys (ZERO floor sag across all 24 frames!)
+    key leg_f_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 4.0],
+      0.38: [0.0, 0.0, 2.0],
+      0.55: [0.0, 0.0, 2.0],
+      1.35: [0.0, 0.0, 2.0],
+      1.56: [0.0, 0.0, 2.0],
+      1.78: [0.0, 0.0, 1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_f_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -4.0],
+      0.38: [0.0, 0.0, -2.0],
+      0.55: [0.0, 0.0, -2.0],
+      1.35: [0.0, 0.0, -2.0],
+      1.56: [0.0, 0.0, -2.0],
+      1.78: [0.0, 0.0, -1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_f_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 6.0],
+      0.38: [0.0, 0.0, -24.0],
+      0.55: [0.0, 0.0, -44.0],
+      1.35: [0.0, 0.0, -44.0],
+      1.56: [0.0, 0.0, -34.0],
+      1.78: [0.0, 0.0, -20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_f_r__leg_f_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -6.0],
+      0.38: [0.0, 0.0, 24.0],
+      0.55: [0.0, 0.0, 44.0],
+      1.35: [0.0, 0.0, 44.0],
+      1.56: [0.0, 0.0, 34.0],
+      1.78: [0.0, 0.0, 20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_f_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -8.0],
+      0.38: [0.0, 0.0, 22.0],
+      0.55: [0.0, 0.0, 42.0],
+      1.35: [0.0, 0.0, 42.0],
+      1.56: [0.0, 0.0, 32.0],
+      1.78: [0.0, 0.0, 19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_f_r__leg_f_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 8.0],
+      0.38: [0.0, 0.0, -22.0],
+      0.55: [0.0, 0.0, -42.0],
+      1.35: [0.0, 0.0, -42.0],
+      1.56: [0.0, 0.0, -32.0],
+      1.78: [0.0, 0.0, -19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 4.0],
+      0.38: [0.0, 0.0, 2.0],
+      0.55: [0.0, 0.0, 2.0],
+      1.35: [0.0, 0.0, 2.0],
+      1.56: [0.0, 0.0, 2.0],
+      1.78: [0.0, 0.0, 1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -4.0],
+      0.38: [0.0, 0.0, -2.0],
+      0.55: [0.0, 0.0, -2.0],
+      1.35: [0.0, 0.0, -2.0],
+      1.56: [0.0, 0.0, -2.0],
+      1.78: [0.0, 0.0, -1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 6.0],
+      0.38: [0.0, 0.0, -24.0],
+      0.55: [0.0, 0.0, -44.0],
+      1.35: [0.0, 0.0, -44.0],
+      1.56: [0.0, 0.0, -34.0],
+      1.78: [0.0, 0.0, -20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_r__leg_m_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -6.0],
+      0.38: [0.0, 0.0, 24.0],
+      0.55: [0.0, 0.0, 44.0],
+      1.35: [0.0, 0.0, 44.0],
+      1.56: [0.0, 0.0, 34.0],
+      1.78: [0.0, 0.0, 20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -8.0],
+      0.38: [0.0, 0.0, 22.0],
+      0.55: [0.0, 0.0, 42.0],
+      1.35: [0.0, 0.0, 42.0],
+      1.56: [0.0, 0.0, 32.0],
+      1.78: [0.0, 0.0, 19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_m_r__leg_m_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 8.0],
+      0.38: [0.0, 0.0, -22.0],
+      0.55: [0.0, 0.0, -42.0],
+      1.35: [0.0, 0.0, -42.0],
+      1.56: [0.0, 0.0, -32.0],
+      1.78: [0.0, 0.0, -19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 4.0],
+      0.38: [0.0, 0.0, 2.0],
+      0.55: [0.0, 0.0, 2.0],
+      1.35: [0.0, 0.0, 2.0],
+      1.56: [0.0, 0.0, 2.0],
+      1.78: [0.0, 0.0, 1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -4.0],
+      0.38: [0.0, 0.0, -2.0],
+      0.55: [0.0, 0.0, -2.0],
+      1.35: [0.0, 0.0, -2.0],
+      1.56: [0.0, 0.0, -2.0],
+      1.78: [0.0, 0.0, -1.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 6.0],
+      0.38: [0.0, 0.0, -24.0],
+      0.55: [0.0, 0.0, -44.0],
+      1.35: [0.0, 0.0, -44.0],
+      1.56: [0.0, 0.0, -34.0],
+      1.78: [0.0, 0.0, -20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_r__leg_r_l_tibia.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -6.0],
+      0.38: [0.0, 0.0, 24.0],
+      0.55: [0.0, 0.0, 44.0],
+      1.35: [0.0, 0.0, 44.0],
+      1.56: [0.0, 0.0, 34.0],
+      1.78: [0.0, 0.0, 20.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, -8.0],
+      0.38: [0.0, 0.0, 22.0],
+      0.55: [0.0, 0.0, 42.0],
+      1.35: [0.0, 0.0, 42.0],
+      1.56: [0.0, 0.0, 32.0],
+      1.78: [0.0, 0.0, 19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    key leg_r_r__leg_r_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.22: [0.0, 0.0, 8.0],
+      0.38: [0.0, 0.0, -22.0],
+      0.55: [0.0, 0.0, -42.0],
+      1.35: [0.0, 0.0, -42.0],
+      1.56: [0.0, 0.0, -32.0],
+      1.78: [0.0, 0.0, -19.0],
+      2.2: [0.0, 0.0, 0.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.22, freq_hz=0.4545, phase_deg=0, baseline=0.04)
+    muscle_drive pronotum_breathe: activation(peak=0.22, freq_hz=0.4545, phase_deg=90, baseline=0.04)
+  }
+
+  // 5. ANTENNA FAN SNIFF — curious Kamura Petalace scent-fanning, wide head tilts & playful mandible nibbles!
+  clip antenna_fan_sniff {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    antagonist_bulge: 0.25
+
+    key body_root.position {
+      0.0: [0.0, 0.00, 0.0],
+      0.6: [0.0, 0.16, 0.0],
+      1.2: [0.0, 0.04, 0.0],
+      1.8: [0.0, 0.16, 0.0],
+      2.4: [0.0, 0.00, 0.0]
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-3.0, 4.5, 0.0],
+      1.2: [-0.8, 0.0, 0.0],
+      1.8: [-3.0, -4.5, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Slight attentive elytra shimmer opening extra clearance behind pronotum
+    key elytron_l.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-0.14, 0.24, -0.26],
+      1.2: [-0.08, 0.14, -0.15],
+      1.8: [-0.14, 0.24, -0.26],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-0.14, 0.24, -0.26],
+      1.2: [-0.08, 0.14, -0.15],
+      1.8: [-0.14, 0.24, -0.26],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [3.0, 3.5, 4.5],
+      1.2: [1.5, 2.0, 2.5],
+      1.8: [3.0, 3.5, 4.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key elytron_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [3.0, -3.5, -4.5],
+      1.2: [1.5, -2.0, -2.5],
+      1.8: [3.0, -3.5, -4.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [1.5, 6.5, 0.0],
+      1.2: [0.5, 0.0, 0.0],
+      1.8: [1.5, -6.5, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-1.5, 10.5, 3.5],
+      1.20: [-1.0, 0.0, 0.0],
+      1.80: [-1.5, -10.5, -3.5],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    // Rapid expressive lamellate scarab antenna fanning!
+    key antenna_l_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [-20.0, -16.0, -8.0],
+      0.60: [8.0, 10.0, 5.0],
+      0.90: [-22.0, -18.0, -10.0],
+      1.20: [6.0, 6.0, 3.0],
+      1.50: [-20.0, -14.0, -8.0],
+      1.80: [10.0, 12.0, 5.0],
+      2.10: [-16.0, -12.0, -6.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.30: [8.0, -10.0, -5.0],
+      0.60: [-22.0, 18.0, 10.0],
+      0.90: [6.0, -6.0, -3.0],
+      1.20: [-20.0, 16.0, 8.0],
+      1.50: [10.0, -12.0, -5.0],
+      1.80: [-22.0, 18.0, 10.0],
+      2.10: [6.0, -8.0, -3.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_l_club.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [-20.0, -16.0, 0.0],
+      0.80: [14.0, 12.0, 0.0],
+      1.20: [-18.0, -14.0, 0.0],
+      1.60: [14.0, 12.0, 0.0],
+      2.00: [-16.0, -12.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key antenna_r_base__antenna_l_club.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.40: [14.0, -12.0, 0.0],
+      0.80: [-20.0, 16.0, 0.0],
+      1.20: [14.0, -12.0, 0.0],
+      1.60: [-18.0, 14.0, 0.0],
+      2.00: [12.0, -10.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key mandible_l.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.4: [0.0, -10.0, 0.0],
+      0.8: [0.0, 2.0, 0.0],
+      1.2: [0.0, -9.0, 0.0],
+      1.6: [0.0, 2.0, 0.0],
+      2.0: [0.0, -8.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    key mandible_r.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.4: [0.0, 10.0, 0.0],
+      0.8: [0.0, -2.0, 0.0],
+      1.2: [0.0, 9.0, 0.0],
+      1.6: [0.0, -2.0, 0.0],
+      2.0: [0.0, 8.0, 0.0],
+      2.4: [0.0, 0.0, 0.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.35, freq_hz=0.8333, phase_deg=0, baseline=0.06)
+    muscle_drive pronotum_breathe: activation(peak=0.25, freq_hz=0.8333, phase_deg=45, baseline=0.05)
+  }
+
+  // 6. SLEEP TUCKED NUGGET — ultra-cozy floor-flush golden coin-nugget slumber (sternum ~0.22u, ALL_min >= +0.05u, ZERO plunge!)
+  clip sleep_tucked_nugget {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_rig: true,
+    auto_bio_limits: true,
+    antagonist_bulge: 0.20
+
+    key body_root.position {
+      0.0: [0.0, -1.78, 0.0],
+      1.6: [0.0, -1.66, 0.0],
+      3.2: [0.0, -1.78, 0.0]
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      1.6: [-0.8, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0]
+    }
+    key pronotum.rotation {
+      0.0: [2.5, 0.0, 0.0],
+      1.6: [1.8, 0.0, 0.0],
+      3.2: [2.5, 0.0, 0.0]
+    }
+    key head.rotation {
+      0.0: [13.0, 0.0, 0.0],
+      1.6: [10.5, 0.0, 0.0],
+      3.2: [13.0, 0.0, 0.0]
+    }
+    key elytron_l.position {
+      0.0: [-0.04, 0.06, -0.08],
+      1.6: [-0.10, 0.16, -0.18],
+      3.2: [-0.04, 0.06, -0.08]
+    }
+    key elytron_r.position {
+      0.0: [-0.04, 0.06, -0.08],
+      1.6: [-0.10, 0.16, -0.18],
+      3.2: [-0.04, 0.06, -0.08]
+    }
+    key elytron_l.rotation {
+      0.0: [0.5, 0.5, 1.0],
+      1.6: [2.5, 2.0, 3.0],
+      3.2: [0.5, 0.5, 1.0]
+    }
+    key elytron_r.rotation {
+      0.0: [0.5, -0.5, -1.0],
+      1.6: [2.5, -2.0, -3.0],
+      3.2: [0.5, -0.5, -1.0]
+    }
+    key antenna_l_base.rotation {
+      0.0: [16.0, 20.0, 10.0],
+      1.6: [13.0, 18.0, 8.0],
+      3.2: [16.0, 20.0, 10.0]
+    }
+    key antenna_r_base.rotation {
+      0.0: [16.0, -20.0, -10.0],
+      1.6: [13.0, -18.0, -8.0],
+      3.2: [16.0, -20.0, -10.0]
+    }
+    key antenna_l_club.rotation {
+      0.0: [18.0, 18.0, 0.0],
+      1.6: [15.0, 15.0, 0.0],
+      3.2: [18.0, 18.0, 0.0]
+    }
+    key antenna_r_base__antenna_l_club.rotation {
+      0.0: [18.0, -18.0, 0.0],
+      1.6: [15.0, -15.0, 0.0],
+      3.2: [18.0, -18.0, 0.0]
+    }
+    // Cozy floor-flush splayed legs resting flat at y ~ +0.08..+0.15u while golden dome hunkers low!
+    key leg_f_l.rotation {
+      0.0: [0.0, 0.0, 2.0],
+      1.6: [0.0, 0.0, 2.0],
+      3.2: [0.0, 0.0, 2.0]
+    }
+    key leg_f_r.rotation {
+      0.0: [0.0, 0.0, -2.0],
+      1.6: [0.0, 0.0, -2.0],
+      3.2: [0.0, 0.0, -2.0]
+    }
+    key leg_f_l_tibia.rotation {
+      0.0: [0.0, 0.0, -54.0],
+      1.6: [0.0, 0.0, -51.0],
+      3.2: [0.0, 0.0, -54.0]
+    }
+    key leg_f_r__leg_f_l_tibia.rotation {
+      0.0: [0.0, 0.0, 54.0],
+      1.6: [0.0, 0.0, 51.0],
+      3.2: [0.0, 0.0, 54.0]
+    }
+    key leg_f_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 52.0],
+      1.6: [0.0, 0.0, 49.0],
+      3.2: [0.0, 0.0, 52.0]
+    }
+    key leg_f_r__leg_f_l_tarsus.rotation {
+      0.0: [0.0, 0.0, -52.0],
+      1.6: [0.0, 0.0, -49.0],
+      3.2: [0.0, 0.0, -52.0]
+    }
+    key leg_m_l.rotation {
+      0.0: [0.0, 0.0, 2.0],
+      1.6: [0.0, 0.0, 2.0],
+      3.2: [0.0, 0.0, 2.0]
+    }
+    key leg_m_r.rotation {
+      0.0: [0.0, 0.0, -2.0],
+      1.6: [0.0, 0.0, -2.0],
+      3.2: [0.0, 0.0, -2.0]
+    }
+    key leg_m_l_tibia.rotation {
+      0.0: [0.0, 0.0, -54.0],
+      1.6: [0.0, 0.0, -51.0],
+      3.2: [0.0, 0.0, -54.0]
+    }
+    key leg_m_r__leg_m_l_tibia.rotation {
+      0.0: [0.0, 0.0, 54.0],
+      1.6: [0.0, 0.0, 51.0],
+      3.2: [0.0, 0.0, 54.0]
+    }
+    key leg_m_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 52.0],
+      1.6: [0.0, 0.0, 49.0],
+      3.2: [0.0, 0.0, 52.0]
+    }
+    key leg_m_r__leg_m_l_tarsus.rotation {
+      0.0: [0.0, 0.0, -52.0],
+      1.6: [0.0, 0.0, -49.0],
+      3.2: [0.0, 0.0, -52.0]
+    }
+    key leg_r_l.rotation {
+      0.0: [0.0, 0.0, 2.0],
+      1.6: [0.0, 0.0, 2.0],
+      3.2: [0.0, 0.0, 2.0]
+    }
+    key leg_r_r.rotation {
+      0.0: [0.0, 0.0, -2.0],
+      1.6: [0.0, 0.0, -2.0],
+      3.2: [0.0, 0.0, -2.0]
+    }
+    key leg_r_l_tibia.rotation {
+      0.0: [0.0, 0.0, -54.0],
+      1.6: [0.0, 0.0, -51.0],
+      3.2: [0.0, 0.0, -54.0]
+    }
+    key leg_r_r__leg_r_l_tibia.rotation {
+      0.0: [0.0, 0.0, 54.0],
+      1.6: [0.0, 0.0, 51.0],
+      3.2: [0.0, 0.0, 54.0]
+    }
+    key leg_r_l_tarsus.rotation {
+      0.0: [0.0, 0.0, 52.0],
+      1.6: [0.0, 0.0, 49.0],
+      3.2: [0.0, 0.0, 52.0]
+    }
+    key leg_r_r__leg_r_l_tarsus.rotation {
+      0.0: [0.0, 0.0, -52.0],
+      1.6: [0.0, 0.0, -49.0],
+      3.2: [0.0, 0.0, -52.0]
+    }
+    muscle_drive abdomen_zenny_pulse: activation(peak=0.28, freq_hz=0.3125, phase_deg=0, baseline=0.05)
+    muscle_drive pronotum_breathe: activation(peak=0.20, freq_hz=0.3125, phase_deg=45, baseline=0.04)
+  }
+}

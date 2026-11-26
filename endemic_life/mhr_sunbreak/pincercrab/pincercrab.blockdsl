@@ -1,0 +1,1097 @@
+// Pincercrab (MHR: Sunbreak — ホウヘイヒザミ, Artillery Hermit Crab)
+// Pass A2 (Canonical Final): 6-Clip Biomechanical Rig (288f Swept-SAT + Sim(3) Artillery Recoil)
+// Rest geometry & UV/texture are 100% locked bit-exact to Gate #1/#2 certified W3/T2!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 85
+  budget max_bones = 42
+  envelope max_span = [34, 28, 34]
+  envelope grounded = true
+}
+
+@palette {
+  shell_sand: ramp(base_lch=[0.74, 0.06, 86], steps=5, hue_shift=[-14, 10])
+  shell_earth: ramp(base_lch=[0.54, 0.07, 72], steps=5, hue_shift=[-16, 10])
+  mat_bore: ramp(base_lch=[0.30, 0.04, 56], steps=5, hue_shift=[-12, 8])
+  shell_knob: ramp(base_lch=[0.22, 0.02, 48], steps=4, hue_shift=[-10, 6])
+  crab_body: ramp(base_lch=[0.60, 0.14, 276], steps=5, hue_shift=[-18, 14])
+  crab_dark: ramp(base_lch=[0.42, 0.13, 280], steps=5, hue_shift=[-16, 12])
+  claw_violet: ramp(base_lch=[0.54, 0.19, 318], steps=5, hue_shift=[-20, 16])
+  claw_edge: ramp(base_lch=[0.76, 0.12, 314], steps=4, hue_shift=[-12, 10])
+  leg_blue: ramp(base_lch=[0.56, 0.15, 274], steps=5, hue_shift=[-18, 14])
+  leg_tip: ramp(base_lch=[0.36, 0.12, 282], steps=4, hue_shift=[-14, 10])
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0, 3.88, 1.5]
+    sculpt_group: body_sc
+
+    box body_core {
+      size: [6.5, 3.5, 6.0],
+      material: crab_body,
+      sculpt_group: body_sc
+    }
+    box body_dorsal place(base_box=body_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, -0.25]) {
+      size: [6.0, 1.5, 5.0],
+      material: crab_body,
+      sculpt_group: body_sc
+    }
+    box body_sternum place(base_box=body_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.75, 0.0]) {
+      size: [5.0, 1.5, 4.5],
+      material: crab_dark,
+      sculpt_group: body_sc
+    }
+
+    bone head joint(parent=body_core, at=[0, 0.25, 2.5]) {
+      rest_euler: [8, 0, 0]
+      bio_joint: head_atlas
+      joint_limits: [[-24, 24], [-26, 26], [-16, 16]]
+      sculpt_group: [head_sc, body_sc]
+
+      box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -1.0]) {
+        size: [5.5, 3.5, 4.0],
+        material: crab_body,
+        blend_with: [body_core, body_dorsal, body_sternum],
+        sculpt_group: [head_sc, body_sc]
+      }
+      box head_brow place(base_box=head_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.5, 0.25]) {
+        size: [4.5, 1.0, 3.0],
+        rotate: [10, 0, 0],
+        material: crab_body,
+        sculpt_group: head_sc
+      }
+      box mouthparts place(base_box=head_core, anchor=[0, -1, 1], align=[0, 1, 1], offset=[0, 0.75, -0.25]) {
+        size: [2.5, 1.5, 1.5],
+        rotate: [16, 0, 0],
+        material: crab_dark,
+        sculpt_group: head_sc
+      }
+
+      bone antenna_l joint(parent=head_core, at=[-1.5, 1.25, 1.65]) mirror_x(antenna_r) {
+        rest_euler: [-46, -24, -14]
+        bio_joint: ear_pinna
+        joint_limits: [[-35, 35], [-32, 32], [-24, 24]]
+        sculpt_group: head_sc
+
+        box ant_stalk place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.75]) {
+          size: [0.5, 0.5, 3.0],
+          material: crab_dark,
+          blend_with: [head_core, head_brow],
+          sculpt_group: head_sc
+        }
+      }
+    }
+
+    bone shell_base joint(parent=body_core, at=[0, 1.95, -2.65]) {
+      rest_euler: [-35, 0, 0]
+      bio_joint: spine_vertebra
+      joint_limits: [[-26, 36], [-20, 20], [-18, 18]]
+      sculpt_group: shell_t1_sc
+
+      box shell_t1_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.75, 0]) {
+        size: [12.0, 5.5, 12.0],
+        material: shell_sand,
+        prism_group: shell_t1_oct,
+        blend_with: [body_core, body_dorsal, body_sternum],
+        sculpt_group: [shell_t1_sc, body_sc]
+      }
+      box shell_t1_chamfer place(base_box=shell_t1_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [10.0, 5.0, 10.0],
+        rotate: [0, 45, 0],
+        material: shell_sand,
+        prism_group: shell_t1_oct,
+        blend_with: [body_core, body_dorsal],
+        sculpt_group: [shell_t1_sc, body_sc]
+      }
+      box shell_t1_belly place(base_box=shell_t1_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, -0.25]) {
+        size: [9.0, 1.5, 8.5],
+        material: shell_earth,
+        prism_group: shell_t1_oct,
+        blend_with: [body_core, body_sternum],
+        sculpt_group: [shell_t1_sc, body_sc]
+      }
+      box shell_hood_arch place(base_box=shell_t1_core, anchor=[0, -1, 1], align=[0, 1, -1], offset=[0, 2.0, -1.0]) {
+        size: [8.5, 2.5, 2.5],
+        rotate: [26, 0, 0],
+        material: shell_sand,
+        prism_group: shell_t1_oct,
+        blend_with: [body_core, body_dorsal],
+        sculpt_group: [shell_t1_sc, body_sc]
+      }
+      box knob_t1_front place(base_box=shell_t1_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0.75, -0.30]) {
+        size: [2.5, 2.0, 3.5],
+        rotate: [-26, 0, 0],
+        material: shell_knob,
+        prism_group: shell_t1_oct,
+        sculpt_group: shell_t1_sc
+      }
+      box knob_t1_back place(base_box=shell_t1_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.5, 0.30]) {
+        size: [2.5, 2.0, 3.5],
+        rotate: [26, 0, 0],
+        material: shell_knob,
+        prism_group: shell_t1_oct,
+        sculpt_group: shell_t1_sc
+      }
+
+      bone shell_knob_t1_l joint(parent=shell_t1_core, at=[-6.0, 0.75, 1.25]) mirror_x(shell_knob_t1_r) {
+        rest_euler: [0, -18, 22]
+        sculpt_group: shell_t1_sc
+
+        box knob_t1_side place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.85, 0, 0]) {
+          size: [2.5, 2.0, 2.5],
+          material: shell_knob,
+          blend_with: [shell_t1_core, shell_t1_chamfer],
+          sculpt_group: shell_t1_sc
+        }
+      }
+      bone shell_knob_t1_aft_l joint(parent=shell_t1_core, at=[-5.25, 0.75, -3.75]) mirror_x(shell_knob_t1_aft_r) {
+        rest_euler: [14, 34, 18]
+        sculpt_group: shell_t1_sc
+
+        box knob_t1_aft place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.75, 0, 0]) {
+          size: [2.5, 2.0, 2.5],
+          material: shell_knob,
+          blend_with: [shell_t1_core, shell_t1_chamfer, shell_t1_belly],
+          sculpt_group: shell_t1_sc
+        }
+      }
+
+      bone shell_barrel joint(parent=shell_t1_core, at=[0, 3.35, 0]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: spine_vertebra
+        joint_limits: [[-12, 14], [-10, 10], [-10, 10]]
+        sculpt_group: shell_t2_sc
+
+        box shell_t2_core place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.25, 0]) {
+          size: [9.5, 5.0, 9.5],
+          material: shell_sand,
+          prism_group: shell_t2_oct,
+          blend_with: [shell_t1_core, shell_t1_chamfer],
+          sculpt_group: [shell_t2_sc, shell_t1_sc]
+        }
+        box shell_t2_chamfer place(base_box=shell_t2_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [8.5, 4.5, 8.5],
+          rotate: [0, 45, 0],
+          material: shell_sand,
+          prism_group: shell_t2_oct,
+          blend_with: [shell_t1_core, shell_t1_chamfer],
+          sculpt_group: [shell_t2_sc, shell_t1_sc]
+        }
+        box knob_t2_front place(base_box=shell_t2_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0.5, -0.25]) {
+          size: [2.0, 1.5, 3.0],
+          rotate: [-24, 0, 0],
+          material: shell_knob,
+          prism_group: shell_t2_oct,
+          sculpt_group: shell_t2_sc
+        }
+        bone shell_knob_t2_l joint(parent=shell_t2_core, at=[-4.95, 0.25, -0.5]) mirror_x(shell_knob_t2_r) {
+          rest_euler: [0, 16, 20]
+          sculpt_group: shell_t2_sc
+
+          box knob_t2_side place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.90, 0, 0]) {
+            size: [2.0, 1.5, 2.0],
+            material: shell_knob,
+            blend_with: [shell_t2_core, shell_t2_chamfer],
+            sculpt_group: shell_t2_sc
+          }
+        }
+
+        box shell_t3_core place(base_box=shell_t2_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.0, 0]) {
+          size: [7.5, 4.5, 7.5],
+          material: shell_earth,
+          prism_group: shell_t3_oct,
+          sculpt_group: shell_t2_sc
+        }
+        box shell_t3_chamfer place(base_box=shell_t3_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [6.5, 4.0, 6.5],
+          rotate: [0, 45, 0],
+          material: shell_earth,
+          prism_group: shell_t3_oct,
+          sculpt_group: shell_t2_sc
+        }
+
+        bone shell_rim joint(parent=shell_t3_core, at=[0, 2.75, 0]) {
+          rest_euler: [0, 0, 0]
+          bio_joint: spine_vertebra
+          joint_limits: [[-10, 10], [-8, 8], [-8, 8]]
+          sculpt_group: shell_t4_sc
+
+          box bore_floor place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -1.25, 0]) {
+            size: [5.5, 2.0, 5.5],
+            material: mat_bore,
+            prism_group: shell_t4_rim,
+            blend_with: [shell_t3_core, shell_t3_chamfer],
+            sculpt_group: [shell_t4_sc, shell_t2_sc]
+          }
+          box rim_wall_front place(base_box=bore_floor, anchor=[0, 1, 1], align=[0, -1, 1], offset=[0, -0.75, 0.25]) {
+            size: [4.5, 3.0, 1.5],
+            material: mat_bore,
+            prism_group: shell_t4_rim,
+            sculpt_group: shell_t4_sc
+          }
+          box rim_wall_back place(base_box=bore_floor, anchor=[0, 1, -1], align=[0, -1, -1], offset=[0, -0.75, -0.25]) {
+            size: [4.5, 3.0, 1.5],
+            material: mat_bore,
+            prism_group: shell_t4_rim,
+            sculpt_group: shell_t4_sc
+          }
+          box rim_wall_l place(base_box=bore_floor, anchor=[-1, 1, 0], align=[-1, -1, 0], offset=[-0.25, -0.5, 0]) {
+            size: [1.5, 2.5, 4.5],
+            material: mat_bore,
+            prism_group: shell_t4_rim,
+            sculpt_group: shell_t4_sc
+          }
+          box rim_wall_r place(base_box=bore_floor, anchor=[1, 1, 0], align=[1, -1, 0], offset=[0.25, -0.5, 0]) {
+            size: [1.5, 2.5, 4.5],
+            material: mat_bore,
+            prism_group: shell_t4_rim,
+            sculpt_group: shell_t4_sc
+          }
+
+          bone rim_tooth_front_l joint(parent=rim_wall_front, at=[-2.1, 1.15, 0.1]) mirror_x(rim_tooth_front_r) {
+            rest_euler: [14, 0, -16]
+            sculpt_group: shell_t4_sc
+
+            box tooth_f place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.65, 0]) {
+              size: [1.5, 2.0, 1.5],
+              material: shell_knob,
+              blend_with: [rim_wall_front, rim_wall_l, rim_wall_r],
+              sculpt_group: shell_t4_sc
+            }
+          }
+          bone rim_tooth_back_l joint(parent=rim_wall_back, at=[-2.1, 1.15, -0.1]) mirror_x(rim_tooth_back_r) {
+            rest_euler: [-14, 0, -16]
+            sculpt_group: shell_t4_sc
+
+            box tooth_b place(anchor=[0, 0, 0], align=[0, -1, 0], offset=[0, -0.65, 0]) {
+              size: [1.5, 2.0, 1.5],
+              material: shell_knob,
+              blend_with: [rim_wall_back, rim_wall_l, rim_wall_r],
+              sculpt_group: shell_t4_sc
+            }
+          }
+        }
+      }
+    }
+
+    bone arm_l joint(parent=body_core, at=[-2.90, 1.70, 2.65]) mirror_x(arm_r) {
+      rest_euler: [-18, -32, -10]
+      bio_joint: arthropod_pedipalp
+      joint_limits: [[-50, 55], [-45, 48], [-35, 35]]
+      sculpt_group: arm_l_sc
+
+      box arm_l_merus place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -1.0]) {
+        size: [2.0, 2.0, 4.5],
+        material: crab_body,
+        blend_with: [body_core, body_dorsal, head_core],
+        sculpt_group: [arm_l_sc, body_sc]
+      }
+
+      bone arm_l_claw joint(parent=arm_l_merus, at=[0, 0, 3.0]) {
+        rest_euler: [-14, 48, 8]
+        bio_joint: arthropod_chelicera
+        joint_limits: [[-45, 48], [-45, 45], [-32, 32]]
+        sculpt_group: claw_l_sc
+
+        box claw_palm place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -1.0]) {
+          size: [2.5, 2.5, 4.0],
+          material: claw_violet,
+          blend_with: [arm_l_merus],
+          sculpt_group: [claw_l_sc, arm_l_sc]
+        }
+        box claw_blade place(base_box=claw_palm, anchor=[0, -0.25, 1], align=[0, -0.25, -1], offset=[-0.25, 0.25, -0.75]) {
+          size: [1.5, 2.0, 3.5],
+          rotate: [-14, 18, 0],
+          material: claw_violet,
+          sculpt_group: claw_l_sc
+        }
+        box claw_tip place(base_box=claw_blade, anchor=[0, 0, 1], align=[0, 0, -1], offset=[-0.20, 0.20, -0.5]) {
+          size: [1.0, 1.0, 2.5],
+          rotate: [-22, 26, 0],
+          material: claw_edge,
+          sculpt_group: claw_l_sc
+        }
+
+        bone arm_l_dactyl joint(parent=claw_palm, at=[0.5, 0.75, 1.5]) {
+          rest_euler: [-14, 14, 0]
+          bio_joint: finger_flex
+          joint_limits: [[-45, 24], [-18, 18], [-12, 12]]
+          sculpt_group: dactyl_l_sc
+
+          box dactyl_blade place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.75]) {
+            size: [1.0, 1.0, 3.5],
+            rotate: [8, 10, 0],
+            material: claw_edge,
+            blend_with: [claw_palm, claw_blade],
+            sculpt_group: [dactyl_l_sc, claw_l_sc]
+          }
+        }
+      }
+    }
+
+    bone leg_1_l joint(parent=body_core, at=[-2.75, -0.45, 1.55]) mirror_x(leg_1_r) {
+      rest_euler: [0, 22, -22]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-25, 25], [-38, 38], [-38, 38]]
+      sculpt_group: leg1_l_sc
+
+      box leg1_merus place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+        size: [6.0, 2.0, 2.0],
+        material: leg_blue,
+        blend_with: [body_core, body_sternum],
+        sculpt_group: [leg1_l_sc, body_sc]
+      }
+
+      bone leg_1_l_shin joint(parent=leg1_merus, at=[-2.50, 0, 0]) {
+        rest_euler: [0, 0, 66]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-15, 15], [-15, 15], [-45, 45]]
+        sculpt_group: leg1_l_sc
+
+        box leg1_shin place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+          size: [5.0, 1.5, 1.5],
+          material: leg_blue,
+          blend_with: [leg1_merus],
+          sculpt_group: leg1_l_sc
+        }
+
+        bone leg_1_l_foot joint(parent=leg1_shin, at=[-2.00, 0, 0]) {
+          rest_euler: [0, 0, 24]
+          bio_joint: arthropod_hinge
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          sculpt_group: leg1_l_sc
+
+          box leg1_dactyl place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+            size: [3.5, 1.0, 1.0],
+            material: leg_tip,
+            blend_with: [leg1_shin],
+            sculpt_group: leg1_l_sc
+          }
+        }
+      }
+    }
+
+    bone leg_2_l joint(parent=body_core, at=[-2.75, -0.55, -0.25]) mirror_x(leg_2_r) {
+      rest_euler: [0, -8, -22]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-25, 25], [-38, 38], [-38, 38]]
+      sculpt_group: leg2_l_sc
+
+      box leg2_merus place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+        size: [6.0, 2.0, 2.0],
+        material: leg_blue,
+        blend_with: [body_core, body_sternum, shell_t1_core, shell_t1_belly],
+        sculpt_group: [leg2_l_sc, body_sc]
+      }
+
+      bone leg_2_l_shin joint(parent=leg2_merus, at=[-3.00, 0, 0]) {
+        rest_euler: [0, 0, 68]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-15, 15], [-15, 15], [-45, 45]]
+        sculpt_group: leg2_l_sc
+
+        box leg2_shin place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+          size: [5.0, 1.5, 1.5],
+          material: leg_blue,
+          blend_with: [leg2_merus],
+          sculpt_group: leg2_l_sc
+        }
+
+        bone leg_2_l_foot joint(parent=leg2_shin, at=[-2.00, 0, 0]) {
+          rest_euler: [0, 0, 24]
+          bio_joint: arthropod_hinge
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          sculpt_group: leg2_l_sc
+
+          box leg2_dactyl place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0, 0]) {
+            size: [3.5, 1.0, 1.0],
+            material: leg_tip,
+            blend_with: [leg2_shin],
+            sculpt_group: leg2_l_sc
+          }
+        }
+      }
+    }
+  }
+}
+
+// Volume-preserving Sim(3) shell-breathing & pressurized mortar-cannon recoil actuators!
+@muscles {
+  muscle shell_diaphragm {
+    origin_bone: body_root,
+    insertion_bone: shell_base,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    scale_bulge: 0.025
+  }
+  muscle barrel_pressure {
+    origin_bone: shell_base,
+    insertion_bone: shell_barrel,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    scale_bulge: 0.065
+  }
+  muscle bore_recoil {
+    origin_bone: shell_barrel,
+    insertion_bone: shell_rim,
+    action_axis: x,
+    moment_arm_deg: 1.5,
+    scale_bulge: 0.095
+  }
+}
+
+@kinematics {
+  spring antenna_l { stiffness: 38, damping: 7.5 }
+  spring antenna_r { stiffness: 38, damping: 7.5 }
+}
+
+@behavior {
+  // =========================================================================
+  // CLIP 1: idle_cliff_watch (2.4s, loop, in_place)
+  // Calm Sandy Plains cliff-edge watch: grounded 4 legs, subtle breathing
+  // shell heave, curious head scanning, anti-phase antennae probing, gentle claw sway
+  // =========================================================================
+  clip idle_cliff_watch {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_root.position {
+      0.0: [0, 0.0, 0],
+      0.6: [0, 0.14, 0],
+      1.2: [0, 0.0, 0],
+      1.8: [0, -0.10, 0],
+      2.4: [0, 0.0, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.0: [0, 0, 0],
+      0.6: [-1.5, 2.0, 1.2],
+      1.2: [0, 0, 0],
+      1.8: [1.2, -2.0, -1.2],
+      2.4: [0, 0, 0],
+      linear
+    }
+    // Compensate leg knees slightly with body breathing so all 4 feet stay glued to y=0.00u!
+    key leg_1_l.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, 2.5], 1.2: [0, 0, 0], 1.8: [0, 0, -2.0], 2.4: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, -2.5], 1.2: [0, 0, 0], 1.8: [0, 0, 2.0], 2.4: [0, 0, 0], linear }
+    key leg_2_l.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, 2.5], 1.2: [0, 0, 0], 1.8: [0, 0, -2.0], 2.4: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, -2.5], 1.2: [0, 0, 0], 1.8: [0, 0, 2.0], 2.4: [0, 0, 0], linear }
+
+    track shell_base: wave(axis=x, amp_deg=3.0, freq_hz=0.4167, phase_deg=0)
+    track head: wave(axis=y, amp_deg=11.0, freq_hz=0.4167, phase_deg=30)
+    track antenna_l: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=0)
+    track antenna_r: wave(axis=x, amp_deg=14.0, freq_hz=0.8333, phase_deg=180)
+    track arm_l: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=0)
+    track arm_r: wave(axis=x, amp_deg=5.0, freq_hz=0.4167, phase_deg=180)
+    track arm_l_dactyl: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=0, bias_deg=-6.0)
+    track arm_r__arm_l_dactyl: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=180, bias_deg=-6.0)
+
+    muscle_drive shell_diaphragm: activation(peak=0.55, freq_hz=0.4167, baseline=0.15)
+    muscle_drive barrel_pressure: activation(peak=0.35, freq_hz=0.4167, phase_deg=45, baseline=0.10)
+    muscle_drive bore_recoil: activation(peak=0.25, freq_hz=0.4167, phase_deg=90, baseline=0.08)
+  }
+
+  // =========================================================================
+  // CLIP 2: walk_crab_scuttle (1.2s, loop, in_place)
+  // Lively alternating-diagonal hermit crab scuttle (L1_L+L2_R vs L1_R+L2_L):
+  // Outward knee-splay swing clears shell_t1 & arm_merus with 0 collisions and
+  // crisp grounded stance feet (no floor plunge!)
+  // =========================================================================
+  clip walk_crab_scuttle {
+    duration_s: 1.2, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_root.position {
+      0.0: [0, 0.22, 0],
+      0.3: [0, 0.44, 0],
+      0.6: [0, 0.22, 0],
+      0.9: [0, 0.44, 0],
+      1.2: [0, 0.22, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.0: [2.0, 4.0, -2.5],
+      0.3: [-2.0, 0.0, 0.0],
+      0.6: [2.0, -4.0, 2.5],
+      0.9: [-2.0, 0.0, 0.0],
+      1.2: [2.0, 4.0, -2.5],
+      linear
+    }
+
+    // Diagonal Pair A (leg_1_l + leg_2_r): swings wide-outward & high 0.0->0.6, plants cleanly 0.6->1.2!
+    // Keep leg_l Rz moderate (-4..+4) and lift via outward shin/foot flexion (keeps knee wide of shell_t1 & arm_merus!)
+    key leg_1_l.rotation {
+      0.0: [0, -10, 0],
+      0.3: [0, 2, -4],
+      0.6: [0, 8, 0],
+      0.9: [0, -2, 0],
+      1.2: [0, -10, 0],
+      linear
+    }
+    key leg_1_l_shin.rotation {
+      0.0: [0, 0, -8],
+      0.3: [0, 0, -24],
+      0.6: [0, 0, -8],
+      0.9: [0, 0, -6],
+      1.2: [0, 0, -8],
+      linear
+    }
+    key leg_1_l_foot.rotation {
+      0.0: [0, 0, -4],
+      0.3: [0, 0, -16],
+      0.6: [0, 0, -4],
+      0.9: [0, 0, -4],
+      1.2: [0, 0, -4],
+      linear
+    }
+    key leg_2_r.rotation {
+      0.0: [0, -2, 0],
+      0.3: [0, -12, 4],
+      0.6: [0, -18, 0],
+      0.9: [0, -8, -2],
+      1.2: [0, -2, 0],
+      linear
+    }
+    key leg_2_r__leg_2_l_shin.rotation {
+      0.0: [0, 0, 4],
+      0.3: [0, 0, 26],
+      0.6: [0, 0, 4],
+      0.9: [0, 0, 2],
+      1.2: [0, 0, 4],
+      linear
+    }
+    key leg_2_r__leg_2_l_foot.rotation {
+      0.0: [0, 0, 0],
+      0.3: [0, 0, 16],
+      0.6: [0, 0, 0],
+      0.9: [0, 0, 0],
+      1.2: [0, 0, 0],
+      linear
+    }
+
+    // Diagonal Pair B (leg_1_r + leg_2_l): plants cleanly 0.0->0.6, swings wide-outward & high 0.6->1.2!
+    key leg_1_r.rotation {
+      0.0: [0, -8, 0],
+      0.3: [0, 2, 0],
+      0.6: [0, 10, 0],
+      0.9: [0, -2, 4],
+      1.2: [0, -8, 0],
+      linear
+    }
+    key leg_1_r__leg_1_l_shin.rotation {
+      0.0: [0, 0, 8],
+      0.3: [0, 0, 6],
+      0.6: [0, 0, 8],
+      0.9: [0, 0, 24],
+      1.2: [0, 0, 8],
+      linear
+    }
+    key leg_1_r__leg_1_l_foot.rotation {
+      0.0: [0, 0, 4],
+      0.3: [0, 0, 4],
+      0.6: [0, 0, 4],
+      0.9: [0, 0, 16],
+      1.2: [0, 0, 4],
+      linear
+    }
+    key leg_2_l.rotation {
+      0.0: [0, 18, 0],
+      0.3: [0, 8, 2],
+      0.6: [0, 2, 0],
+      0.9: [0, 12, -4],
+      1.2: [0, 18, 0],
+      linear
+    }
+    key leg_2_l_shin.rotation {
+      0.0: [0, 0, -4],
+      0.3: [0, 0, -2],
+      0.6: [0, 0, -4],
+      0.9: [0, 0, -26],
+      1.2: [0, 0, -4],
+      linear
+    }
+    key leg_2_l_foot.rotation {
+      0.0: [0, 0, 0],
+      0.3: [0, 0, 0],
+      0.6: [0, 0, 0],
+      0.9: [0, 0, -16],
+      1.2: [0, 0, 0],
+      linear
+    }
+
+    // Counter-rocking heavy shell inertia, pumping guard claws cleanly above scuttling legs & alert scanning antennae
+    track shell_base: wave(axis=z, amp_deg=4.5, freq_hz=0.8333, phase_deg=140)
+    track shell_barrel: wave(axis=x, amp_deg=3.0, freq_hz=1.6667, phase_deg=60)
+    track head: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=180)
+    key arm_l.rotation { 0.0: [-6, -4, -4], 0.3: [-14, -8, -6], 0.6: [-6, -2, -4], 0.9: [-2, -4, -4], 1.2: [-6, -4, -4], linear }
+    key arm_r.rotation { 0.0: [-6, 2, 4], 0.3: [-2, 4, 4], 0.6: [-6, 4, 4], 0.9: [-14, 8, 6], 1.2: [-6, 2, 4], linear }
+    key arm_l_claw.rotation { 0.0: [-4, -10, 0], 0.3: [-8, -14, 0], 0.6: [-4, -10, 0], 0.9: [-2, -10, 0], 1.2: [-4, -10, 0], linear }
+    key arm_r__arm_l_claw.rotation { 0.0: [-4, 10, 0], 0.3: [-2, 10, 0], 0.6: [-4, 10, 0], 0.9: [-8, 14, 0], 1.2: [-4, 10, 0], linear }
+    track arm_l_dactyl: wave(axis=x, amp_deg=7.0, freq_hz=1.6667, phase_deg=0, bias_deg=-5.0)
+    track arm_r__arm_l_dactyl: wave(axis=x, amp_deg=7.0, freq_hz=1.6667, phase_deg=180, bias_deg=-5.0)
+    track antenna_l: wave(axis=x, amp_deg=12.0, freq_hz=1.6667, phase_deg=0)
+    track antenna_r: wave(axis=x, amp_deg=12.0, freq_hz=1.6667, phase_deg=180)
+
+    muscle_drive shell_diaphragm: activation(peak=0.45, freq_hz=1.6667, baseline=0.12)
+    muscle_drive barrel_pressure: activation(peak=0.35, freq_hz=1.6667, phase_deg=60, baseline=0.10)
+    muscle_drive bore_recoil: activation(peak=0.30, freq_hz=1.6667, phase_deg=120, baseline=0.08)
+  }
+
+  // =========================================================================
+  // CLIP 3: earth_spit_barrage (2.0s, one-shot, in_place)
+  // ICONIC MHR:S SIGNATURE: Provoked alert shell-heave (! -> near-vertical
+  // mortar aim) + 3 rapid-fire dirt-chunk blasts (砂でっぽう Boom!) with
+  // active Sim(3) radial barrel & muzzle recoil pulses!
+  // =========================================================================
+  clip earth_spit_barrage {
+    duration_s: 2.0, loop: false, in_place: true, auto_bio_limits: true
+
+    // Braced crouch with 3 recoil slams on shots at t=0.50, 0.90, 1.30
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.28: [0, -0.30, 0],
+      0.44: [0, -0.22, 0],
+      0.54: [0, -0.52, 0],
+      0.74: [0, -0.22, 0],
+      0.94: [0, -0.52, 0],
+      1.14: [0, -0.22, 0],
+      1.34: [0, -0.52, 0],
+      1.58: [0, -0.22, 0],
+      2.00: [0, 0.00, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-3, 0, 0],
+      0.54: [3, 0, 0],
+      0.74: [-3, 0, 0],
+      0.94: [3, 0, 0],
+      1.14: [-3, 0, 0],
+      1.34: [3, 0, 0],
+      1.60: [-2, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+
+    // DRAMATIC MORTAR SHELL HEAVE: tilts +24 deg upright (-35 -> -11 deg near-vertical cannon!) + 3 blast recoils!
+    key shell_base.rotation {
+      0.00: [0, 0, 0],
+      0.32: [22, 0, 0],
+      0.44: [24, 0, 0],
+      0.54: [14, 0, 0],
+      0.74: [23, 0, 0],
+      0.94: [13, 0, 0],
+      1.14: [23, 0, 0],
+      1.34: [12, 0, 0],
+      1.58: [16, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key shell_barrel.rotation {
+      0.00: [0, 0, 0],
+      0.36: [6, 0, 0],
+      0.54: [-7, 0, 0],
+      0.74: [6, 0, 0],
+      0.94: [-7, 0, 0],
+      1.14: [6, 0, 0],
+      1.34: [-8, 0, 0],
+      1.62: [3, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key shell_rim.rotation {
+      0.00: [0, 0, 0],
+      0.44: [4, 0, 0],
+      0.54: [-6, 0, 0],
+      0.84: [4, 0, 0],
+      0.94: [-6, 0, 0],
+      1.24: [4, 0, 0],
+      1.34: [-6, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+
+    // Arms brace cleanly in the open sweet spot (+10..+12 Rx, +6..+8 Ry) clearing shell_hood_arch, antennae & leg1_shin,
+    // while purple scythe claws flare WIDE-OUTWARD (-Ry) & UPWARD (-Rx) as dynamic artillery stabilizers!
+    key arm_l.rotation {
+      0.00: [0, 0, 0],
+      0.32: [10, 6, -4],
+      0.54: [12, 8, -6],
+      0.74: [10, 6, -4],
+      0.94: [12, 8, -6],
+      1.14: [10, 6, -4],
+      1.34: [12, 8, -6],
+      1.62: [6, 4, -2],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key arm_r.rotation {
+      0.00: [0, 0, 0],
+      0.32: [10, -6, 4],
+      0.54: [12, -8, 6],
+      0.74: [10, -6, 4],
+      0.94: [12, -8, 6],
+      1.14: [10, -6, 4],
+      1.34: [12, -8, 6],
+      1.62: [6, -4, 2],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-24, -24, 6],
+      0.54: [-18, -28, 8],
+      0.74: [-26, -24, 6],
+      0.94: [-18, -28, 8],
+      1.14: [-26, -24, 6],
+      1.34: [-16, -28, 8],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-24, 24, -6],
+      0.54: [-18, 28, -8],
+      0.74: [-26, 24, -6],
+      0.94: [-18, 28, -8],
+      1.14: [-26, 24, -6],
+      1.34: [-16, 28, -8],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.34: [-30, 0, 0],
+      0.54: [-4, 0, 0],
+      0.74: [-30, 0, 0],
+      0.94: [-4, 0, 0],
+      1.14: [-30, 0, 0],
+      1.34: [-4, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.34: [-30, 0, 0],
+      0.54: [-4, 0, 0],
+      0.74: [-30, 0, 0],
+      0.94: [-4, 0, 0],
+      1.14: [-30, 0, 0],
+      1.34: [-4, 0, 0],
+      2.00: [0, 0, 0],
+      linear
+    }
+
+    // Wide braced tripod stance: leg_1 sits cleanly between arm_merus & shell_t1 while shin/foot splay at y~0.0u!
+    key leg_1_l.rotation { 0.00: [0, 0, 0], 0.32: [0, 6, 6], 0.54: [0, 8, 8], 0.74: [0, 6, 6], 0.94: [0, 8, 8], 1.14: [0, 6, 6], 1.34: [0, 8, 8], 2.00: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.00: [0, 0, 0], 0.32: [0, -6, -6], 0.54: [0, -8, -8], 0.74: [0, -6, -6], 0.94: [0, -8, -8], 1.14: [0, -6, -6], 1.34: [0, -8, -8], 2.00: [0, 0, 0], linear }
+    key leg_1_l_shin.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, -16], 0.54: [0, 0, -28], 0.74: [0, 0, -16], 0.94: [0, 0, -28], 1.14: [0, 0, -16], 1.34: [0, 0, -28], 2.00: [0, 0, 0], linear }
+    key leg_1_r__leg_1_l_shin.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, 16], 0.54: [0, 0, 28], 0.74: [0, 0, 16], 0.94: [0, 0, 28], 1.14: [0, 0, 16], 1.34: [0, 0, 28], 2.00: [0, 0, 0], linear }
+    key leg_1_l_foot.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, -8], 0.54: [0, 0, -14], 0.74: [0, 0, -8], 0.94: [0, 0, -14], 1.14: [0, 0, -8], 1.34: [0, 0, -14], 2.00: [0, 0, 0], linear }
+    key leg_1_r__leg_1_l_foot.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, 8], 0.54: [0, 0, 14], 0.74: [0, 0, 8], 0.94: [0, 0, 14], 1.14: [0, 0, 8], 1.34: [0, 0, 14], 2.00: [0, 0, 0], linear }
+
+    key leg_2_l.rotation { 0.00: [0, 0, 0], 0.32: [0, 14, 6], 0.54: [0, 16, 10], 0.74: [0, 14, 6], 0.94: [0, 16, 10], 1.14: [0, 14, 6], 1.34: [0, 16, 10], 2.00: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.00: [0, 0, 0], 0.32: [0, -14, -6], 0.54: [0, -16, -10], 0.74: [0, -14, -6], 0.94: [0, -16, -10], 1.14: [0, -14, -6], 1.34: [0, -16, -10], 2.00: [0, 0, 0], linear }
+    key leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, -14], 0.54: [0, 0, -24], 0.74: [0, 0, -14], 0.94: [0, 0, -24], 1.14: [0, 0, -14], 1.34: [0, 0, -24], 2.00: [0, 0, 0], linear }
+    key leg_2_r__leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.32: [0, 0, 14], 0.54: [0, 0, 24], 0.74: [0, 0, 14], 0.94: [0, 0, 24], 1.14: [0, 0, 14], 1.34: [0, 0, 24], 2.00: [0, 0, 0], linear }
+
+    // Head & antennae tilt forward-inward cleanly away from BOTH shell_hood_arch & claw_palm!
+    key head.rotation { 0.00: [0, 0, 0], 0.32: [6, 0, 0], 0.54: [10, 0, 0], 0.74: [6, 0, 0], 0.94: [10, 0, 0], 1.14: [6, 0, 0], 1.34: [10, 0, 0], 2.00: [0, 0, 0], linear }
+    key antenna_l.rotation { 0.00: [0, 0, 0], 0.32: [4, 10, 4], 0.54: [8, 12, 6], 0.94: [8, 12, 6], 1.34: [8, 12, 6], 2.00: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.00: [0, 0, 0], 0.32: [4, -10, -4], 0.54: [8, -12, -6], 0.94: [8, -12, -6], 1.34: [8, -12, -6], 2.00: [0, 0, 0], linear }
+
+    // HERO 3-SHOT Sim(3) PRESSURIZED ARTILLERY RECOIL PULSE (1.5 Hz = 3 pulses in 2.0s!)
+    muscle_drive shell_diaphragm: activation(peak=0.95, freq_hz=1.5, phase_deg=0, baseline=0.25)
+    muscle_drive barrel_pressure: activation(peak=1.00, freq_hz=1.5, phase_deg=45, baseline=0.20)
+    muscle_drive bore_recoil: activation(peak=1.00, freq_hz=1.5, phase_deg=90, baseline=0.20)
+  }
+
+  // =========================================================================
+  // CLIP 4: pincer_guard_snap (1.6s, one-shot, in_place)
+  // Aggressive asymmetric high-overhead scythe threat & double clack (カチ カチ!)
+  // =========================================================================
+  clip pincer_guard_snap {
+    duration_s: 1.6, loop: false, in_place: true, auto_bio_limits: true
+
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.30: [0, 0.28, 0],
+      0.65: [0, 0.32, 0],
+      1.05: [0, 0.24, 0],
+      1.60: [0, 0.00, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-7, 9, 3],
+      0.65: [-8, 11, 4],
+      1.05: [-5, -8, -3],
+      1.60: [0, 0, 0],
+      linear
+    }
+    // Shell leans cleanly back as counterweight while rearing up!
+    key shell_base.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-9, -6, -3],
+      0.68: [-11, -8, -4],
+      1.10: [-6, 6, 3],
+      1.60: [0, 0, 0],
+      linear
+    }
+
+    // ASYMMETRIC HIGH-OVERHEAD SCYTHE THREAT + DOUBLE CLACK (forward-angled arms clear shell_hood_arch & flared claws never cross!)
+    key arm_l.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-18, -10, -12],
+      0.56: [-14, -8, -10],
+      0.72: [-20, -12, -14],
+      1.06: [-12, -8, -8],
+      1.60: [0, 0, 0],
+      linear
+    }
+    key arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-34, -28, 10],
+      0.56: [-22, -20, 6],
+      0.72: [-38, -30, 12],
+      1.06: [-20, -20, 6],
+      1.60: [0, 0, 0],
+      linear
+    }
+    key arm_r.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-2, 12, 10],
+      0.68: [-10, 10, 10],
+      1.06: [-18, 10, 12],
+      1.60: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-16, 24, -6],
+      0.68: [-22, 26, -8],
+      1.06: [-34, 28, -10],
+      1.60: [0, 0, 0],
+      linear
+    }
+    // TWO RAZOR-SHARP SCISSOR CLACKS (open -40 deg -> snap shut +14 deg, linear interp!)
+    key arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-40, 0, 0],
+      0.44: [14, 0, 0],
+      0.64: [-40, 0, 0],
+      0.78: [14, 0, 0],
+      1.06: [-32, 0, 0],
+      1.20: [12, 0, 0],
+      1.60: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.34: [-36, 0, 0],
+      0.48: [14, 0, 0],
+      0.86: [-40, 0, 0],
+      1.00: [14, 0, 0],
+      1.60: [0, 0, 0],
+      linear
+    }
+
+    // Grounded wide-braced legs: leg_2 swings slightly FORWARD (+Ry) & DOWN-OUTWARD (+Rz) so shins NEVER brush leaning shell_t1!
+    key leg_1_l.rotation { 0.00: [0, 0, 0], 0.30: [0, 4, 2], 0.65: [0, 5, 2], 1.05: [0, 3, 4], 1.60: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.00: [0, 0, 0], 0.30: [0, -4, -4], 0.65: [0, -5, -4], 1.05: [0, -3, -2], 1.60: [0, 0, 0], linear }
+    key leg_2_l.rotation { 0.00: [0, 0, 0], 0.30: [0, 10, 4], 0.65: [0, 12, 4], 1.05: [0, 10, 4], 1.60: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.00: [0, 0, 0], 0.30: [0, -10, -4], 0.65: [0, -12, -4], 1.05: [0, -10, -4], 1.60: [0, 0, 0], linear }
+    key leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.30: [0, 0, -6], 0.65: [0, 0, -8], 1.05: [0, 0, -6], 1.60: [0, 0, 0], linear }
+    key leg_2_r__leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.30: [0, 0, 6], 0.65: [0, 0, 8], 1.05: [0, 0, 6], 1.60: [0, 0, 0], linear }
+
+    key head.rotation { 0.00: [0, 0, 0], 0.32: [-10, -10, 0], 0.68: [-12, -12, 0], 1.08: [-8, 10, 0], 1.60: [0, 0, 0], linear }
+    key antenna_l.rotation { 0.00: [0, 0, 0], 0.32: [-16, -14, 0], 0.72: [-20, -18, 0], 1.60: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.00: [0, 0, 0], 0.32: [-14, 16, 0], 1.06: [-18, 18, 0], 1.60: [0, 0, 0], linear }
+
+    muscle_drive shell_diaphragm: activation(peak=0.70, freq_hz=1.25, baseline=0.18)
+    muscle_drive barrel_pressure: activation(peak=0.55, freq_hz=1.25, phase_deg=45, baseline=0.14)
+    muscle_drive bore_recoil: activation(peak=0.45, freq_hz=1.25, phase_deg=90, baseline=0.10)
+  }
+
+  // =========================================================================
+  // CLIP 5: startle_shell_retract (1.8s, one-shot, in_place)
+  // Kunai-hit startle flinch -> deep armored bunker tuck & Capcom ハサミでフタ
+  // (pincer lid-seal across front aperture!) -> cautious antenna peek-out
+  // =========================================================================
+  clip startle_shell_retract {
+    duration_s: 1.8, loop: false, in_place: true, auto_bio_limits: true
+
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.16: [0, 0.30, 0],
+      0.42: [0, -0.68, 0],
+      1.18: [0, -0.68, 0],
+      1.52: [0, -0.22, 0],
+      1.80: [0, 0.00, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-5, 0, 0],
+      0.42: [8, 0, 0],
+      1.18: [8, 0, 0],
+      1.52: [3, 0, 0],
+      1.80: [0, 0, 0],
+      linear
+    }
+    // Flinch back -8 deg, then pitch mortar shell FORWARD +18 deg like a fortress shield over the crab!
+    key shell_base.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-8, 0, 0],
+      0.44: [18, 0, 0],
+      1.18: [18, 0, 0],
+      1.52: [6, 0, 0],
+      1.80: [0, 0, 0],
+      linear
+    }
+    // Pincers flare startled at t=0.16, then fold forward & inward cleanly as front aperture lid (ハサミでフタ!)
+    key arm_l.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-8, -22, -12],
+      0.44: [22, 6, 4],
+      1.18: [22, 6, 4],
+      1.52: [8, 2, 2],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key arm_r.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-8, 22, 12],
+      0.44: [22, -6, -4],
+      1.18: [22, -6, -4],
+      1.52: [8, -2, -2],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-12, -14, 0],
+      0.44: [12, 8, -4],
+      1.18: [12, 8, -4],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_claw.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-12, 14, 0],
+      0.44: [12, -8, 4],
+      1.18: [12, -8, 4],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-26, 0, 0],
+      0.44: [14, 0, 0],
+      1.18: [14, 0, 0],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key arm_r__arm_l_dactyl.rotation {
+      0.00: [0, 0, 0],
+      0.16: [-26, 0, 0],
+      0.44: [14, 0, 0],
+      1.18: [14, 0, 0],
+      1.80: [0, 0, 0],
+      linear
+    }
+
+    // Wide low-knee crouch (+Rz merus, -Rz splayed shin/foot) absorbs -0.68u cleanly at y~0.0u with ZERO shell/arm hits!
+    key leg_1_l.rotation { 0.00: [0, 0, 0], 0.16: [0, 4, 2], 0.42: [0, -2, 4], 1.18: [0, -2, 4], 1.52: [0, 0, 2], 1.80: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.00: [0, 0, 0], 0.16: [0, -4, -2], 0.42: [0, 2, -4], 1.18: [0, 2, -4], 1.52: [0, 0, -2], 1.80: [0, 0, 0], linear }
+    key leg_1_l_shin.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, -34], 1.18: [0, 0, -34], 1.52: [0, 0, -12], 1.80: [0, 0, 0], linear }
+    key leg_1_r__leg_1_l_shin.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, 34], 1.18: [0, 0, 34], 1.52: [0, 0, 12], 1.80: [0, 0, 0], linear }
+    key leg_1_l_foot.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, -18], 1.18: [0, 0, -18], 1.80: [0, 0, 0], linear }
+    key leg_1_r__leg_1_l_foot.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, 18], 1.18: [0, 0, 18], 1.80: [0, 0, 0], linear }
+
+    key leg_2_l.rotation { 0.00: [0, 0, 0], 0.16: [0, 8, 2], 0.42: [0, 12, 12], 1.18: [0, 12, 12], 1.52: [0, 4, 4], 1.80: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.00: [0, 0, 0], 0.16: [0, -8, -2], 0.42: [0, -12, -12], 1.18: [0, -12, -12], 1.52: [0, -4, -4], 1.80: [0, 0, 0], linear }
+    key leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, -30], 1.18: [0, 0, -30], 1.52: [0, 0, -10], 1.80: [0, 0, 0], linear }
+    key leg_2_r__leg_2_l_shin.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, 30], 1.18: [0, 0, 30], 1.52: [0, 0, 10], 1.80: [0, 0, 0], linear }
+    key leg_2_l_foot.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, -10], 1.18: [0, 0, -10], 1.80: [0, 0, 0], linear }
+    key leg_2_r__leg_2_l_foot.rotation { 0.00: [0, 0, 0], 0.42: [0, 0, 10], 1.18: [0, 0, 10], 1.80: [0, 0, 0], linear }
+
+    // Head tucks gently while antennae stay tucked upward/inward cleanly above the sealed pincer lid!
+    key head.rotation { 0.00: [0, 0, 0], 0.16: [-6, 0, 0], 0.44: [12, 0, 0], 1.18: [12, 0, 0], 1.52: [-4, 10, 0], 1.80: [0, 0, 0], linear }
+    key antenna_l.rotation { 0.00: [0, 0, 0], 0.44: [-4, 10, 6], 1.18: [-4, 10, 6], 1.52: [-14, -10, 0], 1.80: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.00: [0, 0, 0], 0.44: [-4, -10, -6], 1.18: [-4, -10, -6], 1.52: [-14, 10, 0], 1.80: [0, 0, 0], linear }
+
+    muscle_drive shell_diaphragm: activation(peak=0.80, freq_hz=0.5556, phase_deg=45, baseline=0.15)
+    muscle_drive barrel_pressure: activation(peak=0.60, freq_hz=0.5556, phase_deg=90, baseline=0.12)
+    muscle_drive bore_recoil: activation(peak=0.45, freq_hz=0.5556, phase_deg=120, baseline=0.10)
+  }
+
+  // =========================================================================
+  // CLIP 6: sleep_shell_tuck (3.2s, loop, in_place)
+  // Tranquil grounded Sandy Plains slumber: low settled crab belly, heavy
+  // shell laid far backward (-54 deg!), relaxed forward claws & flat splayed legs
+  // =========================================================================
+  clip sleep_shell_tuck {
+    duration_s: 3.2, loop: true, in_place: true, auto_bio_limits: true
+
+    key body_root.position {
+      0.0: [0, -0.78, 0],
+      1.6: [0, -0.66, 0],
+      3.2: [0, -0.78, 0],
+      linear
+    }
+    key body_root.rotation {
+      0.0: [4.5, 0, 0],
+      1.6: [3.0, 0, 0],
+      3.2: [4.5, 0, 0],
+      linear
+    }
+    // Mortar shell relaxes LOW AND FAR BACK (-19 deg delta -> -54 deg resting low along cliff!)
+    key shell_base.rotation {
+      0.0: [-19.0, 0, 0],
+      1.6: [-16.0, 0, 0],
+      3.2: [-19.0, 0, 0],
+      linear
+    }
+    // Relaxed forward-resting pincers cleanly above splayed legs & softly shut dactyls
+    key arm_l.rotation { 0.0: [15, -6, 2], 1.6: [12, -8, 1], 3.2: [15, -6, 2], linear }
+    key arm_r.rotation { 0.0: [15, 6, -2], 1.6: [12, 8, -1], 3.2: [15, 6, -2], linear }
+    key arm_l_claw.rotation { 0.0: [10, -4, 0], 1.6: [8, -6, 0], 3.2: [10, -4, 0], linear }
+    key arm_r__arm_l_claw.rotation { 0.0: [10, 4, 0], 1.6: [8, 6, 0], 3.2: [10, 4, 0], linear }
+    key arm_l_dactyl.rotation { 0.0: [12, 0, 0], 1.6: [10, 0, 0], 3.2: [12, 0, 0], linear }
+    key arm_r__arm_l_dactyl.rotation { 0.0: [12, 0, 0], 1.6: [10, 0, 0], 3.2: [12, 0, 0], linear }
+
+    // Legs splayed wide & flat horizontally (+Rz merus, -Rz shin/foot) kissing cliff y=0.0..+0.25u with ZERO collisions!
+    key leg_1_l.rotation { 0.0: [0, -6, 12], 1.6: [0, -6, 10], 3.2: [0, -6, 12], linear }
+    key leg_1_r.rotation { 0.0: [0, 6, -12], 1.6: [0, 6, -10], 3.2: [0, 6, -12], linear }
+    key leg_1_l_shin.rotation { 0.0: [0, 0, -34], 1.6: [0, 0, -31], 3.2: [0, 0, -34], linear }
+    key leg_1_r__leg_1_l_shin.rotation { 0.0: [0, 0, 34], 1.6: [0, 0, 31], 3.2: [0, 0, 34], linear }
+    key leg_1_l_foot.rotation { 0.0: [0, 0, -14], 1.6: [0, 0, -12], 3.2: [0, 0, -14], linear }
+    key leg_1_r__leg_1_l_foot.rotation { 0.0: [0, 0, 14], 1.6: [0, 0, 12], 3.2: [0, 0, 14], linear }
+
+    key leg_2_l.rotation { 0.0: [0, 10, 14], 1.6: [0, 10, 12], 3.2: [0, 10, 14], linear }
+    key leg_2_r.rotation { 0.0: [0, -10, -14], 1.6: [0, -10, -12], 3.2: [0, -10, -14], linear }
+    key leg_2_l_shin.rotation { 0.0: [0, 0, -36], 1.6: [0, 0, -33], 3.2: [0, 0, -36], linear }
+    key leg_2_r__leg_2_l_shin.rotation { 0.0: [0, 0, 36], 1.6: [0, 0, 33], 3.2: [0, 0, 36], linear }
+    key leg_2_l_foot.rotation { 0.0: [0, 0, -14], 1.6: [0, 0, -12], 3.2: [0, 0, -14], linear }
+    key leg_2_r__leg_2_l_foot.rotation { 0.0: [0, 0, 14], 1.6: [0, 0, 12], 3.2: [0, 0, 14], linear }
+
+    key head.rotation { 0.0: [12, 0, 0], 1.6: [9, 0, 0], 3.2: [12, 0, 0], linear }
+    key antenna_l.rotation { 0.0: [18, -10, 0], 1.6: [14, -8, 0], 3.2: [18, -10, 0], linear }
+    key antenna_r.rotation { 0.0: [18, 10, 0], 1.6: [14, 8, 0], 3.2: [18, 10, 0], linear }
+
+    // Slow tranquil 3.2s Sim(3) slumber breathing wave
+    muscle_drive shell_diaphragm: activation(peak=0.60, freq_hz=0.3125, baseline=0.14)
+    muscle_drive barrel_pressure: activation(peak=0.40, freq_hz=0.3125, phase_deg=45, baseline=0.10)
+    muscle_drive bore_recoil: activation(peak=0.30, freq_hz=0.3125, phase_deg=90, baseline=0.08)
+  }
+}

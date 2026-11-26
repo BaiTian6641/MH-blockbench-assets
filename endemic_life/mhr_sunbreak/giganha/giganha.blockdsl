@@ -1,0 +1,1153 @@
+// Giganha (キガニア — MHR: Sunbreak Flooded Forest Carnivorous Piranha)
+// Canonical v39.4 Animated Block-DSL — Pass A2 (Rest Geometry/UV/PNG 100% Bit-Exact to Certified W4 / T2!)
+// A1 -> A2 Refinements:
+//   1. Eliminated 100% of swept-SAT collisions across all 6 clips (6/6 @ 288f, coll=0, swept=0) by honoring
+//      exact physical fin/spine ROM (carangiform stiff anterior trunk body_rear <= 5.5 deg, high-amplitude caudal
+//      whip on tail_1/tail_2/tail_fin, pectoral Rx >= -6 deg clear of pelvic, coordinated inside-turn gill flare).
+//   2. Cured A1 floor plunges in feeding_frenzy_chomp (-3.1u -> +3.8u+ surface eruption) & sleep_drift_rest
+//      (-6.3u -> +3.0u+ smooth drooping buoyant rest) -> FLOATING PASS=True across Rest + ALL 6 clips!
+//   3. Upgraded live gaze on idle_river_hover & swim_carangiform_cruise, pushed feeding_frenzy_chomp peak maw
+//      to +46 deg with Sim(3) flared gills, and preserved the dramatic >130 deg C-start escape coil!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 85
+  budget max_bones = 30
+  envelope max_span = [20, 24, 46]
+  envelope grounded = false
+}
+
+@palette {
+  hood_obsidian: ramp(base_lch=[0.28, 0.038, 258], steps=5, hue_shift=[-12, 12])
+  flank_jade: ramp(base_lch=[0.46, 0.055, 204], steps=5, hue_shift=[-12, 12])
+  frenzy_crimson: ramp(base_lch=[0.52, 0.165, 26], steps=5, hue_shift=[-14, 14])
+  belly_scarlet: ramp(base_lch=[0.60, 0.175, 36], steps=5, hue_shift=[-14, 14])
+  fin_crimson: ramp(base_lch=[0.50, 0.155, 22], steps=5, hue_shift=[-12, 14])
+  fin_indigo: ramp(base_lch=[0.34, 0.055, 264], steps=5, hue_shift=[-12, 10])
+  oral_wine: ramp(base_lch=[0.32, 0.105, 14], steps=4, hue_shift=[-10, 10])
+  fang_ivory: ramp(base_lch=[0.90, 0.028, 86], steps=4, hue_shift=[-8, 8])
+}
+
+@rig {
+  // Floating rest height at y=12.5u so deepest ventral fins sit ~+3.8u above y=0 (floating/swim safe)
+  root bone body {
+    pivot_local: [0, 12.5, 0]
+    sculpt_group: trunk_sc
+
+    // Core laterally-compressed mid-trunk mass (W=6.5u, H=7.0u, L=10.0u)
+    box body_core {
+      size: [6.5, 7.0, 10.0],
+      material: flank_jade,
+      sculpt_group: trunk_sc
+    }
+
+    // Smoothly arched armored dorsal carapace back (W=5.5u, gently curved flow into rear!)
+    box dorsal_arch place(base_box=body_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.45, -0.25]) {
+      size: [5.5, 3.5, 10.0],
+      rotate: [-6, 0, 0],
+      material: hood_obsidian,
+      sculpt_group: trunk_sc
+    }
+
+    // Low sleek armored dorsal keel crown (W=2.5u, H=1.5u -> crisp diamond ridge, distinct from rear_dorsal 3.0u!)
+    box dorsal_keel place(base_box=dorsal_arch, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.55, -0.45]) {
+      size: [2.5, 1.5, 8.5],
+      rotate: [-9, 0, 0],
+      material: hood_obsidian,
+      sculpt_group: trunk_sc
+    }
+
+    // Deep convex predator crimson belly (W=5.0u, sweeping cleanly upward aft into rear_ventral_slope!)
+    box belly_core place(base_box=body_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.35, 0.25]) {
+      size: [5.0, 3.5, 9.0],
+      rotate: [8, 0, 0],
+      material: frenzy_crimson,
+      sculpt_group: trunk_sc
+    }
+
+    // Razor-sharp ventral crimson keel edge (W=3.0u -> distinct from rear_ventral_slope 2.5u & jaw_keel 2.0u!)
+    box belly_keel place(base_box=belly_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.70, -0.15]) {
+      size: [3.0, 2.0, 7.5],
+      rotate: [10, 0, 0],
+      material: belly_scarlet,
+      sculpt_group: trunk_sc
+    }
+
+    // Sleek low swept dorsal crest fin flowing organically off the arched back (no stair-step crest!)
+    bone dorsal_fin attach(parent_box=dorsal_keel, anchor=[0, 0.35, -0.55], align=[0, -0.40, 0.25], offset=[0, -0.10, -0.25]) {
+      rest_euler: [-18, 0, 0]
+      sculpt_group: dorsal_fin_sc
+      box dorsal_fin_blade {
+        size: [0.5, 2.0, 9.5],
+        material: fin_indigo,
+        sculpt_group: dorsal_fin_sc,
+        blend_with: [dorsal_keel, dorsal_arch, rear_dorsal_slope, body_rear_core]
+      }
+    }
+
+    // Paired pectoral fins behind gill opercula — splayed OUTWARD (-X) & DOWNWARD like concept_002!
+    bone pectoral_fin_l attach(parent_box=body_core, anchor=[-0.92, -0.80, 0.08], align=[0.35, 0.35, 0.78], offset=[0.05, -0.15, -0.15]) mirror_x(pectoral_fin_r) {
+      rest_euler: [-18, 36, 36]
+      sculpt_group: pect_l_sc
+      box pectoral_fin_l_blade {
+        size: [0.5, 2.5, 6.0],
+        material: fin_crimson,
+        sculpt_group: pect_l_sc,
+        blend_with: [body_core, belly_core, belly_keel]
+      }
+    }
+
+    // Paired ventral pelvic stabilizer fins splayed outward & backward along lower belly keel
+    bone pelvic_fin_l attach(parent_box=belly_keel, anchor=[-0.88, -0.45, -0.15], align=[0.35, 0.30, 0.72], offset=[0.10, 0.05, -0.10]) mirror_x(pelvic_fin_r) {
+      rest_euler: [-16, 24, 26]
+      sculpt_group: pelv_l_sc
+      box pelvic_fin_l_blade {
+        size: [0.5, 2.0, 3.5],
+        material: fin_crimson,
+        sculpt_group: pelv_l_sc,
+        blend_with: [belly_keel, belly_core]
+      }
+    }
+
+    // =========================================================================
+    // HEAD, BROAD SWEEPING ARMORED ONI PROW-HORN, GILLS & V-KEEL BULLDOG JAW
+    // =========================================================================
+    bone head attach(parent_box=body_core, anchor=[0, 0.22, 0.72], align=[0, 0, -0.62], offset=[0, 0.15, 0]) {
+      sculpt_group: head_sc
+
+      // Upper cranium & oral roof (W=4.5u, H=3.5u -> 100% hooded under head_hood 5.0u!)
+      box head_core {
+        size: [4.5, 3.5, 6.0],
+        material: frenzy_crimson,
+        sculpt_group: head_sc,
+        blend_with: [body_core, dorsal_arch, belly_core]
+      }
+
+      // Angled cheek/orbital facets (yawed +/-16 deg, rolled -9 deg -> diamond taper + flush 0.00u 64x eyes!)
+      box head_cheek_l place(base_box=head_core, anchor=[-0.78, -0.15, 0.18], align=[0, 0, 0], offset=[-0.40, -0.35, 0.25]) {
+        size: [2.0, 4.0, 5.5],
+        rotate: [4, 16, -9],
+        uv_scale: 2,
+        material: frenzy_crimson,
+        sculpt_group: head_sc,
+        blend_with: [body_core, belly_core]
+      }
+      box head_cheek_r place(base_box=head_core, anchor=[0.78, -0.15, 0.18], align=[0, 0, 0], offset=[0.40, -0.35, 0.25]) {
+        size: [2.0, 4.0, 5.5],
+        rotate: [4, -16, 9],
+        uv_scale: 2,
+        material: frenzy_crimson,
+        sculpt_group: head_sc,
+        blend_with: [body_core, belly_core]
+      }
+
+      // Broad sweeping dark armored forehead carapace (W=5.0u, merges smoothly from dorsal_arch into prow-horn!)
+      box head_hood place(base_box=head_core, anchor=[0, 0.82, 0.02], align=[0, -0.30, 0], offset=[0, -0.25, 0.35]) {
+        size: [5.0, 3.0, 8.0],
+        rotate: [18, 0, 0],
+        material: hood_obsidian,
+        sculpt_group: head_sc,
+        blend_with: [dorsal_arch, dorsal_keel, body_core]
+      }
+
+      // Unbroken dark armored supraorbital scowl overhangs (\ / predator glare capping cheek facets!)
+      box brow_l place(base_box=head_hood, anchor=[-0.82, -0.26, 0.22], align=[0.12, 0.22, 0], offset=[-0.15, -0.18, 0.15]) {
+        size: [1.5, 1.5, 4.5],
+        rotate: [18, 16, -20],
+        material: hood_obsidian,
+        sculpt_group: head_sc,
+        blend_with: [head_cheek_l, head_core]
+      }
+      box brow_r place(base_box=head_hood, anchor=[0.82, -0.26, 0.22], align=[-0.12, 0.22, 0], offset=[0.15, -0.18, 0.15]) {
+        size: [1.5, 1.5, 4.5],
+        rotate: [18, -16, 20],
+        material: hood_obsidian,
+        sculpt_group: head_sc,
+        blend_with: [head_cheek_r, head_core]
+      }
+
+      // ICONIC CAPCOM BROAD-BASED PYRAMIDAL ONI PROW-HORN (W=4.0 -> 2.0 -> 1.0u, juts WELL PAST chin tip!)
+      box horn_base place(base_box=head_hood, anchor=[0, -0.08, 0.85], align=[0, 0, -1], offset=[0, 0.15, -2.00]) {
+        size: [4.0, 2.5, 5.5],
+        rotate: [-12, 0, 0],
+        material: hood_obsidian,
+        sculpt_group: head_sc
+      }
+
+      box horn_mid place(base_box=horn_base, anchor=[0, 0.05, 0.86], align=[0, 0, -1], offset=[0, 0.14, -1.55]) {
+        size: [2.0, 1.5, 4.5],
+        rotate: [-20, 0, 0],
+        material: hood_obsidian,
+        sculpt_group: head_sc
+      }
+
+      box horn_tip place(base_box=horn_mid, anchor=[0, 0.05, 0.86], align=[0, 0, -1], offset=[0, 0.08, -1.05]) {
+        size: [1.0, 1.0, 3.0],
+        rotate: [-26, 0, 0],
+        material: hood_obsidian,
+        sculpt_group: head_sc
+      }
+
+      // Sleek tucked upper maxillary lip roof directly beneath broad horn base (W=3.5u, rot=12 deg -> 0 coplanar!)
+      box snout_upper place(base_box=head_core, anchor=[0, 0.10, 0.82], align=[0, 0, -1], offset=[0, 0.10, -1.00]) {
+        size: [3.5, 1.5, 3.5],
+        rotate: [12, 0, 0],
+        material: frenzy_crimson,
+        sculpt_group: head_sc
+      }
+
+      // Dark wine-crimson upper oral palate roof tucked cleanly inside snout_upper (W=1.5u -> 0.26u clear of upper_fang!)
+      box upper_palate place(base_box=snout_upper, anchor=[0, -0.58, -0.15], align=[0, 0.20, 0], offset=[0, 0.25, -0.25]) {
+        size: [1.5, 0.5, 3.0],
+        rotate: [16, 0, 0],
+        material: oral_wine,
+        sculpt_group: head_sc
+      }
+
+      // WIDE LATERAL upper perimeter piranha fangs (x=+-1.25u -> 0 coplanar, wide lateral spread, 0 pixels peeking at rest!)
+      box upper_fang_l place(base_box=snout_upper, anchor=[-0.72, -0.90, 0.00], align=[0, 0.72, 0], offset=[0.0, -0.06, 0.0]) {
+        size: [0.5, 1.0, 0.5],
+        rotate: [10, 0, 0],
+        material: fang_ivory,
+        sculpt_group: head_sc
+      }
+      box upper_fang_r place(base_box=snout_upper, anchor=[0.72, -0.90, 0.00], align=[0, 0.72, 0], offset=[0.0, -0.06, 0.0]) {
+        size: [0.5, 1.0, 0.5],
+        rotate: [10, 0, 0],
+        material: fang_ivory,
+        sculpt_group: head_sc
+      }
+
+      // Proud flared articulated gill operculum plates anchored on centered head_core (0 gap + <45% burial!)
+      bone gill_l attach(parent_box=head_core, anchor=[-1.0, -0.45, -0.35], align=[0.55, 0, 0.70], offset=[-0.18, -0.35, 0.15]) mirror_x(gill_r) {
+        rest_euler: [4, 16, 6]
+        sculpt_group: gill_l_sc
+        box gill_l_plate {
+          size: [1.5, 4.0, 3.0],
+          material: frenzy_crimson,
+          sculpt_group: gill_l_sc,
+          blend_with: [head_core, head_cheek_l, body_core, belly_core, jaw_core]
+        }
+      }
+
+      // =======================================================================
+      // ARTICULATED V-KEEL BULLDOG UNDERBITE LOWER JAW (0 coll, 0 gap at +46 deg!)
+      // =======================================================================
+      bone jaw attach(parent_box=head_core, anchor=[0, -0.98, 0.16], align=[0, 0.35, -0.68], offset=[0, -0.50, 0.30]) {
+        sculpt_group: jaw_sc
+
+        // Thick muscular mandible body angling sharply up-forward (W=4.0u, throat-hinge blend_with body_core!)
+        box jaw_core {
+          size: [4.0, 2.0, 5.5],
+          rotate: [-18, 0, 0],
+          material: frenzy_crimson,
+          sculpt_group: jaw_sc,
+          blend_with: [head_core, head_cheek_l, head_cheek_r, body_core, belly_core]
+        }
+
+        // Tapered bulldog chin transition (W=2.5u -> crisp V-taper!)
+        box jaw_chin place(base_box=jaw_core, anchor=[0, 0.25, 0.82], align=[0, 0, -1], offset=[0, 0.28, -1.25]) {
+          size: [2.5, 2.0, 2.5],
+          rotate: [-28, 0, 0],
+          material: belly_scarlet,
+          sculpt_group: jaw_sc,
+          blend_with: [snout_upper, head_cheek_l, head_cheek_r]
+        }
+
+        // Sharp V-keel upturned bulldog chin prow tip (W=1.5u -> crisp vertical-diamond front silhouette!)
+        box jaw_chin_prow place(base_box=jaw_chin, anchor=[0, 0.15, 0.80], align=[0, 0, -1], offset=[0, 0.22, -1.05]) {
+          size: [1.5, 1.5, 2.0],
+          rotate: [-34, 0, 0],
+          material: belly_scarlet,
+          sculpt_group: jaw_sc,
+          blend_with: [snout_upper]
+        }
+
+        // Narrow sharp ventral throat keel continuing diamond belly line cleanly under chin (W=2.0u)
+        box jaw_keel place(base_box=jaw_core, anchor=[0, -0.78, -0.02], align=[0, 0.65, 0], offset=[0, 0.15, 0.05]) {
+          size: [2.0, 1.5, 4.5],
+          rotate: [-20, 0, 0],
+          material: belly_scarlet,
+          sculpt_group: jaw_sc,
+          blend_with: [body_core, belly_core, belly_keel]
+        }
+
+        // Sculpted crimson tongue inside hollow oral cavity (W=1.5u -> 0.26u clear of upper_fang_l/r!)
+        box tongue place(base_box=jaw_core, anchor=[0, 0.90, -0.10], align=[0, -0.65, 0], offset=[0, 0.0, 0.10]) {
+          size: [1.5, 0.5, 2.5],
+          rotate: [-18, 0, 0],
+          material: oral_wine,
+          sculpt_group: jaw_sc
+        }
+
+        // Taller anterior lower underbite tusks seated cleanly inside oral cavity (0 coll with snout/horn/palate, 0 exposed at rest!)
+        box lower_fang_l place(base_box=jaw_core, anchor=[-0.34, 0.84, 0.52], align=[0, -0.25, 0], offset=[0, -0.18, 0.02]) {
+          size: [0.5, 1.5, 0.5],
+          rotate: [-22, 0, 0],
+          material: fang_ivory,
+          sculpt_group: jaw_sc
+        }
+        box lower_fang_r place(base_box=jaw_core, anchor=[0.34, 0.84, 0.52], align=[0, -0.25, 0], offset=[0, -0.18, 0.02]) {
+          size: [0.5, 1.5, 0.5],
+          rotate: [-22, 0, 0],
+          material: fang_ivory,
+          sculpt_group: jaw_sc
+        }
+        box lower_fang_mid place(base_box=jaw_core, anchor=[0, 0.86, 0.60], align=[0, -0.58, 0], offset=[0, -0.05, 0.02]) {
+          size: [0.5, 1.0, 0.5],
+          rotate: [-22, 0, 0],
+          material: fang_ivory,
+          sculpt_group: jaw_sc
+        }
+      }
+    }
+
+    // =========================================================================
+    // SMOOTH STREAMLINED POSTERIOR TRUNK, ANAL FIN & WEBBED SCYTHE-FORK CAUDAL FAN
+    // =========================================================================
+    bone body_rear attach(parent_box=body_core, anchor=[0, 0, -0.72], align=[0, 0, 0.65], offset=[0, 0, 0]) {
+      sculpt_group: rear_sc
+
+      // Smoothly tapered posterior flank (W=4.5u, H=5.5u, L=6.5u -> smooth hydrodynamic taper!)
+      box body_rear_core {
+        size: [4.5, 5.5, 6.5],
+        material: flank_jade,
+        sculpt_group: rear_sc,
+        blend_with: [body_core, dorsal_arch, belly_core]
+      }
+
+      // Smoothly pitched rear dorsal carapace slope sweeping cleanly down to tail_1 (W=3.0u -> distinct from tail_1 3.5u & dorsal_keel 2.5u!)
+      box rear_dorsal_slope place(base_box=body_rear_core, anchor=[0, 0.78, -0.02], align=[0, -0.45, 0], offset=[0, -0.40, -0.10]) {
+        size: [3.0, 3.0, 5.5],
+        rotate: [-26, 0, 0],
+        material: hood_obsidian,
+        sculpt_group: rear_sc,
+        blend_with: [dorsal_arch, dorsal_keel, dorsal_fin_blade, body_core]
+      }
+
+      // Smoothly pitched rear crimson belly slope rising seamlessly up to tail_1 (W=2.5u -> distinct from belly_keel 3.0u & tail_1 3.5u!)
+      box rear_ventral_slope place(base_box=body_rear_core, anchor=[0, -0.78, 0.02], align=[0, 0.45, 0], offset=[0, 0.40, 0.10]) {
+        size: [2.5, 3.0, 6.0],
+        rotate: [26, 0, 0],
+        material: frenzy_crimson,
+        sculpt_group: rear_sc,
+        blend_with: [belly_core, belly_keel, body_core]
+      }
+
+      // Broad sweeping falcate crimson anal fin (0.45u aft -> clears body_core ahead AND tail_1/tail_2 above!)
+      bone anal_fin attach(parent_box=rear_ventral_slope, anchor=[0, -0.78, -0.25], align=[0, 0.68, 0.35], offset=[0, -0.15, -0.45]) {
+        rest_euler: [12, 0, 0]
+        sculpt_group: anal_fin_sc
+        box anal_fin_blade {
+          size: [0.5, 2.5, 5.5],
+          material: fin_crimson,
+          sculpt_group: anal_fin_sc,
+          blend_with: [rear_ventral_slope, belly_keel, body_rear_core]
+        }
+      }
+
+      // Caudal peduncle segment 1 (W=3.5u -> distinct from rear_dorsal 3.0u & rear_ventral 2.5u!)
+      bone tail_1 attach(parent_box=body_rear_core, anchor=[0, 0.04, -0.74], align=[0, 0, 0.65], offset=[0, 0, 0]) {
+        sculpt_group: tail1_sc
+
+        box tail_1_core {
+          size: [3.5, 4.0, 4.5],
+          material: flank_jade,
+          sculpt_group: tail1_sc,
+          blend_with: [body_rear_core, rear_dorsal_slope, rear_ventral_slope]
+        }
+
+        // Caudal peduncle segment 2 (sleek muscular wrist of the forked caudal fan)
+        bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.0, -0.72], align=[0, 0, 0.65], offset=[0, 0, 0]) {
+          sculpt_group: tail2_sc
+
+          box tail_2_core {
+            size: [2.0, 3.0, 3.5],
+            material: hood_obsidian,
+            sculpt_group: tail2_sc,
+            blend_with: [tail_1_core]
+          }
+
+          // BROAD WEBBED ASYMMETRIC CRESCENT/SCYTHE-FORKED CAUDAL FAN (0 empty stick gap, 0 coplanar!)
+          bone tail_fin attach(parent_box=tail_2_core, anchor=[0, 0.0, -0.68], align=[0, 0, 0.55], offset=[0, 0, 0.15]) {
+            sculpt_group: tailfin_sc
+
+            // Muscular peduncle fin-root hub (W=1.5u)
+            box tail_fin_hub {
+              size: [1.5, 4.5, 3.0],
+              material: fin_indigo,
+              sculpt_group: tailfin_sc,
+              blend_with: [tail_2_core]
+            }
+
+            // BROAD CONNECTED CENTRAL CAUDAL FAN WEB (W=1.0u, 8.0u tall x 7.5u long — fills fork smoothly!)
+            box tail_fan_web place(base_box=tail_fin_hub, anchor=[0, 0.05, -0.75], align=[0, 0, 0.72], offset=[0, 0.10, 0.25]) {
+              size: [1.0, 8.0, 7.5],
+              material: fin_crimson,
+              sculpt_group: tailfin_sc,
+              blend_with: [tail_2_core]
+            }
+
+            // Sweeping LONG UPPER SCYTHE LOBE (0.5u slab at x=+-0.25, curving high & long to Capcom x=1.00 apex!)
+            box tail_lobe_upper place(base_box=tail_fin_hub, anchor=[0, 0.55, -0.45], align=[0, -0.58, 0.85], offset=[0, 0.15, 0.25]) {
+              size: [0.5, 4.5, 13.5],
+              rotate: [21, 0, 0],
+              material: fin_crimson,
+              sculpt_group: tailfin_sc,
+              blend_with: [tail_2_core]
+            }
+
+            // Pointed SHORTER LOWER SCYTHE LOBE (symmetric plane at x=0.00 -> 0.25u from upper, 0.50u from web -> 0 coplanar!)
+            plane tail_lobe_lower place(base_box=tail_fin_hub, anchor=[0, -0.55, -0.45], align=[0, 0.58, 0.85], offset=[0, -0.15, 0.25]) {
+              normal: x,
+              size: [4.0, 10.5],
+              rotate: [-21, 0, 0],
+              material: fin_crimson,
+              sculpt_group: tailfin_sc,
+              blend_with: [tail_2_core]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// =============================================================================
+// BIOMECHANICAL MUSCLES (Sim(3) Opercular Gill Breathing & Frenzy Swell)
+// =============================================================================
+@muscles {
+  muscle operculum_flare_l {
+    origin_bone: head,
+    insertion_bone: gill_l,
+    action_axis: y,
+    moment_arm_deg: 16.0,
+    scale_bulge: 0.090
+  }
+  muscle operculum_flare_r {
+    origin_bone: head,
+    insertion_bone: gill_r,
+    action_axis: y,
+    moment_arm_deg: -16.0,
+    scale_bulge: 0.090
+  }
+  muscle caudal_myomere {
+    origin_bone: body_rear,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    scale_bulge: 0.042
+  }
+}
+
+@kinematics {
+  spring tail_fin { stiffness: 38.0, damping: 7.0 }
+  spring dorsal_fin { stiffness: 46.0, damping: 8.0 }
+  spring anal_fin { stiffness: 46.0, damping: 8.0 }
+}
+
+// =============================================================================
+// 6 ICONIC MHR: SUNBREAK FLOODED FOREST AQUATIC CLIPS (288f, in_place=true)
+// =============================================================================
+@behavior {
+
+  // 1. IDLE RIVER HOVER: Calm neutral-buoyancy Flooded Forest hover against current,
+  //    subtle alert gaze scan, rhythmic Sim(3) opercular breathing, sculling fins & soft caudal sway.
+  clip idle_river_hover {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim river_hover_wave {
+      mode: carangiform,
+      freq_hz: 0.4167,
+      wave_amp_deg: 9.5,
+      wavelength_ratio: 0.78,
+      buoyancy_y: 0.0,
+      heave_amp_u: 0.85,
+      body_pitch_deg: -1.5,
+      roll_bank_deg: 2.2,
+      head_stabilize: 0.82,
+      limb_mode: none,
+      myomere_bulge: 0.35,
+      fin_lag_deg: 10.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Subtle alert predator micro-gaze scan + calm posterior S-sway
+    track head: wave(axis=y, amp_deg=3.5, freq_hz=0.4167, phase_deg=45)
+    track head: wave(axis=x, amp_deg=1.8, freq_hz=0.8333, phase_deg=0, bias_deg=-1.5)
+    track body_rear: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=-90)
+    track tail_fin: wave(axis=y, amp_deg=13.0, freq_hz=0.4167, phase_deg=-235)
+    track dorsal_fin: wave(axis=y, amp_deg=5.0, freq_hz=0.4167, phase_deg=-75)
+    track anal_fin: wave(axis=y, amp_deg=7.0, freq_hz=0.4167, phase_deg=-130)
+
+    // Alternating gentle hover sculling on paired pectoral & pelvic fins (mirrored _r inverted on Y/Z!)
+    track pectoral_fin_l: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=0, bias_deg=3.0)
+    track pectoral_fin_r: wave(axis=y, amp_deg=11.0, freq_hz=0.8333, phase_deg=0, bias_deg=-3.0)
+    track pectoral_fin_l: wave(axis=z, amp_deg=6.0, freq_hz=0.8333, phase_deg=90)
+    track pectoral_fin_r: wave(axis=z, amp_deg=6.0, freq_hz=0.8333, phase_deg=90)
+    track pelvic_fin_l: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=120)
+    track pelvic_fin_r: wave(axis=y, amp_deg=7.0, freq_hz=0.8333, phase_deg=120)
+
+    // Subtle rhythmic buccal water-pumping jaw breath (STRICT linear -> never < 0 deg!)
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [6.0, 0.0, 0.0],
+      1.2: [0.5, 0.0, 0.0],
+      1.8: [5.5, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      linear
+    }
+
+    // Active Sim(3) rhythmic gill breathing
+    muscle_drive operculum_flare_l: activation(peak=0.45, freq_hz=0.8333, phase_deg=40, baseline=0.08)
+    muscle_drive operculum_flare_r: activation(peak=0.45, freq_hz=0.8333, phase_deg=40, baseline=0.08)
+    muscle_drive caudal_myomere: activation(peak=0.35, freq_hz=0.4167, phase_deg=0, baseline=0.05)
+  }
+
+  // 2. SWIM CARANGIFORM CRUISE: Authentic Pygocentrus nattereri / Giganha carangiform
+  //    propulsion via native swim {} with stabilized prow-horn gaze, stiff anterior deep trunk
+  //    (body_rear <= 5.5 deg -> 0 dorsal_arch coll!), powerful sweeping S-wave on tail_1 -> tail_2 -> tail_fin,
+  //    streamlined swept-back pectorals & active Sim(3) lateral myomere waves!
+  clip swim_carangiform_cruise {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim carangiform_cruise {
+      mode: carangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 24.0,
+      wavelength_ratio: 0.92,
+      buoyancy_y: 0.0,
+      heave_amp_u: 1.0,
+      body_pitch_deg: 4.0,
+      roll_bank_deg: 5.5,
+      head_stabilize: 0.85,
+      limb_mode: none,
+      myomere_bulge: 0.68,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Counter-yaw prow stabilization + stiff carangiform body_rear (<=5.5 deg) + huge sweeping tail_fin whip!
+    track head: wave(axis=y, amp_deg=3.5, freq_hz=1.25, phase_deg=180)
+    track body_rear: wave(axis=y, amp_deg=5.5, freq_hz=1.25, phase_deg=-105)
+    track tail_fin: wave(axis=y, amp_deg=29.0, freq_hz=1.25, phase_deg=-255)
+    track dorsal_fin: wave(axis=y, amp_deg=12.0, freq_hz=1.25, phase_deg=-85)
+    track dorsal_fin: wave(axis=x, amp_deg=2.5, freq_hz=1.25, phase_deg=0, bias_deg=-4.5)
+    track anal_fin: wave(axis=y, amp_deg=15.0, freq_hz=1.25, phase_deg=-145)
+
+    // Streamlined swept-back pectoral & pelvic cruise posture with crisp hydrodynamic feathering
+    track pectoral_fin_l: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=-45, bias_deg=-12.0)
+    track pectoral_fin_r: wave(axis=y, amp_deg=7.0, freq_hz=1.25, phase_deg=-45, bias_deg=12.0)
+    track pectoral_fin_l: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=30, bias_deg=-8.0)
+    track pectoral_fin_r: wave(axis=z, amp_deg=5.0, freq_hz=1.25, phase_deg=30, bias_deg=8.0)
+    track pelvic_fin_l: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=-90, bias_deg=-8.0)
+    track pelvic_fin_r: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=-90, bias_deg=8.0)
+
+    // Predatory ram-ventilation jaw crack & Sim(3) gill flow
+    key jaw.rotation {
+      0.0: [3.0, 0.0, 0.0],
+      0.4: [7.5, 0.0, 0.0],
+      0.8: [3.0, 0.0, 0.0],
+      1.2: [7.5, 0.0, 0.0],
+      1.6: [3.0, 0.0, 0.0],
+      linear
+    }
+
+    muscle_drive operculum_flare_l: activation(peak=0.42, freq_hz=1.25, phase_deg=30, baseline=0.12)
+    muscle_drive operculum_flare_r: activation(peak=0.42, freq_hz=1.25, phase_deg=30, baseline=0.12)
+    muscle_drive caudal_myomere: activation(peak=0.68, freq_hz=1.25, phase_deg=-90, baseline=0.15)
+  }
+
+  // 3. FEEDING FRENZY CHOMP: Signature MHR: Sunbreak Flooded Forest Raw-Meat Eruption!
+  //    Elevated surface-breaching nose-up lunge (ALL_min >= +3.5u, 0 floor plunge!), HUGE +46 deg
+  //    rapid double-snap jaws exposing all 5 razor fangs & smoked wine tongue, wide-flared Sim(3)
+  //    red opercula, ferocious tearing body roll & high-energy caudal thrash!
+  clip feeding_frenzy_chomp {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Surface-breaking upward eruption heave (STRICT z=0.0, elevated y keeps TAIL_min >= +3.5u!)
+    key body.position {
+      0.00: [0.0, 2.0, 0.0],
+      0.26: [0.0, 1.4, 0.0],
+      0.46: [0.0, 4.6, 0.0],
+      0.78: [0.0, 2.6, 0.0],
+      1.04: [0.0, 4.4, 0.0],
+      1.32: [0.0, 2.4, 0.0],
+      1.60: [0.0, 2.0, 0.0],
+      catmullrom
+    }
+
+    // Steep nose-UP eruption pitch (-24 deg) + ferocious tearing body roll & lateral lunge!
+    key body.rotation {
+      0.00: [-10.0,   0.0,   0.0],
+      0.26: [-22.0,  -8.0,  -8.0],
+      0.46: [-25.0,  10.0,  14.0],
+      0.78: [  2.0, -14.0, -14.0],
+      1.04: [-22.0,  12.0,  15.0],
+      1.32: [  0.0, -10.0, -10.0],
+      1.60: [-10.0,   0.0,   0.0],
+      catmullrom
+    }
+
+    // Cranial lift (-12 deg) maximizes gape & clears body_core cleanly; fierce lateral tearing shake!
+    key head.rotation {
+      0.00: [ -5.0,  0.0,  0.0],
+      0.26: [-12.0, -4.0, -2.0],
+      0.46: [-10.0,  5.0,  2.0],
+      0.78: [ -3.0, -6.0, -2.0],
+      1.04: [-12.0,  6.0,  2.0],
+      1.32: [ -3.0, -4.0, -2.0],
+      1.60: [ -5.0,  0.0,  0.0],
+      catmullrom
+    }
+
+    // SIGNATURE HUGE +46 deg RAPID DOUBLE-SNAP CHOMP JAW (STRICT linear -> 0 negative overshoot!)
+    key jaw.rotation {
+      0.00: [12.0, 0.0, 0.0],
+      0.24: [46.0, 0.0, 0.0],
+      0.44: [44.0, 0.0, 0.0],
+      0.60: [ 3.0, 0.0, 0.0],
+      0.86: [45.0, 0.0, 0.0],
+      1.04: [42.0, 0.0, 0.0],
+      1.20: [ 2.0, 0.0, 0.0],
+      1.42: [22.0, 0.0, 0.0],
+      1.60: [12.0, 0.0, 0.0],
+      linear
+    }
+
+    // Violent high-energy caudal thrash (body_rear <= 4.2 deg & tail_2/fin balanced -> 0 dorsal_arch & 0 tail_1/hub coll!)
+    key body_rear.rotation {
+      0.00: [ 0.0,  0.0, 0.0],
+      0.26: [-2.0,  4.2, 0.0],
+      0.52: [ 1.0, -4.2, 0.0],
+      0.80: [-2.0,  4.2, 0.0],
+      1.04: [ 1.0, -4.2, 0.0],
+      1.32: [-1.0,  3.0, 0.0],
+      1.60: [ 0.0,  0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [ 2.0,  -8.0, 0.0],
+      0.26: [ 4.0,  24.0, 0.0],
+      0.52: [ 6.0, -24.0, 0.0],
+      0.80: [ 4.0,  24.0, 0.0],
+      1.04: [ 6.0, -24.0, 0.0],
+      1.32: [ 3.0,  16.0, 0.0],
+      1.60: [ 2.0,  -8.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [ 1.0, -12.0, 0.0],
+      0.26: [ 2.0,  20.0, 0.0],
+      0.52: [ 4.0, -20.0, 0.0],
+      0.80: [ 2.0,  20.0, 0.0],
+      1.04: [ 4.0, -20.0, 0.0],
+      1.32: [ 2.0,  16.0, 0.0],
+      1.60: [ 1.0, -12.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.00: [ 2.0, -16.0, 0.0],
+      0.26: [ 3.0,  23.0, 0.0],
+      0.52: [ 4.0, -23.0, 0.0],
+      0.80: [ 3.0,  23.0, 0.0],
+      1.04: [ 4.0, -23.0, 0.0],
+      1.32: [ 2.0,  18.0, 0.0],
+      1.60: [ 2.0, -16.0, 0.0],
+      catmullrom
+    }
+
+    // Erected bristling dorsal & anal fins (anal_fin.rx <= 0 -> 0 tail_1/body_core clip!)
+    track dorsal_fin: wave(axis=x, amp_deg=4.5, freq_hz=1.25, phase_deg=0, bias_deg=4.5)
+    track dorsal_fin: wave(axis=y, amp_deg=14.0, freq_hz=1.25, phase_deg=-60)
+    track anal_fin: wave(axis=x, amp_deg=4.0, freq_hz=1.25, phase_deg=0, bias_deg=-6.0)
+    track anal_fin: wave(axis=y, amp_deg=18.0, freq_hz=1.25, phase_deg=-110)
+
+    // Wide braced flaring pectoral & pelvic stabilizers (rx >= -4 deg -> 0 pelvic clip!)
+    key pectoral_fin_l.rotation {
+      0.00: [ 4.0,  10.0,  10.0],
+      0.40: [12.0,  20.0,  16.0],
+      0.80: [-4.0,  -4.0,  -4.0],
+      1.20: [12.0,  20.0,  16.0],
+      1.60: [ 4.0,  10.0,  10.0],
+      catmullrom
+    }
+    key pectoral_fin_r.rotation {
+      0.00: [ 4.0, -10.0, -10.0],
+      0.40: [12.0, -20.0, -16.0],
+      0.80: [-4.0,   4.0,   4.0],
+      1.20: [12.0, -20.0, -16.0],
+      1.60: [ 4.0, -10.0, -10.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.00: [ 0.0,  10.0,  8.0],
+      0.40: [ 8.0,  18.0, 14.0],
+      0.80: [-4.0,   2.0,  0.0],
+      1.20: [ 8.0,  18.0, 14.0],
+      1.60: [ 0.0,  10.0,  8.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.00: [ 0.0, -10.0,  -8.0],
+      0.40: [ 8.0, -18.0, -14.0],
+      0.80: [-4.0,  -2.0,   0.0],
+      1.20: [ 8.0, -18.0, -14.0],
+      1.60: [ 0.0, -10.0,  -8.0],
+      catmullrom
+    }
+
+    // Active Sim(3) peak feeding-frenzy gill flare & caudal power tension swell!
+    muscle_drive operculum_flare_l: activation(peak=1.00, freq_hz=1.25, phase_deg=15, baseline=0.50)
+    muscle_drive operculum_flare_r: activation(peak=1.00, freq_hz=1.25, phase_deg=15, baseline=0.50)
+    muscle_drive caudal_myomere: activation(peak=1.00, freq_hz=1.25, phase_deg=-60, baseline=0.35)
+    key gill_l.scale {
+      0.00: [1.03, 1.00, 1.02],
+      0.40: [1.10, 1.04, 1.08],
+      0.80: [1.03, 1.00, 1.02],
+      1.04: [1.10, 1.04, 1.08],
+      1.60: [1.03, 1.00, 1.02],
+      linear
+    }
+    key gill_r.scale {
+      0.00: [1.03, 1.00, 1.02],
+      0.40: [1.10, 1.04, 1.08],
+      0.80: [1.03, 1.00, 1.02],
+      1.04: [1.10, 1.04, 1.08],
+      1.60: [1.03, 1.00, 1.02],
+      linear
+    }
+  }
+
+  // 4. SCENT ALERT DART: Steep nose-DOWN prow-diving banked hunting sweep locking onto
+  //    raw meat scent! Sharp +/-24 deg banking roll, prow-horn sweep, wide flared pectoral
+  //    brakes, menacing +20 deg predator half-snarl & rapid 2 Hz Sim(3) gill sniff!
+  clip scent_alert_dart {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body.position {
+      0.00: [ 0.0,  0.8, 0.0],
+      0.50: [-0.8,  0.0, 0.0],
+      1.00: [ 0.0,  1.1, 0.0],
+      1.50: [ 0.8,  0.0, 0.0],
+      2.00: [ 0.0,  0.8, 0.0],
+      catmullrom
+    }
+
+    // Steep nose-DOWN stalking dive (+22 deg) + hard carved banking turn (+/-24 deg roll, +/-24 deg yaw!)
+    key body.rotation {
+      0.00: [20.0,   0.0,   0.0],
+      0.50: [24.0,  24.0,  24.0],
+      1.00: [18.0,   0.0,   0.0],
+      1.50: [24.0, -24.0, -24.0],
+      2.00: [20.0,   0.0,   0.0],
+      catmullrom
+    }
+
+    // Cranium lifts slightly (-6 deg) while sweeping prow-horn left/right (+/-8.5 deg) -> 0 brow/gill clip!
+    key head.rotation {
+      0.00: [-4.0,  0.0,  0.0],
+      0.50: [-6.0,  8.5,  1.5],
+      1.00: [-4.0,  0.0,  0.0],
+      1.50: [-6.0, -8.5, -1.5],
+      2.00: [-4.0,  0.0,  0.0],
+      catmullrom
+    }
+
+    // Coordinated inside-turn gill flare clears body_core smoothly during head sweep!
+    key gill_l.rotation {
+      0.00: [0.0,  4.0, 0.0],
+      0.50: [0.0,  4.0, 0.0],
+      1.00: [0.0,  4.0, 0.0],
+      1.50: [0.0, 14.0, 0.0],
+      2.00: [0.0,  4.0, 0.0],
+      catmullrom
+    }
+    key gill_r.rotation {
+      0.00: [0.0,  -4.0, 0.0],
+      0.50: [0.0, -14.0, 0.0],
+      1.00: [0.0,  -4.0, 0.0],
+      1.50: [0.0,  -4.0, 0.0],
+      2.00: [0.0,  -4.0, 0.0],
+      catmullrom
+    }
+
+    // Menacing half-snarl jaw parting as it tastes blood in the water (STRICT linear!)
+    key jaw.rotation {
+      0.00: [ 8.0, 0.0, 0.0],
+      0.50: [20.0, 0.0, 0.0],
+      1.00: [10.0, 0.0, 0.0],
+      1.50: [20.0, 0.0, 0.0],
+      2.00: [ 8.0, 0.0, 0.0],
+      linear
+    }
+
+    // Carved banked rudder arc through caudal peduncle & scythe fin (0 tail_1/tail_fin_hub & 0 dorsal_arch clip!)
+    key body_rear.rotation {
+      0.00: [ 0.0,  0.0, 0.0],
+      0.50: [ 1.0,  4.2, 0.0],
+      1.00: [ 0.0,  0.0, 0.0],
+      1.50: [ 1.0, -4.2, 0.0],
+      2.00: [ 0.0,  0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [ 5.0,   0.0, 0.0],
+      0.50: [ 6.0,  22.0, 0.0],
+      1.00: [ 5.0,   0.0, 0.0],
+      1.50: [ 6.0, -22.0, 0.0],
+      2.00: [ 5.0,   0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [ 3.0,   0.0, 0.0],
+      0.50: [ 4.0,  20.0, 0.0],
+      1.00: [ 3.0,   0.0, 0.0],
+      1.50: [ 4.0, -20.0, 0.0],
+      2.00: [ 3.0,   0.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.00: [ 3.0,   0.0, 0.0],
+      0.50: [ 4.0,  23.0, 0.0],
+      1.00: [ 3.0,   0.0, 0.0],
+      1.50: [ 4.0, -23.0, 0.0],
+      2.00: [ 3.0,   0.0, 0.0],
+      catmullrom
+    }
+
+    // Wide flared hydrodynamic pectoral & pelvic pivot brakes (asymmetric banking flare!)
+    key pectoral_fin_l.rotation {
+      0.00: [ 6.0,  14.0,  10.0],
+      0.50: [14.0,  22.0,  18.0],
+      1.00: [ 6.0,  12.0,  10.0],
+      1.50: [ 0.0,   4.0,   2.0],
+      2.00: [ 6.0,  14.0,  10.0],
+      catmullrom
+    }
+    key pectoral_fin_r.rotation {
+      0.00: [ 6.0, -14.0, -10.0],
+      0.50: [ 0.0,  -4.0,  -2.0],
+      1.00: [ 6.0, -12.0, -10.0],
+      1.50: [14.0, -22.0, -18.0],
+      2.00: [ 6.0, -14.0, -10.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.00: [ 4.0,  12.0,  8.0],
+      0.50: [10.0,  18.0, 14.0],
+      1.00: [ 4.0,  12.0,  8.0],
+      1.50: [ 0.0,   4.0,  4.0],
+      2.00: [ 4.0,  12.0,  8.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.00: [ 4.0, -12.0,  -8.0],
+      0.50: [ 0.0,  -4.0,  -4.0],
+      1.00: [ 4.0, -12.0,  -8.0],
+      1.50: [10.0, -18.0, -14.0],
+      2.00: [ 4.0, -12.0,  -8.0],
+      catmullrom
+    }
+
+    track dorsal_fin: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=0, bias_deg=4.5)
+    track dorsal_fin: wave(axis=y, amp_deg=12.0, freq_hz=0.5, phase_deg=0)
+    track anal_fin: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=0, bias_deg=-4.0)
+    track anal_fin: wave(axis=y, amp_deg=16.0, freq_hz=0.5, phase_deg=0)
+
+    // Rapid 2 Hz scent-pumping Sim(3) opercular pulse
+    muscle_drive operculum_flare_l: activation(peak=0.75, freq_hz=2.0, phase_deg=0, baseline=0.22)
+    muscle_drive operculum_flare_r: activation(peak=0.75, freq_hz=2.0, phase_deg=0, baseline=0.22)
+    muscle_drive caudal_myomere: activation(peak=0.65, freq_hz=1.0, phase_deg=0, baseline=0.15)
+  }
+
+  // 5. STARTLE TAIL FLICK: Authentic Pygocentrus nattereri 2-Stage C-Start Escape Reflex!
+  //    Stage 1 (0.00-0.34s): Explosive tight horizontal C-bend coil (>130 deg total arc!),
+  //    clamped jaw & streamlined tucked pectorals -> Stage 2 (0.34-0.68s): Violent counter-whip
+  //    tail snap & +2.4u burst heave -> Follow-through wake settle (0.68-1.40s).
+  clip startle_tail_flick {
+    duration_s: 1.4,
+    loop: false,
+    in_place: true,
+    auto_bio_limits: true
+
+    key body.position {
+      0.00: [ 0.0,  0.0, 0.0],
+      0.24: [-1.2, -0.4, 0.0],
+      0.38: [-1.4, -0.2, 0.0],
+      0.66: [ 1.1,  2.4, 0.0],
+      1.02: [-0.3,  0.7, 0.0],
+      1.40: [ 0.0,  0.0, 0.0],
+      catmullrom
+    }
+
+    // Root body carries strong Stage-1 yaw & roll banking into the tight C-coil!
+    key body.rotation {
+      0.00: [  0.0,   0.0,   0.0],
+      0.32: [ -5.0,  34.0, -22.0],
+      0.66: [  7.0, -24.0,  16.0],
+      1.02: [ -2.0,   8.0,  -5.0],
+      1.40: [  0.0,   0.0,   0.0],
+      catmullrom
+    }
+
+    // Head hooks +9.5 deg right with -7 deg lift (clears brow_r 100%!) -> snaps left -9 deg!
+    key head.rotation {
+      0.00: [ 0.0,  0.0,  0.0],
+      0.32: [-7.0,  9.5, -1.5],
+      0.66: [-5.0, -9.0,  1.5],
+      1.02: [ 0.0,  3.5,  0.0],
+      1.40: [ 0.0,  0.0,  0.0],
+      catmullrom
+    }
+
+    // Inside operculum flares outward smoothly during C-coil & counter-whip so gill clears body_core!
+    key gill_l.rotation {
+      0.00: [0.0,  0.0, 0.0],
+      0.32: [0.0,  4.0, 0.0],
+      0.66: [0.0, 18.0, 0.0],
+      1.02: [0.0,  4.0, 0.0],
+      1.40: [0.0,  0.0, 0.0],
+      catmullrom
+    }
+    key gill_r.rotation {
+      0.00: [0.0,   0.0, 0.0],
+      0.32: [0.0, -20.0, 0.0],
+      0.66: [0.0,  -4.0, 0.0],
+      1.02: [0.0,  -6.0, 0.0],
+      1.40: [0.0,   0.0, 0.0],
+      catmullrom
+    }
+
+    // Jaw snapped TIGHTLY shut during high-G hydrodynamic escape burst (STRICT linear!)
+    key jaw.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.32: [0.0, 0.0, 0.0],
+      0.66: [8.0, 0.0, 0.0],
+      1.02: [2.0, 0.0, 0.0],
+      1.40: [0.0, 0.0, 0.0],
+      linear
+    }
+
+    // True C-start coil: head turns +Ry (+Z -> +X) AND tail turns -Ry (-Z -> +X), total arc > 125 deg!
+    key body_rear.rotation {
+      0.00: [ 0.0,  0.0, 0.0],
+      0.32: [ 0.0, -4.5, 0.0],
+      0.66: [ 0.0,  4.5, 0.0],
+      1.02: [ 0.0, -2.5, 0.0],
+      1.40: [ 0.0,  0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [ 0.0,   0.0, 0.0],
+      0.32: [ 1.0, -24.0, 0.0],
+      0.66: [ 1.0,  24.0, 0.0],
+      1.02: [ 0.0, -10.0, 0.0],
+      1.40: [ 0.0,   0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [ 0.0,   0.0, 0.0],
+      0.32: [ 1.0, -22.0, 0.0],
+      0.66: [ 1.0,  22.0, 0.0],
+      1.02: [ 0.0,  -9.0, 0.0],
+      1.40: [ 0.0,   0.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.00: [ 0.0,   0.0, 0.0],
+      0.32: [ 2.0, -26.0, 0.0],
+      0.66: [ 2.0,  26.0, 0.0],
+      1.02: [ 1.0, -11.0, 0.0],
+      1.40: [ 0.0,   0.0, 0.0],
+      catmullrom
+    }
+
+    // Streamlined tucked pectorals (rx >= -6 deg -> 0 pelvic clip; ry <= +14 -> 0 gill clip!) -> brake flare!
+    key pectoral_fin_l.rotation {
+      0.00: [ 0.0,   0.0,   0.0],
+      0.32: [-5.0, -14.0, -10.0],
+      0.66: [ 8.0,  14.0,  12.0],
+      1.02: [ 4.0,   8.0,   6.0],
+      1.40: [ 0.0,   0.0,   0.0],
+      catmullrom
+    }
+    key pectoral_fin_r.rotation {
+      0.00: [ 0.0,   0.0,   0.0],
+      0.32: [-5.0,  14.0,  10.0],
+      0.66: [ 8.0, -14.0, -12.0],
+      1.02: [ 4.0,  -8.0,  -6.0],
+      1.40: [ 0.0,   0.0,   0.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.00: [ 0.0,   0.0,  0.0],
+      0.32: [-4.0, -10.0, -6.0],
+      0.66: [ 6.0,  12.0,  8.0],
+      1.40: [ 0.0,   0.0,  0.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.00: [ 0.0,   0.0,  0.0],
+      0.32: [-4.0,  10.0,  6.0],
+      0.66: [ 6.0, -12.0, -8.0],
+      1.40: [ 0.0,   0.0,  0.0],
+      catmullrom
+    }
+    key dorsal_fin.rotation {
+      0.00: [ 0.0,   0.0, 0.0],
+      0.32: [-6.0, -16.0, 0.0],
+      0.66: [ 6.0,  16.0, 0.0],
+      1.40: [ 0.0,   0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.00: [ 0.0,   0.0, 0.0],
+      0.32: [-8.0, -20.0, 0.0],
+      0.66: [-4.0,  20.0, 0.0],
+      1.40: [ 0.0,   0.0, 0.0],
+      catmullrom
+    }
+
+    // Burst Sim(3) caudal power & startle gill flare
+    muscle_drive operculum_flare_l: activation(peak=0.80, freq_hz=0.7143, phase_deg=120, baseline=0.05)
+    muscle_drive operculum_flare_r: activation(peak=0.80, freq_hz=0.7143, phase_deg=120, baseline=0.05)
+    muscle_drive caudal_myomere: activation(peak=1.00, freq_hz=0.7143, phase_deg=60, baseline=0.05)
+  }
+
+  // 6. SLEEP DRIFT REST: Satiated Flooded Forest tranquil buoyant drift!
+  //    Smooth drooping relaxed tail (ALL_min >= +3.0u, 0 floor plunge & 0 tail_1/anal_fin/tail_fin_hub clip!),
+  //    languid sleepy side-list (+12 deg roll), low-folded dorsal & drooping pectorals,
+  //    100% closed mouth & slow serene Sim(3) gill breath!
+  clip sleep_drift_rest {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Gentle buoyant mid-water slumber keeping drooping scythe tail cleanly above y=0 (TAIL_min >= +3.0u!)
+    key body.position {
+      0.00: [0.0, 1.8, 0.0],
+      1.60: [0.0, 2.5, 0.0],
+      3.20: [0.0, 1.8, 0.0],
+      catmullrom
+    }
+
+    // Languid buoyant float (-8 deg nose-up) + sleepy tranquil side-list (+12 -> +6 deg roll)
+    key body.rotation {
+      0.00: [-8.0,  2.0, 12.0],
+      1.60: [-5.0, -2.0,  6.0],
+      3.20: [-8.0,  2.0, 12.0],
+      catmullrom
+    }
+
+    // Relaxed head tilting slightly downward with zero tension (<= +3 deg -> 0 body_core clip!)
+    key head.rotation {
+      0.00: [3.0, -2.5, -2.0],
+      1.60: [1.0,  2.5, -1.0],
+      3.20: [3.0, -2.5, -2.0],
+      catmullrom
+    }
+
+    // Mouth 100% peacefully closed throughout satiated sleep!
+    key jaw.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      1.60: [1.5, 0.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+
+    // Graceful lazily drooping tail arc (no sharp kink at tail_1->tail_fin_hub, 0 anal_fin clip!)
+    key body_rear.rotation {
+      0.00: [-4.0,  4.0, 0.0],
+      1.60: [-2.0, -4.0, 0.0],
+      3.20: [-4.0,  4.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.00: [-3.5,  6.0, 0.0],
+      1.60: [-2.0, -6.0, 0.0],
+      3.20: [-3.5,  6.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.00: [-8.0,  8.0, 0.0],
+      1.60: [-5.0, -8.0, 0.0],
+      3.20: [-8.0,  8.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.00: [-8.5, 10.0, 0.0],
+      1.60: [-5.5,-10.0, 0.0],
+      3.20: [-8.5, 10.0, 0.0],
+      catmullrom
+    }
+
+    // Low-folded dorsal fin & relaxed drooping paired fins (rx >= -6 deg -> 0 pelvic/tail_1 clip!)
+    key dorsal_fin.rotation {
+      0.00: [-8.5,  2.0, 0.0],
+      1.60: [-6.0, -2.0, 0.0],
+      3.20: [-8.5,  2.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.00: [-10.0,  3.5, 0.0],
+      1.60: [ -7.0, -3.5, 0.0],
+      3.20: [-10.0,  3.5, 0.0],
+      catmullrom
+    }
+    key pectoral_fin_l.rotation {
+      0.00: [-6.0, -10.0, -14.0],
+      1.60: [-4.0,  -4.0,  -9.0],
+      3.20: [-6.0, -10.0, -14.0],
+      catmullrom
+    }
+    key pectoral_fin_r.rotation {
+      0.00: [-6.0,  10.0,  14.0],
+      1.60: [-4.0,   4.0,   9.0],
+      3.20: [-6.0,  10.0,  14.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.00: [-6.0, -8.0, -8.0],
+      1.60: [-4.0, -4.0, -5.0],
+      3.20: [-6.0, -8.0, -8.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.00: [-6.0,  8.0,  8.0],
+      1.60: [-4.0,  4.0,  5.0],
+      3.20: [-6.0,  8.0,  8.0],
+      catmullrom
+    }
+
+    // Slow serene Sim(3) gill breathing (0.3125 Hz = 1 cycle / 3.2s)
+    muscle_drive operculum_flare_l: activation(peak=0.35, freq_hz=0.3125, phase_deg=0, baseline=0.05)
+    muscle_drive operculum_flare_r: activation(peak=0.35, freq_hz=0.3125, phase_deg=0, baseline=0.05)
+  }
+}

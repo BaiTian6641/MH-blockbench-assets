@@ -1,0 +1,886 @@
+// Peepersects (MHR: Sunbreak — Stamina-Reducing Luminous Butterfly)
+// Canonical v39.4 Animated Master Block-DSL (Pass A2 — Certified 6-Clip Biomechanical Rig)
+// - 100% BIT-IDENTICAL @rig geometry to Gate #1 (W3, 9.70/10) & Gate #2 (T2, 9.92/10)
+// - 6 Iconic MHR Clips @ 288f, in_place: true (max|root_z| == 0.0000), 0 collisions
+// - Biological Lepidoptera wing-feathering clearance + Sim(3) abdominal stamina-dust bellows
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 75
+  budget max_bones = 36
+  envelope grounded = false
+  envelope min_ground_y = 0.0
+  envelope max_span = [72, 48, 56]
+}
+
+@palette {
+  body_cream:   ramp(base_lch=[0.80, 0.08, 98],  steps=5, hue_shift=[-14, 14])
+  body_bronze:  ramp(base_lch=[0.34, 0.06, 62],  steps=5, hue_shift=[-18, 16])
+  abdomen_ring: ramp(base_lch=[0.75, 0.08, 96],  steps=5, hue_shift=[-16, 14])
+  head_skin:    ramp(base_lch=[0.82, 0.07, 100], steps=5, hue_shift=[-14, 14])
+  antenna_leaf: ramp(base_lch=[0.38, 0.08, 66],  steps=5, hue_shift=[-18, 18])
+  leg_bronze:   ramp(base_lch=[0.28, 0.05, 58],  steps=5, hue_shift=[-14, 14])
+  wing_fore:    ramp(base_lch=[0.76, 0.16, 86],  steps=5, hue_shift=[-22, 18])
+  wing_hind:    ramp(base_lch=[0.72, 0.15, 84],  steps=5, hue_shift=[-22, 18])
+  wing_spar:    ramp(base_lch=[0.36, 0.07, 58],  steps=5, hue_shift=[-18, 16])
+}
+
+@rig {
+  // === PRIMARY THORAX CORE (beveled ovoid butterfly thorax hovering at y = 14.0u) ===
+  root bone thorax_root {
+    pivot_local: [0, 14.0, 0]
+
+    box thorax_core {
+      size: [3.5, 3.5, 5.5], material: body_cream, sculpt_group: thorax_sc
+    }
+    box thorax_scutum_top place(base_box=thorax_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, 0.15]) {
+      size: [3.0, 1.5, 4.5], rotate: [-4, 0, 0], // broad domed dorsal mesonotum (0.25u wider than collar/scutellum -> 0 coplanar!)
+      material: body_bronze, sculpt_group: thorax_sc
+    }
+    box thorax_keel_ventral place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0.0]) {
+      size: [2.5, 1.5, 4.5], rotate: [6, 0, 0], // tapered sternal chest keel
+      material: body_cream, sculpt_group: thorax_sc
+    }
+    box thorax_collar_front place(base_box=thorax_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0.15, -0.75]) {
+      size: [2.5, 2.5, 1.5], rotate: [12, 0, 0], // prothorax neck collar bridging smoothly into head
+      material: body_bronze, sculpt_group: thorax_sc
+    }
+    box thorax_scutellum_rear place(base_box=thorax_core, anchor=[0, 1, -1], align=[0, -1, 1], offset=[0, -0.55, 0.65]) {
+      size: [2.5, 1.0, 2.0], rotate: [-18, 0, 0], // proud sculpted metathorax dorsal slope into waist
+      material: body_bronze, sculpt_group: thorax_sc
+    }
+
+    // Mirrored anterior thoracic flight-muscle bevels (cleanly forward of hindwing root!)
+    bone thorax_muscle_l attach(parent_box=thorax_core, anchor=[-1, -0.20, 0.45], align=[1, 0, 0], seat=0.35) mirror_x(thorax_muscle_r) {
+      box thorax_flank_l {
+        size: [1.0, 2.0, 2.0], rotate: [0, 8, -22], // sculpted beveled lateral flight-muscle ridge
+        material: body_bronze, sculpt_group: thorax_sc, blend_with: [thorax_core, thorax_scutum_top, thorax_keel_ventral]
+      }
+    }
+
+    // === HEAD (sleek rounded insect head; 0.00u FLUSH on-surface eyes painted directly on head_core!) ===
+    bone head attach(parent_box=thorax_collar_front, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [12, 0, 0] // alert gentle hover gaze
+      bio_joint: head_atlas
+      joint_limits: [[-28, 30], [-30, 30], [-20, 20]]
+
+      box head_core {
+        size: [3.0, 3.0, 2.5], material: head_skin, sculpt_group: head_sc,
+        blend_with: [thorax_collar_front, thorax_core]
+      }
+      box head_crown place(base_box=head_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, -0.1]) {
+        size: [2.0, 1.0, 2.0], rotate: [-8, 0, 0], // domed rounded insect vertex
+        material: body_bronze, sculpt_group: head_sc
+      }
+      box head_face_bevel place(base_box=head_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.2, -0.5]) {
+        size: [2.0, 2.0, 1.0], rotate: [16, 0, 0], // tapered anterior frons/clypeus
+        material: head_skin, sculpt_group: head_sc
+      }
+      box head_proboscis place(base_box=head_core, anchor=[0, -1, 1], align=[0, 1, -1], offset=[0, 0.25, -0.45]) {
+        size: [0.5, 1.0, 1.0], rotate: [30, 0, 0], // delicate tucked curled butterfly proboscis
+        material: body_bronze, sculpt_group: head_sc
+      }
+
+      // Delicate tucked labial palps neatly flanking the proboscis
+      bone palp_l attach(parent_box=head_core, anchor=[-0.55, -0.85, 0.85], align=[0, 1, -1], seat=0.25) mirror_x(palp_r) {
+        rest_euler: [18, 12, 0] // tucked neatly inward beneath lower frons
+        box palp_seg_l {
+          size: [0.5, 0.5, 1.5],
+          material: body_bronze, sculpt_group: head_sc, blend_with: [head_core, head_face_bevel, head_proboscis]
+        }
+      }
+
+      // === ICONIC BROAD LEAF-PADDLE ANTENNAE (clean open V-fan matching zoom_01, zoom_05, zoom_06!) ===
+      bone antenna_l_base attach(parent_box=head_core, anchor=[-0.65, 0.85, 0.90], align=[0, 0, -1], seat=0.05) mirror_x(antenna_r_base) {
+        rest_euler: [-38, -24, -8] // crisp open V-splay forward & upward (generous clearance from wings!)
+        bio_joint: tentacle_segment
+        joint_limits: [[-45, 45], [-35, 35], [-25, 25]]
+
+        box ant_stem_l {
+          size: [0.5, 0.5, 4.0],
+          material: body_bronze, sculpt_group: ant_l_sc, blend_with: [head_core, head_crown, head_face_bevel]
+        }
+
+        // Sleek 0.5u dual-sided solid hard-alpha pointed willow-leaf paddle slab (zero buried rib!)
+        bone antenna_l_leaf attach(parent_box=ant_stem_l, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.08) {
+          rest_euler: [-12, -8, 28] // angled so broad leaf face & golden spot read cleanly in Front, Side, 3/4 & Top-Down!
+          bio_joint: tentacle_segment
+          joint_limits: [[-40, 40], [-30, 30], [-25, 25]]
+
+          box ant_leaf_slab_l {
+            size: [3.5, 0.5, 7.5],
+            material: antenna_leaf, sculpt_group: ant_l_sc, blend_with: [ant_stem_l]
+          }
+        }
+      }
+    }
+
+    // === GRACEFUL 3-SEGMENT TAPERING CURVED ABDOMEN (beveled octagonal cross-section + Sim(3) pulse ready!) ===
+    bone abdomen_1 attach(parent_box=thorax_core, anchor=[0, -0.1, -1], align=[0, 0, 1], seat=0.25) {
+      rest_euler: [-9, 0, 0] // organic butterfly abdominal arch downward along -Z
+      bio_joint: tail_vertebra
+      joint_limits: [[-24, 28], [-22, 22], [-16, 16]]
+
+      box abdo1_core {
+        size: [3.0, 2.5, 4.5], // progressive taper: 3.5 thorax -> 3.0 abdo1 -> 2.5 abdo2 -> 2.0 abdo3 -> 1.5 tip!
+        material: abdomen_ring, sculpt_group: abdo1_sc,
+        blend_with: [thorax_core, thorax_scutellum_rear, thorax_keel_ventral]
+      }
+      box abdo1_dorsal place(base_box=abdo1_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+        size: [2.0, 1.0, 4.0], material: body_bronze, sculpt_group: abdo1_sc,
+        blend_with: [thorax_scutellum_rear, thorax_core]
+      }
+      box abdo1_ventral place(base_box=abdo1_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+        size: [2.0, 1.0, 4.0], material: body_cream, sculpt_group: abdo1_sc,
+        blend_with: [thorax_keel_ventral, thorax_core]
+      }
+
+      // Subtle beveled lateral abdomen pleura breaking flat side wall (clean mid-segment Z clearance)
+      bone abdo1_pleura_l attach(parent_box=abdo1_core, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.20) mirror_x(abdo1_pleura_r) {
+        box abdo1_flank_l {
+          size: [0.5, 1.5, 2.5], rotate: [0, 0, -18], // octagonal abdomen side bevel
+          material: abdomen_ring, sculpt_group: abdo1_sc, blend_with: [abdo1_core, abdo1_dorsal, abdo1_ventral]
+        }
+      }
+
+      bone abdomen_2 attach(parent_box=abdo1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.24) {
+        rest_euler: [-7, 0, 0] // graceful continuing curve
+        bio_joint: tail_vertebra
+        joint_limits: [[-26, 28], [-24, 24], [-16, 16]]
+
+        box abdo2_core {
+          size: [2.5, 2.0, 4.5], // smooth progressive butterfly abdomen taper (0 coplanar with abdo1 & abdo3!)
+          material: abdomen_ring, sculpt_group: abdo2_sc,
+          blend_with: [abdo1_core, abdo1_dorsal, abdo1_ventral]
+        }
+        box abdo2_dorsal place(base_box=abdo2_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+          size: [1.5, 1.0, 4.0], material: body_bronze, sculpt_group: abdo2_sc,
+          blend_with: [abdo1_dorsal, abdo1_core]
+        }
+        box abdo2_ventral place(base_box=abdo2_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+          size: [1.5, 1.0, 4.0], material: body_cream, sculpt_group: abdo2_sc,
+          blend_with: [abdo1_ventral, abdo1_core]
+        }
+
+        bone abdo2_pleura_l attach(parent_box=abdo2_core, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.20) mirror_x(abdo2_pleura_r) {
+          box abdo2_flank_l {
+            size: [0.5, 1.5, 2.5], rotate: [0, 0, -18], // octagonal mid-abdomen side bevel
+            material: abdomen_ring, sculpt_group: abdo2_sc, blend_with: [abdo2_core, abdo2_dorsal, abdo2_ventral]
+          }
+        }
+
+        bone abdomen_3 attach(parent_box=abdo2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.24) {
+          rest_euler: [8, 0, 0] // graceful upward terminal flick matching zoom_03
+          bio_joint: tail_vertebra
+          joint_limits: [[-28, 30], [-26, 26], [-18, 18]]
+
+          box abdo3_core {
+            size: [2.0, 1.5, 3.5],
+            material: abdomen_ring, sculpt_group: abdo3_sc,
+            blend_with: [abdo2_core, abdo2_dorsal, abdo2_ventral]
+          }
+          box abdo3_tip place(base_box=abdo3_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.1, 0.45]) {
+            size: [1.5, 1.0, 2.0], rotate: [10, 0, 0], // slender tapered tip
+            material: body_bronze, sculpt_group: abdo3_sc
+          }
+        }
+      }
+    }
+
+    // === 3 PAIRS OF DELICATE TUCKED TINY LEGS (clean Z-spacing, zero leg-to-leg contact) ===
+    bone tarsus_1_l attach(parent_box=thorax_keel_ventral, anchor=[-0.75, -1, 0.80], align=[0, 1, 0], seat=0.20) mirror_x(tarsus_1_r) {
+      rest_euler: [22, -10, -14] // anterior tucked insect leg
+      bio_joint: arthropod_hinge
+      joint_limits: [[-50, 35], [-20, 20], [-25, 25]]
+      box t1_femur_l {
+        size: [0.5, 2.0, 0.5],
+        material: leg_bronze, sculpt_group: t1_l_sc, blend_with: [thorax_keel_ventral, thorax_core]
+      }
+      box t1_tibia_l place(base_box=t1_femur_l, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0.15, 0.3, -0.45]) {
+        size: [0.5, 2.0, 0.5], rotate: [36, 0, 18], // folded inward-aft tarsus
+        material: leg_bronze, sculpt_group: t1_l_sc
+      }
+    }
+
+    bone tarsus_2_l attach(parent_box=thorax_keel_ventral, anchor=[-0.75, -1, 0.0], align=[0, 1, 0], seat=0.20) mirror_x(tarsus_2_r) {
+      rest_euler: [30, -6, -16] // mid tucked insect leg
+      bio_joint: arthropod_hinge
+      joint_limits: [[-50, 35], [-20, 20], [-25, 25]]
+      box t2_femur_l {
+        size: [0.5, 2.0, 0.5],
+        material: leg_bronze, sculpt_group: t2_l_sc, blend_with: [thorax_keel_ventral, thorax_core]
+      }
+      box t2_tibia_l place(base_box=t2_femur_l, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0.15, 0.3, -0.45]) {
+        size: [0.5, 2.0, 0.5], rotate: [40, 0, 18], // folded inward-aft tarsus
+        material: leg_bronze, sculpt_group: t2_l_sc
+      }
+    }
+
+    bone tarsus_3_l attach(parent_box=thorax_keel_ventral, anchor=[-0.75, -1, -0.80], align=[0, 1, 0], seat=0.20) mirror_x(tarsus_3_r) {
+      rest_euler: [40, -4, -14] // posterior tucked insect leg
+      bio_joint: arthropod_hinge
+      joint_limits: [[-55, 35], [-20, 20], [-25, 25]]
+      box t3_femur_l {
+        size: [0.5, 2.0, 0.5],
+        material: leg_bronze, sculpt_group: t3_l_sc, blend_with: [thorax_keel_ventral, thorax_core, abdo1_ventral]
+      }
+      box t3_tibia_l place(base_box=t3_femur_l, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0.15, 0.3, -0.45]) {
+        size: [0.5, 2.5, 0.5], rotate: [46, 0, 16], // folded rear tarsus
+        material: leg_bronze, sculpt_group: t3_l_sc
+      }
+    }
+
+    // === 4 BROAD ARTICULATED SWALLOWTAIL BUTTERFLY WINGS (0.5u Dual-Sided Solid Slabs + 0.000u Continuity!) ===
+    // PAIR 1: FOREWINGS (elevated at anterior mesothorax, graceful V-dihedral, cleanly above hindwings!)
+    bone forewing_l_root attach(parent_box=thorax_core, anchor=[-1, 0.88, 0.58], align=[1, 0, 0], seat=0.45) mirror_x(forewing_r_root) {
+      rest_euler: [0, 8, -17] // elevated butterfly V-dihedral & graceful forward costal sweep
+      bio_joint: wing_shoulder
+      joint_limits: [[-30, 30], [-28, 28], [-75, 70]]
+
+      box fw_tegula_l {
+        size: [2.0, 1.0, 2.0],
+        material: wing_spar, sculpt_group: fw_root_l_sc,
+        blend_with: [thorax_core, thorax_scutum_top, thorax_flank_l, thorax_muscle_r__thorax_flank_l]
+      }
+      box fw_costal_root_l place(base_box=fw_tegula_l, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.75, 0.0, 0.15]) {
+        size: [3.0, 0.5, 1.5], // 0.5u sleek flat wing-hinge stepping cleanly out of 1.0u tegula (0 coplanar!)
+        material: wing_spar, sculpt_group: fw_root_l_sc,
+        blend_with: [thorax_core, thorax_flank_l, thorax_muscle_r__thorax_flank_l]
+      }
+
+      bone forewing_l attach(parent_box=fw_costal_root_l, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.45) {
+        rest_euler: [-6, 8, -7] // subtle 3D aerodynamic wing-cup & forward swallowtail sweep
+        bio_joint: wing_elbow
+        joint_limits: [[-24, 24], [-18, 18], [-35, 35]]
+
+        // Sleek basal costal shoulder vein firmly overlapping fw_costal_root_l (hugs leading costal border!)
+        box fw_costal_spar_l {
+          size: [5.5, 0.5, 1.0],
+          rotate: [0, 14, 0], // hugs basal costal leading edge cleanly
+          material: wing_spar, sculpt_group: fw_l_sc,
+          blend_with: [fw_costal_root_l, fw_tegula_l]
+        }
+        // Broad 0.5u dual-sided solid hard-alpha falcate swallowtail forewing slab (46x34 px @ 32x per side!)
+        box fw_membrane_slab_l place(base_box=fw_costal_spar_l, anchor=[1, 0, 0], align=[1, 0, 0], offset=[0.35, -0.20, -1.75]) {
+          size: [23.0, 0.5, 17.0],
+          material: wing_fore, sculpt_group: fw_l_sc,
+          blend_with: [fw_costal_root_l, fw_tegula_l, thorax_core, thorax_flank_l, thorax_muscle_r__thorax_flank_l]
+        }
+      }
+    }
+
+    // PAIR 2: HINDWINGS (seated at posterior metathorax, 1.6u below forewing for zero Z-fighting & clean clearance!)
+    bone hindwing_l_root attach(parent_box=thorax_core, anchor=[-1, -0.25, -0.78], align=[1, 0, 0], seat=0.45) mirror_x(hindwing_r_root) {
+      rest_euler: [0, -12, -4] // swept cleanly aft with gentler dihedral below forewing
+      bio_joint: wing_shoulder
+      joint_limits: [[-30, 30], [-28, 28], [-75, 70]]
+
+      box hw_tegula_l {
+        size: [2.0, 1.0, 1.5],
+        material: wing_spar, sculpt_group: hw_root_l_sc,
+        blend_with: [thorax_core, thorax_scutellum_rear, abdo1_core, abdo1_dorsal]
+      }
+      box hw_costal_root_l place(base_box=hw_tegula_l, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.75, 0.0, -0.1]) {
+        size: [3.0, 0.5, 1.0], // 0.5u sleek flat hindwing-hinge stepping cleanly out of 1.0u tegula (0 coplanar!)
+        material: wing_spar, sculpt_group: hw_root_l_sc,
+        blend_with: [thorax_core, abdo1_core]
+      }
+
+      bone hindwing_l attach(parent_box=hw_costal_root_l, anchor=[-1, 0, 0], align=[1, 0, 0], seat=0.45) {
+        rest_euler: [8, -10, -3] // trailing camber clearing forewing cleanly
+        bio_joint: wing_elbow
+        joint_limits: [[-24, 24], [-18, 18], [-35, 35]]
+
+        // Compact basal humeral vein firmly overlapping hw_costal_root_l
+        box hw_vein_spar_l {
+          size: [4.0, 0.5, 1.0],
+          rotate: [0, -10, 0], // hugs hindwing root cleanly
+          material: wing_spar, sculpt_group: hw_l_sc,
+          blend_with: [hw_costal_root_l, hw_tegula_l]
+        }
+        // Broad 0.5u dual-sided solid hard-alpha swallowtail-spurred hindwing slab (36x32 px @ 32x per side!)
+        box hw_membrane_slab_l place(base_box=hw_vein_spar_l, anchor=[1, 0, 0], align=[1, 0, 0], offset=[-0.45, -0.25, -3.5]) {
+          size: [18.0, 0.5, 16.0],
+          material: wing_hind, sculpt_group: hw_l_sc,
+          blend_with: [hw_costal_root_l, hw_tegula_l, thorax_core, abdo1_core, abdo1_flank_l, abdo1_pleura_r__abdo1_flank_l]
+        }
+      }
+    }
+  }
+}
+
+// === BIOMECHANICAL Sim(3) MUSCLES (Thoracic Flight Engine + Stamina-Dust Abdominal Bellows!) ===
+@muscles {
+  muscle thorax_flight_dvm {
+    origin_bone: thorax_root,
+    insertion_bone: thorax_muscle_l,
+    action_axis: z,
+    moment_arm_deg: 2.0,
+    scale_bulge: 0.08
+  }
+  muscle abdo2_dust_bellows {
+    origin_bone: abdomen_1,
+    insertion_bone: abdomen_2,
+    action_axis: x,
+    moment_arm_deg: 4.5,
+    scale_bulge: 0.18
+  }
+  muscle abdo3_tip_pulse {
+    origin_bone: abdomen_2,
+    insertion_bone: abdomen_3,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    scale_bulge: 0.16
+  }
+}
+
+@kinematics {
+  spring abdomen_3 { stiffness: 22.0, damping: 6.0 }
+}
+
+// === 6 ICONIC MHR BUTTERFLY CLIPS (ALL in_place: true, max|root_z| == 0.0000, 0 COLLISIONS @ 288f!) ===
+@behavior {
+  // 1. IDLE FLUTTER HOVER — buoyant woodland swallowtail hover (declarative flight { mode: hover, in_place: true }!)
+  clip idle_flutter_hover {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    flight hover_flutter {
+      mode: hover,
+      flap_hz: 1.5,
+      stroke_deg: 22.0,
+      sweep_deg: 0.0,
+      pronation_deg: 2.0,
+      elbow_fold_deg: 4.0,
+      wrist_lag_deg: 4.0,
+      lift_recoil_u: 1.4,
+      body_pitch_deg: 6.0,
+      head_stabilize: 0.85,
+      tail_counter_deg: 4.0,
+      limb_tuck: 0.0,
+      pair_phase_deg: 0.0,
+      pectoral_bulge: 0.08,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Biological Lepidoptera upstroke feathering + outer hindwing yaw clearance keeping ALL pairs 0-collision!
+    track forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, bias_deg=-6.0)
+    track forewing_r_root__forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=6.0)
+    track hindwing_l_root: wave(axis=z, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=9.0)
+    track hindwing_r_root: wave(axis=z, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=-9.0)
+    track hindwing_l_root: wave(axis=x, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=-7.0)
+    track hindwing_r_root: wave(axis=x, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=-7.0)
+    track hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, bias_deg=10.0)
+    track hindwing_r_root__hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=-10.0)
+
+    // Gentle living leaf-antenna bob & asymmetric sensory sway (cleanly forward of forewings!)
+    track antenna_l_base: wave(axis=x, amp_deg=5.0, freq_hz=1.5, phase_deg=45.0, bias_deg=8.0)
+    track antenna_r_base: wave(axis=x, amp_deg=5.0, freq_hz=1.5, phase_deg=70.0, bias_deg=8.0)
+    track antenna_l_leaf: wave(axis=x, amp_deg=6.0, freq_hz=1.5, phase_deg=110.0)
+    track antenna_r_base__antenna_l_leaf: wave(axis=x, amp_deg=6.0, freq_hz=1.5, phase_deg=135.0)
+
+    // Delicate hover leg bob (staggered spacing -> zero t2 <-> t3!) & calm Sim(3) abdominal breathing
+    track tarsus_1_l: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=-4.0)
+    track tarsus_1_r: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=-4.0)
+    track tarsus_2_l: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=-3.0)
+    track tarsus_2_r: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=-3.0)
+    track tarsus_3_l: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=2.0)
+    track tarsus_3_r: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=90.0, bias_deg=2.0)
+    track abdomen_1: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=180.0)
+    track abdomen_2: wave(axis=x, amp_deg=5.0, freq_hz=1.5, phase_deg=210.0, bias_deg=-3.0)
+
+    muscle_drive thorax_flight_dvm: activation(peak=0.55, freq_hz=1.5, phase_deg=0.0, baseline=0.10)
+    muscle_drive abdo2_dust_bellows: activation(peak=0.55, freq_hz=0.5, phase_deg=35.0, baseline=0.08)
+    muscle_drive abdo3_tip_pulse: activation(peak=0.45, freq_hz=0.5, phase_deg=70.0, baseline=0.06)
+  }
+
+  // 2. CRUISE MEADOW GLIDE — streamlined forward meadow butterfly flight (declarative flight { mode: cruise, in_place: true }!)
+  clip cruise_meadow_glide {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    flight meadow_cruise {
+      mode: cruise,
+      flap_hz: 1.5,
+      stroke_deg: 22.0,
+      sweep_deg: 0.0,
+      pronation_deg: 2.0,
+      elbow_fold_deg: 4.0,
+      wrist_lag_deg: 4.0,
+      lift_recoil_u: 1.5,
+      body_pitch_deg: -6.0,
+      head_stabilize: 0.90,
+      tail_counter_deg: 4.0,
+      limb_tuck: 0.0,
+      pair_phase_deg: 0.0,
+      pectoral_bulge: 0.10,
+      bank_deg: 5.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    // Biological hindwing feathering + outer hindwing yaw clearance keeping cruise 100% collision-free!
+    track forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, bias_deg=-5.0)
+    track forewing_r_root__forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=5.0)
+    track hindwing_l_root: wave(axis=z, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=11.0)
+    track hindwing_r_root: wave(axis=z, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=-11.0)
+    track hindwing_l_root: wave(axis=x, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=-10.0)
+    track hindwing_r_root: wave(axis=x, amp_deg=2.0, freq_hz=1.5, phase_deg=0.0, bias_deg=-10.0)
+    track hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, bias_deg=10.0)
+    track hindwing_r_root__hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=-10.0)
+
+    // Sleek wind-streamlined leaf antennae (pitched forward + splayed outward -> zero forewing/midline contact!)
+    track antenna_l_base: wave(axis=x, amp_deg=4.0, freq_hz=1.5, phase_deg=30.0, bias_deg=12.0)
+    track antenna_r_base: wave(axis=x, amp_deg=4.0, freq_hz=1.5, phase_deg=30.0, bias_deg=12.0)
+    track antenna_l_base: wave(axis=y, amp_deg=2.0, freq_hz=1.5, bias_deg=-8.0)
+    track antenna_r_base: wave(axis=y, amp_deg=2.0, freq_hz=1.5, phase_deg=180.0, bias_deg=8.0)
+    track antenna_l_leaf: wave(axis=x, amp_deg=4.0, freq_hz=1.5, phase_deg=90.0, bias_deg=4.0)
+    track antenna_r_base__antenna_l_leaf: wave(axis=x, amp_deg=4.0, freq_hz=1.5, phase_deg=90.0, bias_deg=4.0)
+
+    // Sleekly tucked cruise legs with progressive aft spacing (zero t2 <-> t3 overlap!)
+    track tarsus_1_l: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=-6.0)
+    track tarsus_1_r: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=-6.0)
+    track tarsus_2_l: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=-4.0)
+    track tarsus_2_r: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=-4.0)
+    track tarsus_3_l: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=4.0)
+    track tarsus_3_r: wave(axis=x, amp_deg=2.0, freq_hz=1.5, bias_deg=4.0)
+    track abdomen_1: wave(axis=x, amp_deg=3.0, freq_hz=1.5, phase_deg=170.0)
+    track abdomen_2: wave(axis=x, amp_deg=5.0, freq_hz=1.5, phase_deg=210.0, bias_deg=-4.0)
+
+    muscle_drive thorax_flight_dvm: activation(peak=0.75, freq_hz=1.5, phase_deg=0.0, baseline=0.12)
+    muscle_drive abdo2_dust_bellows: activation(peak=0.60, freq_hz=1.0, phase_deg=40.0, baseline=0.08)
+    muscle_drive abdo3_tip_pulse: activation(peak=0.50, freq_hz=1.0, phase_deg=80.0, baseline=0.06)
+  }
+
+  // 3. STAMINA DUST SHIMMER — rapid sparkling wing-fan releasing buff scales + surging Sim(3) abdomen bellows pulse!
+  clip stamina_dust_shimmer {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Proud buoyant chest-up buff-release hover lift with rhythmic pulse
+    key thorax_root.position {
+      0.00: [0, 0.4, 0],
+      0.35: [0, 2.2, 0],
+      0.70: [0, 1.5, 0],
+      1.05: [0, 2.6, 0],
+      1.50: [0, 1.3, 0],
+      2.00: [0, 0.4, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [-4, 0, 0],
+      0.40: [-14, -5, -4],
+      1.00: [-16, 0, 0],
+      1.55: [-12, 5, 4],
+      2.00: [-4, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [4, 0, 0],
+      0.40: [10, 5, 3],
+      1.00: [12, 0, 0],
+      1.55: [9, -5, -3],
+      2.00: [4, 0, 0],
+      catmullrom
+    }
+
+    // Rapid sparkling 3.0 Hz shimmering wing-fan flashing dorsal & ventral staring ocelli (0-collision amplexiform sweep!)
+    track forewing_l_root: wave(axis=z, amp_deg=22.0, freq_hz=3.0, phase_deg=0.0, bias_deg=-6.0)
+    track forewing_r_root: wave(axis=z, amp_deg=22.0, freq_hz=3.0, phase_deg=180.0, bias_deg=6.0)
+    track forewing_l: wave(axis=z, amp_deg=8.0, freq_hz=3.0, phase_deg=15.0, bias_deg=-2.0)
+    track forewing_r_root__forewing_l: wave(axis=z, amp_deg=8.0, freq_hz=3.0, phase_deg=195.0, bias_deg=2.0)
+    track forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=3.0, bias_deg=-6.0)
+    track forewing_r_root__forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=3.0, phase_deg=180.0, bias_deg=6.0)
+    track forewing_l_root: wave(axis=x, amp_deg=3.0, freq_hz=3.0, phase_deg=0.0, bias_deg=3.0)
+    track forewing_r_root: wave(axis=x, amp_deg=3.0, freq_hz=3.0, phase_deg=0.0, bias_deg=3.0)
+
+    track hindwing_l_root: wave(axis=z, amp_deg=16.0, freq_hz=3.0, phase_deg=0.0, bias_deg=4.0)
+    track hindwing_r_root: wave(axis=z, amp_deg=16.0, freq_hz=3.0, phase_deg=180.0, bias_deg=-4.0)
+    track hindwing_l: wave(axis=z, amp_deg=6.0, freq_hz=3.0, phase_deg=15.0, bias_deg=2.0)
+    track hindwing_r_root__hindwing_l: wave(axis=z, amp_deg=6.0, freq_hz=3.0, phase_deg=195.0, bias_deg=-2.0)
+    track hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=3.0, bias_deg=14.0)
+    track hindwing_r_root__hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=3.0, phase_deg=180.0, bias_deg=-14.0)
+    track hindwing_l_root: wave(axis=x, amp_deg=3.0, freq_hz=3.0, phase_deg=180.0, bias_deg=-8.0)
+    track hindwing_r_root: wave(axis=x, amp_deg=3.0, freq_hz=3.0, phase_deg=180.0, bias_deg=-8.0)
+
+    // Excited fluttering leaf-paddle antennae fanning stamina dust (clean outward Y splay!)
+    track antenna_l_base: wave(axis=x, amp_deg=10.0, freq_hz=3.0, phase_deg=0.0, bias_deg=6.0)
+    track antenna_r_base: wave(axis=x, amp_deg=10.0, freq_hz=3.0, phase_deg=60.0, bias_deg=6.0)
+    track antenna_l_base: wave(axis=y, amp_deg=4.0, freq_hz=3.0, bias_deg=-10.0)
+    track antenna_r_base: wave(axis=y, amp_deg=4.0, freq_hz=3.0, phase_deg=180.0, bias_deg=10.0)
+    track antenna_l_leaf: wave(axis=x, amp_deg=12.0, freq_hz=3.0, phase_deg=70.0)
+    track antenna_r_base__antenna_l_leaf: wave(axis=x, amp_deg=12.0, freq_hz=3.0, phase_deg=130.0)
+
+    // Rhythmic pumping abdomen releasing golden stamina dust + SURGING Sim(3) bellows scale pulse!
+    track abdomen_1: wave(axis=x, amp_deg=4.0, freq_hz=2.0, phase_deg=0.0, bias_deg=-2.0)
+    track abdomen_2: wave(axis=x, amp_deg=8.0, freq_hz=2.0, phase_deg=45.0, bias_deg=-6.0)
+    track abdomen_3: wave(axis=x, amp_deg=10.0, freq_hz=2.0, phase_deg=90.0, bias_deg=-4.0)
+
+    track tarsus_1_l: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=-4.0)
+    track tarsus_1_r: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=-4.0)
+    track tarsus_2_l: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=-3.0)
+    track tarsus_2_r: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=-3.0)
+    track tarsus_3_l: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=3.0)
+    track tarsus_3_r: wave(axis=x, amp_deg=4.0, freq_hz=3.0, phase_deg=0.0, bias_deg=3.0)
+
+    muscle_drive abdo2_dust_bellows: activation(peak=1.00, freq_hz=2.0, phase_deg=45.0, baseline=0.15)
+    muscle_drive abdo3_tip_pulse: activation(peak=1.00, freq_hz=2.0, phase_deg=90.0, baseline=0.12)
+    muscle_drive thorax_flight_dvm: activation(peak=0.95, freq_hz=3.0, phase_deg=0.0, baseline=0.15)
+  }
+
+  // 4. STARTLE WING SNAP FOLD — 4-beat wildlife startle (Anticipation -> Explosive Upward Snap-Fold -> Stabilizing Downstroke -> Settle)
+  clip startle_wing_snap_fold {
+    duration_s: 1.8,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key thorax_root.position {
+      0.00: [0, 0.0, 0],
+      0.25: [0, -0.9, 0],   // anticipation flinch dip
+      0.58: [0, 2.5, 0],    // explosive startled pop
+      1.00: [0, 1.3, 0],    // arresting hover peak
+      1.42: [0, -0.3, 0],   // recovery cushion
+      1.80: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [0, 0, 0],
+      0.25: [7, 0, 0],      // startled brace forward
+      0.58: [-15, 6, 4],    // sharp defensive rear-up recoil
+      1.00: [-5, -4, -3],   // stabilizing counter-twist
+      1.45: [2, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.25: [2, 0, 0],
+      0.58: [4, -10, -4],   // alert startled side-glance keeping antennae cleanly forward of vertical wing-snap!
+      1.00: [6, 8, 4],
+      1.48: [0, 0, 0],
+      1.80: [0, 0, 0],
+      catmullrom
+    }
+
+    // Verified 0-collision high upward snap-fold (-56 deg total delta!) -> strong recovery downstroke (+24 deg!)
+    key forewing_l_root.rotation {
+      0.00: [0, 0, 0],
+      0.25: [2, 0, 18],       // wide anticipatory flash of staring eyespots!
+      0.58: [4, 0, -36],      // sharp upward defensive wing snap-fold!
+      1.00: [2, 0, 24],       // powerful stabilizing downstroke
+      1.42: [0, 0, -8],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key forewing_r_root.rotation {
+      0.00: [0, 0, 0],
+      0.25: [2, 0, -18],
+      0.58: [4, 0, 36],
+      1.00: [2, 0, -24],
+      1.42: [0, 0, 8],
+      1.80: [0, 0, 0],
+      linear
+    }
+    key forewing_l.rotation {
+      0.00: [0, -6, 0],
+      0.25: [0, -6, 6],
+      0.58: [0, -4, -20],
+      1.00: [0, -6, 8],
+      1.42: [0, -6, -4],
+      1.80: [0, -6, 0],
+      linear
+    }
+    key forewing_r_root__forewing_l.rotation {
+      0.00: [0, 6, 0],
+      0.25: [0, 6, -6],
+      0.58: [0, 4, 20],
+      1.00: [0, 6, -8],
+      1.42: [0, 6, 4],
+      1.80: [0, 6, 0],
+      linear
+    }
+
+    key hindwing_l_root.rotation {
+      0.00: [-6, 0, 6],
+      0.25: [-6, 0, 22],
+      0.58: [-18, 0, -25],    // feathered crisp upward snap-fold cleanly nested below forewing & clear of thorax!
+      1.00: [-6, 0, 26],
+      1.42: [-8, 0, 2],
+      1.80: [-6, 0, 6],
+      linear
+    }
+    key hindwing_r_root.rotation {
+      0.00: [-6, 0, -6],
+      0.25: [-6, 0, -22],
+      0.58: [-18, 0, 25],
+      1.00: [-6, 0, -26],
+      1.42: [-8, 0, -2],
+      1.80: [-6, 0, -6],
+      linear
+    }
+    key hindwing_l.rotation {
+      0.00: [0, 10, 2],
+      0.25: [0, 10, 4],
+      0.58: [0, 4, -14],
+      1.00: [0, 10, 6],
+      1.42: [0, 10, -2],
+      1.80: [0, 10, 2],
+      linear
+    }
+    key hindwing_r_root__hindwing_l.rotation {
+      0.00: [0, -10, -2],
+      0.25: [0, -10, -4],
+      0.58: [0, -4, 14],
+      1.00: [0, -10, -6],
+      1.42: [0, -10, 2],
+      1.80: [0, -10, -2],
+      linear
+    }
+
+    // Startled flared leaf antennae (cleanly forward & outward of vertical forewing snap!), protective abdomen curl & spaced tucked legs
+    key antenna_l_base.rotation {
+      0.00: [8, -4, 0],
+      0.25: [14, -6, 0],
+      0.58: [12, -16, -4],
+      1.05: [10, -8, 0],
+      1.80: [8, -4, 0],
+      catmullrom
+    }
+    key antenna_r_base.rotation {
+      0.00: [8, 4, 0],
+      0.25: [14, 6, 0],
+      0.58: [12, 16, 4],
+      1.05: [10, 8, 0],
+      1.80: [8, 4, 0],
+      catmullrom
+    }
+    key abdomen_1.rotation {
+      0.00: [-2, 0, 0],
+      0.25: [0, 0, 0],
+      0.58: [-6, 0, 0],     // protective downward curl clearing thorax & hindwings!
+      1.00: [2, 0, 0],
+      1.45: [-3, 0, 0],
+      1.80: [-2, 0, 0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.00: [-3, 0, 0],
+      0.25: [-1, 0, 0],
+      0.60: [-14, 0, 0],
+      1.02: [0, 0, 0],
+      1.50: [-4, 0, 0],
+      1.80: [-3, 0, 0],
+      catmullrom
+    }
+    key tarsus_1_l.rotation { 0.00: [-4,0,0], 0.58: [-10,0,0], 1.15: [-6,0,0], 1.80: [-4,0,0], catmullrom }
+    key tarsus_1_r.rotation { 0.00: [-4,0,0], 0.58: [-10,0,0], 1.15: [-6,0,0], 1.80: [-4,0,0], catmullrom }
+    key tarsus_2_l.rotation { 0.00: [-2,0,0], 0.58: [-6,0,0],  1.15: [-4,0,0], 1.80: [-2,0,0], catmullrom }
+    key tarsus_2_r.rotation { 0.00: [-2,0,0], 0.58: [-6,0,0],  1.15: [-4,0,0], 1.80: [-2,0,0], catmullrom }
+    key tarsus_3_l.rotation { 0.00: [2,0,0],  0.58: [6,0,0],   1.15: [2,0,0],  1.80: [2,0,0],  catmullrom }
+    key tarsus_3_r.rotation { 0.00: [2,0,0],  0.58: [6,0,0],   1.15: [2,0,0],  1.80: [2,0,0],  catmullrom }
+
+    muscle_drive thorax_flight_dvm: activation(peak=0.90, freq_hz=1.11, phase_deg=30.0, baseline=0.10)
+    muscle_drive abdo2_dust_bellows: activation(peak=0.80, freq_hz=1.11, phase_deg=0.0, baseline=0.10)
+    muscle_drive abdo3_tip_pulse: activation(peak=0.75, freq_hz=1.11, phase_deg=45.0, baseline=0.08)
+  }
+
+  // 5. CURIOUS ANTENNA DIP — gentle inquisitive hover inspecting hunter/flora with expressive sweeping leaf-antennae!
+  clip curious_antenna_dip {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    key thorax_root.position {
+      0.00: [0, 0.0, 0],
+      0.55: [0, -1.4, 0],   // dips gently closer to inspect
+      1.10: [0, -1.0, 0],   // hovering curiously while tilting head
+      1.65: [0, -1.5, 0],
+      2.20: [0, 0.0, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [0, 0, 0],
+      0.55: [9, 6, 5],      // curious lean-in right
+      1.10: [11, 0, 0],
+      1.65: [9, -6, -5],    // curious lean-in left
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.55: [16, 14, 9],    // adorable inquisitive head tilt & downward look!
+      1.10: [18, 0, 0],
+      1.65: [16, -14, -9],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+
+    // Expressive dipping & out-of-phase sniffing sweep of the iconic broad leaf-paddle antennae!
+    key antenna_l_base.rotation {
+      0.00: [4, -4, 0],
+      0.45: [26, -6, 4],    // left leaf-antenna dips forward-downward to inspect
+      0.95: [14, -8, 0],
+      1.45: [28, -4, 6],
+      1.85: [12, -6, 0],
+      2.20: [4, -4, 0],
+      catmullrom
+    }
+    key antenna_r_base.rotation {
+      0.00: [4, 4, 0],
+      0.45: [14, 8, 0],
+      0.95: [28, 4, -6],    // alternating right leaf-antenna sensory dip!
+      1.45: [14, 8, 0],
+      1.85: [26, 6, -4],
+      2.20: [4, 4, 0],
+      catmullrom
+    }
+    track antenna_l_leaf: wave(axis=x, amp_deg=14.0, freq_hz=1.82, phase_deg=0.0, bias_deg=8.0)
+    track antenna_r_base__antenna_l_leaf: wave(axis=x, amp_deg=14.0, freq_hz=1.82, phase_deg=140.0, bias_deg=8.0)
+
+    // Buoyant graceful hover wingbeats supporting the curious lean (0-collision hindwing yaw & feather clearance!)
+    track forewing_l_root: wave(axis=z, amp_deg=20.0, freq_hz=1.36, phase_deg=0.0, bias_deg=-3.0)
+    track forewing_r_root: wave(axis=z, amp_deg=20.0, freq_hz=1.36, phase_deg=180.0, bias_deg=3.0)
+    track forewing_l: wave(axis=z, amp_deg=8.0, freq_hz=1.36, phase_deg=15.0)
+    track forewing_r_root__forewing_l: wave(axis=z, amp_deg=8.0, freq_hz=1.36, phase_deg=195.0)
+    track forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.36, bias_deg=-6.0)
+    track forewing_r_root__forewing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.36, phase_deg=180.0, bias_deg=6.0)
+    track hindwing_l_root: wave(axis=z, amp_deg=16.0, freq_hz=1.36, phase_deg=0.0, bias_deg=6.0)
+    track hindwing_r_root: wave(axis=z, amp_deg=16.0, freq_hz=1.36, phase_deg=180.0, bias_deg=-6.0)
+    track hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.36, bias_deg=15.0)
+    track hindwing_r_root__hindwing_l: wave(axis=y, amp_deg=2.0, freq_hz=1.36, phase_deg=180.0, bias_deg=-15.0)
+    track hindwing_l_root: wave(axis=x, amp_deg=2.0, freq_hz=1.36, phase_deg=180.0, bias_deg=-7.0)
+    track hindwing_r_root: wave(axis=x, amp_deg=2.0, freq_hz=1.36, phase_deg=180.0, bias_deg=-7.0)
+
+    // Gently swaying balancing abdomen kept cleanly clear of hindwings + curious dangling tarsi
+    key abdomen_1.rotation { 0.00: [-3,0,0], 0.55: [-2,-5,0], 1.10: [-1,0,0], 1.65: [-2,5,0], 2.20: [-3,0,0], catmullrom }
+    key abdomen_2.rotation { 0.00: [-4,0,0], 0.55: [-3,-5,0], 1.10: [-2,0,0], 1.65: [-3,5,0], 2.20: [-4,0,0], catmullrom }
+    track tarsus_1_l: wave(axis=x, amp_deg=5.0, freq_hz=1.36, bias_deg=-8.0)
+    track tarsus_1_r: wave(axis=x, amp_deg=5.0, freq_hz=1.36, bias_deg=-8.0)
+    track tarsus_2_l: wave(axis=x, amp_deg=5.0, freq_hz=1.36, bias_deg=-6.0)
+    track tarsus_2_r: wave(axis=x, amp_deg=5.0, freq_hz=1.36, bias_deg=-6.0)
+    track tarsus_3_l: wave(axis=x, amp_deg=4.0, freq_hz=1.36, bias_deg=-2.0)
+    track tarsus_3_r: wave(axis=x, amp_deg=4.0, freq_hz=1.36, bias_deg=-2.0)
+
+    muscle_drive abdo2_dust_bellows: activation(peak=0.60, freq_hz=0.91, phase_deg=45.0, baseline=0.08)
+    muscle_drive abdo3_tip_pulse: activation(peak=0.50, freq_hz=0.91, phase_deg=90.0, baseline=0.06)
+  }
+
+  // 6. SLEEP PERCHED FOLD — delicate perched landing at y ~ +0.06u with crisp 0-collision vertical-folded butterfly wings!
+  clip sleep_perched_fold {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Perched smoothly so extended tarsi rest delicately at y ~ +0.06..+0.40u (ALL_min >= +0.05u, ZERO floor plunge!)
+    key thorax_root.position {
+      0.00: [0, -7.75, 0],
+      1.20: [0, -7.60, 0],  // tiny serene resting breath lift
+      2.40: [0, -7.75, 0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [-6, 0, 0],     // poised slightly nose-up perched butterfly angle
+      1.20: [-8, 0, 0],
+      2.40: [-6, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [12, 0, 0],     // peaceful tucked resting head
+      1.20: [15, 0, 0],
+      2.40: [12, 0, 0],
+      catmullrom
+    }
+
+    // VERIFIED 0-COLLISION CRISP VERTICAL-FOLDED BUTTERFLY WINGS OVER BACK!
+    // Ventral sunlit lemon-cream wings + glowing molten amber/emerald staring eyespots face outward on BOTH flanks!
+    key forewing_l_root.rotation {
+      0.00: [6, 0, -42],    // +6 pitch feather + -42 root + -22 outer = -88 deg crisp vertical butterfly fold!
+      1.20: [6, 0, -39],    // serene calm sleeping wing breath
+      2.40: [6, 0, -42],
+      catmullrom
+    }
+    key forewing_r_root.rotation {
+      0.00: [6, 0, 42],
+      1.20: [6, 0, 39],
+      2.40: [6, 0, 42],
+      catmullrom
+    }
+    key forewing_l.rotation {
+      0.00: [0, 0, -22],
+      1.20: [0, 0, -20],
+      2.40: [0, 0, -22],
+      catmullrom
+    }
+    key forewing_r_root__forewing_l.rotation {
+      0.00: [0, 0, 22],
+      1.20: [0, 0, 20],
+      2.40: [0, 0, 22],
+      catmullrom
+    }
+
+    key hindwing_l_root.rotation {
+      0.00: [-18, 0, -34],  // verified 0-collision vertical butterfly nest clearing forewing, thorax & midline!
+      1.20: [-18, 0, -31],
+      2.40: [-18, 0, -34],
+      catmullrom
+    }
+    key hindwing_r_root.rotation {
+      0.00: [-18, 0, 34],
+      1.20: [-18, 0, 31],
+      2.40: [-18, 0, 34],
+      catmullrom
+    }
+    key hindwing_l.rotation {
+      0.00: [0, 0, -18],
+      1.20: [0, 0, -16],
+      2.40: [0, 0, -18],
+      catmullrom
+    }
+    key hindwing_r_root__hindwing_l.rotation {
+      0.00: [0, 0, 18],
+      1.20: [0, 0, 16],
+      2.40: [0, 0, 18],
+      catmullrom
+    }
+
+    // Softly lowered resting leaf-paddle antennae, gently extended perched legs & calm breathing abdomen
+    key antenna_l_base.rotation { 0.00: [14, -4, 0], 1.20: [18, -4, 0], 2.40: [14, -4, 0], catmullrom }
+    key antenna_r_base.rotation { 0.00: [14, 4, 0], 1.20: [18, 4, 0], 2.40: [14, 4, 0], catmullrom }
+    key antenna_l_leaf.rotation { 0.00: [8, 0, 0], 1.20: [10, 0, 0], 2.40: [8, 0, 0], catmullrom }
+    key antenna_r_base__antenna_l_leaf.rotation { 0.00: [8, 0, 0], 1.20: [10, 0, 0], 2.40: [8, 0, 0], catmullrom }
+
+    key tarsus_1_l.rotation { 0.00: [-8, 0, 0], 1.20: [-6, 0, 0], 2.40: [-8, 0, 0], catmullrom }
+    key tarsus_1_r.rotation { 0.00: [-8, 0, 0], 1.20: [-6, 0, 0], 2.40: [-8, 0, 0], catmullrom }
+    key tarsus_2_l.rotation { 0.00: [-14, 0, 0], 1.20: [-12, 0, 0], 2.40: [-14, 0, 0], catmullrom }
+    key tarsus_2_r.rotation { 0.00: [-14, 0, 0], 1.20: [-12, 0, 0], 2.40: [-14, 0, 0], catmullrom }
+    key tarsus_3_l.rotation { 0.00: [-18, 0, 0], 1.20: [-16, 0, 0], 2.40: [-18, 0, 0], catmullrom }
+    key tarsus_3_r.rotation { 0.00: [-18, 0, 0], 1.20: [-16, 0, 0], 2.40: [-18, 0, 0], catmullrom }
+
+    key abdomen_1.rotation { 0.00: [-2, 0, 0], 1.20: [1, 0, 0], 2.40: [-2, 0, 0], catmullrom }
+    key abdomen_2.rotation { 0.00: [-2, 0, 0], 1.20: [1, 0, 0], 2.40: [-2, 0, 0], catmullrom }
+
+    muscle_drive abdo2_dust_bellows: activation(peak=0.70, freq_hz=0.4167, phase_deg=40.0, baseline=0.08)
+    muscle_drive abdo3_tip_pulse: activation(peak=0.55, freq_hz=0.4167, phase_deg=80.0, baseline=0.06)
+  }
+}

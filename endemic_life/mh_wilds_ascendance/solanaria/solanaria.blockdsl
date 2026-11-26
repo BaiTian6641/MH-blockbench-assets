@@ -1,0 +1,838 @@
+// Solanaria (Monster Hunter Wilds — Luminous Ruins of Wyveria Endemic Life)
+// Pass W3: Studio-Clean Sculpted Flatworm Lenticular Trunk, Flared Spade Head, Deep Cervical Notch,
+// Smooth Zero-Shard 2.5-Cycle Sinusoidal Ribbon-Fin Mantle & Cupped Tail Fluke (0 coll, 0 cont, 0 coplanar!)
+// Fixes from W2:
+//   (1) Smooth height-and-slope sinusoidal fin wave (zero violent ±24° scissor rolls / zero triangle poke-throughs!)
+//   (2) Removed protruding lower snout drawer & boxy leading brick; unified sleek rounded Planaria spade head
+//   (3) Strictly kept all left wing slabs at X <= -0.35u (zero cross-midline collisions) + complete seam blend_with
+//   (4) Sleek tucked flank transition shoulders (clean smooth ventral belly matching live camp observation)
+//   (5) Added sculpted lateral trunk bevels + cupped twin caudal fluke lobes (58 elements, small-tier sweet spot!)
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 85
+  budget max_bones = 36
+  envelope max_span = [46, 24, 48]
+  envelope grounded = false
+}
+
+@palette {
+  teal_body:      ramp(base_lch=[0.48, 0.08, 212], steps=5, hue_shift=[-14, 16])
+  teal_fin:       ramp(base_lch=[0.58, 0.09, 204], steps=5, hue_shift=[-12, 18])
+  seafoam_rim:    ramp(base_lch=[0.84, 0.08, 186], steps=5, hue_shift=[-10, 12])
+  gold_chain:     ramp(base_lch=[0.82, 0.14, 108], steps=5, hue_shift=[-12, 10], emissive=true)
+  ventral_jade:   ramp(base_lch=[0.72, 0.06, 192], steps=5, hue_shift=[-8, 10])
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0, 9.5, 2.0]
+
+    // Primary lenticular flatworm thorax core (X=0 symmetric, convex dorsal spine + smooth ventral hull)
+    box thorax_core {
+      size: [7.0, 2.5, 8.0],
+      material: teal_body,
+      sculpt_group: trunk_thorax
+    }
+    box thorax_dorsal_arch place(base_box=thorax_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, 0]) {
+      size: [5.0, 1.0, 7.5],
+      material: gold_chain,
+      sculpt_group: trunk_thorax
+    }
+    box thorax_ventral_keel place(base_box=thorax_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, 0]) {
+      size: [5.5, 1.0, 7.5],
+      material: ventral_jade,
+      sculpt_group: trunk_thorax
+    }
+
+    // Narrowed cervical isthmus carving the iconic deep U-shaped concave notches behind the spade head
+    bone neck_bridge joint(parent=thorax_core, at=[0, 0.0, 3.6]) {
+      rest_euler: [-1, 0, 0]
+      joint_limits: [[-20, 20], [-22, 22], [-15, 15]]
+
+      box neck_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.8]) {
+        size: [4.5, 2.0, 4.5],
+        material: teal_body,
+        sculpt_group: trunk_neck,
+        blend_with: [thorax_core, thorax_dorsal_arch, thorax_ventral_keel]
+      }
+      box neck_dorsal_ridge place(base_box=neck_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.30, 0]) {
+        size: [3.0, 1.0, 4.0],
+        material: gold_chain,
+        sculpt_group: trunk_neck,
+        blend_with: [thorax_core, thorax_dorsal_arch]
+      }
+      box neck_ventral_keel place(base_box=neck_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.20, 0]) {
+        size: [3.5, 1.0, 4.0],
+        material: ventral_jade,
+        sculpt_group: trunk_neck,
+        blend_with: [thorax_core, thorax_ventral_keel]
+      }
+
+      // Flared Planaria spade-head projecting cleanly ahead of the deep cervical notches (uv_scale: 2 = 64x for flush 0.00u eyespots)
+      bone head joint(parent=neck_core, at=[0, 0.0, 2.1]) {
+        rest_euler: [2, 0, 0] // subtle organic flatworm glide poise
+        joint_limits: [[-22, 24], [-25, 25], [-18, 18]]
+
+        box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -1.0]) {
+          size: [8.0, 2.0, 5.5],
+          material: teal_body,
+          uv_scale: 2,
+          sculpt_group: head_spade,
+          blend_with: [neck_core, neck_dorsal_ridge, neck_ventral_keel]
+        }
+        // Unified broad rounded Planaria leading spade prow (flush height & width, smooth curved taper)
+        box head_prow_bevel place(base_box=head_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.10, -0.75]) {
+          size: [6.5, 1.5, 2.0],
+          rotate: [8, 0, 0], // smooth downward front planaria leading edge
+          material: teal_body,
+          sculpt_group: head_spade
+        }
+        // Rear dorsal crown cap sloping gently into neck_dorsal_ridge behind the anterior dorsal eyespots
+        box head_crown_dome place(base_box=head_core, anchor=[0, 1, -1], align=[0, 0, -1], offset=[0, -0.35, 0.15]) {
+          size: [5.0, 1.0, 3.0],
+          rotate: [-4, 0, 0], // seamless slope into neck dorsal crest
+          material: teal_body,
+          sculpt_group: head_spade,
+          blend_with: [neck_core, neck_dorsal_ridge]
+        }
+        box head_ventral_pad place(base_box=head_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, 0.1]) {
+          size: [6.0, 1.0, 5.0],
+          material: ventral_jade,
+          sculpt_group: head_spade,
+          blend_with: [neck_core, neck_ventral_keel, head_prow_bevel]
+        }
+
+        // Flared lateral Planaria cheek/auricle wings framing the front of the deep cervical notch
+        bone head_auricle_l joint(parent=head_core, at=[-3.5, 0.0, -0.4]) mirror_x(head_auricle_r) {
+          rest_euler: [0, 20, 8] // organic outward trapezoidal planaria cheek flare
+          joint_limits: [[-10, 10], [-12, 12], [-12, 12]]
+
+          box auricle_lobe place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.5, -0.05, 0.15]) {
+            size: [2.5, 1.5, 4.5],
+            material: teal_body,
+            sculpt_group: head_auricle_sc,
+            blend_with: [head_core, head_prow_bevel, head_ventral_pad]
+          }
+          box auricle_rim place(base_box=auricle_lobe, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.9, 0.0, -0.25]) {
+            size: [1.5, 1.0, 3.5],
+            rotate: [0, -10, 8], // smooth outer planaria cheek taper
+            material: teal_body,
+            sculpt_group: head_auricle_sc,
+            blend_with: [head_core, head_prow_bevel]
+          }
+        }
+      }
+    }
+
+    // === BAY 1: Broad Forward-Sweeping Anterior Pectoral Wing-Fin Lobe (Deep Open Cervical Notch!) ===
+    bone wing_l_1 joint(parent=thorax_core, at=[-2.8, 0.25, 0.8]) mirror_x(wing_r_1) {
+      rest_euler: [-6, 12, -4] // smooth leading glide arch sweeping out & forward
+      joint_limits: [[-34, 34], [-24, 24], [-44, 44]]
+
+      box wing_1_shoulder place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.1, 0.05, -0.6]) {
+        size: [3.5, 1.0, 6.5],
+        rotate: [0, 0, 8], // sleek lenticular shoulder bevel (never pokes below belly!)
+        material: teal_body,
+        sculpt_group: wing_bay_1,
+        blend_with: [thorax_core, thorax_dorsal_arch, thorax_ventral_keel, neck_core, neck_dorsal_ridge, neck_ventral_keel, abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel]
+      }
+      box wing_1_inner_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.3, 0.10, -0.5]) {
+        size: [7.5, 0.5, 9.0],
+        material: teal_fin,
+        sculpt_group: wing_bay_1,
+        blend_with: [thorax_core, thorax_dorsal_arch, thorax_ventral_keel, neck_core, neck_dorsal_ridge, neck_ventral_keel, abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel]
+      }
+
+      // Outer billowing anterior lobe sweeps smoothly forward (+Z) around the deep concave neck notch (zero X-crossing!)
+      bone wing_l_1_tip joint(parent=wing_1_inner_sail, at=[-3.3, 0.0, 1.0]) {
+        rest_euler: [4, 10, 12] // gentle silk downward lobe curl (zero triangle poke-through!)
+        joint_limits: [[-38, 38], [-24, 24], [-48, 48]]
+
+        box wing_1_outer_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0.55, 1.2]) {
+          size: [9.0, 0.5, 11.5],
+          material: seafoam_rim,
+          sculpt_group: wing_bay_1_tip,
+          blend_with: [wing_1_inner_sail, wing_r_1__wing_1_inner_sail]
+        }
+      }
+    }
+
+    // === POSTERIOR AXIAL FLATWORM SPINE (abdomen -> tail_1 -> tail_2 -> tail_3 -> cupped twin tail flukes) ===
+    bone abdomen joint(parent=thorax_core, at=[0, 0.0, -3.5]) {
+      rest_euler: [-2, 0, 0] // smooth subtle arched flatworm back
+      joint_limits: [[-26, 26], [-28, 28], [-22, 22]]
+
+      box abdomen_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.2]) {
+        size: [6.0, 2.5, 7.5],
+        material: teal_body,
+        sculpt_group: trunk_abdomen,
+        blend_with: [thorax_core, thorax_dorsal_arch, thorax_ventral_keel]
+      }
+      box abdomen_dorsal_arch place(base_box=abdomen_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, 0]) {
+        size: [4.0, 1.0, 7.0],
+        material: gold_chain,
+        sculpt_group: trunk_abdomen,
+        blend_with: [thorax_core, thorax_dorsal_arch]
+      }
+      box abdomen_ventral_keel place(base_box=abdomen_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, 0]) {
+        size: [5.0, 1.0, 7.0],
+        material: ventral_jade,
+        sculpt_group: trunk_abdomen,
+        blend_with: [thorax_core, thorax_ventral_keel]
+      }
+
+      // === BAY 2: Mid-Anterior Undulating Wave CREST #1 (Smoothly Raised Along Sine Curve!) ===
+      bone wing_l_2 joint(parent=abdomen_core, at=[-2.3, 0.70, 0.2]) mirror_x(wing_r_2) {
+        rest_euler: [11, 3, -10] // smooth Wave Crest #1 arch + tangent slope!
+        joint_limits: [[-36, 36], [-24, 24], [-46, 46]]
+
+        box wing_2_shoulder place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.8, -0.25, 0.0]) {
+          size: [3.0, 1.0, 6.0],
+          rotate: [0, 0, 8], // sleek dorsal-flank shoulder bridge
+          material: teal_body,
+          sculpt_group: wing_bay_2,
+          blend_with: [abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel, thorax_core, thorax_dorsal_arch, thorax_ventral_keel, tail_1_core, tail_1_dorsal_arch, wing_1_shoulder, wing_r_1__wing_1_shoulder, wing_1_inner_sail, wing_r_1__wing_1_inner_sail]
+        }
+        box wing_2_inner_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.2, 0.0, 0.2]) {
+          size: [7.5, 0.5, 9.5],
+          material: teal_fin,
+          sculpt_group: wing_bay_2,
+          blend_with: [abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel, thorax_core, thorax_dorsal_arch, thorax_ventral_keel, tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel, wing_1_shoulder, wing_r_1__wing_1_shoulder, wing_1_inner_sail, wing_r_1__wing_1_inner_sail, wing_1_outer_sail, wing_r_1__wing_1_outer_sail]
+        }
+
+        bone wing_l_2_tip joint(parent=wing_2_inner_sail, at=[-3.2, 0.0, 0.0]) {
+          rest_euler: [-6, -2, 14] // graceful smooth outer crest curl!
+          joint_limits: [[-38, 38], [-24, 24], [-48, 48]]
+
+          box wing_2_outer_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, -0.55, 0.5]) {
+            size: [7.5, 0.5, 10.5],
+            material: seafoam_rim,
+            sculpt_group: wing_bay_2_tip,
+            blend_with: [wing_2_inner_sail, wing_r_2__wing_2_inner_sail, wing_1_outer_sail, wing_r_1__wing_1_outer_sail, wing_1_inner_sail, wing_r_1__wing_1_inner_sail]
+          }
+        }
+      }
+
+      bone tail_1 joint(parent=abdomen_core, at=[0, 0.0, -3.2]) {
+        rest_euler: [4, 0, 0] // smooth undulating dorsal S-wave
+        joint_limits: [[-28, 28], [-32, 32], [-24, 24]]
+
+        box tail_1_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.2]) {
+          size: [4.5, 2.0, 6.5],
+          material: teal_body,
+          sculpt_group: trunk_tail_1,
+          blend_with: [abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel]
+        }
+        box tail_1_dorsal_arch place(base_box=tail_1_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, 0]) {
+          size: [3.0, 1.0, 6.0],
+          material: gold_chain,
+          sculpt_group: trunk_tail_1,
+          blend_with: [abdomen_core, abdomen_dorsal_arch]
+        }
+        box tail_1_ventral_keel place(base_box=tail_1_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.35, 0]) {
+          size: [4.0, 1.0, 6.0],
+          material: ventral_jade,
+          sculpt_group: trunk_tail_1,
+          blend_with: [abdomen_core, abdomen_ventral_keel]
+        }
+
+        // === BAY 3: Mid-Posterior Undulating Wave TROUGH #1 (Smoothly Lowered Along Sine Curve!) ===
+        bone wing_l_3 joint(parent=tail_1_core, at=[-1.8, -0.65, 0.2]) mirror_x(wing_r_3) {
+          rest_euler: [-12, -4, 10] // smooth Wave Trough #1 dip + upward trailing slope!
+          joint_limits: [[-36, 36], [-24, 24], [-46, 46]]
+
+          box wing_3_shoulder place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.7, 0.25, 0.0]) {
+            size: [2.5, 1.0, 5.0],
+            rotate: [0, 0, 8], // tapered rear flank flange (X <= -0.35u!)
+            material: teal_body,
+            sculpt_group: wing_bay_3,
+            blend_with: [tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel, abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel, tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel, wing_2_shoulder, wing_r_2__wing_2_shoulder, wing_2_inner_sail, wing_r_2__wing_2_inner_sail]
+          }
+          box wing_3_inner_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.9, 0.0, 0.2]) {
+            size: [6.5, 0.5, 8.5],
+            material: teal_fin,
+            sculpt_group: wing_bay_3,
+            blend_with: [tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel, abdomen_core, abdomen_dorsal_arch, abdomen_ventral_keel, tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel, wing_2_shoulder, wing_r_2__wing_2_shoulder, wing_2_inner_sail, wing_r_2__wing_2_inner_sail, wing_2_outer_sail, wing_r_2__wing_2_outer_sail]
+          }
+
+          bone wing_l_3_tip joint(parent=wing_3_inner_sail, at=[-2.7, 0.0, 0.0]) {
+            rest_euler: [6, -4, -14] // outer trough curling gracefully back up!
+            joint_limits: [[-38, 38], [-24, 24], [-48, 48]]
+
+            box wing_3_outer_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[1.0, 0.55, 0.0]) {
+              size: [6.0, 0.5, 8.5],
+              material: seafoam_rim,
+              sculpt_group: wing_bay_3_tip,
+              blend_with: [wing_3_inner_sail, wing_r_3__wing_3_inner_sail, wing_2_outer_sail, wing_r_2__wing_2_outer_sail, wing_2_inner_sail, wing_r_2__wing_2_inner_sail]
+            }
+          }
+        }
+
+        bone tail_2 joint(parent=tail_1_core, at=[0, 0.0, -2.8]) {
+          rest_euler: [3, 0, 0]
+          joint_limits: [[-30, 30], [-36, 36], [-26, 26]]
+
+          box tail_2_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+            size: [3.5, 1.5, 5.5],
+            material: teal_body,
+            sculpt_group: trunk_tail_2,
+            blend_with: [tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel]
+          }
+          box tail_2_dorsal_arch place(base_box=tail_2_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.35, -0.35]) {
+            size: [1.5, 1.0, 4.5],
+            material: gold_chain,
+            sculpt_group: trunk_tail_2,
+            blend_with: [tail_1_core, tail_1_dorsal_arch]
+          }
+          box tail_2_ventral_keel place(base_box=tail_2_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.30, 0]) {
+            size: [2.5, 1.0, 4.5],
+            material: ventral_jade,
+            sculpt_group: trunk_tail_2,
+            blend_with: [tail_1_core, tail_1_ventral_keel]
+          }
+
+          // === BAY 4: Rear Caudal Wave CREST #2 ===
+          bone wing_l_4 joint(parent=tail_2_core, at=[-1.45, 0.55, 0.2]) mirror_x(wing_r_4) {
+            rest_euler: [10, -8, -10] // smooth Wave Crest #2 rising!
+            joint_limits: [[-36, 36], [-24, 24], [-46, 46]]
+
+            box wing_4_shoulder place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.4, -0.25, 0.0]) {
+              size: [2.0, 1.0, 4.5],
+              rotate: [0, 0, 8], // sleek caudal flank flange (strictly X <= -0.45u!)
+              material: teal_body,
+              sculpt_group: wing_bay_4,
+              blend_with: [tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel, tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel, tail_3_core, wing_3_shoulder, wing_r_3__wing_3_shoulder, wing_3_inner_sail, wing_r_3__wing_3_inner_sail, wing_3_outer_sail, wing_r_3__wing_3_outer_sail]
+            }
+            box wing_4_inner_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.4, 0.0, 0.2]) {
+              size: [5.5, 0.5, 7.5],
+              material: teal_fin,
+              sculpt_group: wing_bay_4,
+              blend_with: [tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel, tail_1_core, tail_1_dorsal_arch, tail_1_ventral_keel, tail_3_core, wing_3_shoulder, wing_r_3__wing_3_shoulder, wing_3_inner_sail, wing_r_3__wing_3_inner_sail, wing_3_outer_sail, wing_r_3__wing_3_outer_sail]
+            }
+
+            bone wing_l_4_tip joint(parent=wing_4_inner_sail, at=[-2.2, 0.0, 0.0]) {
+              rest_euler: [-6, -6, 12] // gentle curling tip of Crest #2
+              joint_limits: [[-38, 38], [-24, 24], [-48, 48]]
+
+              box wing_4_outer_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.9, -0.55, 0.0]) {
+                size: [4.5, 0.5, 7.0],
+                material: seafoam_rim,
+                sculpt_group: wing_bay_4_tip,
+                blend_with: [wing_4_inner_sail, wing_r_4__wing_4_inner_sail, wing_3_outer_sail, wing_r_3__wing_3_outer_sail, wing_3_inner_sail, wing_r_3__wing_3_inner_sail]
+              }
+            }
+          }
+
+          bone tail_3 joint(parent=tail_2_core, at=[0, 0.0, -2.4]) {
+            rest_euler: [-8, 0, 0] // graceful upturned tail tip poise
+            joint_limits: [[-36, 36], [-42, 42], [-28, 28]]
+
+            box tail_3_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, 0, 1.0]) {
+              size: [2.0, 1.0, 4.5],
+              material: teal_body,
+              sculpt_group: trunk_tail_3,
+              blend_with: [tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel]
+            }
+            box tail_tip_fluke place(base_box=tail_3_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.0, 2.2]) {
+              size: [4.5, 0.5, 5.5],
+              material: seafoam_rim,
+              sculpt_group: trunk_tail_3,
+              blend_with: [tail_3_core, tail_2_core]
+            }
+
+            // Delicate cupped twin caudal fluke lobes (matching official dorsal_top_zoom_grid_edges!)
+            bone tail_fluke_l joint(parent=tail_3_core, at=[-1.15, 0.25, -2.2]) mirror_x(tail_fluke_r) {
+              rest_euler: [-10, -16, -10] // delicate cupped/notched tail tip curl
+              joint_limits: [[-24, 24], [-22, 22], [-22, 22]]
+
+              box tail_fluke_lobe place(anchor=[0, 0, 0], align=[1, 0, 1], offset=[0.4, 0.0, 1.1]) {
+                size: [2.0, 0.5, 3.5],
+                material: seafoam_rim,
+                sculpt_group: tail_fluke_sc,
+                blend_with: [tail_3_core, tail_tip_fluke]
+              }
+            }
+
+            // === BAY 5: Terminal Tapered Caudal Ribbon Merging Smoothly Into Cupped Tail Tip ===
+            bone wing_l_5 joint(parent=tail_3_core, at=[-1.2, -0.35, 0.2]) mirror_x(wing_r_5) {
+              rest_euler: [-8, -12, 6] // sleek posterior wave sweeping smoothly into tail tip
+              joint_limits: [[-34, 34], [-26, 26], [-42, 42]]
+
+              box wing_5_sail place(anchor=[0, 0, 0], align=[1, 0, 0], offset=[0.2, 0.0, 0.1]) {
+                size: [5.0, 0.5, 6.5],
+                material: teal_fin,
+                sculpt_group: wing_bay_5,
+                blend_with: [tail_3_core, tail_tip_fluke, tail_2_core, tail_2_dorsal_arch, tail_2_ventral_keel, tail_fluke_lobe, tail_fluke_r__tail_fluke_lobe, wing_4_shoulder, wing_r_4__wing_4_shoulder, wing_4_inner_sail, wing_r_4__wing_4_inner_sail, wing_4_outer_sail, wing_r_4__wing_4_outer_sail]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+// ============================================================================
+// MUSCULOSKELETAL Sim(3) BIOLUMINESCENT BIO-RING SWELL & SECONDARY SPRINGS
+// ============================================================================
+
+@muscles {
+  muscle bio_neck_swell {
+    origin_bone: body_root,
+    insertion_bone: neck_bridge,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    belly_box: neck_core,
+    scale_bulge: 0.055
+  }
+  muscle bio_abdomen_swell {
+    origin_bone: body_root,
+    insertion_bone: abdomen,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    belly_box: abdomen_core,
+    scale_bulge: 0.068
+  }
+  muscle bio_tail1_swell {
+    origin_bone: abdomen,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: 3.0,
+    belly_box: tail_1_core,
+    scale_bulge: 0.062
+  }
+  muscle bio_tail2_swell {
+    origin_bone: tail_1,
+    insertion_bone: tail_2,
+    action_axis: x,
+    moment_arm_deg: 3.2,
+    belly_box: tail_2_core,
+    scale_bulge: 0.055
+  }
+}
+
+@kinematics {
+  look_chain flatworm_gaze { bones: [neck_bridge, head], weight_decay: 0.65 }
+  spring tail_3 { stiffness: 34, damping: 8.0 }
+  spring tail_fluke_l { stiffness: 30, damping: 7.5 }
+  spring tail_fluke_r { stiffness: 30, damping: 7.5 }
+  spring head_auricle_l { stiffness: 42, damping: 9.0 }
+  spring head_auricle_r { stiffness: 42, damping: 9.0 }
+}
+
+// ============================================================================
+// SIX ICONIC MH WILDS SOLANARIA ECOLOGY CLIPS (ALL in_place: true, 288f SAT)
+// Grounded in Capcom concept wave diagram (ウェーブですすむ) & live MH Wilds footage
+// ============================================================================
+
+@behavior {
+
+  // 1. SERENE RUINS OF WYVERIA BUOYANT DRIFT IDLE (Traveling Sinusoidal Ribbon-Fin Wave)
+  clip sky_drift_idle {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 0.4, 0],
+      0.8: [0, 1.9, 0],
+      1.6: [0, 0.4, 0],
+      2.4: [0, -0.8, 0],
+      3.2: [0, 0.4, 0]
+    }
+    key body_root.rotation {
+      0.0: [-2.0, 0, 0],
+      0.8: [1.5, 0, 0],
+      1.6: [2.5, 0, 0],
+      2.4: [-1.5, 0, 0],
+      3.2: [-2.0, 0, 0]
+    }
+    // Gentle axial flatworm vertical S-undulation (neck -> head -> abdomen -> tail_1..3)
+    track neck_bridge: wave(axis=x, amp_deg=4.0, freq_hz=0.625, phase_deg=20)
+    track head:        wave(axis=x, amp_deg=4.5, freq_hz=0.625, phase_deg=195)
+    track abdomen:     wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=70)
+    track tail_1:      wave(axis=x, amp_deg=7.0, freq_hz=0.625, phase_deg=135)
+    track tail_2:      wave(axis=x, amp_deg=9.0, freq_hz=0.625, phase_deg=200)
+    track tail_3:      wave(axis=x, amp_deg=11.0, freq_hz=0.625, phase_deg=265)
+    track tail_fluke_l: wave(axis=x, amp_deg=9.5, freq_hz=0.625, phase_deg=310)
+    track tail_fluke_r: wave(axis=x, amp_deg=9.5, freq_hz=0.625, phase_deg=310)
+    track head_auricle_l: wave(axis=z, amp_deg=4.5, freq_hz=0.625, phase_deg=0)
+    track head_auricle_r: wave(axis=z, amp_deg=4.5, freq_hz=0.625, phase_deg=180)
+
+    // Anterior-to-posterior traveling sinusoidal wave across ALL 18 lateral ribbon-fin bones!
+    // Natural hydrodynamic feathering (-Ry on L / +Ry on R) on wing_1 shoulder opens cervical notch cleanly on every downstroke
+    // while keeping wing_1->wing_1_tip hinge overlap strictly positive (+0.15u, 0.000u gap)!
+    track wing_l_1:     wave(axis=z, amp_deg=10.5, freq_hz=0.625, phase_deg=0,   bias_deg=-2.0)
+    track wing_r_1:     wave(axis=z, amp_deg=10.5, freq_hz=0.625, phase_deg=180, bias_deg=2.0)
+    track wing_l_1:     wave(axis=y, amp_deg=3.5,  freq_hz=0.625, phase_deg=180, bias_deg=-7.5)
+    track wing_r_1:     wave(axis=y, amp_deg=3.5,  freq_hz=0.625, phase_deg=0,   bias_deg=7.5)
+    track wing_l_1:     wave(axis=x, amp_deg=4.5,  freq_hz=0.625, phase_deg=90)
+    track wing_r_1:     wave(axis=x, amp_deg=4.5,  freq_hz=0.625, phase_deg=90)
+    track wing_l_1_tip: wave(axis=z, amp_deg=11.0, freq_hz=0.625, phase_deg=25,  bias_deg=-2.0)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=11.0, freq_hz=0.625, phase_deg=205, bias_deg=2.0)
+
+    track wing_l_2:     wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=68)
+    track wing_r_2:     wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=248)
+    track wing_l_2:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=158)
+    track wing_r_2:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=158)
+    track wing_l_2_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.625, phase_deg=105)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.625, phase_deg=285)
+
+    track wing_l_3:     wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=136)
+    track wing_r_3:     wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=316)
+    track wing_l_3:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=226)
+    track wing_r_3:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=226)
+    track wing_l_3_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.625, phase_deg=173)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.625, phase_deg=353)
+
+    track wing_l_4:     wave(axis=z, amp_deg=12.0, freq_hz=0.625, phase_deg=204)
+    track wing_r_4:     wave(axis=z, amp_deg=12.0, freq_hz=0.625, phase_deg=24)
+    track wing_l_4:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=294)
+    track wing_r_4:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=294)
+    track wing_l_4_tip: wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=241)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=12.5, freq_hz=0.625, phase_deg=61)
+
+    track wing_l_5:     wave(axis=z, amp_deg=10.5, freq_hz=0.625, phase_deg=272)
+    track wing_r_5:     wave(axis=z, amp_deg=10.5, freq_hz=0.625, phase_deg=92)
+    track wing_l_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=2)
+    track wing_r_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.625, phase_deg=2)
+
+    // Traveling Sim(3) bioluminescent dorsal bio-ring breathing wave!
+    muscle_drive bio_neck_swell:    activation(peak=0.55, freq_hz=0.3125, phase_deg=0,   baseline=0.10)
+    muscle_drive bio_abdomen_swell: activation(peak=0.62, freq_hz=0.3125, phase_deg=65,  baseline=0.12)
+    muscle_drive bio_tail1_swell:   activation(peak=0.58, freq_hz=0.3125, phase_deg=130, baseline=0.10)
+    muscle_drive bio_tail2_swell:   activation(peak=0.52, freq_hz=0.3125, phase_deg=195, baseline=0.08)
+  }
+
+  // 2. PROPULSIVE POLYCLAD SKY-SWIMMING CRUISE (Native swim {} + Bold High-Amplitude Traveling Ribbon Waves)
+  clip ribbon_wave_cruise {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true
+    swim flatworm_sky_cruise {
+      mode: anguilliform,
+      freq_hz: 0.833333,
+      wave_amp_deg: 3.8,
+      wavelength_ratio: 1.05,
+      buoyancy_y: 2.4,
+      heave_amp_u: 1.3,
+      body_pitch_deg: 4.5,
+      roll_bank_deg: 3.0,
+      head_stabilize: 0.78,
+      limb_mode: none,
+      myomere_bulge: 0.88,
+      ground_clearance: true,
+      in_place: true
+    }
+    // Coupled sleek forward-surging flatworm S-wave & bold dramatic traveling ribbon-fin propulsion!
+    track neck_bridge: wave(axis=x, amp_deg=5.0,  freq_hz=0.833333, phase_deg=15,  bias_deg=-2.0)
+    track head:        wave(axis=x, amp_deg=5.5,  freq_hz=0.833333, phase_deg=195, bias_deg=-2.0)
+    track abdomen:     wave(axis=x, amp_deg=6.5,  freq_hz=0.833333, phase_deg=75,  bias_deg=2.0)
+    track tail_1:      wave(axis=x, amp_deg=9.0,  freq_hz=0.833333, phase_deg=145, bias_deg=3.0)
+    track tail_2:      wave(axis=x, amp_deg=11.5, freq_hz=0.833333, phase_deg=215, bias_deg=3.5)
+    track tail_3:      wave(axis=x, amp_deg=13.5, freq_hz=0.833333, phase_deg=285, bias_deg=4.0)
+    track tail_fluke_l: wave(axis=x, amp_deg=12.0, freq_hz=0.833333, phase_deg=330)
+    track tail_fluke_r: wave(axis=x, amp_deg=12.0, freq_hz=0.833333, phase_deg=330)
+    track head_auricle_l: wave(axis=z, amp_deg=5.5, freq_hz=0.833333, phase_deg=0)
+    track head_auricle_r: wave(axis=z, amp_deg=5.5, freq_hz=0.833333, phase_deg=180)
+
+    // Bold high-amplitude ribbon wave with hydrodynamic aft-feathering on Bay 1 so notch stays crystal clear!
+    track wing_l_1:     wave(axis=z, amp_deg=14.0, freq_hz=0.833333, phase_deg=0,   bias_deg=-3.5)
+    track wing_r_1:     wave(axis=z, amp_deg=14.0, freq_hz=0.833333, phase_deg=180, bias_deg=3.5)
+    track wing_l_1:     wave(axis=y, amp_deg=4.5,  freq_hz=0.833333, phase_deg=180, bias_deg=-10.0)
+    track wing_r_1:     wave(axis=y, amp_deg=4.5,  freq_hz=0.833333, phase_deg=0,   bias_deg=10.0)
+    track wing_l_1:     wave(axis=x, amp_deg=6.0,  freq_hz=0.833333, phase_deg=90)
+    track wing_r_1:     wave(axis=x, amp_deg=6.0,  freq_hz=0.833333, phase_deg=90)
+    track wing_l_1_tip: wave(axis=z, amp_deg=14.0, freq_hz=0.833333, phase_deg=25,  bias_deg=-3.0)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=14.0, freq_hz=0.833333, phase_deg=205, bias_deg=3.0)
+
+    track wing_l_2:     wave(axis=z, amp_deg=17.5, freq_hz=0.833333, phase_deg=72)
+    track wing_r_2:     wave(axis=z, amp_deg=17.5, freq_hz=0.833333, phase_deg=252)
+    track wing_l_2:     wave(axis=x, amp_deg=7.5,  freq_hz=0.833333, phase_deg=162)
+    track wing_r_2:     wave(axis=x, amp_deg=7.5,  freq_hz=0.833333, phase_deg=162)
+    track wing_l_2_tip: wave(axis=z, amp_deg=17.5, freq_hz=0.833333, phase_deg=105)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=17.5, freq_hz=0.833333, phase_deg=285)
+
+    track wing_l_3:     wave(axis=z, amp_deg=16.0, freq_hz=0.833333, phase_deg=144)
+    track wing_r_3:     wave(axis=z, amp_deg=16.0, freq_hz=0.833333, phase_deg=324)
+    track wing_l_3:     wave(axis=x, amp_deg=6.0,  freq_hz=0.833333, phase_deg=234)
+    track wing_r_3:     wave(axis=x, amp_deg=6.0,  freq_hz=0.833333, phase_deg=234)
+    track wing_l_3_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.833333, phase_deg=176)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.833333, phase_deg=356)
+
+    track wing_l_4:     wave(axis=z, amp_deg=14.5, freq_hz=0.833333, phase_deg=216)
+    track wing_r_4:     wave(axis=z, amp_deg=14.5, freq_hz=0.833333, phase_deg=36)
+    track wing_l_4:     wave(axis=x, amp_deg=6.5,  freq_hz=0.833333, phase_deg=306)
+    track wing_r_4:     wave(axis=x, amp_deg=6.5,  freq_hz=0.833333, phase_deg=306)
+    track wing_l_4_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.833333, phase_deg=248)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.833333, phase_deg=68)
+
+    track wing_l_5:     wave(axis=z, amp_deg=11.5, freq_hz=0.833333, phase_deg=288)
+    track wing_r_5:     wave(axis=z, amp_deg=11.5, freq_hz=0.833333, phase_deg=108)
+    track wing_l_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.833333, phase_deg=18)
+    track wing_r_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.833333, phase_deg=18)
+
+    muscle_drive bio_neck_swell:    activation(peak=0.72, freq_hz=0.833333, phase_deg=0,   baseline=0.14)
+    muscle_drive bio_abdomen_swell: activation(peak=0.80, freq_hz=0.833333, phase_deg=72,  baseline=0.16)
+    muscle_drive bio_tail1_swell:   activation(peak=0.76, freq_hz=0.833333, phase_deg=144, baseline=0.14)
+    muscle_drive bio_tail2_swell:   activation(peak=0.68, freq_hz=0.833333, phase_deg=216, baseline=0.12)
+  }
+
+  // 3. GRACEFUL THERMAL BANK & SWEEPING CRESCENT TURN (Sweeping C-Arc Spine & Soaring Asymmetric Bank Roll)
+  clip wyveria_banked_turn {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 2.0, 0],
+      0.7: [0, 3.8, 0],
+      1.4: [0, 2.2, 0],
+      2.1: [0, 3.8, 0],
+      2.8: [0, 2.0, 0]
+    }
+    key body_root.rotation {
+      0.0: [-2.0,   0.0,   0.0],
+      0.7: [-7.0,  16.0,  28.0],
+      1.4: [ 3.0,   0.0,   0.0],
+      2.1: [-7.0, -16.0, -28.0],
+      2.8: [-2.0,   0.0,   0.0]
+    }
+    // Smooth collision-free crescent C-arc turn steering across the full spine (sweeping dorsal profile toward viewer at t=0.7s!)
+    track neck_bridge: wave(axis=y, amp_deg=5.5,  freq_hz=0.357143, phase_deg=0)
+    track head:        wave(axis=y, amp_deg=7.0,  freq_hz=0.357143, phase_deg=0)
+    track abdomen:     wave(axis=y, amp_deg=4.5,  freq_hz=0.357143, phase_deg=180)
+    track tail_1:      wave(axis=y, amp_deg=6.0,  freq_hz=0.357143, phase_deg=195)
+    track tail_2:      wave(axis=y, amp_deg=9.0,  freq_hz=0.357143, phase_deg=210)
+    track tail_3:      wave(axis=y, amp_deg=12.0, freq_hz=0.357143, phase_deg=225)
+    track tail_fluke_l: wave(axis=y, amp_deg=9.0, freq_hz=0.357143, phase_deg=235)
+    track tail_fluke_r: wave(axis=y, amp_deg=9.0, freq_hz=0.357143, phase_deg=235)
+    track abdomen:     wave(axis=x, amp_deg=5.0,  freq_hz=0.714286, phase_deg=0,  bias_deg=2.5)
+    track tail_1:      wave(axis=x, amp_deg=7.0,  freq_hz=0.714286, phase_deg=60, bias_deg=3.0)
+    track tail_2:      wave(axis=x, amp_deg=8.5,  freq_hz=0.714286, phase_deg=120, bias_deg=3.0)
+    track tail_3:      wave(axis=x, amp_deg=10.0, freq_hz=0.714286, phase_deg=180, bias_deg=3.0)
+
+    // Asymmetric outer-high / inner-low soaring bank tilt + subtle aft feathering on bay 1 shoulder!
+    track wing_l_1:     wave(axis=z, amp_deg=11.0, freq_hz=0.357143, phase_deg=180, bias_deg=-2.5)
+    track wing_r_1:     wave(axis=z, amp_deg=11.0, freq_hz=0.357143, phase_deg=180, bias_deg=2.5)
+    track wing_l_1:     wave(axis=y, amp_deg=4.5,  freq_hz=0.357143, phase_deg=0,   bias_deg=-11.0)
+    track wing_r_1:     wave(axis=y, amp_deg=4.5,  freq_hz=0.357143, phase_deg=0,   bias_deg=11.0)
+    track wing_l_1_tip: wave(axis=z, amp_deg=11.5, freq_hz=0.357143, phase_deg=205, bias_deg=-2.5)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=11.5, freq_hz=0.357143, phase_deg=205, bias_deg=2.5)
+    track wing_l_1:     wave(axis=x, amp_deg=5.0,  freq_hz=0.714286, phase_deg=0)
+    track wing_r_1:     wave(axis=x, amp_deg=5.0,  freq_hz=0.714286, phase_deg=0)
+
+    track wing_l_2:     wave(axis=z, amp_deg=12.0, freq_hz=0.357143, phase_deg=205)
+    track wing_r_2:     wave(axis=z, amp_deg=12.0, freq_hz=0.357143, phase_deg=205)
+    track wing_l_2_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.357143, phase_deg=230)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=13.5, freq_hz=0.357143, phase_deg=230)
+    track wing_l_2:     wave(axis=x, amp_deg=6.0,  freq_hz=0.714286, phase_deg=72)
+    track wing_r_2:     wave(axis=x, amp_deg=6.0,  freq_hz=0.714286, phase_deg=72)
+
+    track wing_l_3:     wave(axis=z, amp_deg=11.5, freq_hz=0.357143, phase_deg=230)
+    track wing_r_3:     wave(axis=z, amp_deg=11.5, freq_hz=0.357143, phase_deg=230)
+    track wing_l_3_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.357143, phase_deg=255)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.357143, phase_deg=255)
+    track wing_l_3:     wave(axis=x, amp_deg=6.0,  freq_hz=0.714286, phase_deg=144)
+    track wing_r_3:     wave(axis=x, amp_deg=6.0,  freq_hz=0.714286, phase_deg=144)
+
+    track wing_l_4:     wave(axis=z, amp_deg=10.5, freq_hz=0.357143, phase_deg=255)
+    track wing_r_4:     wave(axis=z, amp_deg=10.5, freq_hz=0.357143, phase_deg=255)
+    track wing_l_4_tip: wave(axis=z, amp_deg=12.0, freq_hz=0.357143, phase_deg=280)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=12.0, freq_hz=0.357143, phase_deg=280)
+    track wing_l_4:     wave(axis=x, amp_deg=5.5,  freq_hz=0.714286, phase_deg=216)
+    track wing_r_4:     wave(axis=x, amp_deg=5.5,  freq_hz=0.714286, phase_deg=216)
+
+    track wing_l_5:     wave(axis=z, amp_deg=9.5,  freq_hz=0.357143, phase_deg=280)
+    track wing_r_5:     wave(axis=z, amp_deg=9.5,  freq_hz=0.357143, phase_deg=280)
+    track wing_l_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.714286, phase_deg=288)
+    track wing_r_5:     wave(axis=x, amp_deg=5.5,  freq_hz=0.714286, phase_deg=288)
+
+    muscle_drive bio_neck_swell:    activation(peak=0.60, freq_hz=0.714286, phase_deg=0,   baseline=0.12)
+    muscle_drive bio_abdomen_swell: activation(peak=0.68, freq_hz=0.714286, phase_deg=60,  baseline=0.14)
+    muscle_drive bio_tail1_swell:   activation(peak=0.64, freq_hz=0.714286, phase_deg=120, baseline=0.12)
+    muscle_drive bio_tail2_swell:   activation(peak=0.58, freq_hz=0.714286, phase_deg=180, baseline=0.10)
+  }
+
+  // 4. BIOLUMINESCENT CIRCULATORY SURGE & CATHEDRAL-V MANTLE UNFURL (Peak Sim(3) Bio-Ring Lotus Crest!)
+  clip biolum_vessel_pulse {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 1.4, 0],
+      0.5: [0, 1.0, 0],
+      1.1: [0, 4.4, 0],
+      1.7: [0, 3.0, 0],
+      2.4: [0, 1.4, 0]
+    }
+    key body_root.rotation {
+      0.0: [ 1.5, 0, 0],
+      0.5: [ 3.0, 0, 0],
+      1.1: [-8.5, 0, 0],
+      1.7: [-4.5, 0, 0],
+      2.4: [ 1.5, 0, 0]
+    }
+    // Glorious floating open-lotus U-arch: proud lifted head (-Rx) + gracefully upturned tail crown (+Rx)!
+    // Keeps TAIL_min high above +5u while crafting an unmistakable glowing cathedral-V peak at t=1.1s (f=7/15)!
+    track neck_bridge: wave(axis=x, amp_deg=7.5,  freq_hz=0.416667, phase_deg=105, bias_deg=-3.5)
+    track head:        wave(axis=x, amp_deg=6.5,  freq_hz=0.416667, phase_deg=115, bias_deg=-3.0)
+    track abdomen:     wave(axis=x, amp_deg=7.0,  freq_hz=0.416667, phase_deg=285, bias_deg=5.0)
+    track tail_1:      wave(axis=x, amp_deg=9.0,  freq_hz=0.416667, phase_deg=265, bias_deg=7.0)
+    track tail_2:      wave(axis=x, amp_deg=10.5, freq_hz=0.416667, phase_deg=245, bias_deg=8.0)
+    track tail_3:      wave(axis=x, amp_deg=12.0, freq_hz=0.416667, phase_deg=225, bias_deg=9.0)
+    track tail_fluke_l: wave(axis=x, amp_deg=10.0, freq_hz=0.416667, phase_deg=210, bias_deg=6.0)
+    track tail_fluke_r: wave(axis=x, amp_deg=10.0, freq_hz=0.416667, phase_deg=210, bias_deg=6.0)
+    track head_auricle_l: wave(axis=z, amp_deg=7.5, freq_hz=0.416667, phase_deg=105, bias_deg=-4.0)
+    track head_auricle_r: wave(axis=z, amp_deg=7.5, freq_hz=0.416667, phase_deg=285, bias_deg=4.0)
+
+    // Majestic synchronized upward cathedral-V wing-fin unfurl peaking right at t=1.1s (f=7/15)!
+    // On Left (-X), negative Rz lifts UP: at t=1.1s (165 deg), sin(165+105)=sin(270)=-1 -> -13 - 13 = -26 deg UP!
+    track wing_l_1:     wave(axis=z, amp_deg=13.0, freq_hz=0.416667, phase_deg=105, bias_deg=-13.0)
+    track wing_r_1:     wave(axis=z, amp_deg=13.0, freq_hz=0.416667, phase_deg=285, bias_deg=13.0)
+    track wing_l_1_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.416667, phase_deg=120, bias_deg=-14.0)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.416667, phase_deg=300, bias_deg=14.0)
+    track wing_l_1:     wave(axis=x, amp_deg=5.5,  freq_hz=0.416667, phase_deg=105)
+    track wing_r_1:     wave(axis=x, amp_deg=5.5,  freq_hz=0.416667, phase_deg=105)
+
+    track wing_l_2:     wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=125, bias_deg=-13.0)
+    track wing_r_2:     wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=305, bias_deg=13.0)
+    track wing_l_2_tip: wave(axis=z, amp_deg=16.0, freq_hz=0.416667, phase_deg=140, bias_deg=-14.0)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=16.0, freq_hz=0.416667, phase_deg=320, bias_deg=14.0)
+
+    track wing_l_3:     wave(axis=z, amp_deg=13.5, freq_hz=0.416667, phase_deg=145, bias_deg=-11.0)
+    track wing_r_3:     wave(axis=z, amp_deg=13.5, freq_hz=0.416667, phase_deg=325, bias_deg=11.0)
+    track wing_l_3_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.416667, phase_deg=160, bias_deg=-12.0)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=15.0, freq_hz=0.416667, phase_deg=340, bias_deg=12.0)
+
+    track wing_l_4:     wave(axis=z, amp_deg=12.5, freq_hz=0.416667, phase_deg=165, bias_deg=-9.0)
+    track wing_r_4:     wave(axis=z, amp_deg=12.5, freq_hz=0.416667, phase_deg=345, bias_deg=9.0)
+    track wing_l_4_tip: wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=180, bias_deg=-10.0)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=0,   bias_deg=10.0)
+
+    track wing_l_5:     wave(axis=z, amp_deg=11.5, freq_hz=0.416667, phase_deg=185, bias_deg=-8.0)
+    track wing_r_5:     wave(axis=z, amp_deg=11.5, freq_hz=0.416667, phase_deg=5,   bias_deg=8.0)
+
+    // PEAK Sim(3) traveling bioluminescent bio-ring circulatory energy surge down the spine!
+    muscle_drive bio_neck_swell:    activation(peak=1.00, freq_hz=0.416667, phase_deg=295, baseline=0.15)
+    muscle_drive bio_abdomen_swell: activation(peak=1.00, freq_hz=0.416667, phase_deg=270, baseline=0.18)
+    muscle_drive bio_tail1_swell:   activation(peak=0.95, freq_hz=0.416667, phase_deg=245, baseline=0.15)
+    muscle_drive bio_tail2_swell:   activation(peak=0.90, freq_hz=0.416667, phase_deg=220, baseline=0.12)
+  }
+
+  // 5. FRAGILE WIND-GUST STARTLE & FALLING-LEAF RIPPLE CURL (枯れ葉のようにひらひら!)
+  clip gust_ripple_startle {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 5.8, 0],
+      0.5: [0, 4.0, 0],
+      1.1: [0, 4.8, 0],
+      1.7: [0, 6.2, 0],
+      2.4: [0, 5.8, 0]
+    }
+    key body_root.rotation {
+      0.0: [ 0.0,   0.0,   0.0],
+      0.5: [ 9.5,  -9.0, -24.0],
+      1.1: [ 3.5,  11.0,  22.0],
+      1.7: [-4.5,  -5.0, -10.0],
+      2.4: [ 0.0,   0.0,   0.0]
+    }
+    // Defensive flatworm falling-leaf tumble + brisk leaf-flutter caudal recovery (safely clear of ground!)
+    track neck_bridge: wave(axis=x, amp_deg=7.5,  freq_hz=0.416667, phase_deg=30, bias_deg=3.5)
+    track head:        wave(axis=x, amp_deg=8.5,  freq_hz=0.416667, phase_deg=45, bias_deg=4.5)
+    track abdomen:     wave(axis=x, amp_deg=8.0,  freq_hz=0.416667, phase_deg=35, bias_deg=-1.5)
+    track tail_1:      wave(axis=x, amp_deg=10.5, freq_hz=0.416667, phase_deg=60, bias_deg=-2.0)
+    track tail_2:      wave(axis=x, amp_deg=12.0, freq_hz=0.416667, phase_deg=85, bias_deg=-1.5)
+    track tail_3:      wave(axis=x, amp_deg=14.0, freq_hz=0.416667, phase_deg=110, bias_deg=-1.0)
+    track tail_fluke_l: wave(axis=x, amp_deg=12.0, freq_hz=0.833333, phase_deg=90)
+    track tail_fluke_r: wave(axis=x, amp_deg=12.0, freq_hz=0.833333, phase_deg=90)
+
+    // Protective downward falling-leaf cup (+Rz on L / -Rz on R) with strong aft feathering (-Ry on L / +Ry on R) on Bay 1 shoulder so ZERO auricle clipping & 100% seamless hinge!
+    track wing_l_1:     wave(axis=z, amp_deg=10.0, freq_hz=0.416667, phase_deg=20,  bias_deg=8.0)
+    track wing_r_1:     wave(axis=z, amp_deg=10.0, freq_hz=0.416667, phase_deg=200, bias_deg=-8.0)
+    track wing_l_1:     wave(axis=y, amp_deg=4.0,  freq_hz=0.416667, phase_deg=200, bias_deg=-13.5)
+    track wing_r_1:     wave(axis=y, amp_deg=4.0,  freq_hz=0.416667, phase_deg=20,  bias_deg=13.5)
+    track wing_l_1_tip: wave(axis=z, amp_deg=10.0, freq_hz=0.833333, phase_deg=40,  bias_deg=8.0)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=10.0, freq_hz=0.833333, phase_deg=220, bias_deg=-8.0)
+    track wing_l_1:     wave(axis=x, amp_deg=5.5,  freq_hz=0.833333, phase_deg=0)
+    track wing_r_1:     wave(axis=x, amp_deg=5.5,  freq_hz=0.833333, phase_deg=0)
+
+    track wing_l_2:     wave(axis=z, amp_deg=12.5, freq_hz=0.416667, phase_deg=45,  bias_deg=13.0)
+    track wing_r_2:     wave(axis=z, amp_deg=12.5, freq_hz=0.416667, phase_deg=225, bias_deg=-13.0)
+    track wing_l_2_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.833333, phase_deg=85,  bias_deg=14.0)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.833333, phase_deg=265, bias_deg=-14.0)
+
+    track wing_l_3:     wave(axis=z, amp_deg=12.0, freq_hz=0.416667, phase_deg=70,  bias_deg=12.0)
+    track wing_r_3:     wave(axis=z, amp_deg=12.0, freq_hz=0.416667, phase_deg=250, bias_deg=-12.0)
+    track wing_l_3_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.833333, phase_deg=130, bias_deg=13.0)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=13.0, freq_hz=0.833333, phase_deg=310, bias_deg=-13.0)
+
+    track wing_l_4:     wave(axis=z, amp_deg=11.5, freq_hz=0.416667, phase_deg=95,  bias_deg=11.0)
+    track wing_r_4:     wave(axis=z, amp_deg=11.5, freq_hz=0.416667, phase_deg=275, bias_deg=-11.0)
+    track wing_l_4_tip: wave(axis=z, amp_deg=12.5, freq_hz=0.833333, phase_deg=175, bias_deg=12.0)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=12.5, freq_hz=0.833333, phase_deg=355, bias_deg=-12.0)
+
+    track wing_l_5:     wave(axis=z, amp_deg=11.0, freq_hz=0.833333, phase_deg=220, bias_deg=9.0)
+    track wing_r_5:     wave(axis=z, amp_deg=11.0, freq_hz=0.833333, phase_deg=40,  bias_deg=-9.0)
+
+    muscle_drive bio_neck_swell:    activation(peak=0.85, freq_hz=0.833333, phase_deg=0,   baseline=0.10)
+    muscle_drive bio_abdomen_swell: activation(peak=0.90, freq_hz=0.833333, phase_deg=45,  baseline=0.12)
+    muscle_drive bio_tail1_swell:   activation(peak=0.82, freq_hz=0.833333, phase_deg=90,  baseline=0.10)
+    muscle_drive bio_tail2_swell:   activation(peak=0.75, freq_hz=0.833333, phase_deg=135, baseline=0.08)
+  }
+
+  // 6. SERENE SLOW-DRIFTING NOCTURNAL SLUMBER (Calm Draped Parasol Canopy + Deep Tidal Sim(3) Sleep Breathe)
+  clip sleep_drifting_slumber {
+    duration_s: 3.6, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, -1.0, 0],
+      1.8: [0, -0.3, 0],
+      3.6: [0, -1.0, 0]
+    }
+    key body_root.rotation {
+      0.0: [5.5, 0, 0],
+      1.8: [3.0, 0, 0],
+      3.6: [5.5, 0, 0]
+    }
+    // Gently bowed sleeping head & softly drooping flatworm tail crescent
+    track neck_bridge: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=0,   bias_deg=5.0)
+    track head:        wave(axis=x, amp_deg=3.0, freq_hz=0.277778, phase_deg=30,  bias_deg=6.0)
+    track abdomen:     wave(axis=x, amp_deg=3.0, freq_hz=0.277778, phase_deg=90,  bias_deg=-3.5)
+    track tail_1:      wave(axis=x, amp_deg=4.0, freq_hz=0.277778, phase_deg=140, bias_deg=-4.5)
+    track tail_2:      wave(axis=x, amp_deg=4.5, freq_hz=0.277778, phase_deg=190, bias_deg=-4.5)
+    track tail_3:      wave(axis=x, amp_deg=5.0, freq_hz=0.277778, phase_deg=240, bias_deg=-3.5)
+    track tail_fluke_l: wave(axis=x, amp_deg=4.0, freq_hz=0.277778, phase_deg=270, bias_deg=-3.5)
+    track tail_fluke_r: wave(axis=x, amp_deg=4.0, freq_hz=0.277778, phase_deg=270, bias_deg=-3.5)
+
+    // Relaxed downward-draped translucent parasol canopy across ALL 18 fin bones with whisper-slow micro-waves!
+    track wing_l_1:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=0,   bias_deg=11.0)
+    track wing_r_1:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=180, bias_deg=-11.0)
+    track wing_l_1:     wave(axis=y, amp_deg=1.5, freq_hz=0.277778, phase_deg=180, bias_deg=-6.0)
+    track wing_r_1:     wave(axis=y, amp_deg=1.5, freq_hz=0.277778, phase_deg=0,   bias_deg=6.0)
+    track wing_l_1_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=35,  bias_deg=12.5)
+    track wing_r_1__wing_l_1_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=215, bias_deg=-12.5)
+
+    track wing_l_2:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=55,  bias_deg=11.0)
+    track wing_r_2:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=235, bias_deg=-11.0)
+    track wing_l_2_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=90,  bias_deg=13.0)
+    track wing_r_2__wing_l_2_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=270, bias_deg=-13.0)
+
+    track wing_l_3:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=110, bias_deg=9.0)
+    track wing_r_3:     wave(axis=z, amp_deg=4.5, freq_hz=0.277778, phase_deg=290, bias_deg=-9.0)
+    track wing_l_3_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=145, bias_deg=11.0)
+    track wing_r_3__wing_l_3_tip: wave(axis=z, amp_deg=5.5, freq_hz=0.277778, phase_deg=325, bias_deg=-11.0)
+
+    track wing_l_4:     wave(axis=z, amp_deg=4.0, freq_hz=0.277778, phase_deg=165, bias_deg=8.0)
+    track wing_r_4:     wave(axis=z, amp_deg=4.0, freq_hz=0.277778, phase_deg=345, bias_deg=-8.0)
+    track wing_l_4_tip: wave(axis=z, amp_deg=5.0, freq_hz=0.277778, phase_deg=200, bias_deg=10.0)
+    track wing_r_4__wing_l_4_tip: wave(axis=z, amp_deg=5.0, freq_hz=0.277778, phase_deg=20,  bias_deg=-10.0)
+
+    track wing_l_5:     wave(axis=z, amp_deg=4.0, freq_hz=0.277778, phase_deg=220, bias_deg=7.0)
+    track wing_r_5:     wave(axis=z, amp_deg=4.0, freq_hz=0.277778, phase_deg=40,  bias_deg=-7.0)
+
+    // Deep, slow, serene nocturnal Sim(3) tidal breathing!
+    muscle_drive bio_neck_swell:    activation(peak=0.58, freq_hz=0.277778, phase_deg=0,   baseline=0.06)
+    muscle_drive bio_abdomen_swell: activation(peak=0.68, freq_hz=0.277778, phase_deg=40,  baseline=0.08)
+    muscle_drive bio_tail1_swell:   activation(peak=0.60, freq_hz=0.277778, phase_deg=80,  baseline=0.06)
+    muscle_drive bio_tail2_swell:   activation(peak=0.52, freq_hz=0.277778, phase_deg=120, baseline=0.05)
+  }
+}

@@ -1,0 +1,894 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "3.2",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  soot_hide: ramp(base_lch=[0.22, 0.03, 275], steps=5, hue_shift=[-12, 18])
+  ember_dorsal: ramp(base_lch=[0.52, 0.17, 34], steps=5, hue_shift=[-18, 22])
+  belly_bronze: ramp(base_lch=[0.34, 0.06, 62], steps=5, hue_shift=[-14, 18])
+  dome_crimson: ramp(base_lch=[0.48, 0.16, 28], steps=5, hue_shift=[-16, 20])
+  dome_eye: ramp(base_lch=[0.78, 0.17, 82], steps=5, hue_shift=[-12, 16], emissive=true)
+  veil_fin: ramp(base_lch=[0.26, 0.03, 290], steps=5, hue_shift=[-10, 20])
+  dorsal_flame: ramp(base_lch=[0.56, 0.17, 38], steps=5, hue_shift=[-16, 20])
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0, 14, 0]
+    sculpt_group: body_sg
+
+    box body_core {
+      size: [8.0, 8.0, 8.0],
+      material: soot_hide
+    }
+
+    box dorsal_arch place(base_box=body_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -1.0, 0.1]) {
+      size: [5.5, 2.5, 7.5],
+      material: ember_dorsal,
+      rotate: [-6, 0, 0]
+    }
+
+    box belly_bulb place(base_box=body_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 1.0, 0.2]) {
+      size: [6.5, 3.0, 7.5],
+      material: belly_bronze,
+      rotate: [8, 0, 0]
+    }
+
+    bone operculum_l attach(parent_box=body_core, anchor=[-1, 0.18, 0.36], align=[1, 0, 0], seat=0.14) mirror_x(operculum_r) {
+      rest_euler: [0, -10, 0]
+      box gill_flank_l {
+        size: [1.5, 4.5, 4.0],
+        material: soot_hide,
+        blend_with: [body_core, belly_bulb]
+      }
+    }
+
+    bone head attach(parent_box=body_core, anchor=[0, 0.02, 1], align=[0, 0, -1], seat=0.20) {
+      rest_euler: [5, 0, 0]
+      sculpt_group: head_sg
+
+      box head_core {
+        size: [5.5, 5.5, 5.0],
+        material: ember_dorsal,
+        blend_with: [body_core, dorsal_arch, belly_bulb]
+      }
+
+      box forehead_slope place(base_box=head_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.8, -0.35]) {
+        size: [4.5, 2.0, 4.5],
+        material: ember_dorsal,
+        rotate: [20, 0, 0],
+        blend_with: [body_core, dorsal_arch]
+      }
+
+      box throat_curve place(base_box=head_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.85, -0.35]) {
+        size: [4.0, 2.0, 4.0],
+        material: belly_bronze,
+        rotate: [-18, 0, 0],
+        blend_with: [body_core, belly_bulb]
+      }
+
+      box snout_muzzle place(base_box=head_core, anchor=[0, -0.14, 1], align=[0, 0, -1], offset=[0, 0, -0.9]) {
+        size: [3.5, 2.5, 2.5],
+        material: dome_crimson,
+        rotate: [6, 0, 0]
+      }
+
+      box upper_lip place(base_box=snout_muzzle, anchor=[0, -0.28, 1], align=[0, 0, -1], offset=[0, 0, -0.4]) {
+        size: [2.5, 1.0, 1.5],
+        material: dome_crimson,
+        rotate: [-16, 0, 0]
+      }
+
+      bone jaw attach(parent_box=head_core, anchor=[0, -0.76, 0.55], align=[0, 0, -1], seat=0.18) {
+        rest_euler: [-6, 0, 0]
+        sculpt_group: [head_sg, jaw_sg]
+
+        box lower_jaw {
+          size: [2.0, 1.5, 3.0],
+          material: belly_bronze,
+          blend_with: [head_core, throat_curve, snout_muzzle, upper_lip]
+        }
+
+        box chin_frill place(base_box=lower_jaw, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.65, -0.15]) {
+          size: [0.5, 1.5, 2.0],
+          material: dome_crimson,
+          blend_with: [throat_curve, head_core]
+        }
+      }
+
+      bone orbital_dome_l attach(parent_box=head_core, anchor=[-1, 0.14, 0.44], align=[1, 0, 0], seat=0.22) mirror_x(orbital_dome_r) {
+        rest_euler: [0, 22, -5]
+        sculpt_group: dome_sg
+
+        box orbital_collar_l {
+          size: [2.5, 4.5, 4.5],
+          material: dome_crimson,
+          blend_with: [head_core, forehead_slope, snout_muzzle]
+        }
+
+        box orbital_lens_dome_l place(base_box=orbital_collar_l, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.75, 0, 0]) {
+          size: [1.5, 3.5, 3.5],
+          material: dome_eye,
+          uv_scale: 2
+        }
+      }
+    }
+
+    bone dorsal_fin attach(parent_box=dorsal_arch, anchor=[0, 1, 0.10], align=[0, -1, 0], seat=0.38) {
+      rest_euler: [-20, 0, 0]
+      box dorsal_sail {
+        size: [0.5, 7.5, 7.5],
+        material: dorsal_flame,
+        blend_with: [dorsal_arch, body_core]
+      }
+    }
+
+    bone pec_fin_l attach(parent_box=body_core, anchor=[-1, -0.68, -0.28], align=[0, 0, 1], seat=0.14) mirror_x(pec_fin_r) {
+      rest_euler: [-18, 38, -26]
+      box pec_sail_l {
+        size: [0.5, 3.5, 6.5],
+        material: veil_fin,
+        blend_with: [body_core, belly_bulb]
+      }
+    }
+
+    bone pelvic_fin_l attach(parent_box=belly_bulb, anchor=[-0.50, -1, -0.05], align=[0, 1, 0], seat=0.35) mirror_x(pelvic_fin_r) {
+      rest_euler: [36, 12, -20]
+      box pelvic_veil_l {
+        size: [0.5, 6.5, 4.5],
+        material: veil_fin,
+        blend_with: [belly_bulb, body_core]
+      }
+    }
+
+    bone tail_1 attach(parent_box=body_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.28) {
+      rest_euler: [0, 0, 0]
+      sculpt_group: tail_1_sg
+
+      box tail_1_core {
+        size: [5.0, 6.0, 4.5],
+        material: soot_hide,
+        blend_with: [body_core, dorsal_arch, belly_bulb]
+      }
+
+      box tail_1_dorsal place(base_box=tail_1_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.9, -0.2]) {
+        size: [3.5, 2.0, 4.0],
+        material: ember_dorsal,
+        rotate: [-22, 0, 0],
+        blend_with: [body_core, dorsal_arch]
+      }
+
+      box tail_1_ventral place(base_box=tail_1_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.9, -0.15]) {
+        size: [3.5, 2.0, 4.0],
+        material: belly_bronze,
+        rotate: [22, 0, 0],
+        blend_with: [body_core, belly_bulb]
+      }
+
+      bone anal_fin attach(parent_box=tail_1_ventral, anchor=[0, -1, -0.38], align=[0, 1, 0], seat=0.35) {
+        rest_euler: [42, 0, 0]
+        box anal_sail {
+          size: [0.5, 5.5, 4.5],
+          material: veil_fin,
+          blend_with: [tail_1_ventral, tail_1_core]
+        }
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.0, -1], align=[0, 0, 1], seat=0.32) {
+        rest_euler: [0, 0, 0]
+
+        box tail_peduncle {
+          size: [3.0, 3.5, 3.5],
+          material: soot_hide,
+          blend_with: [tail_1_core, tail_1_dorsal, tail_1_ventral]
+        }
+
+        bone caudal_upper_l attach(parent_box=tail_peduncle, anchor=[-0.55, 0.65, -1], align=[0, -0.82, 1], seat=0.34) mirror_x(caudal_upper_r) {
+          rest_euler: [20, 18, 12]
+          box caudal_upper_veil_l {
+            size: [0.5, 7.5, 11.5],
+            material: veil_fin,
+            blend_with: [tail_peduncle]
+          }
+        }
+
+        bone caudal_lower_l attach(parent_box=tail_peduncle, anchor=[-0.55, -0.65, -1], align=[0, 0.82, 1], seat=0.34) mirror_x(caudal_lower_r) {
+          rest_euler: [-24, 26, -14]
+          box caudal_lower_veil_l {
+            size: [0.5, 5.5, 10.5],
+            material: veil_fin,
+            blend_with: [tail_peduncle]
+          }
+        }
+      }
+    }
+  }
+}
+@behavior {
+  clip idle_veiltail_bob {
+    duration_s: 2.4, loop: true, in_place: true
+
+    // Buoyant gentle Demekin mid-water hover bob (max|root_z| == 0.0000!)
+    key body_root.position {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [0.0, 1.0, 0.0],
+      1.2: [0.0, 0.1, 0.0],
+      1.8: [0.0, -0.5, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.6: [-3.5, 3.0, 2.5],
+      1.2: [1.5, 0.0, -1.5],
+      1.8: [3.5, -3.0, -2.5],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Active Sim(3) gentle respiratory belly & gill-chamber breathing
+    key body_root.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.035, 1.03, 0.985],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [0.98, 0.985, 1.015],
+      2.4: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.6: [1.02, 1.02, 1.00],
+      1.2: [1.00, 1.00, 1.00],
+      1.8: [0.99, 0.99, 1.00],
+      2.4: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+
+    // Subtle vestibulo-ocular head poise & gentle goldfish lip breathing
+    track head: wave(axis=y, amp_deg=3.0, freq_hz=0.416667, phase_deg=180)
+    track head: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=30)
+    track jaw: wave(axis=x, amp_deg=5.0, freq_hz=0.833333, phase_deg=0, bias_deg=5.0)
+
+    // Bilateral gill-cover breathing (outward flare on inhale)
+    track operculum_l: wave(axis=y, amp_deg=5.0, freq_hz=0.833333, phase_deg=45, bias_deg=5.0)
+    track operculum_r: wave(axis=y, amp_deg=-5.0, freq_hz=0.833333, phase_deg=45, bias_deg=-5.0)
+
+    // Labriform anti-phase pectoral oar sculling (keeps heavy telescope head balanced!)
+    track pec_fin_l: wave(axis=y, amp_deg=14.0, freq_hz=0.833333, phase_deg=0, bias_deg=8.0)
+    track pec_fin_l: wave(axis=z, amp_deg=7.0, freq_hz=0.833333, phase_deg=90, bias_deg=-4.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-14.0, freq_hz=0.833333, phase_deg=180, bias_deg=-8.0)
+    track pec_fin_r: wave(axis=z, amp_deg=-7.0, freq_hz=0.833333, phase_deg=270, bias_deg=4.0)
+
+    // Gentle billowing dorsal, pelvic, anal & double-veil fantail curtain sway (progressive 35->75->115 deg lag!)
+    track dorsal_fin: wave(axis=z, amp_deg=7.0, freq_hz=0.416667, phase_deg=40)
+    track pelvic_fin_l: wave(axis=x, amp_deg=6.0, freq_hz=0.416667, phase_deg=55, bias_deg=-4.0)
+    track pelvic_fin_r: wave(axis=x, amp_deg=6.0, freq_hz=0.416667, phase_deg=145, bias_deg=-4.0)
+    // Sync anal_fin yaw with tail_2 traveling wave for natural hydrodynamic flow & 0 collision!
+    track anal_fin: wave(axis=y, amp_deg=11.0, freq_hz=0.416667, phase_deg=75)
+
+    track tail_1: wave(axis=y, amp_deg=10.0, freq_hz=0.416667, phase_deg=35)
+    track tail_2: wave(axis=y, amp_deg=11.0, freq_hz=0.416667, phase_deg=75)
+    track caudal_upper_l: wave(axis=y, amp_deg=10.0, freq_hz=0.416667, phase_deg=115, bias_deg=8.0)
+    track caudal_upper_r: wave(axis=y, amp_deg=10.0, freq_hz=0.416667, phase_deg=115, bias_deg=-8.0)
+    track caudal_lower_l: wave(axis=y, amp_deg=9.0, freq_hz=0.416667, phase_deg=135, bias_deg=11.0)
+    track caudal_lower_r: wave(axis=y, amp_deg=9.0, freq_hz=0.416667, phase_deg=135, bias_deg=-11.0)
+    track caudal_lower_l: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=90, bias_deg=6.0)
+    track caudal_lower_r: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=90, bias_deg=6.0)
+  }
+
+  clip swim_fantail_wiggle {
+    duration_s: 1.6, loop: true, in_place: true
+
+    // Native SyncCraft underwater musculoskeletal swimming solver (lively chubby Demekin wiggle!)
+    swim demekin_wiggle {
+      mode: subcarangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 14.0,
+      wavelength_ratio: 0.90,
+      buoyancy_y: 1.0,
+      heave_amp_u: 0.90,
+      body_pitch_deg: -4.0,
+      roll_bank_deg: 5.5,
+      head_stabilize: 0.55,
+      limb_mode: none,
+      limb_tuck: 0.0,
+      myomere_bulge: 0.85,
+      fin_lag_deg: 16.0,
+      digit_articulation: 0.0,
+      in_place: true,
+      auto_bio_limits: false,
+      ground_clearance: true
+    }
+
+    // Active labriform pectoral sculling + gill ventilation + billowing double-veil fantail follow-through
+    track operculum_l: wave(axis=y, amp_deg=6.0, freq_hz=1.25, phase_deg=30, bias_deg=6.0)
+    track operculum_r: wave(axis=y, amp_deg=-6.0, freq_hz=1.25, phase_deg=30, bias_deg=-6.0)
+
+    track pec_fin_l: wave(axis=y, amp_deg=16.0, freq_hz=1.25, phase_deg=0, bias_deg=10.0)
+    track pec_fin_l: wave(axis=z, amp_deg=8.0, freq_hz=1.25, phase_deg=90, bias_deg=-5.0)
+    track pec_fin_r: wave(axis=y, amp_deg=-16.0, freq_hz=1.25, phase_deg=180, bias_deg=-10.0)
+    track pec_fin_r: wave(axis=z, amp_deg=-8.0, freq_hz=1.25, phase_deg=270, bias_deg=5.0)
+
+    track dorsal_fin: wave(axis=z, amp_deg=11.0, freq_hz=1.25, phase_deg=55)
+    track pelvic_fin_l: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=70, bias_deg=-4.0)
+    track pelvic_fin_r: wave(axis=x, amp_deg=8.0, freq_hz=1.25, phase_deg=250, bias_deg=-4.0)
+    // Match tail_2's native swim traveling-wave phase (-324 deg = +36 deg) so anal fin flows seamlessly!
+    track anal_fin: wave(axis=y, amp_deg=14.0, freq_hz=1.25, phase_deg=36)
+
+    track caudal_upper_l: wave(axis=y, amp_deg=13.0, freq_hz=1.25, phase_deg=125, bias_deg=11.0)
+    track caudal_upper_r: wave(axis=y, amp_deg=13.0, freq_hz=1.25, phase_deg=125, bias_deg=-11.0)
+    track caudal_lower_l: wave(axis=y, amp_deg=10.0, freq_hz=1.25, phase_deg=145, bias_deg=13.0)
+    track caudal_lower_r: wave(axis=y, amp_deg=10.0, freq_hz=1.25, phase_deg=145, bias_deg=-13.0)
+    track caudal_lower_l: wave(axis=x, amp_deg=2.0, freq_hz=1.25, phase_deg=90, bias_deg=8.0)
+    track caudal_lower_r: wave(axis=x, amp_deg=2.0, freq_hz=1.25, phase_deg=90, bias_deg=8.0)
+  }
+
+  clip gunpowder_puff_flare {
+    duration_s: 2.2, loop: true, in_place: true
+
+    // 4-Beat Signature Explosive Ember-Belly Puff & Butterfly Veil-Fan Display!
+    key body_root.position {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, -0.6, 0.0],
+      0.85: [0.0, 2.2, 0.0],
+      1.35: [0.0, 2.4, 0.0],
+      1.75: [0.0, 0.8, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [8.0, 0.0, 0.0],
+      0.85: [-14.0, 0.0, 0.0],
+      1.10: [-15.0, 4.0, 4.0],
+      1.35: [-14.0, -4.0, -4.0],
+      1.75: [-4.0, 0.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // DRAMATIC Sim(3) Plump Ember-Belly & Gill-Chamber Puff!
+    key body_root.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.40: [0.95, 0.96, 1.04],
+      0.85: [1.18, 1.16, 1.08],
+      1.10: [1.21, 1.19, 1.09],
+      1.35: [1.18, 1.16, 1.08],
+      1.75: [1.05, 1.04, 1.02],
+      2.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.40: [0.98, 0.98, 1.00],
+      0.85: [1.06, 1.06, 1.03],
+      1.35: [1.06, 1.06, 1.03],
+      2.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_l.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.85: [1.14, 1.08, 1.06],
+      1.35: [1.14, 1.08, 1.06],
+      2.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key operculum_r.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.85: [1.14, 1.08, 1.06],
+      1.35: [1.14, 1.08, 1.06],
+      2.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+
+    // Proud head lift + inhale gulp -> dramatic explosive threat puff mouth!
+    key head.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [5.0, 0.0, 0.0],
+      0.85: [-6.0, 0.0, 0.0],
+      1.35: [-6.0, 0.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [16.0, 0.0, 0.0],
+      0.60: [4.0, 0.0, 0.0],
+      0.90: [28.0, 0.0, 0.0],
+      1.35: [24.0, 0.0, 0.0],
+      1.70: [2.0, 0.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Wide flared gill covers (operculum outward!)
+    key operculum_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, 4.0, 0.0],
+      0.85: [0.0, 16.0, 0.0],
+      1.35: [0.0, 16.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, -4.0, 0.0],
+      0.85: [0.0, -16.0, 0.0],
+      1.35: [0.0, -16.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Bolt-upright fiery dorsal flame sail flare (capped cleanly at +14 deg to clear forehead_slope!)
+    key dorsal_fin.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [-2.0, 0.0, 0.0],
+      0.85: [13.0, 0.0, 5.0],
+      1.15: [14.0, 0.0, -5.0],
+      1.45: [12.0, 0.0, 3.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Wide fanned pectoral, pelvic & anal ember sails!
+    key pec_fin_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [2.0, 4.0, -2.0],
+      0.85: [-10.0, 26.0, -14.0],
+      1.35: [-10.0, 24.0, -12.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [2.0, -4.0, 2.0],
+      0.85: [-10.0, -26.0, 14.0],
+      1.35: [-10.0, -24.0, 12.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, 0.0, -2.0],
+      0.85: [-14.0, 10.0, -16.0],
+      1.35: [-14.0, 10.0, -16.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, 0.0, 2.0],
+      0.85: [-14.0, -10.0, 16.0],
+      1.35: [-14.0, -10.0, 16.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0:  [-6.0, 0.0, 0.0],
+      0.85: [-14.0, 6.0, 0.0],
+      1.15: [-14.0, -6.0, 0.0],
+      1.45: [-14.0, 4.0, 0.0],
+      2.20: [-6.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Colossal blooming butterfly double-veil fantail flare (wide outward bloom, zero tail_1 clip!)
+    key tail_1.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.85: [0.0, 6.0, 0.0],
+      1.15: [0.0, -6.0, 0.0],
+      1.45: [0.0, 4.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.85: [0.0, 6.0, 0.0],
+      1.15: [0.0, -6.0, 0.0],
+      1.45: [0.0, 4.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_l.rotation {
+      0.0:  [0.0, 4.0, 0.0],
+      0.40: [0.0, 2.0, 0.0],
+      0.85: [4.0, 22.0, 14.0],
+      1.35: [4.0, 22.0, 14.0],
+      2.20: [0.0, 4.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_r.rotation {
+      0.0:  [0.0, -4.0, 0.0],
+      0.40: [0.0, -2.0, 0.0],
+      0.85: [4.0, -22.0, -14.0],
+      1.35: [4.0, -22.0, -14.0],
+      2.20: [0.0, -4.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_l.rotation {
+      0.0:  [2.0, 6.0, 0.0],
+      0.40: [2.0, 4.0, 0.0],
+      0.85: [3.0, 22.0, -14.0],
+      1.35: [3.0, 22.0, -14.0],
+      2.20: [2.0, 6.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_r.rotation {
+      0.0:  [2.0, -6.0, 0.0],
+      0.40: [2.0, -4.0, 0.0],
+      0.85: [3.0, -22.0, 14.0],
+      1.35: [3.0, -22.0, 14.0],
+      2.20: [2.0, -6.0, 0.0],
+      catmullrom
+    }
+  }
+
+  clip lure_nibble_gulp {
+    duration_s: 2.0, loop: true, in_place: true
+
+    // MH Wilds Emerald Jitterbait steep nose-up surface strike & double-nibble gulp!
+    key body_root.position {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [0.0, 0.9, 0.0],
+      0.75: [0.0, 2.4, 0.0],
+      1.15: [0.0, 1.6, 0.0],
+      1.55: [0.0, 0.8, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [-18.0, 0.0, 0.0],
+      0.75: [-26.0, 0.0, 0.0],
+      1.15: [-18.0, 5.0, 3.0],
+      1.55: [-10.0, -4.0, -2.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Buccal suction Sim(3) swell during gulp!
+    key body_root.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.75: [1.06, 1.05, 0.98],
+      1.20: [1.02, 1.02, 1.00],
+      2.00: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.75: [1.09, 1.07, 1.04],
+      1.15: [1.03, 1.03, 1.01],
+      2.00: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.40: [-5.0, 0.0, 0.0],
+      0.75: [-8.0, 0.0, 0.0],
+      1.25: [-4.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Wide +34 deg suction gulp followed by joyful double-nibble!
+    key jaw.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.45: [8.0, 0.0, 0.0],
+      0.75: [34.0, 0.0, 0.0],
+      1.05: [2.0, 0.0, 0.0],
+      1.25: [18.0, 0.0, 0.0],
+      1.50: [0.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.75: [0.0, 15.0, 0.0],
+      1.25: [0.0, 8.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.75: [0.0, -15.0, 0.0],
+      1.25: [0.0, -8.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key dorsal_fin.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.75: [12.0, 0.0, 0.0],
+      1.35: [6.0, 0.0, 0.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.45: [-8.0, 22.0, -10.0],
+      0.75: [-14.0, 28.0, -14.0],
+      1.35: [-4.0, 10.0, -6.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.45: [-8.0, -22.0, 10.0],
+      0.75: [-14.0, -28.0, 14.0],
+      1.35: [-4.0, -10.0, 6.0],
+      2.00: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    track anal_fin: wave(axis=y, amp_deg=13.0, freq_hz=1.0, phase_deg=45)
+    track tail_1: wave(axis=y, amp_deg=13.0, freq_hz=1.0, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=13.0, freq_hz=1.0, phase_deg=45)
+    track caudal_upper_l: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=90, bias_deg=10.0)
+    track caudal_upper_r: wave(axis=y, amp_deg=12.0, freq_hz=1.0, phase_deg=90, bias_deg=-10.0)
+    track caudal_lower_l: wave(axis=y, amp_deg=11.0, freq_hz=1.0, phase_deg=110, bias_deg=12.0)
+    track caudal_lower_r: wave(axis=y, amp_deg=11.0, freq_hz=1.0, phase_deg=110, bias_deg=-12.0)
+    track caudal_lower_l: wave(axis=x, amp_deg=2.0, freq_hz=1.0, phase_deg=90, bias_deg=5.0)
+    track caudal_lower_r: wave(axis=x, amp_deg=2.0, freq_hz=1.0, phase_deg=90, bias_deg=5.0)
+  }
+
+  clip startle_spark_dart {
+    duration_s: 1.8, loop: true, in_place: true
+
+    // Explosive Mauthner-Cell C-Start Evasion Coil -> High-Power S-Whip Dart -> Braking Flare!
+    key body_root.position {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [-1.6, 0.2, 0.0],
+      0.82: [1.8, 2.0, 0.0],
+      1.30: [0.4, 0.9, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [6.0, -26.0, 18.0],
+      0.82: [-12.0, 28.0, -18.0],
+      1.30: [-8.0, 4.0, -4.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Active Sim(3) myomere power-stroke burst
+    key body_root.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      0.38: [0.94, 1.04, 1.04],
+      0.82: [1.10, 1.05, 0.94],
+      1.30: [1.03, 1.02, 0.98],
+      1.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [0.0, -4.5, 4.0],
+      0.82: [-4.0, 4.5, -4.0],
+      1.30: [0.0, 1.5, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [0.0, -18.0, 0.0],
+      0.82: [0.0, 20.0, 0.0],
+      1.30: [0.0, -5.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [0.0, -14.0, 0.0],
+      0.82: [0.0, 14.0, 0.0],
+      1.30: [0.0, -5.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0:  [-6.0, 0.0, 0.0],
+      0.38: [-6.0, -14.0, 6.0],
+      0.82: [-6.0, 14.0, -6.0],
+      1.30: [-6.0, -5.0, 0.0],
+      1.80: [-6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_l.rotation {
+      0.0:  [0.0, 6.0, 0.0],
+      0.38: [0.0, 2.0, 0.0],
+      0.82: [4.0, 18.0, 6.0],
+      1.30: [4.0, 14.0, 4.0],
+      1.80: [0.0, 6.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_r.rotation {
+      0.0:  [0.0, -6.0, 0.0],
+      0.38: [0.0, -18.0, 0.0],
+      0.82: [4.0, -2.0, -6.0],
+      1.30: [4.0, -14.0, -4.0],
+      1.80: [0.0, -6.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_l.rotation {
+      0.0:  [4.0, 8.0, 0.0],
+      0.38: [4.0, 4.0, 0.0],
+      0.82: [4.0, 20.0, -6.0],
+      1.30: [4.0, 16.0, -4.0],
+      1.80: [4.0, 8.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_r.rotation {
+      0.0:  [4.0, -8.0, 0.0],
+      0.38: [4.0, -20.0, 0.0],
+      0.82: [4.0, -4.0, 6.0],
+      1.30: [4.0, -16.0, 4.0],
+      1.80: [4.0, -8.0, 0.0],
+      catmullrom
+    }
+    // Streamline fins on C-coil burst, then flare wide to brake!
+    key dorsal_fin.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.38: [-1.0, 0.0, 14.0],
+      0.82: [-1.0, 0.0, -14.0],
+      1.30: [12.0, 0.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_l.rotation {
+      0.0:  [0.0, 4.0, 0.0],
+      0.38: [2.0, 2.0, -4.0],
+      0.82: [0.0, 6.0, -6.0],
+      1.30: [-12.0, 28.0, -14.0],
+      1.80: [0.0, 4.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_r.rotation {
+      0.0:  [0.0, -4.0, 0.0],
+      0.38: [2.0, -2.0, 4.0],
+      0.82: [0.0, -6.0, 6.0],
+      1.30: [-12.0, -28.0, 14.0],
+      1.80: [0.0, -4.0, 0.0],
+      catmullrom
+    }
+    key operculum_l.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.82: [0.0, 12.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key operculum_r.rotation {
+      0.0:  [0.0, 0.0, 0.0],
+      0.82: [0.0, -12.0, 0.0],
+      1.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+  }
+
+  clip sleep_drift_float {
+    duration_s: 3.2, loop: true, in_place: true
+
+    // Peaceful forward-weighted Demekin nose-down slumber drift (+19 deg!) with slow deep breathing
+    key body_root.position {
+      0.0:  [0.0, -0.1, 0.0],
+      0.80: [0.0, -0.6, 0.0],
+      1.60: [0.0, 0.4, 0.0],
+      2.40: [0.0, -0.4, 0.0],
+      3.20: [0.0, -0.1, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0:  [18.0, 0.0, 0.0],
+      0.80: [20.0, 3.0, 8.0],
+      1.60: [17.0, 0.0, 0.0],
+      2.40: [20.0, -3.0, -8.0],
+      3.20: [18.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Deep slow peaceful Sim(3) sleep breathing!
+    key body_root.scale {
+      0.0:  [1.00, 1.00, 1.00],
+      1.60: [1.06, 1.055, 1.01],
+      3.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key head.rotation {
+      0.0:  [4.0, 0.0, 0.0],
+      1.60: [6.0, 0.0, 0.0],
+      3.20: [4.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Gently relaxed dorsal sail & softly drooping ribbon fins (100% clear of gill_flank, belly & tail_1!)
+    key dorsal_fin.rotation {
+      0.0:  [-3.0, 0.0, 0.0],
+      0.80: [-3.5, 0.0, 5.0],
+      1.60: [-2.5, 0.0, 0.0],
+      2.40: [-3.5, 0.0, -5.0],
+      3.20: [-3.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pec_fin_l.rotation {
+      0.0:  [2.0, 6.0, -10.0],
+      1.60: [4.0, 10.0, -14.0],
+      3.20: [2.0, 6.0, -10.0],
+      catmullrom
+    }
+    key pec_fin_r.rotation {
+      0.0:  [2.0, -6.0, 10.0],
+      1.60: [4.0, -10.0, 14.0],
+      3.20: [2.0, -6.0, 10.0],
+      catmullrom
+    }
+    key pelvic_fin_l.rotation {
+      0.0:  [-2.0, 4.0, -8.0],
+      1.60: [-4.0, 6.0, -10.0],
+      3.20: [-2.0, 4.0, -8.0],
+      catmullrom
+    }
+    key pelvic_fin_r.rotation {
+      0.0:  [-2.0, -4.0, 8.0],
+      1.60: [-4.0, -6.0, 10.0],
+      3.20: [-2.0, -4.0, 8.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0:  [-3.0, 0.0, 0.0],
+      0.80: [-3.0, 6.0, 0.0],
+      1.60: [-3.0, 0.0, 0.0],
+      2.40: [-3.0, -6.0, 0.0],
+      3.20: [-3.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Slow gentle gill breathing
+    track operculum_l: wave(axis=y, amp_deg=4.0, freq_hz=0.3125, phase_deg=0, bias_deg=4.0)
+    track operculum_r: wave(axis=y, amp_deg=-4.0, freq_hz=0.3125, phase_deg=0, bias_deg=-4.0)
+
+    // Languidly trailing drooping ribbon tail
+    key tail_1.rotation {
+      0.0:  [-2.5, 0.0, 0.0],
+      0.80: [-3.5, 5.0, 0.0],
+      1.60: [-2.0, 0.0, 0.0],
+      2.40: [-3.5, -5.0, 0.0],
+      3.20: [-2.5, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0:  [-3.5, 0.0, 0.0],
+      0.80: [-4.5, 6.0, 0.0],
+      1.60: [-3.0, 0.0, 0.0],
+      2.40: [-4.5, -6.0, 0.0],
+      3.20: [-3.5, 0.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_l.rotation {
+      0.0:  [-2.0, 4.0, 0.0],
+      0.80: [-3.0, 8.0, 0.0],
+      1.60: [-1.5, 4.0, 0.0],
+      2.40: [-3.0, 2.0, 0.0],
+      3.20: [-2.0, 4.0, 0.0],
+      catmullrom
+    }
+    key caudal_upper_r.rotation {
+      0.0:  [-2.0, -4.0, 0.0],
+      0.80: [-3.0, -2.0, 0.0],
+      1.60: [-1.5, -4.0, 0.0],
+      2.40: [-3.0, -8.0, 0.0],
+      3.20: [-2.0, -4.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_l.rotation {
+      0.0:  [3.0, 6.0, 0.0],
+      0.80: [2.0, 10.0, 0.0],
+      1.60: [3.5, 6.0, 0.0],
+      2.40: [2.0, 4.0, 0.0],
+      3.20: [3.0, 6.0, 0.0],
+      catmullrom
+    }
+    key caudal_lower_r.rotation {
+      0.0:  [3.0, -6.0, 0.0],
+      0.80: [2.0, -4.0, 0.0],
+      1.60: [3.5, -6.0, 0.0],
+      2.40: [2.0, -10.0, 0.0],
+      3.20: [3.0, -6.0, 0.0],
+      catmullrom
+    }
+  }
+}

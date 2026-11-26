@@ -1,0 +1,1315 @@
+@meta {
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted,
+  units_per_block: 16
+}
+
+@layout {
+  budget max_boxes = 110;
+  budget max_bones = 64;
+  envelope grounded = true;
+}
+
+@palette {
+  mush_ivory:  ramp(base_lch=[0.88, 0.02, 72], steps=5, hue_shift=[12, -18])
+  mush_ring:   ramp(base_lch=[0.66, 0.04, 12], steps=5, hue_shift=[10, -22])
+  mush_vent:   ramp(base_lch=[0.20, 0.03, 295], steps=5, hue_shift=[8, -16])
+  mush_glow:   ramp(base_lch=[0.82, 0.10, 195], steps=5, hue_shift=[10, -14], emissive=true)
+  shell_mauve: ramp(base_lch=[0.58, 0.06, 326], steps=5, hue_shift=[14, -24])
+  shell_ridge: ramp(base_lch=[0.74, 0.05, 332], steps=5, hue_shift=[12, -20])
+  shell_dark:  ramp(base_lch=[0.34, 0.06, 314], steps=5, hue_shift=[10, -20])
+  ochre_belly: ramp(base_lch=[0.62, 0.10, 70], steps=5, hue_shift=[16, -24])
+  claw_ivory:  ramp(base_lch=[0.80, 0.08, 82], steps=5, hue_shift=[12, -22])
+  eye_gloss:   ramp(base_lch=[0.12, 0.02, 285], steps=5, hue_shift=[6, -12])
+}
+
+@rig {
+  root bone body_root {
+    // Low-slung terrestrial Calappa box-crab carapace core (all 6 walking leg tips exact y = 0.00u)
+    box carapace_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 5.20, 0]) {
+      size: [11.5, 4.0, 9.5],
+      material: shell_mauve,
+      sculpt_group: carapace_sc
+    }
+    box carapace_dorsal place(base_box=carapace_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.05, -0.35]) {
+      size: [10.5, 2.5, 8.5],
+      material: shell_mauve,
+      sculpt_group: carapace_sc
+    }
+    box sternum_core place(base_box=carapace_core, anchor=[0, -1, 0], align=[0, 0, 0], offset=[0, 0.45, 0.15]) {
+      size: [9.0, 2.0, 8.0],
+      material: ochre_belly,
+      sculpt_group: carapace_sc
+    }
+    box sternum_apron place(base_box=sternum_core, anchor=[0, -1, -0.15], align=[0, 0, 0], offset=[0, -0.15, -0.35]) {
+      size: [4.0, 1.0, 5.5],
+      material: shell_mauve,
+      sculpt_group: carapace_sc
+    }
+    box carapace_rear_slope place(base_box=carapace_core, anchor=[0, 0, -1], align=[0, 0, 0], offset=[0, 0.1, -0.2]) {
+      size: [9.5, 2.5, 2.5],
+      rotate: [-24, 0, 0], // rear carapace slope
+      material: shell_mauve,
+      sculpt_group: carapace_sc
+    }
+    // Zigzag serrated dorsal kenzan collar hugging posterior mushroom rim
+    box kenzan_rear place(base_box=carapace_dorsal, anchor=[0, 1, -1], align=[0, 0, 0], offset=[0, -0.45, -0.65]) {
+      size: [7.0, 1.5, 1.5],
+      rotate: [-30, 0, 0], // collar grip flare
+      material: shell_ridge,
+      sculpt_group: carapace_sc
+    }
+
+    // Anterior forehead, ochre buccal mouthparts, brow rim & glossy vertical-oval crab eyestalks
+    bone crab_face attach(parent_box=carapace_core, anchor=[0, 0, 1], align=[0, 0, 0], offset=[0, 0.05, -0.35]) {
+      bio_joint: head_atlas
+      joint_limits: [[-8, 8], [-10, 10], [-6, 6]]
+      box forehead_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.65, 0.1]) {
+        size: [7.5, 2.5, 2.0],
+        rotate: [14, 0, 0], // forehead bevel
+        material: shell_mauve,
+        sculpt_group: carapace_sc,
+        blend_with: [carapace_core, carapace_dorsal]
+      }
+      box buccal_plate place(base_box=forehead_slope, anchor=[0, -1, 0.25], align=[0, 0, 0], offset=[0, -0.4, 0.2]) {
+        size: [5.5, 2.5, 2.0],
+        rotate: [-10, 0, 0], // mouthpart slope
+        material: ochre_belly,
+        sculpt_group: carapace_sc,
+        blend_with: [carapace_core, sternum_core]
+      }
+      box brow_forehead place(base_box=forehead_slope, anchor=[0, 1, 0.15], align=[0, 0, 0], offset=[0, -0.15, 0.1]) {
+        size: [7.0, 1.0, 1.5],
+        rotate: [8, 0, 0], // brow hood clear below puffball
+        material: shell_ridge,
+        sculpt_group: carapace_sc,
+        blend_with: [carapace_dorsal]
+      }
+
+      // Glossy jet-black vertical-oval crab eyestalks (biological crustacean exception, 0% occlusion!)
+      bone eyestalk_l attach(parent_box=forehead_slope, anchor=[-0.48, 0.05, 1.0], align=[0, 0, 0], offset=[0, -0.05, 0.05]) mirror_x(eyestalk_r) {
+        rest_euler: [6, -12, 0]
+        joint_limits: [[-18, 18], [-16, 16], [-12, 12]]
+        box orbital_rim_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.8, 0.05]) {
+          size: [2.0, 1.0, 1.5],
+          material: shell_ridge,
+          sculpt_group: carapace_sc,
+          blend_with: [forehead_slope, buccal_plate]
+        }
+        box eye_l place(base_box=orbital_rim_l, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.2, 0.35]) {
+          size: [1.5, 2.5, 1.5],
+          material: eye_gloss,
+          sculpt_group: carapace_sc,
+          blend_with: [forehead_slope, brow_forehead]
+        }
+      }
+    }
+
+    // Swept pointed lateral Calappa box-crab carapace flanges — vaulted cleanly above articulated walking legs!
+    bone carapace_flange_l attach(parent_box=carapace_core, anchor=[-1, 0.55, 0], align=[0, 0, 0], offset=[0.45, 0.45, -0.5]) mirror_x(carapace_flange_r) {
+      rest_euler: [0, 12, -4]
+      box wing_flare_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.0, 0.0, -0.2]) {
+        size: [5.0, 1.5, 6.0],
+        material: shell_mauve,
+        sculpt_group: carapace_sc,
+        blend_with: [carapace_core, carapace_dorsal, carapace_rear_slope]
+      }
+      box wing_mid_l place(base_box=wing_flare_l, anchor=[-1, 0, -0.1], align=[0, 0, 0], offset=[-0.45, 0.05, -0.35]) {
+        size: [3.5, 1.5, 4.0],
+        rotate: [0, 16, -4], // lateral sweep
+        material: shell_mauve,
+        sculpt_group: carapace_sc
+      }
+      box wing_tip_l place(base_box=wing_mid_l, anchor=[-1, 0, -0.2], align=[0, 0, 0], offset=[-0.5, 0.05, -0.3]) {
+        size: [2.5, 1.0, 2.0],
+        rotate: [0, 22, -8], // sharp outer carapace flange tip
+        material: shell_ridge,
+        sculpt_group: carapace_sc
+      }
+      box kenzan_side_l place(base_box=wing_flare_l, anchor=[0.45, 1, 0.05], align=[0, 0, 0], offset=[0.5, 0.10, 0.0]) {
+        size: [2.0, 1.5, 4.5],
+        rotate: [0, 8, -26], // serrated dorsal collar hugging mushroom
+        material: shell_ridge,
+        sculpt_group: carapace_sc,
+        blend_with: [carapace_dorsal]
+      }
+    }
+
+    // Tucked rear burrowing paddles ("土を掘る用の脚" from official Capcom concept_001)
+    bone digger_l attach(parent_box=carapace_rear_slope, anchor=[-0.55, -0.8, -0.3], align=[0, 0, 0], offset=[0.2, 0.1, 0.2]) mirror_x(digger_r) {
+      rest_euler: [-18, -24, 18]
+      joint_limits: [[-20, 25], [-15, 15], [-20, 20]]
+      box digger_pad_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.5, -0.6, -0.6]) {
+        size: [2.5, 1.0, 2.0],
+        material: shell_mauve,
+        sculpt_group: digger_l_sc,
+        blend_with: [carapace_rear_slope, sternum_core, sternum_apron]
+      }
+    }
+
+    // Giant Bulbous Eyeball Puffball Mushroom (4-band convex octagons + smooth 8-sided apex crater cap -> 0 coplanar!)
+    bone mushroom_base attach(parent_box=carapace_dorsal, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.15, -0.4]) {
+      bio_joint: pelagic_bell
+      joint_limits: [[-12, 12], [-10, 10], [-12, 12]]
+      box mush_base_0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.50, 0]) {
+        size: [19.0, 3.5, 8.0],
+        material: mush_ivory,
+        prism_group: mush_base_pg,
+        sculpt_group: mush_sc,
+        blend_with: [carapace_dorsal, carapace_core, kenzan_rear, kenzan_side_l, carapace_flange_r__kenzan_side_l, wing_flare_l, carapace_flange_r__wing_flare_l]
+      }
+      box mush_base_1 place(base_box=mush_base_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.02, 0]) {
+        size: [19.0, 3.5, 8.0],
+        rotate: [0, 45, 0], // octagon facet
+        material: mush_ivory,
+        prism_group: mush_base_pg,
+        sculpt_group: mush_sc,
+        blend_with: [carapace_dorsal, carapace_core, kenzan_rear, kenzan_side_l, carapace_flange_r__kenzan_side_l, wing_flare_l, carapace_flange_r__wing_flare_l]
+      }
+      box mush_base_2 place(base_box=mush_base_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.02, 0]) {
+        size: [19.0, 3.5, 8.0],
+        rotate: [0, 90, 0], // octagon facet
+        material: mush_ivory,
+        prism_group: mush_base_pg,
+        sculpt_group: mush_sc,
+        blend_with: [carapace_dorsal, carapace_core, kenzan_rear, kenzan_side_l, carapace_flange_r__kenzan_side_l, wing_flare_l, carapace_flange_r__wing_flare_l]
+      }
+      box mush_base_3 place(base_box=mush_base_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.04, 0]) {
+        size: [19.0, 3.5, 8.0],
+        rotate: [0, 135, 0], // octagon facet
+        material: mush_ivory,
+        prism_group: mush_base_pg,
+        sculpt_group: mush_sc,
+        blend_with: [carapace_dorsal, carapace_core, kenzan_rear, kenzan_side_l, carapace_flange_r__kenzan_side_l, wing_flare_l, carapace_flange_r__wing_flare_l]
+      }
+
+      bone mushroom_belly attach(parent_box=mush_base_0, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.5, 0]) {
+        bio_joint: pelagic_bell
+        joint_limits: [[-16, 18], [-10, 10], [-14, 14]]
+        box mush_belly_0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.9, 0]) {
+          size: [22.5, 6.0, 9.5],
+          material: mush_ivory,
+          prism_group: mush_belly_pg,
+          sculpt_group: mush_sc,
+          blend_with: [mush_base_0, mush_base_1, mush_base_2, mush_base_3]
+        }
+        box mush_belly_1 place(base_box=mush_belly_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.02, 0]) {
+          size: [22.5, 6.0, 9.5],
+          rotate: [0, 45, 0], // octagon facet
+          material: mush_ivory,
+          prism_group: mush_belly_pg,
+          sculpt_group: mush_sc,
+          blend_with: [mush_base_0, mush_base_1, mush_base_2, mush_base_3]
+        }
+        box mush_belly_2 place(base_box=mush_belly_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.02, 0]) {
+          size: [22.5, 6.0, 9.5],
+          rotate: [0, 90, 0], // octagon facet
+          material: mush_ivory,
+          prism_group: mush_belly_pg,
+          sculpt_group: mush_sc,
+          blend_with: [mush_base_0, mush_base_1, mush_base_2, mush_base_3]
+        }
+        box mush_belly_3 place(base_box=mush_belly_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.04, 0]) {
+          size: [22.5, 6.0, 9.5],
+          rotate: [0, 135, 0], // octagon facet
+          material: mush_ivory,
+          prism_group: mush_belly_pg,
+          sculpt_group: mush_sc,
+          blend_with: [mush_base_0, mush_base_1, mush_base_2, mush_base_3]
+        }
+
+        bone mushroom_crown attach(parent_box=mush_belly_0, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, -0.5, 0]) {
+          bio_joint: pelagic_bell
+          joint_limits: [[-12, 14], [-8, 8], [-10, 10]]
+          box mush_crown_0 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, 0]) {
+            size: [19.0, 3.5, 8.0],
+            material: mush_ring,
+            prism_group: mush_crown_pg,
+            sculpt_group: mush_sc,
+            blend_with: [mush_belly_0, mush_belly_1, mush_belly_2, mush_belly_3]
+          }
+          box mush_crown_1 place(base_box=mush_crown_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.02, 0]) {
+            size: [19.0, 3.5, 8.0],
+            rotate: [0, 45, 0], // octagon facet
+            material: mush_ring,
+            prism_group: mush_crown_pg,
+            sculpt_group: mush_sc,
+            blend_with: [mush_belly_0, mush_belly_1, mush_belly_2, mush_belly_3]
+          }
+          box mush_crown_2 place(base_box=mush_crown_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.02, 0]) {
+            size: [19.0, 3.5, 8.0],
+            rotate: [0, 90, 0], // octagon facet
+            material: mush_ring,
+            prism_group: mush_crown_pg,
+            sculpt_group: mush_sc,
+            blend_with: [mush_belly_0, mush_belly_1, mush_belly_2, mush_belly_3]
+          }
+          box mush_crown_3 place(base_box=mush_crown_0, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.04, 0]) {
+            size: [19.0, 3.5, 8.0],
+            rotate: [0, 135, 0], // octagon facet
+            material: mush_ring,
+            prism_group: mush_crown_pg,
+            sculpt_group: mush_sc,
+            blend_with: [mush_belly_0, mush_belly_1, mush_belly_2, mush_belly_3]
+          }
+          // Recessed dark spore-vent ostiole throat seated cleanly in crown center
+          box vent_throat place(base_box=mush_crown_0, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.05, 0]) {
+            size: [4.5, 1.5, 4.5],
+            material: mush_vent,
+            sculpt_group: mush_sc
+          }
+
+          // Smooth low-profile 8-sided rounded dome apex crater rim (chained sequentially around ring -> 0 contact gaps!)
+          bone mushroom_vent attach(parent_box=vent_throat, anchor=[0, 0.2, 0], align=[0, 0, 0], offset=[0, 0.1, 0]) {
+            bio_joint: pelagic_bell
+            joint_limits: [[-6, 6], [-6, 6], [-6, 6]]
+            box vent_rim_f place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.45, 3.8]) {
+              size: [6.5, 1.5, 4.5],
+              rotate: [-14, 0, 0], // smooth octagonal dome cap
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_diag_fl place(base_box=vent_rim_f, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.69, -0.02, -1.11]) {
+              size: [6.0, 1.5, 4.5],
+              rotate: [-14, -45, 0], // octagonal diagonal bevel
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_rim_l place(base_box=vent_diag_fl, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.11, 0.06, -2.69]) {
+              size: [4.5, 1.5, 6.5],
+              rotate: [0, 0, -14], // octagonal dome cap
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_diag_bl place(base_box=vent_rim_l, anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.11, -0.08, -2.69]) {
+              size: [6.0, 1.5, 4.5],
+              rotate: [14, 45, 0], // octagonal diagonal bevel
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_rim_b place(base_box=vent_diag_bl, anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.69, 0.04, -1.11]) {
+              size: [6.5, 1.5, 4.5],
+              rotate: [14, 0, 0], // octagonal dome cap
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_diag_br place(base_box=vent_rim_b, anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.69, -0.04, 1.11]) {
+              size: [6.0, 1.5, 4.5],
+              rotate: [14, -45, 0], // octagonal diagonal bevel
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_rim_r place(base_box=vent_diag_br, anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.11, 0.08, 2.69]) {
+              size: [4.5, 1.5, 6.5],
+              rotate: [0, 0, 14], // octagonal dome cap
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+            box vent_diag_fr place(base_box=vent_rim_f, anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.69, -0.02, -1.11]) {
+              size: [6.0, 1.5, 4.5],
+              rotate: [-14, 45, 0], // octagonal diagonal bevel
+              material: mush_ring,
+              sculpt_group: mush_sc,
+              blend_with: [mush_crown_0, mush_crown_1, mush_crown_2, mush_crown_3, vent_throat]
+            }
+          }
+        }
+      }
+    }
+
+    // Broad Calappa Box-Crab Shield Pincers — compact protective front clasp with 3 serrated dorsal teeth & snapping jaw!
+    bone claw_l attach(parent_box=carapace_core, anchor=[-1, -0.1, 0.85], align=[0, 0, 0], offset=[0.35, -0.25, 0.45]) mirror_x(claw_r) {
+      bio_joint: arthropod_pedipalp
+      rest_euler: [0, -10, 0]
+      joint_limits: [[-30, 25], [-35, 30], [-25, 25]]
+      box claw_arm_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.1, 0.0, 1.65]) {
+        size: [3.0, 2.5, 4.0],
+        material: shell_mauve,
+        sculpt_group: claw_l_sc,
+        blend_with: [carapace_core]
+      }
+      bone claw_palm_l attach(parent_box=claw_arm_l, anchor=[0, 0, 1], align=[0, 0, 0], offset=[0.1, -0.1, -0.2]) {
+        bio_joint: arthropod_pedipalp
+        rest_euler: [6, -32, -6]
+        joint_limits: [[-25, 25], [-40, 25], [-25, 25]]
+        box claw_shield_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.45, -0.2, 0.75]) {
+          size: [6.0, 4.0, 2.0],
+          material: shell_mauve,
+          sculpt_group: claw_l_sc,
+          blend_with: [claw_arm_l]
+        }
+        // 3 Iconic Calappa dorsal serrated cockscomb crest teeth along upper shield rim
+        box claw_crest_1_l place(base_box=claw_shield_l, anchor=[-0.55, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0.05]) {
+          size: [1.5, 1.5, 1.5],
+          rotate: [0, 0, 16], // outer cockscomb tooth
+          material: shell_ridge,
+          sculpt_group: claw_l_sc
+        }
+        box claw_crest_2_l place(base_box=claw_shield_l, anchor=[0.05, 1, 0], align=[0, -1, 0], offset=[0, -0.4, 0.02]) {
+          size: [1.5, 1.5, 1.5],
+          rotate: [0, 0, 10], // mid cockscomb tooth
+          material: shell_ridge,
+          sculpt_group: claw_l_sc
+        }
+        box claw_crest_3_l place(base_box=claw_shield_l, anchor=[0.65, 1, 0], align=[0, -1, 0], offset=[0, -0.45, -0.02]) {
+          size: [1.5, 1.5, 1.5],
+          rotate: [0, 0, -10], // inner shield peak framing ochre mouth
+          material: shell_ridge,
+          sculpt_group: claw_l_sc
+        }
+        // Curved lower fixed golden-ivory pincer jaw pointing gracefully inward-downward
+        box claw_fixed_l place(base_box=claw_shield_l, anchor=[-0.1, -1, 0.25], align=[0, 0, 0], offset=[0.75, 0.15, 0.3]) {
+          size: [3.0, 1.5, 1.5],
+          rotate: [14, -22, -26], // incurved lower pincer tip
+          material: claw_ivory,
+          sculpt_group: claw_l_sc
+        }
+        // Articulated movable upper pincer jaw (snaps open/closed in pincer_threat_snap!)
+        bone claw_dactyl_l attach(parent_box=claw_shield_l, anchor=[-0.1, -0.5, 0.5], align=[0, 0, 0], offset=[0.2, -0.15, 0.25]) {
+          bio_joint: arthropod_chelicera
+          rest_euler: [8, -24, -22]
+          joint_limits: [[-42, 16], [-20, 20], [-20, 20]]
+          box claw_jaw_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.15, -0.25, 0.3]) {
+            size: [2.5, 1.5, 1.5],
+            material: claw_ivory,
+            sculpt_group: claw_l_sc,
+            blend_with: [claw_shield_l, claw_fixed_l]
+          }
+        }
+      }
+    }
+
+    // 6 Articulated Sprawling Jointed Crab Walking Legs (3 pairs, ISOLATED per-leg sculpt groups, EXACT y = 0.00u, clean hip swing clearance!)
+    bone leg_1_l attach(parent_box=carapace_core, anchor=[-1, -0.55, 0.32], align=[0, 0, 0], offset=[0.45, -0.18, 0.0]) mirror_x(leg_1_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [0, 20, -12]
+      joint_limits: [[-25, 25], [-28, 28], [-32, 32]]
+      box leg_1_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.6, 0.0, 0.0]) {
+        size: [3.5, 1.5, 1.5],
+        material: ochre_belly,
+        sculpt_group: leg1_l_sc,
+        blend_with: [carapace_core, sternum_core]
+      }
+      bone leg_1_l_knee attach(parent_box=leg_1_femur_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+        rest_euler: [0, 0, 72]
+        joint_limits: [[-15, 15], [-15, 15], [-45, 35]]
+        box leg_1_tibia_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.35, 0.0, 0.02]) {
+          size: [3.0, 1.5, 1.5],
+          material: shell_mauve,
+          sculpt_group: leg1_l_sc,
+          blend_with: [leg_1_femur_l]
+        }
+        bone leg_1_l_tip attach(parent_box=leg_1_tibia_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.3, 0.0, 0.0]) {
+          bio_joint: arthropod_hinge
+          rest_euler: [0, 0, 30]
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_1_tarsus_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.0, 0.0, 0.0]) {
+            size: [2.5, 1.0, 1.0],
+            material: claw_ivory,
+            sculpt_group: leg1_l_sc,
+            blend_with: [leg_1_tibia_l]
+          }
+        }
+      }
+    }
+
+    bone leg_2_l attach(parent_box=carapace_core, anchor=[-1, -0.55, -0.18], align=[0, 0, 0], offset=[0.45, -0.25, 0.0]) mirror_x(leg_2_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [0, -6, -12]
+      joint_limits: [[-25, 25], [-28, 28], [-32, 32]]
+      box leg_2_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.6, 0.0, 0.0]) {
+        size: [3.5, 1.5, 1.5],
+        material: ochre_belly,
+        sculpt_group: leg2_l_sc,
+        blend_with: [carapace_core, sternum_core]
+      }
+      bone leg_2_l_knee attach(parent_box=leg_2_femur_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+        rest_euler: [0, 0, 72]
+        joint_limits: [[-15, 15], [-15, 15], [-45, 35]]
+        box leg_2_tibia_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.35, 0.0, 0.02]) {
+          size: [3.0, 1.5, 1.5],
+          material: shell_mauve,
+          sculpt_group: leg2_l_sc,
+          blend_with: [leg_2_femur_l]
+        }
+        bone leg_2_l_tip attach(parent_box=leg_2_tibia_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.3, 0.0, 0.0]) {
+          bio_joint: arthropod_hinge
+          rest_euler: [0, 0, 30]
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_2_tarsus_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.0, 0.0, 0.0]) {
+            size: [2.5, 1.0, 1.0],
+            material: claw_ivory,
+            sculpt_group: leg2_l_sc,
+            blend_with: [leg_2_tibia_l]
+          }
+        }
+      }
+    }
+
+    bone leg_3_l attach(parent_box=carapace_core, anchor=[-1, -0.55, -0.68], align=[0, 0, 0], offset=[0.45, -0.10, 0.0]) mirror_x(leg_3_r) {
+      bio_joint: arthropod_coxa
+      rest_euler: [0, -32, -12]
+      joint_limits: [[-25, 25], [-28, 28], [-32, 32]]
+      box leg_3_femur_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.6, 0.0, 0.0]) {
+        size: [3.5, 1.5, 1.5],
+        material: ochre_belly,
+        sculpt_group: leg3_l_sc,
+        blend_with: [carapace_core, sternum_core]
+      }
+      bone leg_3_l_knee attach(parent_box=leg_3_femur_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.35, 0.0, 0.0]) {
+        bio_joint: arthropod_hinge
+        rest_euler: [0, 0, 72]
+        joint_limits: [[-15, 15], [-15, 15], [-45, 35]]
+        box leg_3_tibia_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.35, 0.0, 0.02]) {
+          size: [3.0, 1.5, 1.5],
+          material: shell_mauve,
+          sculpt_group: leg3_l_sc,
+          blend_with: [leg_3_femur_l]
+        }
+        bone leg_3_l_tip attach(parent_box=leg_3_tibia_l, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[0.3, 0.0, 0.0]) {
+          bio_joint: arthropod_hinge
+          rest_euler: [0, 0, 30]
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_3_tarsus_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.0, 0.0, 0.0]) {
+            size: [2.5, 1.0, 1.0],
+            material: claw_ivory,
+            sculpt_group: leg3_l_sc,
+            blend_with: [leg_3_tibia_l]
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle puffball_bellows {
+    origin_bone: mushroom_base,
+    insertion_bone: mushroom_belly,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    scale_bulge: 0.03
+  }
+  muscle claw_adductor_l {
+    origin_bone: claw_palm_l,
+    insertion_bone: claw_dactyl_l,
+    action_axis: x,
+    moment_arm_deg: 10.0,
+    scale_bulge: 0.02
+  }
+  muscle claw_adductor_r {
+    origin_bone: claw_r__claw_palm_l,
+    insertion_bone: claw_r__claw_dactyl_l,
+    action_axis: x,
+    moment_arm_deg: 10.0,
+    scale_bulge: 0.02
+  }
+}
+
+@behavior {
+  // 1. Calm ecological idle: rhythmic Sim(3) puffball vent-breathing, subtle shield clasp sway, alert eyestalk scan
+  clip idle_vent_breathe {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    muscle_drive puffball_bellows: activation(peak=0.42, freq_hz=0.3125, phase_deg=0, baseline=0.08)
+    key body_root.position {
+      0.0: [0, 0.00, 0],
+      0.8: [0, 0.14, 0],
+      1.6: [0, 0.02, 0],
+      2.4: [0, -0.10, 0],
+      3.2: [0, 0.00, 0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.8: [-1.2, 0.8, 0.6],
+      1.6: [0.2, 0.0, 0.0],
+      2.4: [1.0, -0.8, -0.6],
+      3.2: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Horizontally isotropic Sim(3) puffball dome respiration (sx == sz -> ZERO octagon shear!)
+    key mushroom_base.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.9: [1.02, 0.99, 1.02],
+      1.7: [1.01, 1.015, 1.01],
+      2.5: [0.985, 1.005, 0.985],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_belly.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.0: [1.055, 1.02, 1.055],
+      1.8: [1.01, 1.035, 1.01],
+      2.6: [0.97, 0.985, 0.97],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_crown.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.1: [1.025, 1.04, 1.025],
+      2.0: [0.985, 1.01, 0.985],
+      2.7: [0.975, 0.98, 0.975],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_vent.scale {
+      0.0: [1.00, 1.00, 1.00],
+      1.1: [0.97, 1.05, 0.97],
+      2.0: [1.05, 0.97, 1.05],
+      2.8: [1.00, 1.00, 1.00],
+      3.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    // Expressive top-heavy sway on mushroom_belly + mushroom_crown (base stays seated in shell collar!)
+    track mushroom_belly: wave(axis=z, amp_deg=3.4, freq_hz=0.3125, phase_deg=15)
+    track mushroom_crown: wave(axis=x, amp_deg=2.8, freq_hz=0.3125, phase_deg=-45)
+    // Curious crustacean eyestalk scanning (stays clear below mushroom rim!)
+    key eyestalk_l.rotation {
+      0.0: [0, 0, 0],
+      0.7: [-2, 6, -2],
+      1.5: [3, -5, 1],
+      2.3: [-2, 4, -1],
+      3.2: [0, 0, 0],
+      catmullrom
+    }
+    key eyestalk_r.rotation {
+      0.0: [0, 0, 0],
+      0.7: [-2, -4, 1],
+      1.5: [3, 6, -2],
+      2.3: [-2, -5, 2],
+      3.2: [0, 0, 0],
+      catmullrom
+    }
+    // Gentle breathing sway on broad Calappa shield pincers (mirrored Ry/Rz signs!)
+    track claw_l: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=15, bias_deg=-3.0)
+    track claw_r: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=15, bias_deg=-3.0)
+    track claw_palm_l: wave(axis=y, amp_deg=4.0, freq_hz=0.3125, phase_deg=30, bias_deg=-4.0)
+    track claw_r__claw_palm_l: wave(axis=y, amp_deg=-4.0, freq_hz=0.3125, phase_deg=30, bias_deg=4.0)
+    track claw_dactyl_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=0, bias_deg=-5.0)
+    track claw_r__claw_dactyl_l: wave(axis=x, amp_deg=5.0, freq_hz=0.625, phase_deg=90, bias_deg=-5.0)
+    track digger_l: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=45)
+    track digger_r: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=225)
+  }
+
+  // 2. Nimble terrestrial hexapod crab scuttle (native gait solver, in_place: true, max|root_z| == 0.0000)
+  clip walk_crab_scuttle {
+    duration_s: 1.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    gait crab_tripod {
+      pattern: hexapod_tripod,
+      froude: 0.20,
+      duty: 0.62,
+      lift_ratio: 0.13,
+      heave_ratio: 0.020,
+      pitch_deg: 1.6,
+      spine_wave_deg: 3.0,
+      in_place: true,
+      auto_bio_limits: true
+    }
+    // Top-heavy Eyeball Puffball inertia sway & bounce (carried by belly + crown -> zero shell clip!)
+    track mushroom_belly: wave(axis=z, amp_deg=6.5, freq_hz=0.833333, phase_deg=40)
+    track mushroom_crown: wave(axis=z, amp_deg=4.8, freq_hz=0.833333, phase_deg=105)
+    track mushroom_vent: wave(axis=x, amp_deg=3.2, freq_hz=1.666667, phase_deg=45)
+    key mushroom_belly.scale {
+      0.0: [1.00, 1.00, 1.00],
+      0.3: [1.03, 0.975, 1.03],
+      0.6: [0.98, 1.025, 0.98],
+      0.9: [1.03, 0.975, 1.03],
+      1.2: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    // Alert bobbing Calappa shield pincers & gaze-steady eyestalks
+    track claw_l: wave(axis=x, amp_deg=5.0, freq_hz=0.833333, phase_deg=0, bias_deg=-6.0)
+    track claw_r: wave(axis=x, amp_deg=5.0, freq_hz=0.833333, phase_deg=180, bias_deg=-6.0)
+    track claw_palm_l: wave(axis=y, amp_deg=4.5, freq_hz=0.833333, phase_deg=20, bias_deg=-6.0)
+    track claw_r__claw_palm_l: wave(axis=y, amp_deg=-4.5, freq_hz=0.833333, phase_deg=200, bias_deg=6.0)
+    track eyestalk_l: wave(axis=x, amp_deg=2.5, freq_hz=1.666667, phase_deg=90, bias_deg=1.0)
+    track eyestalk_r: wave(axis=x, amp_deg=2.5, freq_hz=1.666667, phase_deg=90, bias_deg=1.0)
+    track digger_l: wave(axis=x, amp_deg=7.5, freq_hz=0.833333, phase_deg=60)
+    track digger_r: wave(axis=x, amp_deg=7.5, freq_hz=0.833333, phase_deg=240)
+  }
+
+  // 3. Signature Updraft Wind-Geyser Blast! Brace -> Sim(3) Inhale Swell -> Explosive Dorsal Eruption -> Deflate Rebound
+  clip updraft_geyser_blast {
+    duration_s: 2.8,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    muscle_drive puffball_bellows: activation(peak=0.95, freq_hz=0.357143, phase_deg=-40, baseline=0.10)
+    // Beat 1: brace low (0-0.65s) | Beat 2: tense inhale shudder (0.65-1.35s) | Beat 3: recoil slam & geyser pump (1.35-2.15s) | Beat 4: deflate rebound (2.15-2.8s)
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.45: [0, -0.34, 0],
+      0.95: [0, -0.26, 0],
+      1.35: [0, -0.44, 0],
+      1.55: [0, -0.10, 0],
+      1.80: [0, -0.40, 0],
+      2.05: [0, -0.14, 0],
+      2.42: [0, -0.30, 0],
+      2.80: [0, 0.00, 0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [3.2, 0.0, 0.0],
+      0.95: [-1.5, 1.2, 0.8],
+      1.35: [3.8, -1.2, -0.8],
+      1.58: [-3.2, 0.0, 0.6],
+      1.82: [3.0, 0.0, -0.6],
+      2.08: [-2.4, 0.0, 0.4],
+      2.45: [2.4, 0.0, 0.0],
+      2.80: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Crisp, sculptural horizontally-isotropic Sim(3) puffball inflation -> skyward vent blast -> deflate wobble!
+    key mushroom_base.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [1.02, 0.96, 1.02],
+      1.00: [1.04, 0.99, 1.04],
+      1.32: [1.05, 0.94, 1.05],
+      1.56: [0.97, 1.05, 0.97],
+      1.80: [1.03, 0.96, 1.03],
+      2.06: [0.975, 1.04, 0.975],
+      2.42: [1.02, 0.94, 1.02],
+      2.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_belly.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [1.05, 0.94, 1.05],
+      1.02: [1.14, 1.04, 1.14],
+      1.34: [1.17, 0.92, 1.17],
+      1.58: [0.93, 1.09, 0.93],
+      1.82: [1.06, 0.95, 1.06],
+      2.08: [0.94, 1.08, 0.94],
+      2.44: [0.93, 0.90, 0.93],
+      2.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_crown.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.50: [1.02, 0.96, 1.02],
+      1.05: [1.06, 1.06, 1.06],
+      1.36: [1.02, 1.00, 1.02],
+      1.60: [1.07, 1.09, 1.07],
+      1.84: [0.98, 0.96, 0.98],
+      2.10: [1.06, 1.08, 1.06],
+      2.46: [0.94, 0.91, 0.94],
+      2.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key mushroom_vent.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.55: [0.95, 0.96, 0.95],
+      1.08: [0.90, 1.05, 0.90],
+      1.38: [0.88, 1.00, 0.88],
+      1.62: [1.16, 1.16, 1.16],
+      1.86: [1.02, 1.02, 1.02],
+      2.12: [1.14, 1.14, 1.14],
+      2.48: [0.94, 0.94, 0.94],
+      2.80: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    // Dynamic recoil shudder carried cleanly by belly + crown (base anchored in collar -> zero brow/eye clip!)
+    key mushroom_belly.rotation {
+      0.00: [0, 0, 0],
+      0.50: [6, 0, -2],
+      1.02: [-5, 0, 5],
+      1.34: [8, 0, -5],
+      1.60: [-9, 0, 3],
+      1.84: [6, 0, -3],
+      2.10: [-7, 0, 3],
+      2.46: [9, 0, 4],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key mushroom_crown.rotation {
+      0.00: [0, 0, 0],
+      0.55: [4, 0, 3],
+      1.08: [-4, 0, -4],
+      1.40: [6, 0, 4],
+      1.64: [-6, 0, -3],
+      1.88: [4, 0, 3],
+      2.14: [-5, 0, -2],
+      2.50: [6, 0, -4],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    // Protective Calappa shield brace across face during wind blast, flaring on eruption! (0 coll even at 288f!)
+    key claw_l.rotation {
+      0.00: [0, 0, 0],
+      0.48: [-4, 4, 2],
+      1.05: [-5, 4, 4],
+      1.60: [-6, -3, -2],
+      2.10: [-5, -2, -2],
+      2.48: [-3, 2, 2],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r.rotation {
+      0.00: [0, 0, 0],
+      0.48: [-4, -4, -2],
+      1.05: [-5, -4, -4],
+      1.60: [-6, 3, 2],
+      2.10: [-5, 2, 2],
+      2.48: [-3, -2, -2],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.48: [4, 2, -2],
+      1.05: [6, 0, -4],
+      1.60: [0, -18, 4],
+      2.10: [2, -14, 3],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r__claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.48: [4, -2, 2],
+      1.05: [6, 0, 4],
+      1.60: [0, 18, -4],
+      2.10: [2, 14, -3],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key eyestalk_l.rotation {
+      0.00: [0, 0, 0],
+      0.50: [8, 4, 0],
+      1.10: [10, 6, 0],
+      1.60: [-4, -4, 0],
+      2.10: [-3, -4, 0],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key eyestalk_r.rotation {
+      0.00: [0, 0, 0],
+      0.50: [8, -4, 0],
+      1.10: [10, -6, 0],
+      1.60: [-4, 4, 0],
+      2.10: [-3, 4, 0],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key digger_l.rotation {
+      0.00: [0, 0, 0],
+      0.50: [12, 0, -6],
+      1.35: [16, 0, -8],
+      1.65: [6, 0, -2],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+    key digger_r.rotation {
+      0.00: [0, 0, 0],
+      0.50: [12, 0, 6],
+      1.35: [16, 0, 8],
+      1.65: [6, 0, 2],
+      2.80: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 4. Aggressive Calappa Threat Display & Rapid Double Pincer Snap!
+  clip pincer_threat_snap {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    muscle_drive claw_adductor_l: activation(peak=0.85, freq_hz=0.909091, phase_deg=45, baseline=0.05)
+    muscle_drive claw_adductor_r: activation(peak=0.85, freq_hz=0.909091, phase_deg=45, baseline=0.05)
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.45: [0, 0.30, 0],
+      0.85: [0, -0.18, 0],
+      1.18: [0, 0.22, 0],
+      1.52: [0, -0.16, 0],
+      1.85: [0, 0.06, 0],
+      2.20: [0, 0.00, 0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [-5.5, 0.0, 0.0],
+      0.85: [3.2, 2.0, 1.2],
+      1.18: [-4.5, -2.0, -1.2],
+      1.52: [3.0, -1.5, -0.8],
+      1.85: [-1.2, 0.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Wide menacing shield flare (big lateral spread on claw_palm_l, clear of leg_1_femur & mush_base!) -> explosive double-snap!
+    key claw_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-12, -6, -4],
+      0.85: [-5, 10, 4],
+      1.18: [-10, -5, -4],
+      1.52: [-5, 8, 4],
+      1.88: [-4, -2, -1],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-12, 6, 4],
+      0.85: [-5, -10, -4],
+      1.18: [-10, 5, 4],
+      1.52: [-5, -8, -4],
+      1.88: [-4, 2, 1],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-4, -34, 12],
+      0.85: [-2, 0, -4],
+      1.18: [-4, -30, 10],
+      1.52: [-2, 0, -4],
+      1.88: [-1, -6, 2],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r__claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-4, 34, -12],
+      0.85: [-2, 0, 4],
+      1.18: [-4, 30, -10],
+      1.52: [-2, 0, 4],
+      1.88: [-1, 6, -2],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    // Articulated upper pincer dactyls open WIDE (-36 deg) then SNAP violently shut (+10 deg)!
+    key claw_dactyl_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-36, -8, 10],
+      0.82: [10, 4, -6],
+      1.18: [-32, -6, 8],
+      1.50: [10, 4, -6],
+      1.88: [-8, 0, 0],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r__claw_dactyl_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-36, 8, -10],
+      0.82: [10, -4, 6],
+      1.18: [-32, 6, -8],
+      1.50: [10, -4, 6],
+      1.88: [-8, 0, 0],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    // Top-heavy puffball whip lag on belly + crown + subtle radial snap recoil Sim(3)!
+    key mushroom_belly.rotation {
+      0.00: [0, 0, 0],
+      0.50: [-9, 0, 0],
+      0.92: [11, 0, 4],
+      1.26: [-8, 0, -4],
+      1.60: [10, 0, -3],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key mushroom_crown.rotation {
+      0.00: [0, 0, 0],
+      0.56: [-6, 0, 0],
+      0.98: [7, 0, 5],
+      1.32: [-5, 0, -5],
+      1.66: [6, 0, -3],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key mushroom_belly.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.45: [0.97, 1.03, 0.97],
+      0.85: [1.04, 0.97, 1.04],
+      1.18: [0.975, 1.025, 0.975],
+      1.52: [1.035, 0.975, 1.035],
+      2.20: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    key eyestalk_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-4, -6, 0],
+      0.85: [0, 6, 0],
+      1.18: [-4, -4, 0],
+      1.52: [0, 4, 0],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+    key eyestalk_r.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-4, 6, 0],
+      0.85: [0, -6, 0],
+      1.18: [-4, 4, 0],
+      1.52: [0, -4, 0],
+      2.20: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 5. Defensive Startle Flinch & Bunker Hunker (pitches giant Eyeball Puffball forward as predator decoy!)
+  clip startle_shell_hunker {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    ground_pin_limbs: true,
+    key body_root.position {
+      0.00: [0, 0.00, 0],
+      0.30: [0, 0.34, 0],
+      0.72: [0, -0.52, 0],
+      1.38: [0, -0.56, 0],
+      1.85: [0, -0.38, 0],
+      2.40: [0, 0.00, 0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.30: [-4.2, 0.0, 0.0],
+      0.72: [4.8, 0.0, 0.0],
+      1.15: [5.2, 1.2, 0.8],
+      1.55: [4.8, -1.2, -0.8],
+      1.92: [2.2, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Giant Eyeball Puffball snaps back on flinch, then pitches FORWARD (+10 belly + +11 crown = +21 deg decoy eye shield!)
+    key mushroom_belly.rotation {
+      0.00: [0, 0, 0],
+      0.32: [-8, 0, 0],
+      0.78: [10, 0, 0],
+      1.42: [10, 0, 2],
+      1.88: [5, 0, -2],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key mushroom_crown.rotation {
+      0.00: [0, 0, 0],
+      0.35: [-6, 0, 0],
+      0.82: [11, 0, 0],
+      1.46: [11, 0, -2],
+      1.92: [6, 0, 1],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key mushroom_belly.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.32: [0.97, 1.04, 0.97],
+      0.78: [1.06, 0.96, 1.06],
+      1.45: [1.05, 0.97, 1.05],
+      2.40: [1.00, 1.00, 1.00],
+      catmullrom
+    }
+    // Claws flare in surprise then clamp cleanly in front of mouthparts (clear above floor AND below mushroom belly!)
+    key claw_l.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-10, -5, -3],
+      0.75: [-8, 6, 3],
+      1.45: [-8, 6, 3],
+      1.90: [-4, 2, 1],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-10, 5, 3],
+      0.75: [-8, -6, -3],
+      1.45: [-8, -6, -3],
+      1.90: [-4, -2, -1],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-4, -14, 4],
+      0.75: [-2, 0, -2],
+      1.45: [-2, 0, -2],
+      1.90: [0, 0, -1],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key claw_r__claw_palm_l.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-4, 14, -4],
+      0.75: [-2, 0, 2],
+      1.45: [-2, 0, 2],
+      1.90: [0, 0, 1],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    // Eyestalks alert-peek -> tuck deep down low beneath brow -> cautious glance!
+    key eyestalk_l.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-4, -6, 0],
+      0.75: [14, 8, 0],
+      1.45: [14, 8, 0],
+      1.85: [2, 10, 0],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key eyestalk_r.rotation {
+      0.00: [0, 0, 0],
+      0.30: [-4, 6, 0],
+      0.75: [14, -8, 0],
+      1.45: [14, -8, 0],
+      1.85: [2, -10, 0],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key digger_l.rotation {
+      0.00: [0, 0, 0],
+      0.75: [14, 0, -6],
+      1.50: [14, 0, -6],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+    key digger_r.rotation {
+      0.00: [0, 0, 0],
+      0.75: [14, 0, 6],
+      1.50: [14, 0, 6],
+      2.40: [0, 0, 0],
+      catmullrom
+    }
+  }
+
+  // 6. Floor-Flush Sand-Tuck Sleep (carapace settled flush onto sand, 6 legs splayed flat at y = 0.00u, ZERO floor plunge, slow Sim(3) breathing!)
+  clip sleep_sand_tuck {
+    duration_s: 3.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    muscle_drive puffball_bellows: activation(peak=0.35, freq_hz=0.277778, phase_deg=0, baseline=0.05)
+    // Belly settled floor-flush onto sand (sternum_apron ~0.62u above y=0, all 6 leg tips exact y = 0.00u, ZERO floor plunge!)
+    key body_root.position {
+      0.00: [0, -1.32, 0],
+      0.90: [0, -1.28, 0],
+      1.80: [0, -1.34, 0],
+      2.70: [0, -1.29, 0],
+      3.60: [0, -1.32, 0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.00: [1.2, 0.0, 0.0],
+      0.90: [0.8, 0.0, 0.4],
+      1.80: [1.4, 0.0, 0.0],
+      2.70: [0.9, 0.0, -0.4],
+      3.60: [1.2, 0.0, 0.0],
+      catmullrom
+    }
+    // 6 Sprawled crab legs splayed gracefully outward & flat along sand at exact y = 0.00u (ZERO wing-flange clip, ZERO plunge!)
+    key leg_1_l.rotation {
+      0.00: [0, 4, -1],
+      1.80: [0, 4, -2],
+      3.60: [0, 4, -1],
+      catmullrom
+    }
+    key leg_1_r.rotation {
+      0.00: [0, -4, 1],
+      1.80: [0, -4, 2],
+      3.60: [0, -4, 1],
+      catmullrom
+    }
+    key leg_1_l_knee.rotation {
+      0.00: [0, 0, -33],
+      1.80: [0, 0, -32],
+      3.60: [0, 0, -33],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_knee.rotation {
+      0.00: [0, 0, 33],
+      1.80: [0, 0, 32],
+      3.60: [0, 0, 33],
+      catmullrom
+    }
+    key leg_1_l_tip.rotation {
+      0.00: [0, 0, -25],
+      1.80: [0, 0, -25],
+      3.60: [0, 0, -25],
+      catmullrom
+    }
+    key leg_1_r__leg_1_l_tip.rotation {
+      0.00: [0, 0, 25],
+      1.80: [0, 0, 25],
+      3.60: [0, 0, 25],
+      catmullrom
+    }
+    key leg_2_l.rotation {
+      0.00: [0, 0, 0],
+      1.80: [0, 0, -1],
+      3.60: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_r.rotation {
+      0.00: [0, 0, 0],
+      1.80: [0, 0, 1],
+      3.60: [0, 0, 0],
+      catmullrom
+    }
+    key leg_2_l_knee.rotation {
+      0.00: [0, 0, -30],
+      1.80: [0, 0, -29],
+      3.60: [0, 0, -30],
+      catmullrom
+    }
+    key leg_2_r__leg_2_l_knee.rotation {
+      0.00: [0, 0, 30],
+      1.80: [0, 0, 29],
+      3.60: [0, 0, 30],
+      catmullrom
+    }
+    key leg_2_l_tip.rotation {
+      0.00: [0, 0, -24],
+      1.80: [0, 0, -24],
+      3.60: [0, 0, -24],
+      catmullrom
+    }
+    key leg_2_r__leg_2_l_tip.rotation {
+      0.00: [0, 0, 24],
+      1.80: [0, 0, 24],
+      3.60: [0, 0, 24],
+      catmullrom
+    }
+    key leg_3_l.rotation {
+      0.00: [0, -4, 0],
+      1.80: [0, -4, -1],
+      3.60: [0, -4, 0],
+      catmullrom
+    }
+    key leg_3_r.rotation {
+      0.00: [0, 4, 0],
+      1.80: [0, 4, 1],
+      3.60: [0, 4, 0],
+      catmullrom
+    }
+    key leg_3_l_knee.rotation {
+      0.00: [0, 0, -30],
+      1.80: [0, 0, -29],
+      3.60: [0, 0, -30],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_knee.rotation {
+      0.00: [0, 0, 30],
+      1.80: [0, 0, 29],
+      3.60: [0, 0, 30],
+      catmullrom
+    }
+    key leg_3_l_tip.rotation {
+      0.00: [0, 0, -24],
+      1.80: [0, 0, -24],
+      3.60: [0, 0, -24],
+      catmullrom
+    }
+    key leg_3_r__leg_3_l_tip.rotation {
+      0.00: [0, 0, 24],
+      1.80: [0, 0, 24],
+      3.60: [0, 0, 24],
+      catmullrom
+    }
+    // Slow serene Sim(3) sleeping puffball dome breathing
+    key mushroom_base.scale {
+      0.00: [1.01, 0.99, 1.01],
+      1.00: [1.03, 0.98, 1.03],
+      1.90: [1.00, 1.00, 1.00],
+      2.80: [1.025, 0.985, 1.025],
+      3.60: [1.01, 0.99, 1.01],
+      catmullrom
+    }
+    key mushroom_belly.scale {
+      0.00: [1.02, 0.97, 1.02],
+      1.10: [1.07, 1.00, 1.07],
+      2.00: [1.00, 0.96, 1.00],
+      2.90: [1.055, 0.99, 1.055],
+      3.60: [1.02, 0.97, 1.02],
+      catmullrom
+    }
+    key mushroom_crown.scale {
+      0.00: [1.00, 0.98, 1.00],
+      1.20: [1.035, 1.025, 1.035],
+      2.10: [0.99, 0.97, 0.99],
+      3.00: [1.025, 1.015, 1.025],
+      3.60: [1.00, 0.98, 1.00],
+      catmullrom
+    }
+    key mushroom_vent.scale {
+      0.00: [0.98, 0.98, 0.98],
+      1.25: [1.04, 1.03, 1.04],
+      2.15: [0.97, 0.97, 0.97],
+      3.60: [0.98, 0.98, 0.98],
+      catmullrom
+    }
+    track mushroom_belly: wave(axis=x, amp_deg=2.2, freq_hz=0.277778, phase_deg=0, bias_deg=4.5)
+    track mushroom_crown: wave(axis=z, amp_deg=2.0, freq_hz=0.277778, phase_deg=45)
+    // Claws nestled comfortably in front of tucked face (clear below mush_base AND above sand floor!)
+    key claw_l.rotation {
+      0.00: [-10, 4, 2],
+      1.80: [-9, 5, 3],
+      3.60: [-10, 4, 2],
+      catmullrom
+    }
+    key claw_r.rotation {
+      0.00: [-10, -4, -2],
+      1.80: [-9, -5, -3],
+      3.60: [-10, -4, -2],
+      catmullrom
+    }
+    key claw_palm_l.rotation {
+      0.00: [0, -4, -2],
+      1.80: [2, -2, -3],
+      3.60: [0, -4, -2],
+      catmullrom
+    }
+    key claw_r__claw_palm_l.rotation {
+      0.00: [0, 4, 2],
+      1.80: [2, 2, 3],
+      3.60: [0, 4, 2],
+      catmullrom
+    }
+    // Drowsily drooped crab eyestalks & nestled sand-digging paddles
+    key eyestalk_l.rotation {
+      0.00: [14, 6, 0],
+      1.80: [16, 7, 0],
+      3.60: [14, 6, 0],
+      catmullrom
+    }
+    key eyestalk_r.rotation {
+      0.00: [14, -6, 0],
+      1.80: [16, -7, 0],
+      3.60: [14, -6, 0],
+      catmullrom
+    }
+    key digger_l.rotation {
+      0.00: [12, 0, -8],
+      1.80: [14, 0, -10],
+      3.60: [12, 0, -8],
+      catmullrom
+    }
+    key digger_r.rotation {
+      0.00: [12, 0, 8],
+      1.80: [14, 0, 10],
+      3.60: [12, 0, 8],
+      catmullrom
+    }
+  }
+}

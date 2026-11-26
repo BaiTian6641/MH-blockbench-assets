@@ -1,0 +1,1437 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  dsl_version: "4.1",
+  audit_profile: sculpted,
+  size_step: 0.5,
+  units_per_block: 16,
+  texel_density: 32
+}
+
+@layout {
+  budget max_boxes = 80;
+  budget max_bones = 36;
+  envelope grounded = false;
+  envelope min_ground_y = 0.0;
+}
+
+@palette {
+  velvet_indigo: ramp(base_lch=[0.30, 0.09, 272], steps=5, hue_shift=[-14, 14])
+  pearl_fur:     ramp(base_lch=[0.88, 0.03, 82],  steps=5, hue_shift=[-10, 10])
+  antique_gold:  ramp(base_lch=[0.74, 0.13, 82],  steps=5, hue_shift=[-14, 12])
+  lantern_gold:  ramp(base_lch=[0.86, 0.15, 86],  steps=5, hue_shift=[-10, 12], emissive=true)
+  wing_cyan:     ramp(base_lch=[0.52, 0.13, 215], steps=5, hue_shift=[-18, 16])
+  wing_magenta:  ramp(base_lch=[0.46, 0.15, 318], steps=5, hue_shift=[-18, 16])
+}
+
+@rig {
+  root bone thorax {
+    pivot_local: [0, 11.0, 0]
+    sculpt_group: body_core_sg
+
+    box thorax_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+      size: [7.0, 5.5, 6.5],
+      material: velvet_indigo,
+      sculpt_group: [body_core_sg, wing_sock_sg, tarsus_sock_sg]
+    }
+    box thorax_dome_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.7, -0.2]) {
+      size: [5.5, 1.5, 5.0],
+      material: velvet_indigo,
+      sculpt_group: [body_core_sg, wing_sock_sg]
+    }
+    box thorax_belly_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.5, 0.1]) {
+      size: [5.0, 1.5, 5.0],
+      material: velvet_indigo,
+      sculpt_group: [body_core_sg, tarsus_sock_sg]
+    }
+    box thorax_collar_main place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.2, 2.5]) {
+      size: [8.0, 4.5, 3.5],
+      rotate: [-10, 0, 0],
+      material: pearl_fur,
+      sculpt_group: [body_core_sg, collar_sock_sg]
+    }
+    box thorax_mantle_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.3, 0.2, -0.4]) {
+      size: [2.0, 4.5, 5.0],
+      rotate: [0, -10, 18],
+      material: velvet_indigo,
+      sculpt_group: [body_core_sg, wing_sock_sg]
+    }
+    box thorax_mantle_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[3.3, 0.2, -0.4]) {
+      size: [2.0, 4.5, 5.0],
+      rotate: [0, 10, -18],
+      material: velvet_indigo,
+      sculpt_group: [body_core_sg, wing_sock_sg]
+    }
+
+    bone fur_collar joint(parent=thorax_core, at=[0, 0.0, 2.8], align=[0, 0, 0]) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-12, 12], [-10, 10], [-10, 10]]
+      sculpt_group: [collar_sg, collar_sock_sg]
+
+      box collar_chest_bib place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.9, 0.4]) {
+        size: [5.5, 2.5, 2.5],
+        rotate: [22, 0, 0],
+        material: pearl_fur,
+        sculpt_group: [collar_sg, collar_sock_sg],
+        blend_with: [thorax_core, thorax_collar_main, thorax_belly_keel]
+      }
+      box collar_ruff_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.6, 0.4, 0.35]) {
+        size: [2.0, 3.0, 2.5],
+        rotate: [-10, -24, 16],
+        material: pearl_fur,
+        sculpt_group: [collar_sg, collar_sock_sg],
+        blend_with: [thorax_core, thorax_collar_main, thorax_mantle_l]
+      }
+      box collar_ruff_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[3.6, 0.4, 0.35]) {
+        size: [2.0, 3.0, 2.5],
+        rotate: [-10, 24, -16],
+        material: pearl_fur,
+        sculpt_group: [collar_sg, collar_sock_sg],
+        blend_with: [thorax_core, thorax_collar_main, thorax_mantle_r]
+      }
+    }
+
+    // W4 Fix #3: Cozy Nestled, Softly Rounded Pole-A Moth Head (Zero 90-deg crate front!)
+    bone head joint(parent=thorax_core, at=[0, 0.55, 3.3], align=[0, 0, 0]) {
+      rest_euler: [8, 0, 0]
+      joint_limits: [[-28, 32], [-34, 34], [-26, 26]]
+      sculpt_group: [head_sg, collar_sock_sg]
+
+      box head_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.0, 1.2]) {
+        size: [4.5, 4.0, 4.0],
+        uv_scale: 2,
+        material: velvet_indigo,
+        sculpt_group: [head_sg, ant_sock_sg, collar_sock_sg],
+        blend_with: [thorax_core, thorax_collar_main, collar_chest_bib, collar_ruff_l, collar_ruff_r]
+      }
+      box head_crown_dome place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.0, 0.95]) {
+        size: [3.5, 1.5, 3.0],
+        material: velvet_indigo,
+        sculpt_group: [head_sg, ant_sock_sg]
+      }
+      box head_forehead_bevel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.65, 2.15]) {
+        size: [3.0, 1.0, 2.0],
+        rotate: [28, 0, 0],
+        material: velvet_indigo,
+        sculpt_group: [head_sg, ant_sock_sg]
+      }
+      box head_chin_puff place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.75, 1.45]) {
+        size: [3.5, 1.0, 2.5],
+        rotate: [18, 0, 0],
+        material: pearl_fur,
+        sculpt_group: [head_sg, collar_sock_sg],
+        blend_with: [collar_chest_bib, thorax_collar_main]
+      }
+      // Pulled forward to gently hug & bevel the lower-side corners of head_core without blocking the flush eyes!
+      box head_cheek_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.0, -0.55, 1.45]) {
+        size: [1.5, 2.0, 2.5],
+        rotate: [8, -22, 16],
+        material: pearl_fur,
+        sculpt_group: [head_sg, collar_sock_sg],
+        blend_with: [collar_ruff_l, collar_chest_bib, thorax_collar_main]
+      }
+      box head_cheek_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.0, -0.55, 1.45]) {
+        size: [1.5, 2.0, 2.5],
+        rotate: [8, 22, -16],
+        material: pearl_fur,
+        sculpt_group: [head_sg, collar_sock_sg],
+        blend_with: [collar_ruff_r, collar_chest_bib, thorax_collar_main]
+      }
+      box head_crest_gem place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.9, 2.55]) {
+        size: [1.0, 1.0, 1.0],
+        rotate: [18, 0, 45],
+        material: antique_gold,
+        sculpt_group: head_sg
+      }
+
+      // Delicate Sweeping Outward (+Rz on -X!) Feathered Gold Silk-Moth Antennae
+      bone ant_l_1 joint(parent=head_core, at=[-1.3, 1.8, 0.75], align=[0, 0, 0]) mirror_x(ant_r_1) {
+        rest_euler: [18, -14, 30]
+        joint_limits: [[-35, 35], [-28, 28], [-28, 28]]
+        sculpt_group: [ant_l_sg, ant_sock_sg]
+
+        box ant_stem_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.3, 0]) {
+          size: [1.0, 3.5, 0.5],
+          material: antique_gold,
+          sculpt_group: [ant_l_sg, ant_sock_sg],
+          blend_with: [head_core, head_crown_dome, head_forehead_bevel]
+        }
+        box ant_plume_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.5, 1.75, 0.0]) {
+          size: [1.5, 3.0, 0.5],
+          rotate: [0, 16, 0],
+          material: antique_gold,
+          sculpt_group: ant_l_sg,
+          blend_with: [head_core, head_crown_dome]
+        }
+
+        bone ant_l_2 joint(parent=ant_stem_1, at=[0, 1.6, 0], align=[0, 0, 0]) {
+          rest_euler: [-12, -16, 24]
+          joint_limits: [[-35, 35], [-28, 28], [-28, 28]]
+          sculpt_group: ant_l_sg
+
+          box ant_stem_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.2, 0]) {
+            size: [0.5, 3.0, 0.5],
+            material: antique_gold,
+            sculpt_group: ant_l_sg,
+            blend_with: [ant_stem_1, ant_plume_1]
+          }
+          box ant_plume_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.6, 1.5, 0.15]) {
+            size: [2.0, 3.0, 0.5],
+            rotate: [0, 14, 0],
+            material: antique_gold,
+            sculpt_group: ant_l_sg,
+            blend_with: [ant_stem_1, ant_plume_1]
+          }
+        }
+      }
+    }
+
+    // Tiny tucked velvet moth legs (named tarsus_* -> FLOATING auto-stance in verify_bbmodel_ground!)
+    bone tarsus_f_l joint(parent=thorax_core, at=[-2.0, -2.8, 1.5], align=[0, 0, 0]) mirror_x(tarsus_f_r) {
+      rest_euler: [22, -10, 14]
+      joint_limits: [[-30, 35], [-20, 20], [-20, 20]]
+      sculpt_group: [tarsus_f_l_sg, tarsus_sock_sg]
+
+      box tarsus_f_up place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.7, 0]) {
+        size: [1.5, 2.0, 1.5],
+        material: velvet_indigo,
+        sculpt_group: [tarsus_f_l_sg, tarsus_sock_sg],
+        blend_with: [thorax_core, thorax_belly_keel, thorax_collar_main, collar_chest_bib]
+      }
+      box tarsus_f_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -1.7, 0.5]) {
+        size: [1.0, 1.5, 2.0],
+        rotate: [-26, 0, 0],
+        material: pearl_fur,
+        sculpt_group: tarsus_f_l_sg
+      }
+    }
+
+    bone tarsus_m_l joint(parent=thorax_core, at=[-2.2, -2.9, -1.0], align=[0, 0, 0]) mirror_x(tarsus_m_r) {
+      rest_euler: [34, -8, 12]
+      joint_limits: [[-30, 35], [-20, 20], [-20, 20]]
+      sculpt_group: [tarsus_m_l_sg, tarsus_sock_sg]
+
+      box tarsus_m_up place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.7, 0]) {
+        size: [1.5, 2.0, 1.5],
+        material: velvet_indigo,
+        sculpt_group: [tarsus_m_l_sg, tarsus_sock_sg],
+        blend_with: [thorax_core, thorax_belly_keel, abdomen_waist]
+      }
+      box tarsus_m_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.0, -1.7, 0.5]) {
+        size: [1.0, 1.5, 2.0],
+        rotate: [-24, 0, 0],
+        material: pearl_fur,
+        sculpt_group: tarsus_m_l_sg
+      }
+    }
+
+    // W4 Fix #2: Compact Organic Teardrop Lantern-Belly with PROUD Floating Gold Astrolabe Gimbal Ring!
+    bone abdomen joint(parent=thorax_core, at=[0, -0.5, -3.0], align=[0, 0, 0]) {
+      rest_euler: [-15, 0, 0]
+      joint_limits: [[-28, 28], [-22, 22], [-18, 18]]
+      sculpt_group: abdomen_sg
+
+      box abdomen_waist place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.1, -0.7]) {
+        size: [5.5, 5.5, 2.5],
+        material: velvet_indigo,
+        sculpt_group: [abdomen_sg, body_core_sg],
+        blend_with: [thorax_core, thorax_dome_cap, thorax_belly_keel, thorax_mantle_l, thorax_mantle_r]
+      }
+      // Smoothly seated curved gold lantern ribs (front end flush inside waist -> ZERO splinters, interlocking proud ring & tapered cap!)
+      box lantern_rib_top place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.30, -3.40]) {
+        size: [0.5, 0.5, 4.0],
+        rotate: [-9, 0, 0],
+        material: antique_gold,
+        sculpt_group: [abdomen_sg, lantern_cage_sg]
+      }
+      box lantern_rib_bot place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.10, -3.40]) {
+        size: [0.5, 0.5, 4.0],
+        rotate: [9, 0, 0],
+        material: antique_gold,
+        sculpt_group: [abdomen_sg, lantern_cage_sg]
+      }
+      box lantern_rib_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.20, 0.1, -3.40]) {
+        size: [0.5, 0.5, 4.0],
+        rotate: [0, 9, 0],
+        material: antique_gold,
+        sculpt_group: [abdomen_sg, lantern_cage_sg]
+      }
+      box lantern_rib_r place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.20, 0.1, -3.40]) {
+        size: [0.5, 0.5, 4.0],
+        rotate: [0, -9, 0],
+        material: antique_gold,
+        sculpt_group: [abdomen_sg, lantern_cage_sg]
+      }
+
+      // PROUD Equatorial Gold Astrolabe Gimbal Ring (cleanly OUTSIDE the compact crystalline lantern orb & interlocked with ribs!)
+      bone astrolabe_ring joint(parent=lantern_rib_top, at=[0, -2.20, 0.0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[-20, 20], [-20, 20], [-45, 45]]
+        sculpt_group: [ring_sg, lantern_cage_sg]
+
+        box ring_ul place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.42, 1.42, 0.0]) {
+          size: [0.5, 3.5, 0.5],
+          rotate: [0, 0, -45],
+          material: antique_gold,
+          sculpt_group: [ring_sg, lantern_cage_sg],
+          blend_with: [lantern_rib_top, lantern_rib_l]
+        }
+        box ring_ur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.42, 1.42, 0.0]) {
+          size: [0.5, 3.5, 0.5],
+          rotate: [0, 0, 45],
+          material: antique_gold,
+          sculpt_group: [ring_sg, lantern_cage_sg],
+          blend_with: [lantern_rib_top, lantern_rib_r]
+        }
+        box ring_dl place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.42, -1.42, 0.0]) {
+          size: [0.5, 3.5, 0.5],
+          rotate: [0, 0, 45],
+          material: antique_gold,
+          sculpt_group: [ring_sg, lantern_cage_sg],
+          blend_with: [lantern_rib_bot, lantern_rib_l]
+        }
+        box ring_dr place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.42, -1.42, 0.0]) {
+          size: [0.5, 3.5, 0.5],
+          rotate: [0, 0, -45],
+          material: antique_gold,
+          sculpt_group: [ring_sg, lantern_cage_sg],
+          blend_with: [lantern_rib_bot, lantern_rib_r]
+        }
+      }
+
+      // Sim(3) Breathing Starlight-Gold 4-Point Gemini Lantern Orb (compact crystal cleanly inside proud gold cage!)
+      bone lantern_orb joint(parent=abdomen_waist, at=[0, 0.0, -2.70], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[-10, 10], [-10, 10], [-180, 180]]
+        sculpt_group: [orb_sg, lantern_cage_sg]
+
+        box lantern_core_main place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+          size: [2.5, 2.5, 4.0],
+          material: lantern_gold,
+          sculpt_group: [orb_sg, lantern_cage_sg],
+          blend_with: [abdomen_waist, lantern_rib_top, lantern_rib_bot, lantern_rib_l, lantern_rib_r, abdomen_rump_cap]
+        }
+        box lantern_core_prism place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+          size: [3.0, 3.0, 3.5],
+          rotate: [0, 0, 45],
+          material: lantern_gold,
+          sculpt_group: [orb_sg, lantern_cage_sg],
+          blend_with: [abdomen_waist, lantern_rib_top, lantern_rib_bot, lantern_rib_l, lantern_rib_r, abdomen_rump_cap]
+        }
+      }
+
+      // Sleek Tapered Teardrop Lantern Cap + 4-Point Gemini Star Finial
+      bone abdomen_tip joint(parent=lantern_rib_top, at=[0, -2.20, -1.75], align=[0, 0, 0]) {
+        rest_euler: [12, 0, 0]
+        joint_limits: [[-24, 24], [-22, 22], [-22, 22]]
+        sculpt_group: [tip_sg, lantern_cage_sg]
+
+        box abdomen_rump_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -0.45]) {
+          size: [3.5, 3.5, 2.0],
+          material: velvet_indigo,
+          sculpt_group: [tip_sg, lantern_cage_sg],
+          blend_with: [lantern_rib_top, lantern_rib_bot, lantern_rib_l, lantern_rib_r, lantern_core_main, lantern_core_prism]
+        }
+        box abdomen_finial place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.75]) {
+          size: [1.5, 1.5, 2.5],
+          rotate: [0, 0, 45],
+          material: antique_gold,
+          sculpt_group: tip_sg
+        }
+        box finial_star_h place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.7]) {
+          size: [4.5, 0.5, 2.0],
+          material: antique_gold,
+          sculpt_group: tip_sg
+        }
+        box finial_star_v place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.1]) {
+          size: [0.5, 4.5, 2.0],
+          material: antique_gold,
+          sculpt_group: tip_sg
+        }
+      }
+    }
+
+    // W4 Fix #1: Forward-Swept Neon Cyan Forewings + Broad Uncovered Neon Violet-Magenta Swallowtail Hindwings!
+    bone wing_fore_l_in joint(parent=thorax_core, at=[-3.0, 1.5, -0.45], align=[0, 0, 0]) mirror_x(wing_fore_r_in) {
+      // Positive +Ry=+12 sweeps forewings gracefully FORWARD so hindwings shine uncovered behind them!
+      rest_euler: [-10, 12, -16]
+      joint_limits: [[-45, 45], [-75, 45], [-65, 65]]
+      sculpt_group: [wing_fl_sg, wing_sock_sg]
+
+      box fw_spar_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.0, 0.0, 0.55]) {
+        size: [9.5, 1.0, 1.0],
+        material: antique_gold,
+        sculpt_group: [wing_fl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_dome_cap, thorax_mantle_l, thorax_mantle_r]
+      }
+      box fw_brace_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.0, 0.0, -1.25]) {
+        size: [8.0, 0.5, 1.0],
+        rotate: [0, -14, 0],
+        material: antique_gold,
+        sculpt_group: [wing_fl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_dome_cap, thorax_mantle_l, thorax_mantle_r]
+      }
+      box fw_membrane_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.1, 0.15, -1.75]) {
+        size: [9.0, 0.5, 6.5],
+        material: wing_cyan,
+        sculpt_group: [wing_fl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_dome_cap, thorax_mantle_l, thorax_mantle_r]
+      }
+
+      bone wing_fore_l_out joint(parent=fw_spar_in, at=[-4.3, 0.0, 0.0], align=[0, 0, 0]) {
+        rest_euler: [-6, -10, 10]
+        joint_limits: [[-40, 40], [-75, 45], [-55, 55]]
+        sculpt_group: wing_fl_sg
+
+        box fw_spar_out place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.4, 0.0, 0.0]) {
+          size: [10.5, 1.0, 1.0],
+          material: antique_gold,
+          sculpt_group: wing_fl_sg,
+          blend_with: [fw_spar_in, fw_brace_in, fw_membrane_in]
+        }
+        box fw_membrane_out place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.8, -0.12, -3.4]) {
+          size: [11.0, 0.5, 7.5],
+          material: wing_cyan,
+          sculpt_group: wing_fl_sg,
+          blend_with: [fw_spar_in, fw_brace_in, fw_membrane_in]
+        }
+        box fw_prism_lobe place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.8, 0.25, -4.1]) {
+          size: [6.0, 0.5, 4.5],
+          rotate: [4, -18, -4],
+          material: wing_cyan,
+          sculpt_group: wing_fl_sg,
+          blend_with: [fw_spar_in, fw_brace_in, fw_membrane_in]
+        }
+      }
+    }
+
+    // Broad, Uncovered Neon Violet-Magenta Hindwings flowing smoothly into tapered Luna-moth swallowtails!
+    bone wing_hind_l_in joint(parent=thorax_core, at=[-2.9, 0.0, -2.1], align=[0, 0, 0]) mirror_x(wing_hind_r_in) {
+      rest_euler: [-4, -12, 4]
+      joint_limits: [[-45, 45], [-65, 55], [-60, 60]]
+      sculpt_group: [wing_hl_sg, wing_sock_sg]
+
+      box hw_spar_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.4, 0.0, 0.6]) {
+        size: [8.0, 1.0, 1.0],
+        material: antique_gold,
+        sculpt_group: [wing_hl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_mantle_l, thorax_mantle_r, abdomen_waist]
+      }
+      box hw_brace_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.8, 0.0, -2.0]) {
+        size: [8.5, 0.5, 1.0],
+        rotate: [0, -28, 0],
+        material: antique_gold,
+        sculpt_group: [wing_hl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_mantle_l, thorax_mantle_r, abdomen_waist]
+      }
+      box hw_membrane_in place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.85, -0.10, -2.75]) {
+        size: [9.0, 0.5, 7.5],
+        material: wing_magenta,
+        sculpt_group: [wing_hl_sg, wing_sock_sg],
+        blend_with: [thorax_core, thorax_mantle_l, thorax_mantle_r, abdomen_waist]
+      }
+
+      // Smoothly continuous curved outer hindwing lobe + tapered Luna-moth swallowtail streamer (ZERO 90-deg L-kink!)
+      bone wing_hind_l_tail joint(parent=hw_brace_in, at=[-3.3, 0.0, -1.6], align=[0, 0, 0]) {
+        rest_euler: [-4, 24, 2]
+        joint_limits: [[-45, 45], [-60, 50], [-45, 45]]
+        sculpt_group: wing_hl_sg
+
+        box hw_tail_rib place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.5, 0.0, -3.5]) {
+          size: [1.0, 0.5, 8.5],
+          rotate: [0, 8, 0],
+          material: antique_gold,
+          sculpt_group: wing_hl_sg,
+          blend_with: [hw_spar_in, hw_brace_in, hw_membrane_in]
+        }
+        box hw_tail_membrane place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.9, 0.22, -2.2]) {
+          size: [5.5, 0.5, 6.0],
+          rotate: [0, 12, 0],
+          material: wing_magenta,
+          sculpt_group: wing_hl_sg,
+          blend_with: [hw_spar_in, hw_brace_in, hw_membrane_in]
+        }
+        box hw_tail_streamer place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.9, -0.12, -6.2]) {
+          size: [2.5, 0.5, 5.5],
+          rotate: [0, 6, 0],
+          material: wing_magenta,
+          sculpt_group: wing_hl_sg,
+          blend_with: [hw_spar_in, hw_brace_in, hw_membrane_in]
+        }
+      }
+    }
+  }
+}
+
+@behavior {
+  clip idle_zero_g_drift {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    flight hover_drift {
+      mode: hover,
+      in_place: true,
+      flap_hz: 0.4167,
+      stroke_deg: 27.0,
+      sweep_deg: 1.5,
+      pronation_deg: 5.0,
+      elbow_fold_deg: 15.0,
+      pair_phase_deg: 14.0,
+      lift_recoil_u: 1.8,
+      body_pitch_deg: 5.0,
+      head_stabilize: 0.80,
+      tail_counter_deg: 12.0,
+      limb_tuck: 0.22
+    }
+      key fur_collar.rotation {
+        0.00: [6.00, 0.00, 0.00],
+        1.20: [8.00, 0.00, 0.00],
+        2.40: [6.00, 0.00, 0.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [0.97, 0.97, 0.98],
+        0.60: [1.08, 1.08, 1.05],
+        1.20: [1.01, 1.01, 1.00],
+        1.80: [0.95, 0.95, 0.97],
+        2.40: [0.97, 0.97, 0.98],
+        catmullrom
+      }
+      key lantern_orb.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        1.20: [0.00, 0.00, 22.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [0.00, 0.00, -12.00],
+        0.80: [7.00, 9.00, 16.00],
+        1.60: [-6.00, -8.00, 4.00],
+        2.40: [0.00, 0.00, -12.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [-6.00, 0.00, 4.00],
+        0.80: [10.00, -7.00, 12.00],
+        1.60: [2.00, 5.00, -5.00],
+        2.40: [-6.00, 0.00, 4.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [-6.00, -0.00, -4.00],
+        0.80: [10.00, 7.00, -12.00],
+        1.60: [2.00, -5.00, 5.00],
+        2.40: [-6.00, -0.00, -4.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [-4.00, 0.00, 3.00],
+        0.95: [12.00, -7.00, 10.00],
+        1.75: [-9.00, 6.00, -6.00],
+        2.40: [-4.00, 0.00, 3.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [-4.00, -0.00, -3.00],
+        0.95: [12.00, 7.00, -10.00],
+        1.75: [-9.00, -6.00, 6.00],
+        2.40: [-4.00, -0.00, -3.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [-6.00, 0.00, 3.00],
+        1.20: [8.00, 0.00, -4.00],
+        2.40: [-6.00, 0.00, 3.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [-6.00, -0.00, -3.00],
+        1.20: [8.00, -0.00, 4.00],
+        2.40: [-6.00, -0.00, -3.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [-8.00, 0.00, 3.00],
+        1.20: [-2.00, 0.00, -2.00],
+        2.40: [-8.00, 0.00, 3.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [-8.00, -0.00, -3.00],
+        1.20: [-2.00, -0.00, 2.00],
+        2.40: [-8.00, -0.00, -3.00],
+        catmullrom
+      }
+  }
+
+  clip cruise_aether_flutter {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    flight aether_cruise {
+      mode: cruise,
+      in_place: true,
+      flap_hz: 1.25,
+      stroke_deg: 28.0,
+      sweep_deg: 1.5,
+      pronation_deg: 5.5,
+      elbow_fold_deg: 14.0,
+      pair_phase_deg: 12.0,
+      lift_recoil_u: 1.7,
+      body_pitch_deg: 15.0,
+      head_stabilize: 0.85,
+      tail_counter_deg: 12.0,
+      limb_tuck: 0.52
+    }
+      key fur_collar.rotation {
+        0.00: [7.00, 0.00, 0.00],
+        0.80: [9.00, 0.00, 0.00],
+        1.60: [7.00, 0.00, 0.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [1.00, 1.00, 1.00],
+        0.40: [1.09, 1.09, 1.05],
+        0.80: [0.97, 0.97, 0.99],
+        1.20: [1.09, 1.09, 1.05],
+        1.60: [1.00, 1.00, 1.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [6.00, 0.00, -16.00],
+        0.80: [-6.00, 8.00, 18.00],
+        1.60: [6.00, 0.00, -16.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [-16.00, 6.00, -6.00],
+        0.40: [-10.00, 4.00, -2.00],
+        0.80: [-18.00, 8.00, -8.00],
+        1.20: [-10.00, 4.00, -2.00],
+        1.60: [-16.00, 6.00, -6.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [-16.00, -6.00, 6.00],
+        0.40: [-10.00, -4.00, 2.00],
+        0.80: [-18.00, -8.00, 8.00],
+        1.20: [-10.00, -4.00, 2.00],
+        1.60: [-16.00, -6.00, 6.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [-14.00, 4.00, -4.00],
+        0.50: [-6.00, 2.00, 2.00],
+        1.00: [-16.00, 6.00, -6.00],
+        1.60: [-14.00, 4.00, -4.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [-14.00, -4.00, 4.00],
+        0.50: [-6.00, -2.00, -2.00],
+        1.00: [-16.00, -6.00, 6.00],
+        1.60: [-14.00, -4.00, 4.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [10.00, 2.00, -4.00],
+        0.80: [16.00, 2.00, -6.00],
+        1.60: [10.00, 2.00, -4.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [10.00, -2.00, 4.00],
+        0.80: [16.00, -2.00, 6.00],
+        1.60: [10.00, -2.00, 4.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [-12.00, 2.00, -4.00],
+        0.80: [-6.00, 2.00, -2.00],
+        1.60: [-12.00, 2.00, -4.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [-12.00, -2.00, 4.00],
+        0.80: [-6.00, -2.00, 2.00],
+        1.60: [-12.00, -2.00, 4.00],
+        catmullrom
+      }
+  }
+
+  clip lantern_pulse_beacon {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+      key thorax.position {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [0.00, 0.90, 0.00],
+        1.15: [0.00, 2.15, 0.00],
+        1.75: [0.00, 1.05, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key thorax.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [6.00, 0.00, 0.00],
+        1.15: [-13.00, 0.00, 0.00],
+        1.75: [-4.00, 0.00, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key fur_collar.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [5.00, 0.00, 0.00],
+        1.15: [-5.00, 0.00, 0.00],
+        1.75: [-2.00, 0.00, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key head.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [9.00, 0.00, 0.00],
+        1.15: [-13.00, 0.00, 0.00],
+        1.75: [-2.00, 0.00, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-13.00, 6.00, -9.00],
+        1.15: [20.00, -11.00, 18.00],
+        1.75: [7.00, -4.00, 9.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [-13.00, -6.00, 9.00],
+        1.15: [20.00, 11.00, -18.00],
+        1.75: [7.00, 4.00, -9.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-11.00, 5.00, -7.00],
+        1.15: [16.00, -11.00, 15.00],
+        1.75: [10.00, -6.00, 8.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [-11.00, -5.00, 7.00],
+        1.15: [16.00, 11.00, -15.00],
+        1.75: [10.00, 6.00, -8.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [10.00, 4.00, -4.00],
+        1.15: [-12.00, -6.00, 9.00],
+        1.75: [-2.00, -2.00, 4.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [10.00, -4.00, 4.00],
+        1.15: [-12.00, 6.00, -9.00],
+        1.75: [-2.00, 2.00, -4.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-6.00, 2.00, -3.00],
+        1.15: [-14.00, -4.00, 7.00],
+        1.75: [-4.00, 0.00, 2.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [-6.00, -2.00, 3.00],
+        1.15: [-14.00, 4.00, -7.00],
+        1.75: [-4.00, -0.00, -2.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key abdomen.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-11.00, 0.00, 0.00],
+        1.15: [20.00, 0.00, 0.00],
+        1.75: [9.00, 0.00, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-12.00, -12.00, -28.00],
+        1.15: [16.00, 16.00, 41.00],
+        1.75: [8.00, -12.00, -20.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [1.00, 1.00, 1.00],
+        0.55: [0.90, 0.90, 0.94],
+        1.15: [1.30, 1.30, 1.18],
+        1.75: [1.14, 1.14, 1.08],
+        2.40: [1.00, 1.00, 1.00],
+        catmullrom
+      }
+      key lantern_orb.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [0.00, 0.00, -22.00],
+        1.15: [0.00, 0.00, 90.00],
+        1.75: [0.00, 0.00, 45.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key abdomen_tip.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-8.00, 0.00, 10.00],
+        1.15: [15.00, 0.00, -20.00],
+        1.75: [6.00, 0.00, -10.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-4.00, -8.00, -18.00],
+        1.15: [8.00, 14.00, -30.00],
+        1.75: [-4.00, 6.00, 12.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [-4.00, 8.00, 18.00],
+        1.15: [8.00, -14.00, 30.00],
+        1.75: [-4.00, -6.00, -12.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_fore_l_out.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [-3.00, -6.00, 10.00],
+        1.15: [6.00, 12.00, -18.00],
+        1.75: [-4.00, -4.00, 10.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in__wing_fore_l_out.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [-3.00, 6.00, -10.00],
+        1.15: [6.00, -12.00, 18.00],
+        1.75: [-4.00, 4.00, -10.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_hind_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [4.00, 4.00, -10.00],
+        1.15: [-6.00, 12.00, 18.00],
+        1.75: [-4.00, 6.00, 18.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [4.00, -4.00, 10.00],
+        1.15: [-6.00, -12.00, -18.00],
+        1.75: [-4.00, -6.00, -18.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_hind_l_tail.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.55: [5.00, 4.00, -4.00],
+        1.15: [-8.00, 14.00, 10.00],
+        1.75: [-6.00, 8.00, 12.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in__wing_hind_l_tail.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.55: [5.00, -4.00, 4.00],
+        1.15: [-8.00, -14.00, -10.00],
+        1.75: [-6.00, -8.00, -12.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+  }
+
+  clip startle_origami_curl {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+      key thorax.position {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [0.00, 1.60, 0.00],
+        0.72: [0.00, 0.45, 0.00],
+        1.22: [0.00, 0.72, 0.00],
+        1.70: [0.00, 1.05, 0.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key thorax.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-14.00, 0.00, 0.00],
+        0.72: [12.00, 0.00, 0.00],
+        1.22: [10.00, 0.00, 3.00],
+        1.70: [-5.00, 0.00, 0.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key fur_collar.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-4.00, 0.00, 0.00],
+        0.72: [8.00, 0.00, 0.00],
+        1.22: [8.00, 0.00, 0.00],
+        1.70: [-2.00, 0.00, 0.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key head.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-10.00, 0.00, 0.00],
+        0.72: [23.00, 0.00, 0.00],
+        1.22: [21.00, 6.00, 4.00],
+        1.70: [-8.00, 14.00, 8.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-14.00, -4.00, 10.00],
+        0.72: [-30.00, 16.00, -22.00],
+        1.22: [-28.00, 14.00, -20.00],
+        1.70: [12.00, -8.00, 10.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-14.00, 4.00, -10.00],
+        0.72: [-30.00, -16.00, 22.00],
+        1.22: [-28.00, -14.00, 20.00],
+        1.70: [12.00, 8.00, -10.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-10.00, -4.00, 8.00],
+        0.72: [-26.00, 14.00, -18.00],
+        1.22: [-24.00, 12.00, -16.00],
+        1.70: [10.00, -6.00, 8.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-10.00, 4.00, -8.00],
+        0.72: [-26.00, -14.00, 18.00],
+        1.22: [-24.00, -12.00, 16.00],
+        1.70: [10.00, 6.00, -8.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-8.00, 0.00, 6.00],
+        0.72: [20.00, 8.00, -14.00],
+        1.22: [18.00, 8.00, -14.00],
+        1.70: [-4.00, 0.00, 4.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-8.00, -0.00, -6.00],
+        0.72: [20.00, -8.00, 14.00],
+        1.22: [18.00, -8.00, 14.00],
+        1.70: [-4.00, -0.00, -4.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-6.00, 0.00, 4.00],
+        0.72: [-14.00, 6.00, -12.00],
+        1.22: [-12.00, 6.00, -12.00],
+        1.70: [-4.00, 0.00, 2.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-6.00, -0.00, -4.00],
+        0.72: [-14.00, -6.00, 12.00],
+        1.22: [-12.00, -6.00, 12.00],
+        1.70: [-4.00, -0.00, -2.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key abdomen.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [8.00, 0.00, 0.00],
+        0.72: [-20.00, 0.00, 0.00],
+        1.22: [-18.00, 0.00, 0.00],
+        1.70: [6.00, 0.00, 0.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [0.00, 0.00, -18.00],
+        0.72: [10.00, 0.00, 34.00],
+        1.22: [8.00, 0.00, 28.00],
+        1.70: [-4.00, 0.00, -10.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [1.00, 1.00, 1.00],
+        0.28: [1.07, 1.07, 1.04],
+        0.72: [0.84, 0.84, 0.89],
+        1.22: [0.86, 0.86, 0.90],
+        1.70: [1.06, 1.06, 1.03],
+        2.20: [1.00, 1.00, 1.00],
+        catmullrom
+      }
+      key abdomen_tip.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [8.00, 0.00, 0.00],
+        0.72: [-16.00, 0.00, 0.00],
+        1.22: [-14.00, 0.00, 0.00],
+        1.70: [8.00, 0.00, 0.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-6.00, -8.00, -18.00],
+        0.72: [12.00, 18.00, -38.00],
+        1.22: [10.00, 16.00, -35.00],
+        1.70: [-4.00, 6.00, 14.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-6.00, 8.00, 18.00],
+        0.72: [12.00, -18.00, 38.00],
+        1.22: [10.00, -16.00, 35.00],
+        1.70: [-4.00, -6.00, -14.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_fore_l_out.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-4.00, -6.00, 10.00],
+        0.72: [10.00, 26.00, -44.00],
+        1.22: [8.00, 24.00, -41.00],
+        1.70: [-4.00, -6.00, 12.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in__wing_fore_l_out.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-4.00, 6.00, -10.00],
+        0.72: [10.00, -26.00, 44.00],
+        1.22: [8.00, -24.00, 41.00],
+        1.70: [-4.00, 6.00, -12.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_hind_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-4.00, 4.00, -12.00],
+        0.72: [14.00, 14.00, -44.00],
+        1.22: [12.00, 12.00, -41.00],
+        1.70: [2.00, 8.00, 18.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-4.00, -4.00, 12.00],
+        0.72: [14.00, -14.00, 44.00],
+        1.22: [12.00, -12.00, 41.00],
+        1.70: [2.00, -8.00, -18.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key wing_hind_l_tail.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.28: [-4.00, 4.00, -4.00],
+        0.72: [24.00, 14.00, -24.00],
+        1.22: [22.00, 12.00, -22.00],
+        1.70: [-6.00, 10.00, 10.00],
+        2.20: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in__wing_hind_l_tail.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.28: [-4.00, -4.00, 4.00],
+        0.72: [24.00, -14.00, 24.00],
+        1.22: [22.00, -12.00, 22.00],
+        1.70: [-6.00, -10.00, -10.00],
+        2.20: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+  }
+
+  clip curious_antenna_bob {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+      key thorax.position {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [0.00, 1.25, 0.00],
+        1.20: [0.00, -0.50, 0.00],
+        1.80: [0.00, 1.10, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key thorax.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-6.00, 11.00, 10.00],
+        1.20: [5.00, 0.00, -2.00],
+        1.80: [-5.00, -11.00, -10.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key fur_collar.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [4.00, 0.00, 3.00],
+        1.20: [2.00, 0.00, 0.00],
+        1.80: [4.00, 0.00, -3.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key head.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-9.00, 20.00, 22.00],
+        1.20: [9.00, 0.00, -2.00],
+        1.80: [-8.00, -20.00, -22.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [26.00, -12.00, 15.00],
+        1.20: [-6.00, 4.00, -4.00],
+        1.80: [-19.00, 10.00, -13.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [22.00, -10.00, 13.00],
+        1.20: [-8.00, 4.00, -4.00],
+        1.80: [-15.00, 8.00, -11.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-19.00, -10.00, 13.00],
+        1.20: [-6.00, -4.00, 4.00],
+        1.80: [26.00, 12.00, -15.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-15.00, -8.00, 11.00],
+        1.20: [-8.00, -4.00, 4.00],
+        1.80: [22.00, 10.00, -13.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-22.00, -8.00, 12.00],
+        1.20: [8.00, 4.00, -4.00],
+        1.80: [12.00, 4.00, -4.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [12.00, -4.00, 4.00],
+        1.20: [8.00, -4.00, 4.00],
+        1.80: [-22.00, 8.00, -12.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-9.00, 0.00, 5.00],
+        1.20: [-2.00, 0.00, -2.00],
+        1.80: [-9.00, 0.00, 5.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [0.00, -0.00, -0.00],
+        0.60: [-9.00, -0.00, -5.00],
+        1.20: [-2.00, -0.00, 2.00],
+        1.80: [-9.00, -0.00, -5.00],
+        2.40: [0.00, -0.00, -0.00],
+        catmullrom
+      }
+      key abdomen.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [7.00, -5.00, -5.00],
+        1.20: [-4.00, 0.00, 0.00],
+        1.80: [7.00, 5.00, 5.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [7.00, 9.00, 24.00],
+        1.20: [-4.00, 0.00, 0.00],
+        1.80: [7.00, -9.00, -24.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [1.00, 1.00, 1.00],
+        0.60: [1.10, 1.10, 1.06],
+        1.20: [0.97, 0.97, 0.98],
+        1.80: [1.10, 1.10, 1.06],
+        2.40: [1.00, 1.00, 1.00],
+        catmullrom
+      }
+      key abdomen_tip.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [9.00, -12.00, -7.00],
+        1.20: [-4.00, 0.00, 0.00],
+        1.80: [9.00, 12.00, 7.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-4.00, 3.00, -24.00],
+        1.20: [4.00, -2.00, 10.00],
+        1.80: [2.00, -2.00, -10.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_l_out.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-4.00, 6.00, -14.00],
+        1.20: [4.00, -4.00, 10.00],
+        1.80: [2.00, 0.00, -8.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [2.00, 2.00, 10.00],
+        1.20: [4.00, 2.00, -10.00],
+        1.80: [-4.00, -3.00, 24.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_r_in__wing_fore_l_out.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [2.00, 0.00, 8.00],
+        1.20: [4.00, 4.00, -10.00],
+        1.80: [-4.00, -6.00, 14.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_l_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-4.00, 10.00, -8.00],
+        1.20: [4.00, 8.00, 14.00],
+        1.80: [2.00, 6.00, -4.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_l_tail.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [-4.00, 10.00, -4.00],
+        1.20: [6.00, 8.00, 8.00],
+        1.80: [4.00, 6.00, 0.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [2.00, -6.00, 4.00],
+        1.20: [4.00, -8.00, -14.00],
+        1.80: [-4.00, -10.00, 8.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_hind_r_in__wing_hind_l_tail.rotation {
+        0.00: [0.00, 0.00, 0.00],
+        0.60: [4.00, -6.00, 0.00],
+        1.20: [6.00, -8.00, -8.00],
+        1.80: [-4.00, -10.00, 4.00],
+        2.40: [0.00, 0.00, 0.00],
+        catmullrom
+      }
+  }
+
+  clip sleep_folded_perch {
+    duration_s: 3.0,
+    loop: true,
+    in_place: true,
+      key thorax.position {
+        0.00: [0.00, -4.85, 0.00],
+        1.50: [0.00, -4.15, 0.00],
+        3.00: [0.00, -4.85, 0.00],
+        catmullrom
+      }
+      key thorax.rotation {
+        0.00: [10.00, 0.00, 0.00],
+        1.50: [6.00, 0.00, 0.00],
+        3.00: [10.00, 0.00, 0.00],
+        catmullrom
+      }
+      key fur_collar.rotation {
+        0.00: [4.00, 0.00, 0.00],
+        1.50: [8.00, 0.00, 0.00],
+        3.00: [4.00, 0.00, 0.00],
+        catmullrom
+      }
+      key head.rotation {
+        0.00: [20.00, 4.00, 4.00],
+        1.50: [27.00, -4.00, -4.00],
+        3.00: [20.00, 4.00, 4.00],
+        catmullrom
+      }
+      key ant_l_1.rotation {
+        0.00: [-28.00, 12.00, -18.00],
+        1.50: [-20.00, 9.00, -12.00],
+        3.00: [-28.00, 12.00, -18.00],
+        catmullrom
+      }
+      key ant_r_1.rotation {
+        0.00: [-28.00, -12.00, 18.00],
+        1.50: [-20.00, -9.00, 12.00],
+        3.00: [-28.00, -12.00, 18.00],
+        catmullrom
+      }
+      key ant_l_2.rotation {
+        0.00: [-20.00, 10.00, -12.00],
+        1.50: [-13.00, 7.00, -6.00],
+        3.00: [-20.00, 10.00, -12.00],
+        catmullrom
+      }
+      key ant_r_1__ant_l_2.rotation {
+        0.00: [-20.00, -10.00, 12.00],
+        1.50: [-13.00, -7.00, 6.00],
+        3.00: [-20.00, -10.00, 12.00],
+        catmullrom
+      }
+      key tarsus_f_l.rotation {
+        0.00: [-8.00, 0.00, 6.00],
+        1.50: [-4.00, 0.00, 4.00],
+        3.00: [-8.00, 0.00, 6.00],
+        catmullrom
+      }
+      key tarsus_f_r.rotation {
+        0.00: [-8.00, -0.00, -6.00],
+        1.50: [-4.00, -0.00, -4.00],
+        3.00: [-8.00, -0.00, -6.00],
+        catmullrom
+      }
+      key tarsus_m_l.rotation {
+        0.00: [-12.00, 0.00, 6.00],
+        1.50: [-8.00, 0.00, 4.00],
+        3.00: [-12.00, 0.00, 6.00],
+        catmullrom
+      }
+      key tarsus_m_r.rotation {
+        0.00: [-12.00, -0.00, -6.00],
+        1.50: [-8.00, -0.00, -4.00],
+        3.00: [-12.00, -0.00, -6.00],
+        catmullrom
+      }
+      key abdomen.rotation {
+        0.00: [11.50, 0.00, 0.00],
+        1.50: [14.50, 0.00, 0.00],
+        3.00: [11.50, 0.00, 0.00],
+        catmullrom
+      }
+      key astrolabe_ring.rotation {
+        0.00: [0.00, 0.00, -9.00],
+        1.50: [5.00, 0.00, 9.00],
+        3.00: [0.00, 0.00, -9.00],
+        catmullrom
+      }
+      key lantern_orb.scale {
+        0.00: [0.90, 0.90, 0.94],
+        1.50: [1.15, 1.15, 1.09],
+        3.00: [0.90, 0.90, 0.94],
+        catmullrom
+      }
+      key abdomen_tip.rotation {
+        0.00: [-7.00, 0.00, 0.00],
+        1.50: [-2.00, 0.00, 0.00],
+        3.00: [-7.00, 0.00, 0.00],
+        catmullrom
+      }
+      key wing_fore_l_in.rotation {
+        0.00: [9.00, -10.00, -40.00],
+        1.50: [12.00, -7.00, -51.00],
+        3.00: [9.00, -10.00, -40.00],
+        catmullrom
+      }
+      key wing_fore_r_in.rotation {
+        0.00: [9.00, 10.00, 40.00],
+        1.50: [12.00, 7.00, 51.00],
+        3.00: [9.00, 10.00, 40.00],
+        catmullrom
+      }
+      key wing_fore_l_out.rotation {
+        0.00: [4.00, -12.00, -14.00],
+        1.50: [6.00, -8.00, -22.00],
+        3.00: [4.00, -12.00, -14.00],
+        catmullrom
+      }
+      key wing_fore_r_in__wing_fore_l_out.rotation {
+        0.00: [4.00, 12.00, 14.00],
+        1.50: [6.00, 8.00, 22.00],
+        3.00: [4.00, 12.00, 14.00],
+        catmullrom
+      }
+      key wing_hind_l_in.rotation {
+        0.00: [12.00, 6.00, -22.00],
+        1.50: [16.00, 8.00, -34.00],
+        3.00: [12.00, 6.00, -22.00],
+        catmullrom
+      }
+      key wing_hind_r_in.rotation {
+        0.00: [12.00, -6.00, 22.00],
+        1.50: [16.00, -8.00, 34.00],
+        3.00: [12.00, -6.00, 22.00],
+        catmullrom
+      }
+      key wing_hind_l_tail.rotation {
+        0.00: [8.00, -4.00, -6.00],
+        1.50: [12.00, -2.00, -12.00],
+        3.00: [8.00, -4.00, -6.00],
+        catmullrom
+      }
+      key wing_hind_r_in__wing_hind_l_tail.rotation {
+        0.00: [8.00, 4.00, 6.00],
+        1.50: [12.00, 2.00, 12.00],
+        3.00: [8.00, 4.00, 6.00],
+        catmullrom
+      }
+  }
+}

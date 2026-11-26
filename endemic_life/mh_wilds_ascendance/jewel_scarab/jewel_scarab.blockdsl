@@ -1,0 +1,699 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 85
+  budget max_bones = 42
+  envelope grounded = true
+}
+
+@palette {
+  carapace_gem: ramp(base_lch=[0.55, 0.12, 165], steps=5, hue_shift=[-20, 22])
+  pronotum_gem: ramp(base_lch=[0.48, 0.11, 175], steps=5, hue_shift=[-20, 22])
+  scutellum_gem: ramp(base_lch=[0.62, 0.13, 160], steps=5, hue_shift=[-18, 22])
+  brooch_gold: ramp(base_lch=[0.70, 0.14, 78], steps=5, hue_shift=[-22, 18])
+  abdomen_inner: ramp(base_lch=[0.42, 0.10, 185], steps=5, hue_shift=[-18, 20])
+  ventral_hull: ramp(base_lch=[0.30, 0.05, 195], steps=4, hue_shift=[-15, 15])
+  head_chitin: ramp(base_lch=[0.28, 0.05, 200], steps=4, hue_shift=[-15, 15])
+  antenna_gold: ramp(base_lch=[0.76, 0.15, 82], steps=4, hue_shift=[-18, 16])
+  leg_bronze: ramp(base_lch=[0.36, 0.06, 85], steps=4, hue_shift=[-18, 16])
+}
+
+@rig {
+  root bone body_root {
+    pivot_local: [0.0, 4.00, 0.0]
+    locator root_origin { offset: [0.0, 0.0, 0.0] }
+    box thorax_ventral place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.350, 1.750]) { size: [8.5, 3, 6], material: ventral_hull, prism_group: body_hull_sg }
+    box abdomen_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.500, -3.500]) { size: [9, 3, 8], material: ventral_hull, prism_group: body_hull_sg }
+    box abdomen_rear_bevel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.250, -7.850]) { size: [6.5, 2, 3], material: ventral_hull, rotate: [-18, 0, 0], prism_group: body_hull_sg }
+    box scutellum_wedge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 3.080, 0.900]) { size: [3, 1.5, 3], material: scutellum_gem, rotate: [5, 45, 0], prism_group: body_hull_sg }
+
+    // Inner iridescent dorsal abdomen tergites revealed vividly when elytra flare open (Sim(3) pulse bone!)
+    bone abdomen_shimmer joint(parent=abdomen_core, at=[0.0, 1.35, 2.50], align=[0, 0, 0]) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-10, 10], [-6, 6], [-6, 6]]
+      box abdomen_tergite_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.300, -2.250]) { size: [7.5, 1.5, 4.5], material: abdomen_inner, prism_group: body_hull_sg, blend_with: [abdomen_core, thorax_ventral] }
+      box abdomen_tergite_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.250, -4.450]) { size: [5.5, 1.5, 2.5], material: abdomen_inner, rotate: [-6, 0, 0], prism_group: body_hull_sg, blend_with: [abdomen_core, abdomen_rear_bevel] }
+    }
+
+    // Carved domed pronotum shield + upturned anterior golden cameo-brooch collar flanges
+    bone pronotum joint(parent=thorax_ventral, at=[0.0, 1.45, -0.25], align=[0, 0, 0]) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      joint_limits: [[-14, 18], [-10, 10], [-10, 10]]
+      locator pronotum_origin { offset: [0.0, 0.0, 0.0] }
+      box pronotum_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.700, 2.250]) { size: [10, 2.5, 5], material: pronotum_gem, prism_group: pronotum_sg, blend_with: [thorax_ventral, scutellum_wedge] }
+      box pronotum_dome place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 1.850, 2.150]) { size: [7.5, 1.5, 4], material: pronotum_gem, rotate: [8, 0, 0], prism_group: pronotum_sg }
+      box pronotum_front_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.300, 4.650]) { size: [7, 2, 2], material: pronotum_gem, rotate: [24, 0, 0], prism_group: pronotum_sg }
+
+      // Mirrored upturned samurai-kabuto front collar brooch flanges (stays anchored when elytra open!)
+      bone collar_frill_l joint(parent=pronotum_core, at=[-4.25, -0.40, 0.35], align=[0, 0, 0]) mirror_x(collar_frill_r) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[-10, 10], [-8, 8], [-10, 10]]
+        box pronotum_cheek_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.850, 0.850, 0.150]) { size: [2, 2, 4], material: pronotum_gem, rotate: [4, -10, 24], prism_group: collar_l_sg, blend_with: [pronotum_core, pronotum_dome] }
+        box collar_horn_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.050, 1.140, 2.600]) { size: [4, 0.5, 5.5], material: brooch_gold, rotate: [-24, 16, -24], prism_group: collar_l_sg, blend_with: [pronotum_core, pronotum_front_slope] }
+        box collar_horn_tip_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.670, 2.472, 5.797]) { size: [2.5, 0.5, 3.5], material: brooch_gold, rotate: [-38, 22, -20], prism_group: collar_l_sg }
+        box collar_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.750, 0.500, -0.300]) { size: [4.5, 0.5, 4.5], material: brooch_gold, rotate: [-6, -8, -26], prism_group: collar_l_sg, blend_with: [pronotum_core] }
+      }
+
+      // Compact rounded glossy beetle head with 0.00u flush painted compound eyes & sleek golden-clubbed antennae
+      bone head joint(parent=pronotum_core, at=[0.0, -1.15, 2.70], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 0]
+        bio_joint: head_atlas
+        joint_limits: [[-22, 28], [-22, 22], [-15, 15]]
+        box head_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.000, 1.350]) { size: [4.5, 2.5, 3.5], material: head_chitin, prism_group: head_sg, blend_with: [pronotum_core, pronotum_front_slope, thorax_ventral] }
+        box head_crown_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 1.050, 1.150]) { size: [3.5, 1, 2.5], material: head_chitin, rotate: [10, 0, 0], prism_group: head_sg }
+        box head_clypeus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.450, 3.500]) { size: [3, 1.5, 2.5], material: head_chitin, rotate: [18, 0, 0], prism_group: head_sg }
+
+        bone mandible_l joint(parent=head_clypeus, at=[-1.15, -0.45, 1.05], align=[0, 0, 0]) mirror_x(mandible_r) {
+          rest_euler: [12, 34, 0]
+          bio_joint: arthropod_chelicera
+          joint_limits: [[-12, 14], [-18, 18], [-8, 8]]
+          box mand_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.000, 0.650]) { size: [0.5, 0.5, 1.5], material: leg_bronze, prism_group: mand_l_sg, blend_with: [head_clypeus] }
+        }
+
+        bone antenna_l joint(parent=head_core, at=[-2.12, -0.35, 1.30], align=[0, 0, 0]) mirror_x(antenna_r) {
+          rest_euler: [10, -38, 0]
+          joint_limits: [[-30, 30], [-36, 36], [-20, 20]]
+          locator ant_tip_loc { offset: [0.0, 0.0, 3.15] }
+          box ant_stem_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.000, 1.650]) { size: [0.5, 0.5, 3.5], material: head_chitin, prism_group: ant_l_sg, blend_with: [head_core, head_clypeus] }
+          bone antenna_club_l joint(parent=ant_tip_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+            rest_euler: [-6, -12, 0]
+            joint_limits: [[-25, 25], [-35, 35], [-20, 20]]
+            box ant_club_base_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, 0.000, 0.550]) { size: [0.5, 0.5, 1.5], material: antenna_gold, prism_group: ant_l_sg, blend_with: [ant_stem_l] }
+            box ant_club_fan_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.100, 0.000, 1.550]) { size: [1, 0.5, 2], material: antenna_gold, rotate: [-4, -10, -10], prism_group: ant_l_sg }
+          }
+        }
+      }
+    }
+
+    // Hinged domed left elytron + 3 lush radially-fanned golden cameo-brooch petals!
+    // Pivot sits right at anterior-inner corner (z=+1.45) so opening NEVER crosses X=0!
+    // Right-handed signs on posterior (-Z) left (-X) elytron: +Rx lifts UP, +Ry flares OUTWARD, -Rz tilts outer rim UP!
+    bone elytron_l joint(parent=thorax_ventral, at=[-1.60, 1.80, -0.30], align=[0, 0, 0]) mirror_x(elytron_r) {
+      rest_euler: [0, 0, 0]
+      bio_joint: elytron_hinge
+      joint_limits: [[-10, 48], [-12, 42], [-34, 34]]
+      box elytron_hinge_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.000, -0.080, -0.250]) { size: [2, 1.5, 1.5], material: carapace_gem, prism_group: elytron_l_sg, blend_with: [thorax_ventral, abdomen_core, pronotum_core, scutellum_wedge, abdomen_tergite_1] }
+      box elytron_core_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.000, 1.250, -4.700]) { size: [5, 2, 9.5], material: carapace_gem, prism_group: elytron_l_sg, blend_with: [thorax_ventral, abdomen_core, pronotum_core, scutellum_wedge, abdomen_tergite_1] }
+      box elytron_crown_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.650, 2.050, -5.000]) { size: [3.5, 1.5, 7], material: carapace_gem, rotate: [-4, 0, 12], prism_group: elytron_l_sg, blend_with: [scutellum_wedge] }
+      box elytron_rear_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.850, 0.450, -9.800]) { size: [4.5, 2, 2.5], material: carapace_gem, rotate: [28, -6, 6], prism_group: elytron_l_sg, blend_with: [abdomen_core, abdomen_rear_bevel] }
+      box elytron_petal_fore_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.450, 0.850, -2.250]) { size: [4.5, 0.5, 4.5], material: brooch_gold, rotate: [-2, 10, -24], prism_group: elytron_l_sg, blend_with: [collar_side_l, collar_frill_r__collar_side_l] }
+      box elytron_petal_mid_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.200, 0.800, -6.800]) { size: [4.5, 0.5, 5], material: brooch_gold, rotate: [8, -16, -26], prism_group: elytron_l_sg }
+      box elytron_petal_rear_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.850, 0.850, -11.450]) { size: [4.5, 0.5, 5], material: brooch_gold, rotate: [24, -22, -14], prism_group: elytron_l_sg, blend_with: [elytron_r__elytron_petal_rear_l] }
+    }
+
+    bone leg_f_l joint(parent=thorax_ventral, at=[-4.100, -0.850, 1.350], align=[0, 0, 0]) mirror_x(leg_f_r) {
+      rest_euler: [-16.6159, 41.3502, -24.3083]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-20, 20], [-28, 28], [-25, 25]]
+      locator leg_f_l_knee_loc { offset: [-3.850, 0.0, 0.0] }
+      box leg_f_l_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.000, 0.000, 0.000]) { size: [4.5, 1.5, 1.5], material: leg_bronze, prism_group: leg_f_l_sg, blend_with: [thorax_ventral] }
+      bone leg_f_l_tibia joint(parent=leg_f_l_knee_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 69.6473]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-10, 10], [-10, 10], [-38, 38]]
+        locator leg_f_l_ankle_loc { offset: [-4.450, 0.0, 0.0] }
+        box leg_f_l_tib_shaft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.100, 0.000, 0.000]) { size: [5, 1, 1], material: leg_bronze, prism_group: leg_f_l_sg, blend_with: [leg_f_l_femur] }
+        box leg_f_l_spur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.700, 0.400, 0.000]) { size: [1.5, 0.5, 0.5], material: leg_bronze, rotate: [0, 0, -32], prism_group: leg_f_l_sg }
+        bone leg_f_l_foot joint(parent=leg_f_l_ankle_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+          rest_euler: [0, 0, -51.6473]
+          bio_joint: wrist_ankle
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_f_l_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.650, 0.000, 0.000]) { size: [2, 1, 1.5], material: leg_bronze, prism_group: leg_f_l_sg, blend_with: [leg_f_l_tib_shaft] }
+        }
+      }
+    }
+
+
+    bone leg_m_l joint(parent=abdomen_core, at=[-4.350, -0.750, 2.550], align=[0, 0, 0]) mirror_x(leg_m_r) {
+      rest_euler: [2.4868, -7.6061, -18.1653]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-20, 20], [-28, 28], [-25, 25]]
+      locator leg_m_l_knee_loc { offset: [-3.850, 0.0, 0.0] }
+      box leg_m_l_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.000, 0.000, 0.000]) { size: [4.5, 1.5, 1.5], material: leg_bronze, prism_group: leg_m_l_sg, blend_with: [abdomen_core] }
+      bone leg_m_l_tibia joint(parent=leg_m_l_knee_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 68.6213]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-10, 10], [-10, 10], [-38, 38]]
+        locator leg_m_l_ankle_loc { offset: [-4.450, 0.0, 0.0] }
+        box leg_m_l_tib_shaft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.100, 0.000, 0.000]) { size: [5, 1, 1], material: leg_bronze, prism_group: leg_m_l_sg, blend_with: [leg_m_l_femur] }
+        box leg_m_l_spur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.700, 0.400, 0.000]) { size: [1.5, 0.5, 0.5], material: leg_bronze, rotate: [0, 0, -32], prism_group: leg_m_l_sg }
+        bone leg_m_l_foot joint(parent=leg_m_l_ankle_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+          rest_euler: [0, 0, -50.6213]
+          bio_joint: wrist_ankle
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_m_l_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.650, 0.000, 0.000]) { size: [2, 1, 1.5], material: leg_bronze, prism_group: leg_m_l_sg, blend_with: [leg_m_l_tib_shaft] }
+        }
+      }
+    }
+
+
+    bone leg_r_l joint(parent=abdomen_core, at=[-4.200, -0.750, -1.100], align=[0, 0, 0]) mirror_x(leg_r_r) {
+      rest_euler: [16.8442, -43.4647, -23.7551]
+      bio_joint: arthropod_coxa
+      joint_limits: [[-20, 20], [-28, 28], [-25, 25]]
+      locator leg_r_l_knee_loc { offset: [-4.850, 0.0, 0.0] }
+      box leg_r_l_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.500, 0.000, 0.000]) { size: [5.5, 1.5, 1.5], material: leg_bronze, prism_group: leg_r_l_sg, blend_with: [abdomen_core] }
+      bone leg_r_l_tibia joint(parent=leg_r_l_knee_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+        rest_euler: [0, 0, 59.3012]
+        bio_joint: arthropod_hinge
+        joint_limits: [[-10, 10], [-10, 10], [-38, 38]]
+        locator leg_r_l_ankle_loc { offset: [-5.450, 0.0, 0.0] }
+        box leg_r_l_tib_shaft place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.600, 0.000, 0.000]) { size: [6, 1, 1], material: leg_bronze, prism_group: leg_r_l_sg, blend_with: [leg_r_l_femur] }
+        box leg_r_l_spur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.040, 0.400, 0.000]) { size: [1.5, 0.5, 0.5], material: leg_bronze, rotate: [0, 0, -32], prism_group: leg_r_l_sg }
+        bone leg_r_l_foot joint(parent=leg_r_l_ankle_loc, at=[0, 0, 0], align=[0, 0, 0]) {
+          rest_euler: [0, 0, -42.3012]
+          bio_joint: wrist_ankle
+          joint_limits: [[-15, 15], [-15, 15], [-35, 35]]
+          box leg_r_l_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.650, 0.000, 0.000]) { size: [2, 1, 1.5], material: leg_bronze, prism_group: leg_r_l_sg, blend_with: [leg_r_l_tib_shaft] }
+        }
+      }
+    }
+
+  }
+}
+
+@materials {
+  carapace_gem: process(family=patterned_skin, coat=plain)
+  pronotum_gem: process(family=patterned_skin, coat=plain)
+  scutellum_gem: process(family=patterned_skin, coat=plain)
+  brooch_gold: process(family=patterned_skin, coat=plain)
+  abdomen_inner: process(family=patterned_skin, coat=plain)
+  ventral_hull: process(family=patterned_skin, coat=plain)
+  head_chitin: process(family=patterned_skin, coat=plain)
+  antenna_gold: process(family=patterned_skin, coat=plain)
+  leg_bronze: process(family=patterned_skin, coat=plain)
+}
+
+@muscles {
+  // Dedicated leaf-bone Sim(3) abdominal tergite shimmer & respiratory pump (zero descendant shear!)
+  muscle abdomen_shimmer_pump {
+    origin_bone: body_root,
+    insertion_bone: abdomen_shimmer,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    scale_bulge: 0.14
+  }
+}
+
+@kinematics {
+  spring antenna_club_l { stiffness: 46.0, damping: 9.5 }
+  spring antenna_r__antenna_club_l { stiffness: 46.0, damping: 9.5 }
+}
+
+@behavior {
+  // Clip 1: Serene Scarlet Forest canopy sun-gleam idle — proud alert carapace roll, high antennae & Sim(3) breath
+  clip idle_jewel_gleam {
+    duration_s: 2.8
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    ground_pin_limbs: true
+    antagonist_bulge: 0.25
+
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.70: [0.0, 0.18, 0.0],
+      1.40: [0.0, -0.10, 0.0],
+      2.10: [0.0, 0.18, 0.0],
+      2.80: [0.0, 0.00, 0.0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.70: [-2.0, 0.0, 4.0],
+      1.40: [0.5, 0.0, 0.0],
+      2.10: [-2.0, 0.0, -4.0],
+      2.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.70: [6.0, 10.0, 0.0],
+      1.40: [-9.0, 0.0, 0.0],
+      2.10: [6.0, -10.0, 0.0],
+      2.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.00: [-6.0, -6.0, 0.0],
+      0.55: [-18.0, -18.0, 0.0],
+      1.15: [-4.0, 8.0, 0.0],
+      1.85: [-16.0, -16.0, 0.0],
+      2.35: [-4.0, 6.0, 0.0],
+      2.80: [-6.0, -6.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [-6.0, 6.0, 0.0],
+      0.55: [-4.0, -6.0, 0.0],
+      1.15: [-18.0, 18.0, 0.0],
+      1.85: [-4.0, -8.0, 0.0],
+      2.35: [-16.0, 16.0, 0.0],
+      2.80: [-6.0, 6.0, 0.0],
+      linear
+    }
+    key antenna_club_l.rotation {
+      0.00: [-4.0, -4.0, 0.0],
+      0.70: [-14.0, -14.0, 0.0],
+      1.40: [4.0, 6.0, 0.0],
+      2.10: [-12.0, -12.0, 0.0],
+      2.80: [-4.0, -4.0, 0.0],
+      linear
+    }
+    key antenna_r__antenna_club_l.rotation {
+      0.00: [-4.0, 4.0, 0.0],
+      0.70: [4.0, -6.0, 0.0],
+      1.40: [-14.0, 14.0, 0.0],
+      2.10: [4.0, -4.0, 0.0],
+      2.80: [-4.0, 4.0, 0.0],
+      linear
+    }
+    key mandible_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.90: [2.0, -6.0, 0.0],
+      1.80: [-2.0, 5.0, 0.0],
+      2.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.90: [2.0, 6.0, 0.0],
+      1.80: [-2.0, -5.0, 0.0],
+      2.80: [0.0, 0.0, 0.0],
+      linear
+    }
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.68, freq_hz=0.3571, phase_deg=0.0, baseline=0.04)
+  }
+
+  // Clip 2: Brisk alternating insect hexapod tripod scuttle (in-place SE(3) gait, armored carapace locked!)
+  clip walk_scarab_scuttle {
+    duration_s: 1.2
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    head_stabilize: 0.35
+    antagonist_bulge: 0.30
+
+    gait scuttle {
+      pattern: hexapod_tripod,
+      froude: 0.072,
+      duty: 0.62,
+      lift_ratio: 0.28,
+      heave_ratio: 0.0,
+      pitch_deg: 0.0,
+      spine_wave_deg: 0.0,
+      tail_lag: 0.0,
+      in_place: true,
+      head_stabilize: 0.35,
+      auto_bio_limits: true,
+      foot_roll: 0.45,
+      antagonist_bulge: 0.30,
+      style: { weight: 0.35, snap: 0.50 }
+    }
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.30: [0.0, 0.14, 0.0],
+      0.60: [0.0, 0.00, 0.0],
+      0.90: [0.0, 0.14, 0.0],
+      1.20: [0.0, 0.00, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.00: [-4.0, -8.0, 0.0],
+      0.30: [-16.0, -20.0, 0.0],
+      0.60: [4.0, 6.0, 0.0],
+      0.90: [-14.0, -16.0, 0.0],
+      1.20: [-4.0, -8.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [-4.0, 8.0, 0.0],
+      0.30: [4.0, -6.0, 0.0],
+      0.60: [-16.0, 20.0, 0.0],
+      0.90: [4.0, -6.0, 0.0],
+      1.20: [-4.0, 8.0, 0.0],
+      linear
+    }
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.52, freq_hz=0.8333, phase_deg=0.0, baseline=0.04)
+    effect touchdown: { sound: "mob.scarab.step" }
+  }
+
+  // Clip 3: Iconic MH Wilds Open-Elytra Brooch Shimmer Display + Sim(3) Abdomen Pulse!
+  // Uses true beetle alar-hinge elevation/retraction (dx=0.0 100% BB5 mirror-invariant!) so elytra clear pronotum cleanly.
+  clip elytra_shimmer_display {
+    duration_s: 2.4
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    ground_pin_limbs: true
+    antagonist_bulge: 0.35
+
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.36: [0.0, -0.32, 0.0],
+      0.85: [0.0, 0.28, 0.0],
+      1.20: [0.0, 0.36, 0.0],
+      1.58: [0.0, 0.24, 0.0],
+      2.08: [0.0, -0.10, 0.0],
+      2.40: [0.0, 0.00, 0.0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [2.5, 0.0, 0.0],
+      0.85: [-6.0, 0.0, 0.0],
+      1.20: [-7.0, 0.0, 0.0],
+      1.58: [-5.5, 0.0, 0.0],
+      2.08: [1.2, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [8.0, 0.0, 0.0],
+      0.85: [-11.0, 0.0, 0.0],
+      1.20: [-13.0, 0.0, 0.0],
+      1.58: [-9.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key elytron_l.position {
+      0.00: [0.0, 0.00, 0.00],
+      0.36: [0.0, 0.00, 0.00],
+      0.56: [0.0, 0.65, -0.82],
+      0.90: [0.0, 1.18, -1.55],
+      1.20: [0.0, 1.22, -1.62],
+      1.55: [0.0, 1.18, -1.55],
+      1.86: [0.0, 0.65, -0.82],
+      2.08: [0.0, 0.00, 0.00],
+      2.40: [0.0, 0.00, 0.00],
+      linear
+    }
+    key elytron_r.position {
+      0.00: [0.0, 0.00, 0.00],
+      0.36: [0.0, 0.00, 0.00],
+      0.56: [0.0, 0.65, -0.82],
+      0.90: [0.0, 1.18, -1.55],
+      1.20: [0.0, 1.22, -1.62],
+      1.55: [0.0, 1.18, -1.55],
+      1.86: [0.0, 0.65, -0.82],
+      2.08: [0.0, 0.00, 0.00],
+      2.40: [0.0, 0.00, 0.00],
+      linear
+    }
+    // Linear interpolation guarantees 0.00 deg flush closure with ZERO negative overshoot!
+    key elytron_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [0.0, 0.0, 0.0],
+      0.56: [10.0, 5.0, 10.0],
+      0.90: [28.0, 14.0, 24.0],
+      1.20: [31.0, 16.0, 27.0],
+      1.55: [28.0, 14.0, 24.0],
+      1.86: [10.0, 5.0, 10.0],
+      2.08: [0.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key elytron_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [0.0, 0.0, 0.0],
+      0.56: [10.0, -5.0, -10.0],
+      0.90: [28.0, -14.0, -24.0],
+      1.20: [31.0, -16.0, -27.0],
+      1.55: [28.0, -14.0, -24.0],
+      1.86: [10.0, -5.0, -10.0],
+      2.08: [0.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [4.0, 6.0, 0.0],
+      0.85: [-20.0, -20.0, 0.0],
+      1.20: [-24.0, -24.0, 0.0],
+      1.60: [-18.0, -18.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.36: [4.0, -6.0, 0.0],
+      0.85: [-20.0, 20.0, 0.0],
+      1.20: [-24.0, 24.0, 0.0],
+      1.60: [-18.0, 18.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.85: [-16.0, -20.0, 0.0],
+      1.20: [-20.0, -24.0, 0.0],
+      1.60: [-14.0, -16.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r__antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.85: [-16.0, 20.0, 0.0],
+      1.20: [-20.0, 24.0, 0.0],
+      1.60: [-14.0, 16.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Signature Sim(3) abdominal tergite swell while elytra flare open!
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.98, freq_hz=0.4167, phase_deg=-90.0, baseline=0.06)
+    effect 0.85: { instruction: "jewel_elytra_shimmer" }
+  }
+
+  // Clip 4: Curious sap-foraging antenna-club sensory fan & mandible nibble (distinct nose-down pitch + asymmetric reach!)
+  clip antenna_club_sniff {
+    duration_s: 2.4
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    ground_pin_limbs: true
+    antagonist_bulge: 0.25
+
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.50: [0.0, -0.45, 0.0],
+      1.20: [0.0, -0.50, 0.0],
+      1.90: [0.0, -0.38, 0.0],
+      2.40: [0.0, 0.00, 0.0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [7.0, 0.0, 0.0],
+      1.20: [7.5, 0.0, 0.0],
+      1.90: [6.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.50: [16.0, 18.0, -6.0],
+      1.20: [18.0, -18.0, 6.0],
+      1.90: [14.0, 14.0, -4.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [-24.0, -22.0, 0.0],
+      1.15: [14.0, 22.0, 0.0],
+      1.85: [-22.0, -20.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [14.0, -22.0, 0.0],
+      1.15: [-24.0, 22.0, 0.0],
+      1.85: [12.0, -18.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [-20.0, -24.0, 0.0],
+      1.15: [12.0, 18.0, 0.0],
+      1.85: [-18.0, -20.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r__antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.45: [12.0, -18.0, 0.0],
+      1.15: [-20.0, 24.0, 0.0],
+      1.85: [10.0, -16.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key mandible_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [4.0, -14.0, 0.0],
+      0.80: [-2.0, 4.0, 0.0],
+      1.20: [4.0, -14.0, 0.0],
+      1.60: [-2.0, 4.0, 0.0],
+      2.00: [3.0, -12.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    key mandible_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.40: [4.0, 14.0, 0.0],
+      0.80: [-2.0, -4.0, 0.0],
+      1.20: [4.0, 14.0, 0.0],
+      1.60: [-2.0, -4.0, 0.0],
+      2.00: [3.0, 12.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      linear
+    }
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.55, freq_hz=0.4167, phase_deg=0.0, baseline=0.04)
+  }
+
+  // Clip 5: Defensive tortoise-beetle armored shield-bank & hidden-antenna hunker (swept-back antennae under golden guards!)
+  clip startle_shell_hunker {
+    duration_s: 2.2
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    ground_pin_limbs: true
+    antagonist_bulge: 0.35
+
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.28: [0.0, -0.40, 0.0],
+      0.85: [0.0, -0.44, 0.0],
+      1.45: [0.0, -0.40, 0.0],
+      2.20: [0.0, 0.00, 0.0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-7.0, 8.0, -4.5],
+      0.85: [-8.0, 6.0, -3.5],
+      1.45: [-7.0, 8.0, -4.5],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [22.0, -6.0, 0.0],
+      1.45: [22.0, -6.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Sweep BOTH antennae cleanly BACK & OUTWARD under the golden brooch collar (zero downward floor stilts!)
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-8.0, -34.0, 0.0],
+      1.45: [-8.0, -34.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-8.0, 34.0, 0.0],
+      1.45: [-8.0, 34.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-4.0, -28.0, 0.0],
+      1.45: [-4.0, -28.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r__antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-4.0, 28.0, 0.0],
+      1.45: [-4.0, 28.0, 0.0],
+      2.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.40, freq_hz=0.9091, phase_deg=0.0, baseline=0.04)
+  }
+
+  // Clip 6: Cozy ultra-low floor-flush bark-clinging sleep tuck with slow tidal Sim(3) breathing!
+  clip sleep_bark_tuck {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+    auto_rig: true
+    auto_bio_limits: true
+    ground_pin_limbs: true
+    antagonist_bulge: 0.22
+
+    key body_root.position {
+      0.00: [0.0, 0.00, 0.0],
+      0.65: [0.0, -1.48, 0.0],
+      1.60: [0.0, -1.34, 0.0],
+      2.55: [0.0, -1.48, 0.0],
+      3.20: [0.0, 0.00, 0.0],
+      linear
+    }
+    key body_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [-2.0, 0.0, 0.0],
+      1.60: [-1.2, 0.0, 0.0],
+      2.55: [-2.0, 0.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key head.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [16.0, 0.0, 0.0],
+      1.60: [13.0, 0.0, 0.0],
+      2.55: [16.0, 0.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    // Relaxed low horizontal bark-resting antennae (clean clearance above y=0, distinct from hidden-antenna hunker!)
+    key antenna_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [2.0, -14.0, 0.0],
+      2.55: [2.0, -14.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [2.0, 14.0, 0.0],
+      2.55: [2.0, 14.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [2.0, -10.0, 0.0],
+      2.55: [2.0, -10.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    key antenna_r__antenna_club_l.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [2.0, 10.0, 0.0],
+      2.55: [2.0, 10.0, 0.0],
+      3.20: [0.0, 0.0, 0.0],
+      linear
+    }
+    muscle_drive abdomen_shimmer_pump: activation(peak=0.80, freq_hz=0.3125, phase_deg=-90.0, baseline=0.06)
+  }
+}

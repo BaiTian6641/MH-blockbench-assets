@@ -1,0 +1,856 @@
+@meta { archetype: entity, target_profile: bedrock_entity, texel_density: 32, size_step: 0.5, audit_profile: sculpted }
+
+@palette {
+  mat_dorsal:     ramp(base_lch=[0.52, 0.11, 240], steps=6, hue_shift=[-18, 16])
+  mat_flank:      ramp(base_lch=[0.66, 0.08, 200], steps=6, hue_shift=[-16, 16])
+  mat_belly:      ramp(base_lch=[0.84, 0.03, 155], steps=6, hue_shift=[-14, 14])
+  mat_head:       ramp(base_lch=[0.54, 0.11, 238], steps=6, hue_shift=[-18, 16])
+  mat_jaw:        ramp(base_lch=[0.80, 0.03, 165], steps=6, hue_shift=[-14, 14])
+  mat_gill:       ramp(base_lch=[0.74, 0.05, 198], steps=6, hue_shift=[-14, 14])
+  mat_pec_spar:   ramp(base_lch=[0.68, 0.11, 192], steps=6, hue_shift=[-16, 14])
+  mat_pec_web:    ramp(base_lch=[0.72, 0.12, 48],  steps=6, hue_shift=[-20, 16])
+  mat_pelvic_web: ramp(base_lch=[0.64, 0.11, 56],  steps=6, hue_shift=[-18, 16])
+  mat_dorsal_fin: ramp(base_lch=[0.68, 0.12, 96],  steps=6, hue_shift=[-18, 16])
+  mat_anal_fin:   ramp(base_lch=[0.66, 0.12, 94],  steps=6, hue_shift=[-18, 16])
+  mat_caudal_fin: ramp(base_lch=[0.70, 0.10, 168], steps=6, hue_shift=[-20, 18])
+}
+
+@rig {
+  root bone body_mid {
+    pivot_local: [0, 10, 0]
+    sculpt_group: body_core
+
+    box mid_core place(anchor=[0, 0, 0], align=[0, 0, 0]) {
+      size: [4.5, 4, 5],
+      material: mat_flank,
+      sculpt_group: body_core
+    }
+    box mid_belly_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.75, 0.25]) {
+      size: [3, 2, 5.5],
+      material: mat_belly,
+      rotate: [-3, 0, 0],
+      sculpt_group: body_core
+    }
+    box mid_dorsal_crown place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.65, -0.05]) {
+      size: [3, 1.5, 4.5],
+      material: mat_dorsal,
+      rotate: [2, 0, 0],
+      sculpt_group: body_core
+    }
+
+    bone body_front joint(parent=mid_core, at=[0, 0.25, 2.25]) {
+      sculpt_group: body_core
+
+      box front_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.25]) {
+        size: [4, 4, 4.5],
+        material: mat_flank,
+        sculpt_group: body_core,
+        blend_with: [mid_core, mid_belly_keel, mid_dorsal_crown]
+      }
+      box front_chest_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.55, 1.25]) {
+        size: [2.5, 2, 4.5],
+        material: mat_belly,
+        rotate: [-14, 0, 0],
+        sculpt_group: body_core,
+        blend_with: [mid_core, mid_belly_keel]
+      }
+      box front_dorsal_slope place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.6, 1.15]) {
+        size: [2.5, 1.5, 4],
+        material: mat_dorsal,
+        rotate: [6, 0, 0],
+        sculpt_group: body_core,
+        blend_with: [mid_dorsal_crown]
+      }
+
+      bone gill_l joint(parent=front_core, at=[-1.94, -0.1, 1.48]) mirror_x(gill_r) {
+        rest_euler: [0, 14, 0]
+        sculpt_group: gill_l_sc
+
+        box gill_l_plate place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.16, 0, -0.55]) {
+          size: [0.5, 2.5, 1.5],
+          material: mat_gill,
+          sculpt_group: gill_l_sc,
+          blend_with: [front_core, front_chest_keel]
+        }
+      }
+
+      bone head joint(parent=front_core, at=[0, 0.15, 2.0]) {
+        sculpt_group: head_sc
+
+        box head_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.1]) {
+          size: [3.5, 3.5, 4],
+          material: mat_head,
+          uv_scale: 2,
+          sculpt_group: head_sc,
+          blend_with: [front_core, front_chest_keel, front_dorsal_slope]
+        }
+        box head_crown place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.05, 1.5]) {
+          size: [3, 1.5, 4],
+          material: mat_dorsal,
+          rotate: [18, 0, 0],
+          sculpt_group: head_sc,
+          blend_with: [front_dorsal_slope]
+        }
+        box snout_upper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.12, 2.85]) {
+          size: [2.5, 1.5, 2],
+          material: mat_head,
+          rotate: [14, 0, 0],
+          sculpt_group: head_sc
+        }
+        box head_chin_under place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.25, 0.85]) {
+          size: [3, 1.5, 3],
+          material: mat_belly,
+          rotate: [-16, 0, 0],
+          sculpt_group: head_sc,
+          blend_with: [front_core, front_chest_keel]
+        }
+
+        bone jaw joint(parent=head_core, at=[0, -0.95, 1.35]) {
+          bio_joint: jaw_hinge
+          sculpt_group: jaw_sc
+
+          box jaw_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.18, 0.65]) {
+            size: [2, 1, 3],
+            material: mat_jaw,
+            rotate: [-14, 0, 0],
+            sculpt_group: jaw_sc,
+            blend_with: [head_core, snout_upper, head_chin_under]
+          }
+        }
+      }
+
+      bone pec_l joint(parent=front_core, at=[-1.88, 0.35, -0.5]) mirror_x(pec_r) {
+        rest_euler: [-2, -16, -26]
+        sculpt_group: pec_l_sc
+
+        box pec_l_spar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-4.25, 0.15, 0.15]) {
+          size: [9, 0.5, 1],
+          material: mat_pec_spar,
+          sculpt_group: pec_l_sc,
+          blend_with: [front_core, front_dorsal_slope, mid_core]
+        }
+        box pec_l_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.4, -0.08, -1.75]) {
+          size: [9, 0.5, 4.5],
+          material: mat_pec_web,
+          rotate: [5, 0, 0],
+          sculpt_group: pec_l_sc,
+          blend_with: [front_core, mid_core, pec_l_spar]
+        }
+
+        bone pec_l_tip joint(parent=pec_l_spar, at=[-4.1, -0.15, -0.35]) {
+          rest_euler: [0, -10, -8]
+          sculpt_group: pec_l_sc
+
+          box pec_l_tip_spar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.5, 0.2, 0.45]) {
+            size: [8.5, 0.5, 1],
+            material: mat_pec_spar,
+            sculpt_group: pec_l_sc,
+            blend_with: [pec_l_spar, pec_l_web]
+          }
+          box pec_l_tip_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.65, -0.08, -1.55]) {
+            size: [9, 0.5, 4.5],
+            material: mat_pec_web,
+            rotate: [-5, 0, 0],
+            sculpt_group: pec_l_sc,
+            blend_with: [pec_l_web, pec_l_spar, pec_l_tip_spar]
+          }
+        }
+      }
+    }
+
+    bone pelvic_l joint(parent=mid_core, at=[-1.95, -1.2, 0.85]) mirror_x(pelvic_r) {
+      rest_euler: [4, -12, 10]
+      sculpt_group: pelvic_l_sc
+
+      box pelvic_l_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.2, 0.1, -1.05]) {
+        size: [9.5, 0.5, 3.5],
+        material: mat_pelvic_web,
+        sculpt_group: pelvic_l_sc,
+        blend_with: [mid_core, mid_belly_keel, front_core, front_chest_keel]
+      }
+    }
+
+    bone body_aft joint(parent=mid_core, at=[0, 0.15, -2.25]) {
+      sculpt_group: body_core
+
+      box aft_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -1.25]) {
+        size: [3.5, 3.5, 4.5],
+        material: mat_flank,
+        sculpt_group: body_core,
+        blend_with: [mid_core, mid_belly_keel, mid_dorsal_crown]
+      }
+      box aft_belly_taper place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.3, -1.2]) {
+        size: [2.5, 1.5, 4.5],
+        material: mat_belly,
+        rotate: [18, 0, 0],
+        sculpt_group: body_core,
+        blend_with: [mid_belly_keel, mid_core]
+      }
+      box aft_dorsal_ridge place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.45, -1.35]) {
+        size: [2.5, 1, 4],
+        material: mat_dorsal,
+        rotate: [-3, 0, 0],
+        sculpt_group: body_core,
+        blend_with: [mid_dorsal_crown]
+      }
+
+      bone dorsal_fin joint(parent=aft_core, at=[0, 1.75, -0.45]) {
+        sculpt_group: dorsal_fin_sc
+
+        box dorsal_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.55, -0.35]) {
+          size: [0.5, 4.5, 3],
+          material: mat_dorsal_fin,
+          rotate: [-18, 0, 0],
+          sculpt_group: dorsal_fin_sc,
+          blend_with: [aft_core, aft_dorsal_ridge]
+        }
+      }
+
+      bone anal_fin joint(parent=aft_core, at=[0, -1.65, -0.82]) {
+        sculpt_group: anal_fin_sc
+
+        box anal_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.35, -0.45]) {
+          size: [0.5, 4.5, 3],
+          material: mat_anal_fin,
+          rotate: [20, 0, 0],
+          sculpt_group: anal_fin_sc,
+          blend_with: [aft_core, aft_belly_taper]
+        }
+      }
+
+      bone tail_1 joint(parent=aft_core, at=[0, 0.15, -2.2]) {
+        sculpt_group: tail_sc
+
+        box tail_1_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -0.9]) {
+          size: [2, 3, 3.5],
+          material: mat_flank,
+          sculpt_group: tail_sc,
+          blend_with: [aft_core, aft_belly_taper, aft_dorsal_ridge]
+        }
+
+        bone tail_2 joint(parent=tail_1_core, at=[0, 0, -1.65]) {
+          sculpt_group: tail_sc
+
+          box tail_2_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -0.75]) {
+            size: [1.5, 2, 3],
+            material: mat_flank,
+            sculpt_group: tail_sc,
+            blend_with: [tail_1_core]
+          }
+
+          bone caudal_fin joint(parent=tail_2_core, at=[0, 0, -1.4]) {
+            sculpt_group: caudal_sc
+
+            box caudal_root place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0.1]) {
+              size: [1, 2.5, 1.5],
+              material: mat_caudal_fin,
+              sculpt_group: caudal_sc,
+              blend_with: [tail_2_core]
+            }
+            box caudal_web place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.35]) {
+              size: [0.5, 7, 5.5],
+              material: mat_caudal_fin,
+              sculpt_group: caudal_sc,
+              blend_with: [tail_2_core, caudal_root]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  muscle gill_flarer_l {
+    origin_bone: body_front,
+    insertion_bone: gill_l,
+    action_axis: y,
+    moment_arm_deg: 10,
+    scale_bulge: 0.08
+  }
+  muscle gill_flarer_r {
+    origin_bone: body_front,
+    insertion_bone: gill_r,
+    action_axis: y,
+    moment_arm_deg: -10,
+    scale_bulge: 0.08
+  }
+  muscle chest_respirator {
+    origin_bone: body_mid,
+    insertion_bone: body_front,
+    action_axis: x,
+    moment_arm_deg: -2.0,
+    scale_bulge: 0.024
+  }
+  muscle caudal_propulsor {
+    origin_bone: body_aft,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: -1.0,
+    scale_bulge: 0.022
+  }
+}
+
+@kinematics {
+  spring tail_2 { stiffness: 145, damping: 20 }
+  spring caudal_fin { stiffness: 105, damping: 17 }
+}
+
+@behavior {
+  clip idle_brook_hover {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    head_stabilize: 0.60,
+    auto_bio_limits: true
+
+    key body_mid.position { 0.0: [0, 0, 0], 0.6: [0, 0.45, 0], 1.2: [0, 0.05, 0], 1.8: [0, -0.40, 0], 2.4: [0, 0, 0], catmullrom }
+    key body_mid.rotation { 0.0: [0, 0, 0], 0.6: [-2.5, 1.5, 1.5], 1.2: [0.5, 0, 0], 1.8: [2.0, -1.5, -1.5], 2.4: [0, 0, 0], catmullrom }
+    key body_mid.scale { 0.0: [1.0, 1.0, 1.0], 0.6: [1.018, 1.014, 0.985], 1.2: [1.0, 1.0, 1.0], 1.8: [1.016, 1.012, 0.988], 2.4: [1.0, 1.0, 1.0], catmullrom }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.08], 2.4: [0, 0, -0.08], linear }
+
+    track body_aft: wave(axis=y, amp_deg=4.5, freq_hz=0.8333, phase_deg=0)
+    track tail_1: wave(axis=y, amp_deg=11, freq_hz=0.8333, phase_deg=-45)
+    track tail_2: wave(axis=y, amp_deg=16, freq_hz=0.8333, phase_deg=-90)
+    track caudal_fin: wave(axis=y, amp_deg=20, freq_hz=0.8333, phase_deg=-135)
+    track dorsal_fin: wave(axis=y, amp_deg=9, freq_hz=0.8333, phase_deg=-55)
+    track anal_fin: wave(axis=y, amp_deg=9, freq_hz=0.8333, phase_deg=-70)
+
+    track pec_l: wave(axis=z, amp_deg=6, freq_hz=0.4167, phase_deg=0, bias_deg=8)
+    track pec_l: wave(axis=y, amp_deg=4, freq_hz=0.4167, phase_deg=90, bias_deg=5)
+    track pec_r: wave(axis=z, amp_deg=-6, freq_hz=0.4167, phase_deg=0, bias_deg=-8)
+    track pec_r: wave(axis=y, amp_deg=-4, freq_hz=0.4167, phase_deg=90, bias_deg=-5)
+    track pec_l_tip: wave(axis=z, amp_deg=6, freq_hz=0.4167, phase_deg=-55, bias_deg=6)
+    track pec_r__pec_l_tip: wave(axis=z, amp_deg=-6, freq_hz=0.4167, phase_deg=-55, bias_deg=-6)
+
+    track pelvic_l: wave(axis=z, amp_deg=4, freq_hz=0.4167, phase_deg=-40, bias_deg=3)
+    track pelvic_l: wave(axis=y, amp_deg=1.5, freq_hz=0.4167, phase_deg=40, bias_deg=3.5)
+    track pelvic_r: wave(axis=z, amp_deg=-4, freq_hz=0.4167, phase_deg=-40, bias_deg=-3)
+    track pelvic_r: wave(axis=y, amp_deg=-1.5, freq_hz=0.4167, phase_deg=40, bias_deg=-3.5)
+
+    key jaw.rotation { 0.0: [0, 0, 0], 0.45: [7, 0, 0], 0.9: [0, 0, 0], 1.65: [6, 0, 0], 2.1: [0, 0, 0], 2.4: [0, 0, 0], linear }
+    key jaw.position { 0.0: [0, 0, 0], 0.45: [0, -0.05, 0.06], 0.9: [0, 0, 0], 1.65: [0, -0.04, 0.05], 2.1: [0, 0, 0], 2.4: [0, 0, 0], linear }
+
+    muscle_drive gill_flarer_l: activation(peak=0.70, freq_hz=0.8333, phase_deg=30, baseline=0.10)
+    muscle_drive gill_flarer_r: activation(peak=0.70, freq_hz=0.8333, phase_deg=30, baseline=0.10)
+    muscle_drive chest_respirator: activation(peak=0.60, freq_hz=0.8333, phase_deg=0, baseline=0.08)
+  }
+
+  clip swim_guppy_dart {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim guppy_cruise {
+      mode: subcarangiform,
+      freq_hz: 1.25,
+      wave_amp_deg: 17.5,
+      wavelength_ratio: 0.90,
+      buoyancy_y: 2.2,
+      heave_amp_u: 0.40,
+      body_pitch_deg: 1.0,
+      roll_bank_deg: 3.5,
+      head_stabilize: 0.82,
+      limb_mode: none,
+      myomere_bulge: 0.72,
+      fin_lag_deg: 16.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.09], 1.6: [0, 0, -0.09], linear }
+
+    key pec_l.rotation { 0.0: [2, 10, 22], 0.4: [3, 12, 24], 0.8: [2, 9, 20], 1.2: [3, 12, 24], 1.6: [2, 10, 22], catmullrom }
+    key pec_r.rotation { 0.0: [2, -10, -22], 0.4: [3, -12, -24], 0.8: [2, -9, -20], 1.2: [3, -12, -24], 1.6: [2, -10, -22], catmullrom }
+    key pec_l_tip.rotation { 0.0: [2, -24, 12], 0.4: [3, -27, 14], 0.8: [1, -21, 10], 1.2: [3, -27, 14], 1.6: [2, -24, 12], catmullrom }
+    key pec_r__pec_l_tip.rotation { 0.0: [2, 24, -12], 0.4: [3, 27, -14], 0.8: [1, 21, -10], 1.2: [3, 27, -14], 1.6: [2, 24, -12], catmullrom }
+
+    key pelvic_l.rotation { 0.0: [4, 5, 10], 0.8: [5, 6, 12], 1.6: [4, 5, 10], catmullrom }
+    key pelvic_r.rotation { 0.0: [4, -5, -10], 0.8: [5, -6, -12], 1.6: [4, -5, -10], catmullrom }
+
+    track dorsal_fin: wave(axis=y, amp_deg=11, freq_hz=1.25, phase_deg=-70)
+    track anal_fin: wave(axis=y, amp_deg=11, freq_hz=1.25, phase_deg=-85)
+
+    muscle_drive gill_flarer_l: activation(peak=0.35, freq_hz=1.25, phase_deg=0, baseline=0.04)
+    muscle_drive gill_flarer_r: activation(peak=0.35, freq_hz=1.25, phase_deg=0, baseline=0.04)
+  }
+
+  clip surface_skip_hop {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    head_stabilize: 0.0,
+    auto_bio_limits: true
+
+    key body_mid.position {
+      0.0: [0, 0.0, 0],
+      0.32: [0, -1.4, 0],
+      0.66: [0, 2.9, 0],
+      1.06: [0, 4.9, 0],
+      1.48: [0, 4.3, 0],
+      1.84: [0, 1.5, 0],
+      2.12: [0, -0.9, 0],
+      2.4: [0, 0.0, 0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.0: [2, 0, 0],
+      0.32: [-24, 0, 0],
+      0.66: [-12, 0, 4],
+      1.06: [-4, 0, 7],
+      1.48: [4, 0, -6],
+      1.86: [22, 0, -2],
+      2.12: [10, 0, 0],
+      2.4: [2, 0, 0],
+      catmullrom
+    }
+    key body_mid.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.35: [1.024, 1.018, 0.978],
+      1.06: [1.022, 1.020, 0.980],
+      1.95: [0.988, 0.990, 1.018],
+      2.4: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.09], 2.4: [0, 0, -0.09], linear }
+
+    key body_front.rotation {
+      0.0: [0, 0, 0],
+      0.32: [-6, 0, 0],
+      0.76: [-7, 0, 2],
+      1.16: [-4, 0, 3],
+      1.56: [2, 0, -3],
+      1.92: [8, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.32: [-5, 0, 0],
+      0.86: [-4, 0, 0],
+      1.36: [0, 0, 0],
+      1.92: [6, 0, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.22: [6, 0, 0],
+      0.38: [18, 0, 0],
+      0.62: [0, 0, 0],
+      2.4: [0, 0, 0],
+      linear
+    }
+    key jaw.position {
+      0.0: [0, 0, 0],
+      0.22: [0, -0.05, 0.06],
+      0.38: [0, -0.15, 0.17],
+      0.62: [0, 0, 0],
+      2.4: [0, 0, 0],
+      linear
+    }
+
+    key pec_l.rotation {
+      0.0: [2, 8, 22],
+      0.34: [4, 10, 26],
+      0.66: [-4, 12, 14],
+      1.06: [-6, 13, 12],
+      1.48: [-5, 12, 13],
+      1.84: [2, 10, 22],
+      2.12: [4, 10, 26],
+      2.4: [2, 8, 22],
+      catmullrom
+    }
+    key pec_r.rotation {
+      0.0: [2, -8, -22],
+      0.34: [4, -10, -26],
+      0.66: [-4, -12, -14],
+      1.06: [-6, -13, -12],
+      1.48: [-5, -12, -13],
+      1.84: [2, -10, -22],
+      2.12: [4, -10, -26],
+      2.4: [2, -8, -22],
+      catmullrom
+    }
+    key pec_l_tip.rotation {
+      0.0: [2, -20, 12],
+      0.34: [3, -24, 14],
+      0.72: [-2, 10, 10],
+      1.06: [-3, 14, 10],
+      1.30: [-1, 11, 13],
+      1.52: [-3, 13, 9],
+      1.86: [2, -18, 12],
+      2.14: [3, -24, 14],
+      2.4: [2, -20, 12],
+      catmullrom
+    }
+    key pec_r__pec_l_tip.rotation {
+      0.0: [2, 20, -12],
+      0.34: [3, 24, -14],
+      0.72: [-2, -10, -10],
+      1.06: [-3, -14, -10],
+      1.30: [-1, -11, -13],
+      1.52: [-3, -13, -9],
+      1.86: [2, 18, -12],
+      2.14: [3, 24, -14],
+      2.4: [2, 20, -12],
+      catmullrom
+    }
+
+    key pelvic_l.rotation {
+      0.0: [4, 5, 10],
+      0.34: [5, 5, 12],
+      0.72: [-5, 6, -8],
+      1.06: [-7, 6, -10],
+      1.48: [-6, 6, -9],
+      1.86: [4, 5, 10],
+      2.14: [5, 5, 12],
+      2.4: [4, 5, 10],
+      catmullrom
+    }
+    key pelvic_r.rotation {
+      0.0: [4, -5, -10],
+      0.34: [5, -5, -12],
+      0.72: [-5, -6, 8],
+      1.06: [-7, -6, 10],
+      1.48: [-6, -6, 9],
+      1.86: [4, -5, -10],
+      2.14: [5, -5, -12],
+      2.4: [4, -5, -10],
+      catmullrom
+    }
+
+    key body_aft.rotation {
+      0.0: [0, 0, 0],
+      0.20: [1, 8, 0],
+      0.40: [2, -8, 0],
+      0.72: [6, 3, 0],
+      1.12: [7, -2, 0],
+      1.55: [4, 2, 0],
+      1.95: [1, -7, 0],
+      2.20: [0, 5, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.18: [0, 16, 0],
+      0.36: [0, -18, 0],
+      0.56: [1, 14, 0],
+      1.06: [2, -4, 0],
+      1.50: [1, 4, 0],
+      1.95: [0, -14, 0],
+      2.20: [0, 10, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.20: [-4, 20, 0],
+      0.38: [2, -22, 0],
+      0.58: [8, 16, 0],
+      1.08: [13, -6, 0],
+      1.52: [10, 6, 0],
+      1.98: [-8, -18, 0],
+      2.22: [-4, 12, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.0: [0, 0, 0],
+      0.22: [-4, 24, 0],
+      0.42: [2, -26, 0],
+      0.62: [8, 18, 0],
+      1.10: [11, -6, 0],
+      1.54: [9, 6, 0],
+      2.00: [-8, -22, 0],
+      2.24: [-4, 14, 0],
+      2.4: [0, 0, 0],
+      catmullrom
+    }
+    track dorsal_fin: wave(axis=y, amp_deg=9, freq_hz=0.8333, phase_deg=0)
+    track anal_fin: wave(axis=y, amp_deg=9, freq_hz=0.8333, phase_deg=-35)
+
+    muscle_drive gill_flarer_l: activation(peak=0.48, freq_hz=0.4167, phase_deg=-40, baseline=0.06)
+    muscle_drive gill_flarer_r: activation(peak=0.48, freq_hz=0.4167, phase_deg=-40, baseline=0.06)
+    muscle_drive caudal_propulsor: activation(peak=0.80, freq_hz=0.4167, phase_deg=20, baseline=0.05)
+  }
+
+  clip fin_flutter_display {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    head_stabilize: 0.0,
+    auto_bio_limits: true
+
+    key body_mid.position { 0.0: [0, 0.3, 0], 0.6: [0, 1.0, 0], 1.2: [0, 1.2, 0], 1.8: [0, 0.7, 0], 2.4: [0, 0.3, 0], catmullrom }
+    key body_mid.rotation { 0.0: [-8, 0, 0], 0.6: [-16, 4, 4], 1.2: [-18, 0, -4], 1.8: [-13, -4, 3], 2.4: [-8, 0, 0], catmullrom }
+    key body_mid.scale { 0.0: [1.0, 1.0, 1.0], 0.8: [1.028, 1.024, 0.974], 1.3: [1.030, 1.026, 0.972], 2.0: [1.008, 1.006, 0.992], 2.4: [1.0, 1.0, 1.0], catmullrom }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.09], 2.4: [0, 0, -0.09], linear }
+
+    key body_front.rotation { 0.0: [-2, 0, 0], 0.8: [-6, 0, 0], 1.4: [-6, 0, 0], 2.4: [-2, 0, 0], catmullrom }
+    key head.rotation { 0.0: [-2, 0, 0], 0.9: [-5, 0, 0], 1.5: [-4, 0, 0], 2.4: [-2, 0, 0], catmullrom }
+
+    key jaw.rotation { 0.0: [0, 0, 0], 0.45: [10, 0, 0], 0.85: [26, 0, 0], 1.40: [24, 0, 0], 1.85: [8, 0, 0], 2.20: [0, 0, 0], 2.4: [0, 0, 0], linear }
+    key jaw.position { 0.0: [0, 0, 0], 0.45: [0, -0.08, 0.10], 0.85: [0, -0.21, 0.24], 1.40: [0, -0.19, 0.22], 1.85: [0, -0.07, 0.08], 2.20: [0, 0, 0], 2.4: [0, 0, 0], linear }
+
+    key gill_l.rotation { 0.0: [0, 4, 0], 0.8: [0, 15, 0], 1.4: [0, 15, 0], 2.4: [0, 4, 0], catmullrom }
+    key gill_r.rotation { 0.0: [0, -4, 0], 0.8: [0, -15, 0], 1.4: [0, -15, 0], 2.4: [0, -4, 0], catmullrom }
+    key gill_l.scale { 0.0: [1.0, 1.0, 1.0], 0.9: [1.10, 1.06, 0.96], 1.4: [1.09, 1.05, 0.96], 2.4: [1.0, 1.0, 1.0], catmullrom }
+    key gill_r.scale { 0.0: [1.0, 1.0, 1.0], 0.9: [1.10, 1.06, 0.96], 1.4: [1.09, 1.05, 0.96], 2.4: [1.0, 1.0, 1.0], catmullrom }
+
+    key pec_l.rotation { 0.0: [-4, 12, -4], 0.7: [-8, 18, -9], 1.2: [-9, 19, -10], 1.8: [-6, 16, -7], 2.4: [-4, 12, -4], catmullrom }
+    key pec_r.rotation { 0.0: [-4, -12, 4], 0.7: [-8, -18, 9], 1.2: [-9, -19, 10], 1.8: [-6, -16, 7], 2.4: [-4, -12, 4], catmullrom }
+
+    track pec_l_tip: wave(axis=z, amp_deg=9, freq_hz=2.5, phase_deg=0, bias_deg=6)
+    track pec_l_tip: wave(axis=y, amp_deg=6, freq_hz=2.5, phase_deg=90, bias_deg=12)
+    track pec_r__pec_l_tip: wave(axis=z, amp_deg=-9, freq_hz=2.5, phase_deg=0, bias_deg=-6)
+    track pec_r__pec_l_tip: wave(axis=y, amp_deg=-6, freq_hz=2.5, phase_deg=90, bias_deg=-12)
+
+    key pelvic_l.rotation { 0.0: [4, 4, -2], 0.8: [8, 6, -6], 1.5: [8, 6, -6], 2.4: [4, 4, -2], catmullrom }
+    key pelvic_r.rotation { 0.0: [4, -4, 2], 0.8: [8, -6, 6], 1.5: [8, -6, 6], 2.4: [4, -4, 2], catmullrom }
+
+    key body_aft.rotation { 0.0: [3, 0, 0], 1.1: [7, 0, 0], 2.4: [3, 0, 0], catmullrom }
+    key tail_1.rotation { 0.0: [1, 0, 0], 1.1: [2, 0, 0], 2.4: [1, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [8, 0, 0], 1.1: [14, 0, 0], 2.4: [8, 0, 0], catmullrom }
+    key caudal_fin.rotation { 0.0: [6, 0, 0], 1.1: [12, 0, 0], 2.4: [6, 0, 0], catmullrom }
+
+    track tail_1: wave(axis=y, amp_deg=11, freq_hz=1.25, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=16, freq_hz=1.25, phase_deg=-50)
+    track caudal_fin: wave(axis=y, amp_deg=21, freq_hz=1.25, phase_deg=-100)
+    track dorsal_fin: wave(axis=y, amp_deg=12, freq_hz=1.6667, phase_deg=0)
+    track anal_fin: wave(axis=y, amp_deg=12, freq_hz=1.6667, phase_deg=-40)
+
+    muscle_drive chest_respirator: activation(peak=0.85, freq_hz=0.4167, phase_deg=-90, baseline=0.12)
+  }
+
+  clip startle_c_dart {
+    duration_s: 1.8,
+    loop: false,
+    in_place: true,
+    head_stabilize: 0.0,
+    auto_bio_limits: true
+
+    key body_mid.position {
+      0.0: [0, 0, 0],
+      0.18: [0, 0.85, 0],
+      0.46: [-0.9, 1.35, 0],
+      0.86: [0.8, 0.9, 0],
+      1.28: [0.15, 0.35, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key body_mid.rotation {
+      0.0: [0, 0, 0],
+      0.18: [-7, 10, 8],
+      0.46: [-6, 20, 20],
+      0.86: [4, -18, -14],
+      1.28: [-4, 4, 4],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key body_mid.scale {
+      0.0: [1.0, 1.0, 1.0],
+      0.46: [1.028, 1.020, 0.974],
+      0.86: [0.984, 0.990, 1.022],
+      1.30: [1.014, 1.010, 0.988],
+      1.8: [1.0, 1.0, 1.0],
+      catmullrom
+    }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.09], 1.8: [0, 0, -0.09], linear }
+
+    key body_front.rotation {
+      0.0: [0, 0, 0],
+      0.18: [-4, 6, 0],
+      0.46: [-4, 11, 0],
+      0.86: [2, -11, 0],
+      1.30: [0, 3, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.18: [-4, 0, 0],
+      0.46: [-4, 0, 0],
+      0.86: [2, 0, 0],
+      1.30: [0, 0, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.18: [22, 0, 0],
+      0.46: [18, 0, 0],
+      0.78: [0, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key jaw.position {
+      0.0: [0, 0, 0],
+      0.18: [0, -0.18, 0.20],
+      0.46: [0, -0.15, 0.17],
+      0.78: [0, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key gill_l.rotation {
+      0.0: [0, 0, 0],
+      0.18: [0, -2, 0],
+      0.46: [0, -5, 0],
+      0.86: [0, 12, 0],
+      1.30: [0, 6, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key gill_r.rotation {
+      0.0: [0, 0, 0],
+      0.18: [0, -6, 0],
+      0.46: [0, -6, 0],
+      0.86: [0, 5, 0],
+      1.30: [0, -6, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+
+    key body_aft.rotation {
+      0.0: [0, 0, 0],
+      0.18: [1, -7, 0],
+      0.46: [2, -14, -4],
+      0.86: [1, 13, 4],
+      1.30: [0, -4, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [0, 0, 0],
+      0.18: [0, -13, 0],
+      0.46: [0, -24, 0],
+      0.86: [0, 22, 0],
+      1.30: [0, -8, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0, 0, 0],
+      0.20: [0, -15, 0],
+      0.48: [4, -28, 0],
+      0.88: [0, 26, 0],
+      1.32: [0, -10, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key caudal_fin.rotation {
+      0.0: [0, 0, 0],
+      0.22: [0, -16, 0],
+      0.50: [4, -28, 0],
+      0.90: [0, 28, 0],
+      1.34: [0, -12, 0],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+
+    key pec_l.rotation {
+      0.0: [0, 4, 4],
+      0.20: [-2, 10, 4],
+      0.46: [0, 12, 16],
+      0.86: [0, 18, 12],
+      1.26: [-4, 16, 4],
+      1.8: [0, 4, 4],
+      catmullrom
+    }
+    key pec_r.rotation {
+      0.0: [0, -4, -4],
+      0.20: [-2, -13, -8],
+      0.46: [-2, -18, -12],
+      0.86: [0, -14, -16],
+      1.26: [-4, -16, -4],
+      1.8: [0, -4, -4],
+      catmullrom
+    }
+    key pec_l_tip.rotation {
+      0.0: [0, 0, 0],
+      0.46: [0, -18, 8],
+      0.86: [2, -24, 12],
+      1.26: [2, 12, 4],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+    key pec_r__pec_l_tip.rotation {
+      0.0: [0, 0, 0],
+      0.46: [-2, -12, -6],
+      0.86: [2, 24, -12],
+      1.26: [2, -12, -4],
+      1.8: [0, 0, 0],
+      catmullrom
+    }
+
+    key pelvic_l.rotation {
+      0.0: [2, 4, 4],
+      0.46: [2, 6, 8],
+      0.86: [2, 5, 10],
+      1.26: [-4, 6, -4],
+      1.8: [2, 4, 4],
+      catmullrom
+    }
+    key pelvic_r.rotation {
+      0.0: [2, -4, -4],
+      0.46: [-4, -6, 6],
+      0.86: [2, -6, -10],
+      1.26: [-4, -6, 4],
+      1.8: [2, -4, -4],
+      catmullrom
+    }
+
+    key dorsal_fin.rotation { 0.0: [0, 0, 0], 0.46: [0, -8, 0], 0.86: [0, 8, 0], 1.8: [0, 0, 0], catmullrom }
+    key anal_fin.rotation { 0.0: [0, 0, 0], 0.46: [0, -5, 0], 0.86: [0, 5, 0], 1.8: [0, 0, 0], catmullrom }
+
+    key gill_l.scale { 0.0: [1.0, 1.0, 1.0], 0.86: [1.08, 1.05, 0.96], 1.8: [1.0, 1.0, 1.0], catmullrom }
+    key gill_r.scale { 0.0: [1.0, 1.0, 1.0], 0.46: [1.08, 1.05, 0.96], 1.8: [1.0, 1.0, 1.0], catmullrom }
+    muscle_drive caudal_propulsor: activation(peak=0.65, freq_hz=0.5556, phase_deg=0, baseline=0.0)
+  }
+
+  clip sleep_drift_rest {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    head_stabilize: 0.25,
+    auto_bio_limits: true
+
+    key body_mid.position { 0.0: [0, -1.5, 0], 0.8: [0, -1.8, 0], 1.6: [0, -1.35, 0], 2.4: [0, -1.75, 0], 3.2: [0, -1.5, 0], catmullrom }
+    key body_mid.rotation { 0.0: [15, 0, 0], 0.8: [17, 1.5, 2.0], 1.6: [14, 0, 0], 2.4: [17, -1.5, -2.0], 3.2: [15, 0, 0], catmullrom }
+    key body_mid.scale { 0.0: [1.0, 1.0, 1.0], 0.8: [1.022, 1.018, 0.982], 1.6: [1.0, 1.0, 1.0], 2.4: [1.022, 1.018, 0.982], 3.2: [1.0, 1.0, 1.0], catmullrom }
+
+    key caudal_fin.position { 0.0: [0, 0, -0.08], 3.2: [0, 0, -0.08], linear }
+
+    key body_front.rotation { 0.0: [4, 0, 0], 1.6: [6, 0, 0], 3.2: [4, 0, 0], catmullrom }
+    key head.rotation { 0.0: [5, 0, 0], 1.6: [7, 0, 0], 3.2: [5, 0, 0], catmullrom }
+    key jaw.rotation { 0.0: [0, 0, 0], 3.2: [0, 0, 0], linear }
+
+    key pec_l.rotation { 0.0: [4, 4, 30], 0.8: [5, 5, 32], 1.6: [3, 4, 28], 2.4: [5, 5, 32], 3.2: [4, 4, 30], catmullrom }
+    key pec_r.rotation { 0.0: [4, -4, -30], 0.8: [5, -5, -32], 1.6: [3, -4, -28], 2.4: [5, -5, -32], 3.2: [4, -4, -30], catmullrom }
+    key pec_l_tip.rotation { 0.0: [3, -12, 14], 1.6: [4, -15, 17], 3.2: [3, -12, 14], catmullrom }
+    key pec_r__pec_l_tip.rotation { 0.0: [3, 12, -14], 1.6: [4, 15, -17], 3.2: [3, 12, -14], catmullrom }
+
+    key pelvic_l.rotation { 0.0: [7, 3, 16], 1.6: [9, 4, 18], 3.2: [7, 3, 16], catmullrom }
+    key pelvic_r.rotation { 0.0: [7, -3, -16], 1.6: [9, -4, -18], 3.2: [7, -3, -16], catmullrom }
+
+    key body_aft.rotation { 0.0: [0, 0, 0], 1.6: [0, 0, 0], 3.2: [0, 0, 0], catmullrom }
+    key tail_1.rotation { 0.0: [-11, 0, 0], 1.6: [-13, 0, 0], 3.2: [-11, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [-12, 0, 0], 1.6: [-14, 0, 0], 3.2: [-12, 0, 0], catmullrom }
+    key caudal_fin.rotation { 0.0: [-10, 0, 0], 1.6: [-12, 0, 0], 3.2: [-10, 0, 0], catmullrom }
+
+    track tail_1: wave(axis=y, amp_deg=3, freq_hz=0.3125, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=4, freq_hz=0.3125, phase_deg=-45)
+    track caudal_fin: wave(axis=y, amp_deg=6, freq_hz=0.3125, phase_deg=-90)
+
+    muscle_drive gill_flarer_l: activation(peak=0.55, freq_hz=0.625, phase_deg=0, baseline=0.05)
+    muscle_drive gill_flarer_r: activation(peak=0.55, freq_hz=0.625, phase_deg=0, baseline=0.05)
+    muscle_drive chest_respirator: activation(peak=0.65, freq_hz=0.625, phase_deg=-30, baseline=0.08)
+  }
+}

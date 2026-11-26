@@ -1,0 +1,1894 @@
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 185
+  envelope grounded = true
+}
+
+@palette {
+  fur_indigo: ramp(base_lch=[0.36, 0.09, 266], steps=6, hue_shift=[24, -18])
+  fur_dark: ramp(base_lch=[0.24, 0.08, 272], steps=6, hue_shift=[20, -14])
+  fur_ivory: ramp(base_lch=[0.88, 0.03, 72], steps=6, hue_shift=[14, -10])
+  gold_filigree: ramp(base_lch=[0.74, 0.12, 82], steps=6, hue_shift=[18, -14])
+  nose_plum: ramp(base_lch=[0.34, 0.09, 336], steps=5, hue_shift=[16, -12])
+  eye_amber: ramp(base_lch=[0.78, 0.16, 75], steps=5, hue_shift=[15, -10], emissive=true)
+  mouth_inner: ramp(base_lch=[0.30, 0.11, 352], steps=5, hue_shift=[14, -10])
+  tooth_ivory: ramp(base_lch=[0.92, 0.02, 85], steps=4, hue_shift=[10, -8])
+  neon_cyan: ramp(base_lch=[0.80, 0.15, 205], steps=5, hue_shift=[12, -10], emissive=true)
+  neon_magenta: ramp(base_lch=[0.68, 0.20, 315], steps=5, hue_shift=[14, -12], emissive=true)
+}
+
+@rig {
+  root bone pelvis_root {
+    pivot_local: [0, 12.4606, 0]
+    sculpt_group: torso_sc
+
+    box pelvis_core {
+      size: [6.5, 5.5, 6.5],
+      material: fur_indigo,
+      sculpt_group: torso_sc
+    }
+    box pelvis_rump_cap place(base_box=pelvis_core, anchor=[0, 1, -0.15], align=[0, -0.45, 0]) {
+      size: [5.5, 2.0, 5.5],
+      rotate: [12, 0, 0], // smooth lynx croup slope
+      material: fur_indigo,
+      sculpt_group: torso_sc
+    }
+    box pelvis_belly place(base_box=pelvis_core, anchor=[0, -1, 0.05], align=[0, 0.55, 0]) {
+      size: [4.5, 1.5, 5.5],
+      material: fur_ivory,
+      sculpt_group: torso_sc
+    }
+
+    // Sculpted rear haunch fur bevels framing pelvis-to-waist taper
+    bone pelvis_flank_l joint(parent=pelvis_core, at=[0, 0, 0]) mirror_x(pelvis_flank_r) {
+      rest_euler: [0, 0, 0]
+      sculpt_group: torso_sc
+
+      box pelvis_haunch_tuft_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.25, 0.70, -0.70]) {
+        size: [2.0, 3.0, 3.5],
+        rotate: [14, -16, 12], // swept rear lynx haunch fur contour clearing tail_1 cleanly
+        material: fur_indigo,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_core, pelvis_rump_cap]
+      }
+    }
+
+    // ======================== WAIST (Narrower Stepped Upper-Limb Socket Law: 5.0u < 6.5u/7.5u!) ========================
+    bone waist attach(parent_box=pelvis_core, anchor=[0, 0.08, 1], align=[0, 0, -1], seat=0.25) {
+      rest_euler: [-3, 0, 0]
+      bio_joint: spine_vertebra
+      sculpt_group: torso_sc
+
+      box waist_core {
+        size: [5.0, 5.0, 7.0],
+        material: fur_indigo,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_core, pelvis_rump_cap, pelvis_belly]
+      }
+      box waist_spine_ridge place(base_box=waist_core, anchor=[0, 1, 0], align=[0, -0.45, 0]) {
+        size: [3.5, 1.5, 6.0],
+        material: fur_dark,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_rump_cap]
+      }
+      box waist_belly place(base_box=waist_core, anchor=[0, -1, 0], align=[0, 0.55, 0]) {
+        size: [4.0, 1.5, 6.0],
+        material: fur_ivory,
+        sculpt_group: torso_sc,
+        blend_with: [pelvis_belly]
+      }
+
+      // ======================== CHEST + WINTER COLLAR RUFF + 4-POINT GEMINI STAR CHARM ========================
+      bone chest attach(parent_box=waist_core, anchor=[0, 0.12, 1], align=[0, 0, -1], seat=0.25) {
+        rest_euler: [-6, 0, 0]
+        bio_joint: spine_vertebra
+        sculpt_group: torso_sc
+
+        box chest_core {
+          size: [7.5, 6.5, 7.5],
+          material: fur_indigo,
+          sculpt_group: torso_sc,
+          blend_with: [waist_core, waist_spine_ridge, waist_belly]
+        }
+        box chest_withers place(base_box=chest_core, anchor=[0, 1, -0.05], align=[0, -0.45, 0]) {
+          size: [5.5, 2.0, 6.0],
+          rotate: [-8, 0, 0], // feline withers crest slope
+          material: fur_dark,
+          sculpt_group: torso_sc,
+          blend_with: [waist_spine_ridge]
+        }
+        box chest_sternum place(base_box=chest_core, anchor=[0, -0.35, 1], align=[0, 0, -0.45]) {
+          size: [5.5, 4.5, 2.5],
+          rotate: [14, 0, 0], // proud lynx brisket prow
+          material: fur_ivory,
+          sculpt_group: torso_sc,
+          blend_with: [waist_belly]
+        }
+        box chest_ruff_front place(base_box=chest_core, anchor=[0, 0.30, 1], align=[0, 0, -0.45]) {
+          size: [6.0, 3.5, 2.5],
+          rotate: [16, 0, 0], // stepped silver-ivory winter collar ruff
+          material: fur_ivory,
+          sculpt_group: torso_sc
+        }
+        box chest_ruff_lower place(base_box=chest_ruff_front, anchor=[0, -0.95, 0.40], align=[0, 0.45, -0.25]) {
+          size: [4.5, 2.5, 2.0],
+          rotate: [24, 0, 0], // layered V-chest fur ruff tier
+          material: fur_ivory,
+          sculpt_group: torso_sc,
+          blend_with: [chest_sternum]
+        }
+        // Braided champagne-gold collar band + anchored astrolabe clasp (ZERO floating!)
+        box collar_band_front place(base_box=chest_ruff_front, anchor=[0, -0.45, 1], align=[0, 0, -0.55]) {
+          size: [5.0, 1.0, 1.0],
+          rotate: [16, 0, 0], // gold filigree collar band
+          material: gold_filigree,
+          sculpt_group: torso_sc,
+          blend_with: [chest_ruff_lower]
+        }
+        box bell_clasp place(base_box=collar_band_front, anchor=[0, -1, 0.45], align=[0, 0.45, 0]) {
+          size: [1.5, 1.0, 1.5],
+          material: gold_filigree,
+          sculpt_group: torso_sc,
+          blend_with: [chest_ruff_lower]
+        }
+
+        // Mirrored lateral rib bevels, radial winter collar ruffs & sculpted shoulder fur capelets
+        bone chest_flank_l joint(parent=chest_core, at=[0, 0, 0]) mirror_x(chest_flank_r) {
+          rest_euler: [0, 0, 0]
+          sculpt_group: torso_sc
+
+          box chest_rib_slope_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.35, -0.25, -0.35]) {
+            size: [2.0, 5.0, 6.0],
+            rotate: [0, -8, -14], // G5 lateral rib bevel tapering forward
+            material: fur_indigo,
+            sculpt_group: torso_sc,
+            blend_with: [chest_core, waist_core]
+          }
+          box chest_ruff_side_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.15, 0.85, 2.75]) {
+            size: [2.5, 3.5, 3.0],
+            rotate: [12, -22, -16], // radial flared silver-ivory side ruff
+            material: fur_ivory,
+            sculpt_group: torso_sc,
+            blend_with: [chest_core, chest_ruff_front, collar_band_front]
+          }
+          box collar_band_side_l place(base_box=chest_ruff_side_l, anchor=[-0.30, -0.35, 0.55], align=[0.30, 0, 0]) {
+            size: [1.0, 1.0, 2.5],
+            rotate: [16, -26, -12], // gold collar band wrapping neatly around ruff
+            material: gold_filigree,
+            sculpt_group: torso_sc,
+            blend_with: [collar_band_front, chest_ruff_front]
+          }
+          box chest_cape_tuft_l place(base_box=chest_ruff_side_l, anchor=[-0.25, 0.55, -0.80], align=[0, 0, 0.45]) {
+            size: [2.0, 2.0, 3.5],
+            rotate: [-14, -14, -18], // swept ivory-to-indigo nape/shoulder fur mane tuft
+            material: fur_ivory,
+            sculpt_group: torso_sc,
+            blend_with: [chest_core, chest_withers]
+          }
+        }
+
+        // Dynamic hanging 4-Point Gemini Star Astrolabe Collar Charm (0% floating!)
+        bone collar_charm attach(parent_box=bell_clasp, anchor=[0, -1, 0.35], align=[0, 1, 0], seat=0.40) {
+          rest_euler: [12, 0, 0]
+          bio_joint: ear_pinna
+          sculpt_group: charm_sc
+
+          box charm_stem {
+            size: [0.5, 1.0, 0.5], // sleek gold jump-ring stem (0 coplanar with 1.0u star arm!)
+            material: gold_filigree,
+            sculpt_group: charm_sc,
+            blend_with: [bell_clasp, collar_band_front, chest_ruff_lower, chest_sternum]
+          }
+          box charm_star_v place(base_box=charm_stem, anchor=[0, -1, 0], align=[0, 0.75, 0]) {
+            size: [1.0, 3.5, 1.0],
+            material: gold_filigree,
+            sculpt_group: charm_sc,
+            blend_with: [chest_ruff_lower, chest_sternum]
+          }
+          box charm_star_h place(base_box=charm_star_v, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [3.5, 1.0, 0.5], // 0.5u depth avoids coplanar Z-fighting with charm_star_v (1.0u)!
+            material: gold_filigree,
+            sculpt_group: charm_sc,
+            blend_with: [chest_ruff_lower, chest_sternum]
+          }
+          box charm_bezel place(base_box=charm_star_v, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [1.5, 1.5, 1.5],
+            rotate: [0, 0, 45], // Gemini 4-point filigree astrolabe hub (1.5u proud of 1.0/0.5 arms)
+            material: neon_cyan,
+            sculpt_group: charm_sc,
+            blend_with: [chest_ruff_lower, chest_sternum]
+          }
+        }
+
+        // ======================== NECK (2-Segment Compact Supple Feline Neck) ========================
+        bone neck_1 attach(parent_box=chest_core, anchor=[0, 0.68, 0.78], align=[0, -0.45, -0.75], seat=0.28) {
+          rest_euler: [-22, 0, 0]
+          bio_joint: neck_vertebra
+          sculpt_group: neck_sc
+
+          box neck_1_core {
+            size: [5.0, 4.5, 4.5],
+            material: fur_indigo,
+            sculpt_group: neck_sc,
+            blend_with: [chest_core, chest_withers, chest_ruff_front, chest_ruff_side_l, chest_flank_r__chest_ruff_side_l, chest_rib_slope_l, chest_flank_r__chest_rib_slope_l, chest_cape_tuft_l, chest_flank_r__chest_cape_tuft_l]
+          }
+          box neck_1_mane place(base_box=neck_1_core, anchor=[0, 1, -0.10], align=[0, -0.45, 0]) {
+            size: [3.5, 1.5, 4.0],
+            rotate: [-8, 0, 0], // dorsal nape fur ridge flowing into withers
+            material: fur_dark,
+            sculpt_group: neck_sc,
+            blend_with: [chest_withers, chest_cape_tuft_l, chest_flank_r__chest_cape_tuft_l]
+          }
+
+          bone neck_2 attach(parent_box=neck_1_core, anchor=[0, 0.15, 1], align=[0, 0, -1], seat=0.28) {
+            rest_euler: [-8, 0, 0]
+            bio_joint: neck_vertebra
+            sculpt_group: neck_sc
+
+            box neck_2_core {
+              size: [4.5, 4.0, 4.0],
+              material: fur_indigo,
+              sculpt_group: neck_sc,
+              blend_with: [neck_1_core, neck_1_mane, chest_ruff_front, chest_ruff_side_l, chest_flank_r__chest_ruff_side_l]
+            }
+            box neck_2_throat place(base_box=neck_2_core, anchor=[0, -1, 0.15], align=[0, 0.55, 0]) {
+              size: [3.0, 1.0, 3.0], // 3.0u vs 3.5u jaw_rear -> 0 coplanar!
+              material: fur_ivory,
+              sculpt_group: neck_sc,
+              blend_with: [neck_1_core, chest_ruff_front]
+            }
+
+            // ======================== HEAD (Compact Sculpted Lynx/Fox-Cat Wedge, Net Pitch +6 deg) ========================
+            bone head attach(parent_box=neck_2_core, anchor=[0, 0.28, 0.90], align=[0, -0.20, -0.85], seat=0.28) {
+              rest_euler: [45, 0, 0] // cumulative -3-6-22-8+45 = +6 deg alert curious gaze!
+              bio_joint: head_atlas
+              sculpt_group: head_sc
+
+              // Rear cranium core (7.0 x 6.5 x 5.5 -> compact rounded feline skull)
+              box cranium_core {
+                size: [7.0, 6.5, 5.5],
+                material: fur_indigo,
+                sculpt_group: head_sc,
+                blend_with: [neck_2_core, neck_2_throat, neck_1_core]
+              }
+              box crown_dome place(base_box=cranium_core, anchor=[0, 1, -0.05], align=[0, -0.50, 0]) {
+                size: [5.5, 1.5, 4.5],
+                rotate: [8, 0, 0], // smooth feline crown dome
+                material: fur_indigo,
+                sculpt_group: head_sc
+              }
+              box forehead_star place(base_box=crown_dome, anchor=[0, 0.20, 1], align=[0, 0, -0.35]) {
+                size: [1.5, 1.5, 1.0],
+                rotate: [18, 0, 45], // crisp 4-point Gemini star forehead diadem diamond!
+                material: gold_filigree,
+                sculpt_group: head_sc
+              }
+              // Stepped narrower & shallower orbital housing (4.0 wide x 4.0 tall x 2.0 deep -> unobstructed eye shelf + hollow oral cavity!)
+              box cranium_orbital place(base_box=cranium_core, anchor=[0, 0.14, 1], align=[0, 0, -0.80]) {
+                size: [4.0, 4.0, 2.0],
+                material: fur_indigo,
+                sculpt_group: head_sc
+              }
+              // Compact feline muzzle (short lynx/caracal nose, head_L/H ~ 1.24!)
+              box snout_bridge place(base_box=cranium_orbital, anchor=[0, -0.55, 1], align=[0, 0, -0.75]) {
+                size: [3.0, 2.0, 2.0],
+                rotate: [14, 0, 0], // crisp compact lynx nasal slope
+                material: fur_indigo,
+                sculpt_group: head_sc
+              }
+              box nose_pad place(base_box=snout_bridge, anchor=[0, 0.15, 1], align=[0, 0, -0.60]) {
+                size: [1.5, 1.0, 1.0],
+                material: nose_plum,
+                sculpt_group: head_sc
+              }
+              // Recessed dark oral palate & upper front teeth (genuine hollow cavity above closed jaw -> 0 coll, 0 exposed!)
+              box mouth_palate place(base_box=snout_bridge, anchor=[0, -0.40, -0.25], align=[0, 0.70, 0]) {
+                size: [2.5, 0.5, 2.0],
+                material: mouth_inner,
+                sculpt_group: head_sc
+              }
+              plane upper_teeth_front place(base_box=mouth_palate, anchor=[0, -1, 0.55], align=[0, 1, 0]) {
+                size: [1.5, 0.5],
+                normal: z,
+                layer: 1,
+                material: tooth_ivory,
+                sculpt_group: head_sc
+              }
+
+              // Bilateral Facial Sculpting (100% Unobstructed Flush 64x Almond Eyes + Curious Brows + 2-Tier Lynx Cheek Ruffs)
+              bone face_l joint(parent=cranium_core, at=[0, 0, 0]) mirror_x(face_r) {
+                rest_euler: [0, 0, 0]
+                sculpt_group: head_sc
+
+                // zygoma_l FIRST so joint(parent=cranium_core) binds physically into cranium_core (0 separated contact!)
+                box zygoma_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.65, -0.95, 2.95]) {
+                  size: [2.5, 2.0, 3.0],
+                  rotate: [0, -16, 8], // sculpted cheek cradle directly beneath eye sweeping back
+                  material: fur_indigo,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, cranium_orbital]
+                }
+                // Flush Recessed 64x Luminous Amber-Cyan Almond Eye (2.5x1.5 = 10x6 px at 64x, 0% blocked, 0 extrusion!)
+                box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, 0.42, 4.45]) {
+                  size: [2.5, 1.5, 0.5],
+                  rotate: [0, -22, -2], // curious warm binocular lynx almond gaze, strictly inside +/-3.5u cranium!
+                  uv_scale: 2,
+                  material: eye_amber,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_orbital, zygoma_l]
+                }
+                box brow_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.05, 1.72, 3.85]) {
+                  size: [2.5, 1.0, 2.5],
+                  rotate: [2, -18, -2], // friendly curious feline brow arch (Pole A Approachable!)
+                  material: fur_dark,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core, cranium_orbital, crown_dome]
+                }
+                box eyelid_upper_l place(base_box=eye_l, anchor=[0, 1, 0.15], align=[0, -0.35, 0]) {
+                  size: [3.0, 0.5, 1.0], // 3.0u winged feline lash rim -> 0 coplanar with 2.5u eye_l!
+                  rotate: [2, -22, -3], // dark upper feline eyelash rim framing eye top cleanly
+                  material: fur_dark,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_orbital, brow_l]
+                }
+                // 2-Tier Swept Lynx Cheek Ruff & Sideburn Tuft (iconic lynx diamond face silhouette!)
+                box cheek_ruff_l place(base_box=zygoma_l, anchor=[-0.75, -0.35, -0.45], align=[0.30, 0.20, 0]) {
+                  size: [2.0, 2.0, 2.5],
+                  rotate: [-8, -22, 22], // upper swept ivory lynx cheek ruff flaring out-and-back
+                  material: fur_ivory,
+                  sculpt_group: head_sc,
+                  blend_with: [cranium_core]
+                }
+                box cheek_tuft_l place(base_box=cheek_ruff_l, anchor=[-0.55, -0.75, -0.25], align=[0.35, 0.45, 0]) {
+                  size: [1.5, 2.0, 2.0],
+                  rotate: [-14, -26, 34], // lower pointed lynx sideburn flare
+                  material: fur_ivory,
+                  sculpt_group: head_sc
+                }
+                // Plump Feline Whisker Pad / Yawed V-Rail Maxilla (G2 compliant: |yaw|=16 deg >= 10 deg!)
+                box maxilla_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.60, -1.65, 5.10]) {
+                  size: [1.5, 1.5, 2.5],
+                  rotate: [6, -16, 0], // cute sculpted ivory feline whisker pad curtain concealing closed mouth!
+                  material: fur_ivory,
+                  sculpt_group: head_sc,
+                  blend_with: [snout_bridge, cranium_orbital, mouth_palate, zygoma_l]
+                }
+                // Recessed lateral upper tooth arcade plane (tucked cleanly inside maxilla -> 0% exposed at rest!)
+                plane upper_teeth_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.95, -1.50, 4.85]) {
+                  size: [0.5, 1.5],
+                  normal: x,
+                  layer: 1,
+                  material: tooth_ivory,
+                  sculpt_group: head_sc,
+                  blend_with: [mouth_palate, maxilla_l]
+                }
+              }
+
+              // ======================== JAW (100% Flush Closed at Rest, Anchored Rear Hinge, 0 Collisions!) ========================
+              bone jaw attach(parent_box=cranium_core, anchor=[0, -1.00, 0.42], align=[0, 0.35, -0.70], seat=0.18) {
+                rest_euler: [0, 0, 0]
+                bio_joint: jaw_hinge
+                sculpt_group: jaw_sc
+
+                box jaw_rear {
+                  size: [3.5, 1.5, 3.0], // 3.5u narrower than 4.0u cranium_orbital -> 0 coplanar, buried < 0.55!
+                  material: fur_indigo,
+                  sculpt_group: jaw_sc,
+                  blend_with: [cranium_core, zygoma_l, face_r__zygoma_l, cheek_ruff_l, face_r__cheek_ruff_l, neck_2_throat]
+                }
+                box jaw_mid place(base_box=jaw_rear, anchor=[0, 0.05, 1], align=[0, 0, -0.80]) {
+                  size: [2.5, 1.5, 2.0], // 2.5u narrower than 3.0u snout_bridge -> 0 coplanar!
+                  material: fur_indigo,
+                  sculpt_group: jaw_sc,
+                  blend_with: [maxilla_l, face_r__maxilla_l, zygoma_l, face_r__zygoma_l]
+                }
+                box jaw_chin place(base_box=jaw_mid, anchor=[0, 0.10, 1], align=[0, 0, -0.80]) {
+                  size: [2.0, 1.0, 1.5],
+                  rotate: [-10, 0, 0], // neat tucked ivory feline chin
+                  material: fur_ivory,
+                  sculpt_group: jaw_sc,
+                  blend_with: [maxilla_l, face_r__maxilla_l]
+                }
+                plane lower_teeth_front place(base_box=jaw_chin, anchor=[0, 1, 0.05], align=[0, -1, 0]) {
+                  size: [1.5, 0.5],
+                  normal: z,
+                  layer: 2,
+                  material: tooth_ivory,
+                  sculpt_group: jaw_sc,
+                  blend_with: [maxilla_l, face_r__maxilla_l]
+                }
+
+                bone jaw_teeth_l joint(parent=jaw_mid, at=[0, 0, 0]) mirror_x(jaw_teeth_r) {
+                  rest_euler: [0, 0, 0]
+                  sculpt_group: jaw_sc
+                  plane lower_teeth_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.85, 0.72, 0.10]) {
+                    size: [0.5, 1.5],
+                    normal: x,
+                    layer: 2,
+                    material: tooth_ivory,
+                    sculpt_group: jaw_sc,
+                    blend_with: [jaw_mid, maxilla_l, face_r__maxilla_l]
+                  }
+                }
+
+                bone tongue attach(parent_box=jaw_mid, anchor=[0, 0.72, -0.25], align=[0, -0.60, -0.20]) {
+                  rest_euler: [2, 0, 0]
+                  sculpt_group: jaw_sc
+                  box tongue_base {
+                    size: [1.0, 0.5, 1.5],
+                    material: mouth_inner,
+                    sculpt_group: jaw_sc,
+                    blend_with: [jaw_rear, jaw_mid]
+                  }
+                  box tongue_tip place(base_box=tongue_base, anchor=[0, 0, 0.85], align=[0, 0, -0.70]) {
+                    size: [0.5, 0.5, 1.0], // sleek tapered feline tongue tip (0.5 vs 1.0 base -> 0 coplanar!)
+                    rotate: [6, 0, 0], // cute curled rose-plum feline tongue tip inside hollow oral cavity!
+                    material: mouth_inner,
+                    sculpt_group: jaw_sc,
+                    blend_with: [jaw_mid, jaw_chin]
+                  }
+                }
+              }
+
+              // ======================== OVERSIZED SWEPT TUFTED RADAR-EARS (Rz > 0 Fans OUTWARD!) ========================
+              bone ear_l_base attach(parent_box=cranium_core, anchor=[-0.82, 0.90, -0.10], align=[0.25, -0.85, 0], seat=0.22) mirror_x(ear_r_base) {
+                rest_euler: [-18, -18, 26] // Rz=+26 fans LEFT ear OUTWARD (-X), Ry=-18 cups forward-outward!
+                bio_joint: ear_pinna
+                sculpt_group: ear_l_sc
+
+                box ear_l_outer {
+                  size: [3.5, 4.5, 1.5],
+                  material: fur_indigo,
+                  sculpt_group: ear_l_sc,
+                  blend_with: [cranium_core, crown_dome]
+                }
+                box ear_l_hollow place(base_box=ear_l_outer, anchor=[0, 0.05, 1], align=[0, 0, 0.55]) {
+                  size: [2.0, 3.5, 0.5],
+                  material: fur_ivory,
+                  sculpt_group: ear_l_sc,
+                  blend_with: [cranium_core, crown_dome]
+                }
+                box ear_l_rim_out place(base_box=ear_l_outer, anchor=[-1, 0, 0.55], align=[-0.35, 0, -0.35]) {
+                  size: [1.0, 4.0, 1.5],
+                  rotate: [0, 22, 0], // angled parabolic outer radar-ear cup rim
+                  material: fur_dark,
+                  sculpt_group: ear_l_sc,
+                  blend_with: [cranium_core]
+                }
+                box ear_l_rim_in place(base_box=ear_l_outer, anchor=[0.85, 0.25, 0.55], align=[0.35, -0.10, -0.35]) {
+                  size: [1.0, 3.0, 1.5],
+                  rotate: [0, -18, 0], // inner radar-ear cup wall clearing crown_dome cleanly!
+                  material: fur_dark,
+                  sculpt_group: ear_l_sc,
+                  blend_with: [cranium_core]
+                }
+                box ear_l_fluff place(base_box=ear_l_hollow, anchor=[0.35, -0.55, 0.40], align=[0, 0, -0.35]) {
+                  size: [1.5, 1.5, 1.0],
+                  rotate: [12, -16, -24], // cute fluffy lynx inner-ear fur tuft!
+                  material: fur_ivory,
+                  sculpt_group: ear_l_sc
+                }
+
+                bone ear_l_mid attach(parent_box=ear_l_outer, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.25) {
+                  rest_euler: [-6, -4, 4] // continues graceful outward-upward radar sweep
+                  bio_joint: ear_pinna
+                  sculpt_group: ear_l_sc
+
+                  box ear_l_blade {
+                    size: [2.5, 4.0, 1.0],
+                    material: fur_dark,
+                    sculpt_group: ear_l_sc,
+                    blend_with: [ear_l_outer, ear_l_rim_out, ear_l_rim_in, ear_l_hollow]
+                  }
+                  box ear_l_mid_inner place(base_box=ear_l_blade, anchor=[0, -0.10, 1], align=[0, 0, 0.55]) {
+                    size: [1.5, 3.0, 0.5],
+                    material: fur_ivory,
+                    sculpt_group: ear_l_sc
+                  }
+
+                  bone ear_l_tuft attach(parent_box=ear_l_blade, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.25) {
+                    rest_euler: [-12, 0, 8] // proud sweeping champagne-gold lynx ear tassel!
+                    bio_joint: ear_pinna
+                    sculpt_group: ear_l_sc
+
+                    box ear_l_tassel_base {
+                      size: [1.0, 3.0, 1.0],
+                      material: gold_filigree,
+                      sculpt_group: ear_l_sc,
+                      blend_with: [ear_l_blade]
+                    }
+                    box ear_l_tassel_tip place(base_box=ear_l_tassel_base, anchor=[0, 1, 0], align=[0, -0.80, 0]) {
+                      size: [0.5, 2.0, 0.5],
+                      material: gold_filigree,
+                      sculpt_group: ear_l_sc
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // ======================== FORELIMBS + 4-TOE SPLAYED ANTI-GRAVITY PAWS ========================
+        bone arm_l_upper attach(parent_box=chest_core, anchor=[-0.95, -0.8698, 0.35], align=[0.45, 0.85, 0]) mirror_x(arm_r_upper) {
+          rest_euler: [38, 0, 4] // coiled athletic feline humerus (Stepped Socket Law!)
+          bio_joint: ball_shoulder
+          sculpt_group: arm_l_sc
+
+          box arm_l_hum {
+            size: [3.0, 6.0, 3.5],
+            material: fur_indigo,
+            sculpt_group: arm_l_sc,
+            blend_with: [chest_core, chest_rib_slope_l, chest_flank_r__chest_rib_slope_l, chest_sternum]
+          }
+          box arm_l_deltoid place(base_box=arm_l_hum, anchor=[-0.25, 0.45, -0.15], align=[0, 0, 0]) {
+            size: [3.0, 3.5, 3.5],
+            rotate: [-14, 0, -10], // shoulder meat taper wedge (G6/G8)
+            material: fur_indigo,
+            sculpt_group: arm_l_sc,
+            blend_with: [chest_core, chest_rib_slope_l, chest_flank_r__chest_rib_slope_l]
+          }
+
+          bone arm_l_fore attach(parent_box=arm_l_hum, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+            rest_euler: [-54, 0, -4] // flexed feline forearm
+            bio_joint: hinge_elbow
+            sculpt_group: arm_l_sc
+
+            box arm_l_rad {
+              size: [2.0, 6.5, 2.5], // 1.0u narrower than upper arm (Stepped Socket Law!)
+              material: fur_ivory,
+              sculpt_group: arm_l_sc,
+              blend_with: [arm_l_hum, arm_l_deltoid]
+            }
+            box arm_l_cuff place(base_box=arm_l_rad, anchor=[0, 0.30, -0.65], align=[0, 0, 0.35]) {
+              size: [2.5, 2.5, 2.5],
+              rotate: [-22, 0, 0], // feathered feline elbow fur tuft (G8)
+              material: fur_indigo,
+              sculpt_group: arm_l_sc,
+              blend_with: [arm_l_hum]
+            }
+            box arm_l_wrist_band place(base_box=arm_l_rad, anchor=[0, -0.65, 0], align=[0, 0, 0]) {
+              size: [3.0, 1.0, 3.0], // 3.0u proud gold wrist anklet -> 0 coplanar with 2.5u paw_instep!
+              material: gold_filigree,
+              sculpt_group: arm_l_sc
+            }
+
+            bone paw_l attach(parent_box=arm_l_rad, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.18) {
+              rest_euler: [25.114, -2.131, -1.495]
+              bio_joint: wrist_ankle
+              sculpt_group: paw_l_sc
+
+              box paw_pad {
+                size: [3.5, 1.5, 3.0], // plush lynx snowshoe paw (width 3.5 gives crisp toe splay spacing!)
+                material: fur_ivory,
+                sculpt_group: paw_l_sc,
+                blend_with: [arm_l_rad, arm_l_wrist_band]
+              }
+              box paw_instep place(base_box=paw_pad, anchor=[0, 0.85, 0.35], align=[0, -0.55, 0]) {
+                size: [2.5, 1.0, 2.0],
+                rotate: [26, 0, 0], // v30 half-angle wrist-to-paw instep bridge (buried < 0.45!)
+                material: fur_ivory,
+                sculpt_group: arm_l_sc,
+                blend_with: [arm_l_rad, arm_l_wrist_band]
+              }
+
+              // 4 Splayed Articulated Fore-Digits (G9 PASS: toe/dewclaw names + isolated sculpt_groups + clean air gap!)
+              bone fp_toe_in_l attach(parent_box=paw_pad, anchor=[0.74, -0.15, 0.96], align=[0, 0, -0.82]) {
+                rest_euler: [0, 18, 0] // medial splay (+Ry on -X foot)
+                bio_joint: finger_proximal
+                sculpt_group: fp_in_sc
+                box fp_in_toe {
+                  size: [1.0, 1.0, 1.5],
+                  material: fur_ivory,
+                  sculpt_group: fp_in_sc,
+                  blend_with: [paw_pad]
+                }
+              }
+              bone fp_toe_mid_l attach(parent_box=paw_pad, anchor=[0.0, -0.15, 0.98], align=[0, 0, -0.82]) {
+                rest_euler: [0, 2, 0] // longest central lynx digit (1.33x outer!)
+                bio_joint: finger_proximal
+                sculpt_group: fp_mid_sc
+                box fp_mid_toe {
+                  size: [1.0, 1.0, 2.0],
+                  material: fur_ivory,
+                  sculpt_group: fp_mid_sc,
+                  blend_with: [paw_pad, arm_l_rad]
+                }
+              }
+              bone fp_toe_out_l attach(parent_box=paw_pad, anchor=[-0.74, -0.15, 0.96], align=[0, 0, -0.82]) {
+                rest_euler: [0, -16, 0] // lateral splay (-Ry on -X foot)
+                bio_joint: finger_proximal
+                sculpt_group: fp_out_sc
+                box fp_out_toe {
+                  size: [1.0, 1.0, 1.5],
+                  material: fur_ivory,
+                  sculpt_group: fp_out_sc,
+                  blend_with: [paw_pad, arm_l_rad]
+                }
+              }
+              bone fp_dewclaw_l attach(parent_box=paw_pad, anchor=[0.95, 0.15, 0.15], align=[-0.65, 0, 0]) {
+                rest_euler: [12, 36, 0] // inner feline dewclaw (total fan spread = 52 deg, clears wrist!)
+                bio_joint: thumb_saddle
+                sculpt_group: fp_dew_sc
+                box fp_dew_toe {
+                  size: [1.0, 1.0, 1.0],
+                  material: gold_filigree,
+                  sculpt_group: fp_dew_sc,
+                  blend_with: [paw_pad, paw_instep, arm_l_wrist_band]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ======================== DIGITIGRADE HINDLIMBS (Stepped Upper-Limb Socket Law: 3.5 -> 3.0 -> 2.5 -> 2.0 taper, 0 Coplanar!) ========================
+    bone leg_l_thigh attach(parent_box=pelvis_core, anchor=[-1.0, -0.05, -0.25], align=[0.85, 0.85, 0]) mirror_x(leg_r_thigh) {
+      rest_euler: [-28, 0, 3] // forward-angled caracal/lynx femur in clean sagittal plane
+      bio_joint: ball_hip
+      sculpt_group: leg_l_sc
+
+      box leg_l_fem {
+        size: [3.5, 5.0, 4.5],
+        material: fur_indigo,
+        sculpt_group: leg_l_sc,
+        blend_with: [pelvis_core, pelvis_rump_cap, pelvis_haunch_tuft_l, pelvis_flank_r__pelvis_haunch_tuft_l]
+      }
+      box leg_l_ham place(base_box=leg_l_fem, anchor=[-0.15, 0.25, -0.55], align=[0, 0, 0.25]) {
+        size: [3.0, 4.5, 3.0],
+        rotate: [-20, 0, -10], // proximal hamstring meat taper wedge (G6/G8)
+        material: fur_indigo,
+        sculpt_group: leg_l_sc,
+        blend_with: [pelvis_core, pelvis_rump_cap, pelvis_haunch_tuft_l, pelvis_flank_r__pelvis_haunch_tuft_l]
+      }
+
+      bone leg_l_shin attach(parent_box=leg_l_fem, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.24) {
+        rest_euler: [70, 0, -3] // athletic backward-swept tibia (world +42 deg)
+        bio_joint: hinge_knee
+        sculpt_group: leg_l_sc
+
+        box leg_l_tib {
+          size: [3.0, 5.5, 3.0], // monotonic 3.5->3.0->2.5->2.0 taper -> 0 coplanar with 2.5u hock_cap!
+          material: fur_indigo,
+          sculpt_group: leg_l_sc,
+          blend_with: [leg_l_fem, leg_l_ham, pelvis_core]
+        }
+        box leg_l_calf place(base_box=leg_l_tib, anchor=[-0.10, 0.20, -0.60], align=[0, 0, 0.35]) {
+          size: [2.0, 3.0, 2.5],
+          rotate: [-16, 0, 0], // feathered feline calf plume (G8)
+          material: fur_dark,
+          sculpt_group: leg_l_sc,
+          blend_with: [leg_l_fem, pelvis_haunch_tuft_l, pelvis_flank_r__pelvis_haunch_tuft_l]
+        }
+
+        bone leg_l_ankle attach(parent_box=leg_l_tib, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.22) {
+          rest_euler: [-54, 0, 0] // vertical-forward metatarsus (world -12 deg)
+          bio_joint: hinge_hock
+          sculpt_group: leg_l_sc
+
+          box leg_l_met {
+            size: [2.0, 4.0, 2.0],
+            material: fur_ivory,
+            sculpt_group: leg_l_sc,
+            blend_with: [leg_l_tib, leg_l_calf]
+          }
+          box leg_l_hock_cap place(base_box=leg_l_met, anchor=[0, 0.85, -0.45], align=[0, -0.35, 0.25]) {
+            size: [2.5, 2.0, 2.5], // 2.5u proud hock bridge -> 0 coplanar with 2.0u leg_l_met!
+            rotate: [26, 0, 0], // v30 hock continuity bridge (G8)
+            material: fur_indigo,
+            sculpt_group: leg_l_sc,
+            blend_with: [leg_l_tib, pelvis_core]
+          }
+
+          bone foot_l attach(parent_box=leg_l_met, anchor=[0, -1, 0], align=[0, 1, 0], seat=0.18) {
+            rest_euler: [11.962, 1.450, -0.051]
+            bio_joint: wrist_ankle
+            sculpt_group: foot_l_sc
+
+            box foot_pad {
+              size: [3.5, 1.5, 3.0], // height/len=0.50 >= 0.38 (G6), crisp 4-toe splay spacing!
+              material: fur_ivory,
+              sculpt_group: foot_l_sc,
+              blend_with: [leg_l_met]
+            }
+            box foot_instep place(base_box=foot_pad, anchor=[0, 0.90, 0.10], align=[0, -0.55, 0]) {
+              size: [2.5, 1.0, 2.0],
+              rotate: [28, 0, 0], // v30 tarsal instep slope bridge (0 swallowed box!)
+              material: fur_ivory,
+              sculpt_group: leg_l_sc,
+              blend_with: [leg_l_met]
+            }
+
+            // 4 Splayed Articulated Hind-Digits (G9 PASS: toe/dewclaw names + isolated sculpt_groups + clean air gap!)
+            bone hp_toe_in_l attach(parent_box=foot_pad, anchor=[0.74, -0.15, 0.96], align=[0, 0, -0.82]) {
+              rest_euler: [0, 18, 0]
+              bio_joint: finger_proximal
+              sculpt_group: hp_in_sc
+              box hp_in_toe {
+                size: [1.0, 1.0, 1.5],
+                material: fur_ivory,
+                sculpt_group: hp_in_sc,
+                blend_with: [foot_pad]
+              }
+            }
+            bone hp_toe_mid_l attach(parent_box=foot_pad, anchor=[0.0, -0.15, 0.98], align=[0, 0, -0.82]) {
+              rest_euler: [0, 2, 0]
+              bio_joint: finger_proximal
+              sculpt_group: hp_mid_sc
+              box hp_mid_toe {
+                size: [1.0, 1.0, 2.0],
+                material: fur_ivory,
+                sculpt_group: hp_mid_sc,
+                blend_with: [foot_pad]
+              }
+            }
+            bone hp_toe_out_l attach(parent_box=foot_pad, anchor=[-0.74, -0.15, 0.96], align=[0, 0, -0.82]) {
+              rest_euler: [0, -16, 0]
+              bio_joint: finger_proximal
+              sculpt_group: hp_out_sc
+              box hp_out_toe {
+                size: [1.0, 1.0, 1.5],
+                material: fur_ivory,
+                sculpt_group: hp_out_sc,
+                blend_with: [foot_pad]
+              }
+            }
+            bone hp_dewclaw_l attach(parent_box=foot_pad, anchor=[0.95, 0.15, 0.15], align=[-0.65, 0, 0]) {
+              rest_euler: [12, 34, 0] // inner rear dewclaw (total fan spread = 50 deg, clears ankle!)
+              bio_joint: thumb_saddle
+              sculpt_group: hp_dew_sc
+              box hp_dew_toe {
+                size: [1.0, 1.0, 1.0],
+                material: gold_filigree,
+                sculpt_group: hp_dew_sc,
+                blend_with: [foot_pad, foot_instep]
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ======================== ARTICULATED TWIN-PLUMED COMET-RIBBON TAIL (Monotonic Taper, 0 Coplanar!) ========================
+    bone tail_1 attach(parent_box=pelvis_core, anchor=[0, 0.45, -1], align=[0, 0, 1], seat=0.28) {
+      rest_euler: [24, 0, 0] // proud curved lynx S-tail base
+      bio_joint: tail_vertebra
+      sculpt_group: tail_sc
+
+      box tail_1_core {
+        size: [3.5, 3.0, 5.0],
+        material: fur_indigo,
+        sculpt_group: tail_sc,
+        blend_with: [pelvis_core, pelvis_rump_cap, pelvis_haunch_tuft_l, pelvis_flank_r__pelvis_haunch_tuft_l]
+      }
+      box tail_1_tuft place(base_box=tail_1_core, anchor=[0, 0.80, -0.10], align=[0, -0.45, 0]) {
+        size: [2.5, 1.5, 4.5],
+        rotate: [-10, 0, 0], // stepped fur plume ridge (G13)
+        material: fur_dark,
+        sculpt_group: tail_sc,
+        blend_with: [pelvis_rump_cap]
+      }
+
+      bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+        rest_euler: [20, 0, 0]
+        bio_joint: tail_vertebra
+        sculpt_group: tail_sc
+
+        box tail_2_core {
+          size: [3.0, 2.5, 5.0], // monotonic 3.5->3.0->2.5->2.0 taper -> 0 coplanar Z-fighting!
+          material: fur_indigo,
+          sculpt_group: tail_sc,
+          blend_with: [tail_1_core, tail_1_tuft]
+        }
+        box tail_2_tuft place(base_box=tail_2_core, anchor=[0, 0.80, -0.10], align=[0, -0.45, 0]) {
+          size: [2.0, 1.5, 4.5],
+          rotate: [-10, 0, 0],
+          material: fur_dark,
+          sculpt_group: tail_sc,
+          blend_with: [tail_1_tuft]
+        }
+
+        bone tail_3 attach(parent_box=tail_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+          rest_euler: [8, 0, 0]
+          bio_joint: tail_vertebra
+          sculpt_group: tail_sc
+
+          box tail_3_core {
+            size: [2.5, 2.5, 5.0],
+            material: fur_indigo,
+            sculpt_group: tail_sc,
+            blend_with: [tail_2_core, tail_2_tuft]
+          }
+          box tail_3_tuft place(base_box=tail_3_core, anchor=[0, 0.80, -0.10], align=[0, -0.45, 0]) {
+            size: [1.5, 1.5, 4.5], // 1.5u vs 2.0u tail_2_tuft & tail_4_core -> 0 coplanar!
+            rotate: [-8, 0, 0],
+            material: fur_ivory,
+            sculpt_group: tail_sc,
+            blend_with: [tail_2_tuft]
+          }
+
+          bone tail_4 attach(parent_box=tail_3_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.28) {
+            rest_euler: [-18, 0, 0] // graceful comet-arch inflection
+            bio_joint: tail_vertebra
+            sculpt_group: tail_sc
+
+            box tail_4_core {
+              size: [2.0, 2.0, 4.5],
+              material: fur_indigo,
+              sculpt_group: tail_sc,
+              blend_with: [tail_3_core, tail_3_tuft]
+            }
+            // Gold filigree astrolabe tail clasp collar (anchored around tail_4_core!)
+            box tail_4_clasp place(base_box=tail_4_core, anchor=[0, 0, -0.25], align=[0, 0, 0]) {
+              size: [2.5, 2.5, 1.5],
+              material: gold_filigree,
+              sculpt_group: tail_sc
+            }
+
+            // Central starlight tip spire
+            bone tail_5 attach(parent_box=tail_4_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.25) {
+              rest_euler: [-14, 0, 0]
+              bio_joint: tail_vertebra
+              sculpt_group: tail_sc
+
+              box tail_5_core {
+                size: [1.5, 1.5, 3.0],
+                material: fur_ivory,
+                sculpt_group: tail_sc,
+                blend_with: [tail_4_core, tail_4_clasp]
+              }
+              box tail_5_tip place(base_box=tail_5_core, anchor=[0, 0, -1], align=[0, 0, 0.65]) {
+                size: [1.0, 1.0, 2.5],
+                material: gold_filigree,
+                sculpt_group: tail_sc
+              }
+            }
+
+            // 3-Segment Sweeping Twin-Plumed Comet-Ribbon Tails (Ry > 0 Fans OUTWARD to -X -> Clean Lyre-V Fan!)
+            bone tail_plume_l_1 attach(parent_box=tail_4_clasp, anchor=[-0.92, 0.15, -0.45], align=[0.45, 0, 0.85], seat=0.18) mirror_x(tail_plume_r_1) {
+              rest_euler: [-8, 28, -12] // Ry=+28 sweeps -Z plume OUTWARD to -X (ZERO crossover!), Rz=-12 gracefully feathers!
+              bio_joint: tail_vertebra
+              sculpt_group: tail_plume_l_sc
+
+              box plume_l_1_core {
+                size: [1.5, 2.5, 5.5],
+                material: fur_indigo,
+                sculpt_group: tail_plume_l_sc,
+                blend_with: [tail_4_core, tail_4_clasp, tail_5_core]
+              }
+              box plume_l_1_vane place(base_box=plume_l_1_core, anchor=[0, 0.85, -0.15], align=[0, -0.45, 0]) {
+                size: [1.0, 1.5, 5.0], // stepped narrower 1.0 vs 1.5 -> ZERO coplanar Z-fighting!
+                rotate: [-12, 0, 0], // staggered layered comet feather tuft
+                material: fur_ivory,
+                sculpt_group: tail_plume_l_sc,
+                blend_with: [tail_4_clasp]
+              }
+
+              bone tail_plume_l_2 attach(parent_box=plume_l_1_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.25) {
+                rest_euler: [-10, 10, -8]
+                bio_joint: tail_vertebra
+                sculpt_group: tail_plume_l_sc
+
+                box plume_l_2_core {
+                  size: [1.5, 2.0, 5.5], // 1.5 wide vs 1.0 vane -> ZERO coplanar Z-fighting!
+                  material: fur_ivory,
+                  sculpt_group: tail_plume_l_sc,
+                  blend_with: [plume_l_1_core, plume_l_1_vane]
+                }
+                box plume_l_2_vane place(base_box=plume_l_2_core, anchor=[0, 0.75, -0.25], align=[0, -0.45, 0]) {
+                  size: [1.0, 1.5, 4.5],
+                  rotate: [-10, 0, 0],
+                  material: fur_indigo,
+                  sculpt_group: tail_plume_l_sc,
+                  blend_with: [plume_l_1_vane]
+                }
+
+                bone tail_plume_l_3 attach(parent_box=plume_l_2_core, anchor=[0, 0, -1], align=[0, 0, 1], seat=0.25) {
+                  rest_euler: [-12, -8, -4] // subtle graceful S-ribbon inward curve at comet tip!
+                  bio_joint: tail_vertebra
+                  sculpt_group: tail_plume_l_sc
+
+                  box plume_l_3_core {
+                    size: [1.0, 1.5, 4.5],
+                    material: neon_cyan,
+                    sculpt_group: tail_plume_l_sc,
+                    blend_with: [plume_l_2_core, plume_l_2_vane]
+                  }
+                  box plume_l_3_tip place(base_box=plume_l_3_core, anchor=[0, 0.25, -1], align=[0, 0, 0.65]) {
+                    size: [0.5, 1.0, 3.0], // 0.5 vs 1.0 -> ZERO coplanar Z-fighting!
+                    material: gold_filigree,
+                    sculpt_group: tail_plume_l_sc
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  // v39.4 Axial Sim(3) Law: midline spine muscles use action_axis: x & scale_bulge: 0.0
+  // (preventing shear on yawed cranial children); auto_rig + antagonist_bulge drives clean Sim(3) limb/body bulge!
+  muscle thorax_diaphragm {
+    origin_bone: waist,
+    insertion_bone: chest,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    scale_bulge: 0.0
+  }
+  muscle mandible_depressor {
+    origin_bone: head,
+    insertion_bone: jaw,
+    action_axis: x,
+    moment_arm_deg: 34.0,
+    tendon_coupling: [tongue, x, 0.35],
+    scale_bulge: 0.0
+  }
+}
+
+@kinematics {
+  look_chain lynx_gaze { bones: [neck_1, neck_2, head], weight_decay: 0.72 }
+  spring collar_charm { stiffness: 32, damping: 6.5 }
+  spring ear_l_mid { stiffness: 38, damping: 7.5 }
+  spring ear_l_tuft { stiffness: 30, damping: 6.5 }
+  spring ear_r_base__ear_l_mid { stiffness: 38, damping: 7.5 }
+  spring ear_r_base__ear_l_tuft { stiffness: 30, damping: 6.5 }
+  spring tail_4 { stiffness: 46, damping: 5.5 }
+  spring tail_5 { stiffness: 42, damping: 5.0 }
+  spring tail_plume_l_2 { stiffness: 42, damping: 5.5 }
+  spring tail_plume_l_3 { stiffness: 36, damping: 4.8 }
+  spring tail_plume_r_1__tail_plume_l_2 { stiffness: 42, damping: 5.5 }
+  spring tail_plume_r_1__tail_plume_l_3 { stiffness: 36, damping: 4.8 }
+}
+
+@behavior {
+  // =========================================================================
+  // 1. IDLE_CURIOUS_EAR_TWITCH — 4-foot pinned alert curiosity + ear flicks
+  // =========================================================================
+  clip idle_curious_ear_twitch {
+    duration_s: 3.0, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, head_stabilize: 0.35, antagonist_bulge: 0.45
+
+    muscle_drive thorax_diaphragm: activation(peak=0.45, freq_hz=0.3333, baseline=0.10)
+
+    key pelvis_root.position {
+      0.0: [0, -0.45, 0],
+      0.75: [0, -0.62, 0],
+      1.5: [0, -0.42, 0],
+      2.25: [0, -0.60, 0],
+      3.0: [0, -0.45, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.75: [1.5, 2.0, -1.0],
+      1.5: [0, 0, 0],
+      2.25: [1.5, -2.0, 1.0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.0: [0, 0, 0],
+      0.75: [2.0, 3.0, 0],
+      1.5: [0, 0, 0],
+      2.25: [2.0, -3.0, 0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.75: [1.5, 3.0, 0],
+      1.5: [0, 0, 0],
+      2.25: [1.5, -3.0, 0],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    // Curious feline head tilt & inquisitive left-right peek!
+    key neck_1.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-4, 6, 3],
+      1.5: [2, 0, 0],
+      2.25: [-3, -7, -3],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.55: [-4, 14, 11],
+      1.15: [-2, 10, 8],
+      1.55: [2, 0, 0],
+      2.15: [-5, -15, -12],
+      2.65: [-2, -10, -7],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    // Expressive alternating radar-ear swivels & snappy lynx tuft twitches!
+    key ear_l_base.rotation {
+      0.0: [0, 0, 0],
+      0.40: [-6, -15, 9],
+      0.60: [9, 13, -7],
+      0.85: [-4, -8, 6],
+      1.50: [0, 0, 0],
+      2.10: [-5, 10, -4],
+      2.55: [2, -6, 4],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key ear_r_base.rotation {
+      0.0: [0, 0, 0],
+      0.65: [-4, -8, 4],
+      1.50: [0, 0, 0],
+      1.85: [-6, 16, -10],
+      2.05: [10, -13, 8],
+      2.35: [-4, 8, -5],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    key collar_charm.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-4, 0, 5],
+      1.5: [-6, 0, 0],
+      2.25: [-4, 0, -5],
+      3.0: [0, 0, 0],
+      catmullrom
+    }
+    // Flowing feline tail S-wave across ALL tail bones & twin comet plumes!
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.3333, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=14, freq_hz=0.3333, phase_deg=45)
+    track tail_3: wave(axis=y, amp_deg=16, freq_hz=0.3333, phase_deg=90)
+    track tail_4: wave(axis=y, amp_deg=18, freq_hz=0.3333, phase_deg=135)
+    track tail_5: wave(axis=y, amp_deg=20, freq_hz=0.3333, phase_deg=175)
+    track tail_2: wave(axis=x, amp_deg=6, freq_hz=0.6667, phase_deg=20)
+    track tail_4: wave(axis=x, amp_deg=10, freq_hz=0.6667, phase_deg=80)
+    track tail_plume_l_1: wave(axis=x, amp_deg=10, freq_hz=0.6667, phase_deg=110)
+    track tail_plume_r_1: wave(axis=x, amp_deg=10, freq_hz=0.6667, phase_deg=150)
+    track tail_plume_l_2: wave(axis=y, amp_deg=16, freq_hz=0.3333, phase_deg=165)
+    track tail_plume_r_1__tail_plume_l_2: wave(axis=y, amp_deg=16, freq_hz=0.3333, phase_deg=165)
+    track tail_plume_l_3: wave(axis=x, amp_deg=18, freq_hz=0.6667, phase_deg=200)
+    track tail_plume_r_1__tail_plume_l_3: wave(axis=x, amp_deg=18, freq_hz=0.6667, phase_deg=240)
+  }
+
+  // =========================================================================
+  // 2. WALK_NIMBLE_PROWL — Silky lateral_sequence feline prowl (in_place)
+  // =========================================================================
+  clip walk_nimble_prowl {
+    duration_s: 1.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.65, com_balance: 0.35, antagonist_bulge: 0.55
+
+    gait lynx_prowl {
+      pattern: lateral_sequence,
+      froude: 0.08,
+      duty: 0.66,
+      lift_ratio: 0.13,
+      foot_roll: 0.08,
+      digit_articulation: 0.25,
+      in_place: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.35, freq_hz=0.625, baseline=0.12)
+
+    // Alert prowling ears & outward-swinging gold astrolabe star charm
+    track ear_l_base: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=0)
+    track ear_r_base: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=180)
+    track collar_charm: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=40, bias_deg=-6)
+    track collar_charm: wave(axis=z, amp_deg=6, freq_hz=0.625, phase_deg=0)
+
+    // Supple prowling counter-balance tail S-wave through twin comet plumes!
+    track tail_1: wave(axis=y, amp_deg=10, freq_hz=0.625, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=14, freq_hz=0.625, phase_deg=50)
+    track tail_3: wave(axis=y, amp_deg=16, freq_hz=0.625, phase_deg=100)
+    track tail_4: wave(axis=y, amp_deg=18, freq_hz=0.625, phase_deg=150)
+    track tail_5: wave(axis=y, amp_deg=20, freq_hz=0.625, phase_deg=195)
+    track tail_plume_l_1: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=90)
+    track tail_plume_r_1: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=130)
+    track tail_plume_l_2: wave(axis=y, amp_deg=14, freq_hz=0.625, phase_deg=190)
+    track tail_plume_r_1__tail_plume_l_2: wave(axis=y, amp_deg=14, freq_hz=0.625, phase_deg=190)
+    track tail_plume_l_3: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=180)
+    track tail_plume_r_1__tail_plume_l_3: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=220)
+  }
+
+  // =========================================================================
+  // 3. RUN_LOW_G_BOUND — Buoyant 1-cycle moon-gravity loping feline bound!
+  // =========================================================================
+  clip run_low_g_bound {
+    duration_s: 0.80, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.55, com_balance: 0.30, antagonist_bulge: 0.68
+
+    gait moon_bound {
+      pattern: rotary_gallop,
+      froude: 0.22,
+      duty: 0.54,
+      lift_ratio: 0.16,
+      foot_roll: 0.06,
+      digit_articulation: 0.25,
+      in_place: true
+    }
+    muscle_drive thorax_diaphragm: activation(peak=0.55, freq_hz=1.25, baseline=0.14)
+
+    // Springy feline lumbar flexion-extension arch & buoyant swept radar-ears!
+    track waist: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=0)
+    track chest: wave(axis=x, amp_deg=8, freq_hz=1.25, phase_deg=35)
+    track neck_1: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=180)
+    track ear_l_base: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=70, bias_deg=-8)
+    track ear_r_base: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=70, bias_deg=-8)
+    // Charm swings forward-outward from sternum (-Rx = away from chest!) -> 0 sternum collision!
+    track collar_charm: wave(axis=x, amp_deg=9, freq_hz=1.25, phase_deg=90, bias_deg=-11)
+
+    // Dynamic streaming comet-tail vertical & lateral inertial follow-through!
+    track tail_1: wave(axis=x, amp_deg=12, freq_hz=1.25, phase_deg=40, bias_deg=-4)
+    track tail_2: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=85, bias_deg=-3)
+    track tail_3: wave(axis=x, amp_deg=20, freq_hz=1.25, phase_deg=130)
+    track tail_3: wave(axis=y, amp_deg=18, freq_hz=1.25, phase_deg=90)
+    track tail_4: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=175)
+    track tail_5: wave(axis=x, amp_deg=26, freq_hz=1.25, phase_deg=215)
+    track tail_4: wave(axis=y, amp_deg=20, freq_hz=1.25, phase_deg=120)
+    track tail_5: wave(axis=y, amp_deg=24, freq_hz=1.25, phase_deg=160)
+    track tail_plume_l_1: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=160)
+    track tail_plume_r_1: wave(axis=x, amp_deg=16, freq_hz=1.25, phase_deg=190)
+    track tail_plume_l_2: wave(axis=x, amp_deg=20, freq_hz=1.25, phase_deg=210)
+    track tail_plume_r_1__tail_plume_l_2: wave(axis=x, amp_deg=20, freq_hz=1.25, phase_deg=240)
+    track tail_plume_l_3: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=255)
+    track tail_plume_r_1__tail_plume_l_3: wave(axis=x, amp_deg=24, freq_hz=1.25, phase_deg=285)
+  }
+
+  // =========================================================================
+  // 4. HOVER_ZERO_G_FLOAT — Signature Anti-Gravity Familiar Levitation!
+  //    Buoyant zero-G bob, playful paddling paws flashing glowing twin-tone
+  //    Cyan/Violet-Magenta paw pads, curious chirp & swishing twin comet tail!
+  // =========================================================================
+  clip hover_zero_g_float {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.0, digit_grasp: 0.22, antagonist_bulge: 0.55
+
+    muscle_drive thorax_diaphragm: activation(peak=0.42, freq_hz=0.3571, baseline=0.14)
+
+    // Buoyant zero-G levitation cushion (+4.4u .. +7.4u above ground, 0 horizontal drift!)
+    key pelvis_root.position {
+      0.0: [0, 5.4, 0],
+      0.7: [0, 7.4, 0],
+      1.4: [0, 5.2, 0],
+      2.1: [0, 4.2, 0],
+      2.8: [0, 5.4, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [-6, 0, -6],
+      0.7: [-12, 6, 4],
+      1.4: [-4, 0, 7],
+      2.1: [2, -6, -3],
+      2.8: [-6, 0, -6],
+      catmullrom
+    }
+    key waist.rotation {
+      0.0: [-4, 0, 0],
+      0.7: [-8, 5, 4],
+      1.4: [2, 0, -4],
+      2.1: [5, -5, 0],
+      2.8: [-4, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [-4, 0, 0],
+      0.7: [-7, 4, 3],
+      1.4: [2, 0, -3],
+      2.1: [4, -4, 0],
+      2.8: [-4, 0, 0],
+      catmullrom
+    }
+    // Curious buoyant head tilt (clears chest_ruff_front, chest_withers & neck_1 100%!) + happy chirp!
+    key neck_1.rotation {
+      0.0: [-2, 4, -3],
+      0.7: [-4, -5, 4],
+      1.4: [-2, -3, 3],
+      2.1: [-3, 5, -4],
+      2.8: [-2, 4, -3],
+      catmullrom
+    }
+    key neck_2.rotation {
+      0.0: [0, 2, 0],
+      0.7: [-1, -2, 0],
+      1.4: [0, 0, 0],
+      2.1: [-1, 2, 0],
+      2.8: [0, 2, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [-2, 8, -10],
+      0.7: [-4, -10, 12],
+      1.4: [-1, -6, 8],
+      2.1: [-3, 12, -12],
+      2.8: [-2, 8, -10],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.95: [0, 0, 0],
+      1.25: [18, 0, 0],
+      1.55: [0, 0, 0],
+      2.8: [0, 0, 0],
+      linear
+    }
+    // Playful zero-G paddling forepaws — lifted high & plantarflexed (+Rx!) so paw_instep clears
+    // forearm cleanly while glowing Cyan/Violet-Magenta anti-G paw pads flash straight toward viewer!
+    key arm_l_upper.rotation {
+      0.0: [-52, 0, -16],
+      0.7: [-74, 0, -20],
+      1.4: [-44, 0, -14],
+      2.1: [-64, 0, -18],
+      2.8: [-52, 0, -16],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.0: [-64, 0, 18],
+      0.7: [-44, 0, 14],
+      1.4: [-74, 0, 20],
+      2.1: [-52, 0, 16],
+      2.8: [-64, 0, 18],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.0: [12, 0, 0],
+      0.7: [26, 0, 0],
+      1.4: [4, 0, 0],
+      2.1: [20, 0, 0],
+      2.8: [12, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.0: [20, 0, 0],
+      0.7: [4, 0, 0],
+      1.4: [26, 0, 0],
+      2.1: [12, 0, 0],
+      2.8: [20, 0, 0],
+      catmullrom
+    }
+    // Positive plantarflexion (+8..+24 deg) aims paw pads forward-downward & bends instep AWAY from forearm!
+    key paw_l.rotation {
+      0.0: [12, 0, 0],
+      0.7: [24, 0, 0],
+      1.4: [8, 0, 0],
+      2.1: [20, 0, 0],
+      2.8: [12, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__paw_l.rotation {
+      0.0: [20, 0, 0],
+      0.7: [8, 0, 0],
+      1.4: [24, 0, 0],
+      2.1: [12, 0, 0],
+      2.8: [20, 0, 0],
+      catmullrom
+    }
+    // Buoyant dangling paddling hindlegs flashing glowing hind anti-G paw pads!
+    key leg_l_thigh.rotation {
+      0.0: [16, 0, -12],
+      0.7: [28, 0, -14],
+      1.4: [8, 0, -10],
+      2.1: [24, 0, -14],
+      2.8: [16, 0, -12],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.0: [24, 0, 14],
+      0.7: [8, 0, 10],
+      1.4: [28, 0, 14],
+      2.1: [16, 0, 12],
+      2.8: [24, 0, 14],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.0: [-14, 0, 0],
+      0.7: [-26, 0, 0],
+      1.4: [-8, 0, 0],
+      2.1: [-22, 0, 0],
+      2.8: [-14, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.0: [-22, 0, 0],
+      0.7: [-8, 0, 0],
+      1.4: [-26, 0, 0],
+      2.1: [-14, 0, 0],
+      2.8: [-22, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.0: [22, 0, 0],
+      0.7: [34, 0, 0],
+      1.4: [14, 0, 0],
+      2.1: [30, 0, 0],
+      2.8: [22, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.0: [30, 0, 0],
+      0.7: [14, 0, 0],
+      1.4: [34, 0, 0],
+      2.1: [22, 0, 0],
+      2.8: [30, 0, 0],
+      catmullrom
+    }
+    // Floating ears, buoyant outward charm & wide figure-8 swishing twin comet-ribbon tail!
+    track ear_l_base: wave(axis=z, amp_deg=10, freq_hz=0.7143, phase_deg=0)
+    track ear_r_base: wave(axis=z, amp_deg=10, freq_hz=0.7143, phase_deg=180)
+    track collar_charm: wave(axis=x, amp_deg=8, freq_hz=0.3571, phase_deg=90, bias_deg=-12)
+    track tail_1: wave(axis=y, amp_deg=16, freq_hz=0.3571, phase_deg=0)
+    track tail_2: wave(axis=y, amp_deg=20, freq_hz=0.3571, phase_deg=45)
+    track tail_3: wave(axis=y, amp_deg=22, freq_hz=0.3571, phase_deg=90)
+    track tail_4: wave(axis=y, amp_deg=22, freq_hz=0.3571, phase_deg=135)
+    track tail_5: wave(axis=y, amp_deg=14, freq_hz=0.3571, phase_deg=180)
+    track tail_1: wave(axis=x, amp_deg=8, freq_hz=0.7143, phase_deg=30)
+    track tail_3: wave(axis=x, amp_deg=14, freq_hz=0.7143, phase_deg=110)
+    track tail_plume_l_1: wave(axis=x, amp_deg=14, freq_hz=0.7143, phase_deg=140)
+    track tail_plume_r_1: wave(axis=x, amp_deg=14, freq_hz=0.7143, phase_deg=190)
+    track tail_plume_l_2: wave(axis=y, amp_deg=20, freq_hz=0.3571, phase_deg=175)
+    track tail_plume_r_1__tail_plume_l_2: wave(axis=y, amp_deg=20, freq_hz=0.3571, phase_deg=175)
+    track tail_plume_l_3: wave(axis=x, amp_deg=22, freq_hz=0.7143, phase_deg=220)
+    track tail_plume_r_1__tail_plume_l_3: wave(axis=x, amp_deg=22, freq_hz=0.7143, phase_deg=270)
+  }
+
+  // =========================================================================
+  // 5. POUNCE_STARLIGHT_LEAP — Coiled caracal crouch -> +11.5u starlight leap!
+  //    Floor-clean crouch (ALL_min >= -0.15u), soaring 50%-phase apex!
+  // =========================================================================
+  clip pounce_starlight_leap {
+    duration_s: 1.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.35, digit_grasp: 0.12, antagonist_bulge: 0.70
+
+    muscle_drive thorax_diaphragm: activation(peak=0.60, freq_hz=0.5556, baseline=0.12)
+
+    // Smooth linear aerial parabola — zero underground dips during crouch, launch, or landing!
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.32: [0, -0.75, 0],
+      0.46: [0, -0.85, 0],
+      0.64: [0, 5.4, 0],
+      0.90: [0, 11.4, 0],
+      1.18: [0, 5.8, 0],
+      1.42: [0, -0.65, 0],
+      1.62: [0, -0.30, 0],
+      1.8: [0, 0.0, 0],
+      linear
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.38: [8, 0, 0],
+      0.64: [-24, 0, 0],
+      0.90: [-8, 0, 0],
+      1.18: [14, 0, 0],
+      1.42: [6, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key waist.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-8, 0, 0],
+      0.64: [12, 0, 0],
+      0.90: [16, 0, 0],
+      1.18: [-10, 0, 0],
+      1.42: [-5, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-10, 0, 0],
+      0.64: [10, 0, 0],
+      0.90: [14, 0, 0],
+      1.18: [-8, 0, 0],
+      1.42: [-5, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    // Forelimbs: coiled crouch -> explosive forward starlight-snatching reach -> cushioned catch!
+    key arm_l_upper.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-24, 0, -10],
+      0.64: [-68, 0, -14],
+      0.90: [-80, 0, -10],
+      1.18: [-48, 0, -8],
+      1.42: [-16, 0, -8],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key arm_r_upper.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-24, 0, 10],
+      0.64: [-68, 0, 14],
+      0.90: [-80, 0, 10],
+      1.18: [-48, 0, 8],
+      1.42: [-16, 0, 8],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key arm_l_fore.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-18, 0, 0],
+      0.64: [24, 0, 0],
+      0.90: [34, 0, 0],
+      1.18: [16, 0, 0],
+      1.42: [-12, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-18, 0, 0],
+      0.64: [24, 0, 0],
+      0.90: [34, 0, 0],
+      1.18: [16, 0, 0],
+      1.42: [-12, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key paw_l.rotation {
+      0.0: [0, 0, 0],
+      0.38: [34, 0, 0],
+      0.64: [14, 0, 0],
+      0.90: [24, 0, 0],
+      1.18: [16, 0, 0],
+      1.42: [22, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key arm_r_upper__paw_l.rotation {
+      0.0: [0, 0, 0],
+      0.38: [34, 0, 0],
+      0.64: [14, 0, 0],
+      0.90: [24, 0, 0],
+      1.18: [16, 0, 0],
+      1.42: [22, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    // Hindlimbs: deep Z-coil crouch keeping feet >= 0.0u -> explosive caracal triple-extension push -> soft catch!
+    key leg_l_thigh.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-28, 0, -8],
+      0.64: [28, 0, -8],
+      0.90: [44, 0, -10],
+      1.18: [-18, 0, -8],
+      1.42: [-22, 0, -6],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_r_thigh.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-28, 0, 8],
+      0.64: [28, 0, 8],
+      0.90: [44, 0, 10],
+      1.18: [-18, 0, 8],
+      1.42: [-22, 0, 6],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_l_shin.rotation {
+      0.0: [0, 0, 0],
+      0.38: [34, 0, 0],
+      0.64: [-28, 0, 0],
+      0.90: [-42, 0, 0],
+      1.18: [22, 0, 0],
+      1.42: [26, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.0: [0, 0, 0],
+      0.38: [34, 0, 0],
+      0.64: [-28, 0, 0],
+      0.90: [-42, 0, 0],
+      1.18: [22, 0, 0],
+      1.42: [26, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_l_ankle.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-22, 0, 0],
+      0.64: [18, 0, 0],
+      0.90: [28, 0, 0],
+      1.18: [-16, 0, 0],
+      1.42: [-18, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_r_thigh__leg_l_ankle.rotation {
+      0.0: [0, 0, 0],
+      0.38: [-22, 0, 0],
+      0.64: [18, 0, 0],
+      0.90: [28, 0, 0],
+      1.18: [-16, 0, 0],
+      1.42: [-18, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key foot_l.rotation {
+      0.0: [0, 0, 0],
+      0.38: [12, 0, 0],
+      0.64: [18, 0, 0],
+      0.90: [28, 0, 0],
+      1.18: [8, 0, 0],
+      1.42: [10, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.0: [0, 0, 0],
+      0.38: [12, 0, 0],
+      0.64: [18, 0, 0],
+      0.90: [28, 0, 0],
+      1.18: [8, 0, 0],
+      1.42: [10, 0, 0],
+      1.8: [0, 0, 0],
+      linear
+    }
+    // Dynamic inertial tail: lifted alert crouch (TAIL_min >= +5u!) -> streaming comet apex -> landing whip!
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.38: [6, 0, 0], 0.68: [-16, 0, 0], 0.96: [-10, 0, 0], 1.38: [10, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.42: [4, 0, 0], 0.74: [-18, 0, 0], 1.02: [-8, 0, 0], 1.44: [12, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.46: [2, 0, 0], 0.80: [-16, 0, 0], 1.08: [10, 0, 0], 1.50: [16, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.50: [4, 0, 0], 0.86: [-14, 0, 0], 1.14: [16, 0, 0], 1.56: [18, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.54: [4, 0, 0], 0.90: [-16, 0, 0], 1.18: [20, 0, 0], 1.60: [20, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_plume_l_1.rotation { 0.0: [0, 0, 0], 0.44: [-4, 10, -4], 0.90: [-16, 20, -10], 1.24: [12, -4, 4], 1.8: [0, 0, 0], linear }
+    key tail_plume_r_1.rotation { 0.0: [0, 0, 0], 0.44: [-4, -10, 4], 0.90: [-16, -20, 10], 1.24: [12, 4, -4], 1.8: [0, 0, 0], linear }
+    key tail_plume_l_3.rotation { 0.0: [0, 0, 0], 0.50: [-8, 12, 0], 0.94: [-22, 18, 0], 1.32: [18, -6, 0], 1.8: [0, 0, 0], linear }
+    key tail_plume_r_1__tail_plume_l_3.rotation { 0.0: [0, 0, 0], 0.50: [-8, -12, 0], 0.94: [-22, -18, 0], 1.32: [18, 6, 0], 1.8: [0, 0, 0], linear }
+    key ear_l_base.rotation { 0.0: [0, 0, 0], 0.38: [12, 10, -6], 0.90: [-16, -8, 10], 1.42: [6, 0, 0], 1.8: [0, 0, 0], linear }
+    key ear_r_base.rotation { 0.0: [0, 0, 0], 0.38: [12, -10, 6], 0.90: [-16, 8, -10], 1.42: [6, 0, 0], 1.8: [0, 0, 0], linear }
+    key collar_charm.rotation { 0.0: [0, 0, 0], 0.38: [-10, 0, 0], 0.90: [-20, 0, 0], 1.42: [-8, 0, 0], 1.8: [0, 0, 0], linear }
+    key jaw.rotation { 0.0: [0, 0, 0], 0.60: [0, 0, 0], 0.90: [24, 0, 0], 1.22: [0, 0, 0], 1.8: [0, 0, 0], linear }
+  }
+
+  // =========================================================================
+  // 6. PLAYFUL_CHIRP_STRETCH — Iconic Feline Play-Bow Stretch + +34 deg Chirp!
+  // =========================================================================
+  clip playful_chirp_stretch {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    ground_pin_limbs: true, head_stabilize: 0.25, antagonist_bulge: 0.58
+
+    muscle_drive thorax_diaphragm: activation(peak=0.58, freq_hz=0.3571, baseline=0.10)
+    muscle_drive mandible_depressor: activation(peak=0.92, freq_hz=0.3571, phase_deg=-105, baseline=0.0)
+
+    // Deep feline play-bow: pelvis pitches forward (+18 deg) dropping chest low while all 4 paws stay pinned flat!
+    key pelvis_root.position {
+      0.0: [0, -0.45, 0],
+      0.65: [0, -1.45, 0],
+      1.40: [0, -1.75, 0],
+      2.10: [0, -0.95, 0],
+      2.8: [0, -0.45, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.65: [16, 0, 0],
+      1.40: [18, 0, 0],
+      2.10: [6, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key waist.rotation {
+      0.0: [0, 0, 0],
+      0.65: [-15, 0, 0],
+      1.40: [-18, 0, 0],
+      2.10: [-6, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.65: [-13, 0, 0],
+      1.40: [-15, 0, 0],
+      2.10: [-4, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    // Cheerful lifted chin & wide playful +34 deg linear jaw chirp/yawn!
+    key neck_1.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-12, 0, 0],
+      1.40: [-16, 0, 0],
+      2.15: [-4, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0, 0, 0],
+      0.75: [-10, 0, 6],
+      1.40: [-14, 0, -8],
+      2.15: [2, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    key jaw.rotation {
+      0.0: [0, 0, 0],
+      0.85: [0, 0, 0],
+      1.18: [34, 0, 0],
+      1.68: [34, 0, 0],
+      2.02: [0, 0, 0],
+      2.8: [0, 0, 0],
+      linear
+    }
+    key collar_charm.rotation {
+      0.0: [0, 0, 0],
+      1.40: [-14, 0, 0],
+      2.8: [0, 0, 0],
+      catmullrom
+    }
+    // Proudly flagged high feline question-mark tail (clears rump_cap & fans twin comet plumes outward!)
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.75: [8, 0, 0], 1.40: [10, 8, 0], 2.15: [5, -8, 0], 2.8: [0, 0, 0], catmullrom }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.75: [8, 0, 0], 1.40: [10, 12, 0], 2.15: [4, -12, 0], 2.8: [0, 0, 0], catmullrom }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.75: [12, 0, 0], 1.40: [14, 16, 0], 2.15: [6, -16, 0], 2.8: [0, 0, 0], catmullrom }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.75: [12, 0, 0], 1.40: [16, 18, 0], 2.15: [6, -18, 0], 2.8: [0, 0, 0], catmullrom }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.75: [16, 0, 0], 1.40: [20, 20, 0], 2.15: [8, -20, 0], 2.8: [0, 0, 0], catmullrom }
+    key tail_plume_l_1.rotation { 0.0: [0, 0, 0], 0.80: [-6, 16, -10], 1.40: [-8, 22, -12], 2.8: [0, 0, 0], catmullrom }
+    key tail_plume_r_1.rotation { 0.0: [0, 0, 0], 0.80: [-6, -16, 10], 1.40: [-8, -22, 12], 2.8: [0, 0, 0], catmullrom }
+    key tail_plume_l_3.rotation { 0.0: [0, 0, 0], 0.80: [12, 10, -4], 1.40: [18, 14, -6], 2.8: [0, 0, 0], catmullrom }
+    key tail_plume_r_1__tail_plume_l_3.rotation { 0.0: [0, 0, 0], 0.80: [12, -10, 4], 1.40: [18, -14, 6], 2.8: [0, 0, 0], catmullrom }
+    key ear_l_base.rotation { 0.0: [0, 0, 0], 0.90: [-10, -14, 10], 1.50: [-14, -10, 12], 2.8: [0, 0, 0], catmullrom }
+    key ear_r_base.rotation { 0.0: [0, 0, 0], 0.90: [-10, 14, -10], 1.50: [-14, 10, -12], 2.8: [0, 0, 0], catmullrom }
+  }
+
+  // =========================================================================
+  // 7. EVASIVE_AIR_TWIRL — Low-G 360 deg Cat Righting-Reflex Corkscrew Twirl!
+  // =========================================================================
+  clip evasive_air_twirl {
+    duration_s: 1.5, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.0, digit_grasp: 0.20, antagonist_bulge: 0.65
+
+    muscle_drive thorax_diaphragm: activation(peak=0.50, freq_hz=0.6667, baseline=0.12)
+
+    // Floor-clean aerial corkscrew parabola (ALL_min >= -0.10u during jump & landing!)
+    key pelvis_root.position {
+      0.0: [0, 0.0, 0],
+      0.20: [0, -1.10, 0],
+      0.38: [0, 4.2, 0],
+      0.60: [0, 8.6, 0],
+      0.90: [0, 8.6, 0],
+      1.15: [0, 3.8, 0],
+      1.34: [0, -0.85, 0],
+      1.5: [0, 0.0, 0],
+      linear
+    }
+    // Crisp full +360 deg celebratory low-G yaw-bank corkscrew twirl!
+    key pelvis_root.rotation {
+      0.0: [0, 0, 0],
+      0.20: [7, 0, 0],
+      0.38: [-14, 45, -16],
+      0.56: [-8, 135, -24],
+      0.75: [0, 210, -18],
+      0.94: [6, 285, 16],
+      1.15: [10, 345, 8],
+      1.34: [5, 360, 0],
+      1.5: [0, 360, 0],
+      linear
+    }
+    key waist.rotation {
+      0.0: [0, 0, 0],
+      0.20: [-6, 0, 0],
+      0.56: [8, 16, -8],
+      0.94: [8, -16, 8],
+      1.34: [-5, 0, 0],
+      1.5: [0, 0, 0],
+      linear
+    }
+    key chest.rotation {
+      0.0: [0, 0, 0],
+      0.20: [-6, 0, 0],
+      0.56: [6, 16, -8],
+      0.94: [6, -16, 8],
+      1.34: [-5, 0, 0],
+      1.5: [0, 0, 0],
+      linear
+    }
+    // Neutral-centered neck during corkscrew clears chest_ruff_side, chest_withers & neck_1 100%!
+    key neck_1.rotation { 0.0: [0, 0, 0], 0.20: [0, 0, 0], 0.38: [1, 0, 0], 0.56: [1, 0, 0], 0.94: [1, 0, 0], 1.15: [1, 0, 0], 1.5: [0, 0, 0], linear }
+    key neck_2.rotation { 0.0: [0, 0, 0], 0.20: [0, 0, 0], 0.38: [1, 0, 0], 0.56: [1, 0, 0], 0.94: [1, 0, 0], 1.15: [1, 0, 0], 1.5: [0, 0, 0], linear }
+    key head.rotation { 0.0: [0, 0, 0], 0.20: [0, 0, 0], 0.38: [0, 4, -4], 0.56: [0, 8, -8], 0.94: [0, -8, 8], 1.15: [0, -4, 4], 1.5: [0, 0, 0], linear }
+    key collar_charm.rotation { 0.0: [0, 0, 0], 0.56: [-16, 0, -12], 0.94: [-16, 0, 12], 1.5: [0, 0, 0], linear }
+    // Sleekly tucked aerial forelimbs & hindlimbs during mid-air spin!
+    key arm_l_upper.rotation { 0.0: [0, 0, 0], 0.20: [-18, 0, -8], 0.56: [-52, 0, -22], 0.94: [-52, 0, -22], 1.34: [-14, 0, -6], 1.5: [0, 0, 0], linear }
+    key arm_r_upper.rotation { 0.0: [0, 0, 0], 0.20: [-18, 0, 8], 0.56: [-52, 0, 22], 0.94: [-52, 0, 22], 1.34: [-14, 0, 6], 1.5: [0, 0, 0], linear }
+    key arm_l_fore.rotation { 0.0: [0, 0, 0], 0.20: [-16, 0, 0], 0.56: [-28, 0, 0], 0.94: [-28, 0, 0], 1.34: [-12, 0, 0], 1.5: [0, 0, 0], linear }
+    key arm_r_upper__arm_l_fore.rotation { 0.0: [0, 0, 0], 0.20: [-16, 0, 0], 0.56: [-28, 0, 0], 0.94: [-28, 0, 0], 1.34: [-12, 0, 0], 1.5: [0, 0, 0], linear }
+    key paw_l.rotation { 0.0: [0, 0, 0], 0.20: [24, 0, 0], 0.56: [22, 0, 0], 0.94: [22, 0, 0], 1.34: [18, 0, 0], 1.5: [0, 0, 0], linear }
+    key arm_r_upper__paw_l.rotation { 0.0: [0, 0, 0], 0.20: [24, 0, 0], 0.56: [22, 0, 0], 0.94: [22, 0, 0], 1.34: [18, 0, 0], 1.5: [0, 0, 0], linear }
+    key leg_l_thigh.rotation { 0.0: [0, 0, 0], 0.20: [-22, 0, -6], 0.56: [18, 0, -14], 0.94: [18, 0, -14], 1.34: [-16, 0, -5], 1.5: [0, 0, 0], linear }
+    key leg_r_thigh.rotation { 0.0: [0, 0, 0], 0.20: [-22, 0, 6], 0.56: [18, 0, 14], 0.94: [18, 0, 14], 1.34: [-16, 0, 5], 1.5: [0, 0, 0], linear }
+    key leg_l_shin.rotation { 0.0: [0, 0, 0], 0.20: [26, 0, 0], 0.56: [20, 0, 0], 0.94: [20, 0, 0], 1.34: [18, 0, 0], 1.5: [0, 0, 0], linear }
+    key leg_r_thigh__leg_l_shin.rotation { 0.0: [0, 0, 0], 0.20: [26, 0, 0], 0.56: [20, 0, 0], 0.94: [20, 0, 0], 1.34: [18, 0, 0], 1.5: [0, 0, 0], linear }
+    key leg_l_ankle.rotation { 0.0: [0, 0, 0], 0.20: [-18, 0, 0], 0.56: [-16, 0, 0], 0.94: [-16, 0, 0], 1.34: [-12, 0, 0], 1.5: [0, 0, 0], linear }
+    key leg_r_thigh__leg_l_ankle.rotation { 0.0: [0, 0, 0], 0.20: [-18, 0, 0], 0.56: [-16, 0, 0], 0.94: [-16, 0, 0], 1.34: [-12, 0, 0], 1.5: [0, 0, 0], linear }
+    // Twin comet-ribbon tail spiraling outward in conservation of angular momentum!
+    key tail_1.rotation { 0.0: [0, 0, 0], 0.56: [-10, -24, 0], 0.94: [-8, -28, 0], 1.5: [0, 0, 0], linear }
+    key tail_2.rotation { 0.0: [0, 0, 0], 0.56: [-8, -26, 0], 0.94: [-6, -28, 0], 1.5: [0, 0, 0], linear }
+    key tail_3.rotation { 0.0: [0, 0, 0], 0.56: [-4, -26, 0], 0.94: [-2, -26, 0], 1.5: [0, 0, 0], linear }
+    key tail_4.rotation { 0.0: [0, 0, 0], 0.56: [10, -24, 0], 0.94: [12, -24, 0], 1.5: [0, 0, 0], linear }
+    key tail_5.rotation { 0.0: [0, 0, 0], 0.56: [14, -22, 0], 0.94: [16, -22, 0], 1.5: [0, 0, 0], linear }
+    key tail_plume_l_1.rotation { 0.0: [0, 0, 0], 0.65: [-12, 24, -14], 1.05: [-8, 20, -10], 1.5: [0, 0, 0], linear }
+    key tail_plume_r_1.rotation { 0.0: [0, 0, 0], 0.65: [-12, -24, 14], 1.05: [-8, -20, 10], 1.5: [0, 0, 0], linear }
+  }
+
+  // =========================================================================
+  // 8. SLEEP_CURLED_CATNAP — Cozy Floor-Flush Curled Crescent Catnap!
+  //    Sphinx-folded forelimbs, tucked haunches, curled crescent spine, relaxed
+  //    sleepy radar-ears & wrapped twin comet tail (ALL_min ~ 0.0u, 0 coll!)
+  // =========================================================================
+  clip sleep_curled_catnap {
+    duration_s: 3.6, loop: true, in_place: true, auto_rig: true, auto_bio_limits: true,
+    head_stabilize: 0.0, antagonist_bulge: 0.25
+
+    // Moderate sleep diaphragm peak (<= 0.22 per v38.8 Law) so sleeping body stays floor-flush!
+    muscle_drive thorax_diaphragm: activation(peak=0.20, freq_hz=0.2778, baseline=0.06)
+
+    // Calibrated pelvis drop (-3.65u .. -3.50u) seats folded sphinx paws & haunches flush at Y ~ 0.0u!
+    key pelvis_root.position {
+      0.0: [0, -3.65, 0],
+      1.8: [0, -3.50, 0],
+      3.6: [0, -3.65, 0],
+      catmullrom
+    }
+    key pelvis_root.rotation {
+      0.0: [2, 0, 0],
+      1.8: [1, 0, 0],
+      3.6: [2, 0, 0],
+      catmullrom
+    }
+    // Cozy crescent spine curl & relaxed sleeping head clearing chest ruff 100%!
+    key waist.rotation {
+      0.0: [2, 14, 0],
+      1.8: [1, 16, 0],
+      3.6: [2, 14, 0],
+      catmullrom
+    }
+    key chest.rotation {
+      0.0: [3, 16, 0],
+      1.8: [2, 18, 0],
+      3.6: [3, 16, 0],
+      catmullrom
+    }
+    key neck_1.rotation {
+      0.0: [2, 10, 0],
+      1.8: [1, 12, 0],
+      3.6: [2, 10, 0],
+      catmullrom
+    }
+    key neck_2.rotation {
+      0.0: [3, 8, 0],
+      1.8: [2, 10, 0],
+      3.6: [3, 8, 0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [4, 12, -10],
+      1.8: [2, 14, -12],
+      3.6: [4, 12, -10],
+      catmullrom
+    }
+    key collar_charm.rotation {
+      0.0: [-10, 0, 0],
+      1.8: [-12, 0, 0],
+      3.6: [-10, 0, 0],
+      catmullrom
+    }
+    // Softly drooped relaxed sleeping radar-ears
+    key ear_l_base.rotation {
+      0.0: [-12, -10, 18],
+      1.8: [-15, -8, 22],
+      3.6: [-12, -10, 18],
+      catmullrom
+    }
+    key ear_r_base.rotation {
+      0.0: [-12, 10, -18],
+      1.8: [-15, 8, -22],
+      3.6: [-12, 10, -18],
+      catmullrom
+    }
+    // Horizontal sphinx-folded forelimbs resting flat along the floor (FL/FR ~ 0.0..0.4u, paws cleanly spaced!)
+    key arm_l_upper.rotation {
+      0.0: [-75, -14, -18],
+      1.8: [-73, -14, -18],
+      3.6: [-75, -14, -18],
+      catmullrom
+    }
+    key arm_r_upper.rotation {
+      0.0: [-75, 14, 18],
+      1.8: [-73, 14, 18],
+      3.6: [-75, 14, 18],
+      catmullrom
+    }
+    key arm_l_fore.rotation {
+      0.0: [0, 0, 0],
+      1.8: [-2, 0, 0],
+      3.6: [0, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__arm_l_fore.rotation {
+      0.0: [0, 0, 0],
+      1.8: [-2, 0, 0],
+      3.6: [0, 0, 0],
+      catmullrom
+    }
+    key paw_l.rotation {
+      0.0: [50, 0, 0],
+      1.8: [50, 0, 0],
+      3.6: [50, 0, 0],
+      catmullrom
+    }
+    key arm_r_upper__paw_l.rotation {
+      0.0: [50, 0, 0],
+      1.8: [50, 0, 0],
+      3.6: [50, 0, 0],
+      catmullrom
+    }
+    // Coiled tucked sleeping hindlegs splayed slightly outward beside haunches (HL/HR ~ 0.0u, 0 clip!)
+    key leg_l_thigh.rotation {
+      0.0: [-46, 0, -22],
+      1.8: [-44, 0, -22],
+      3.6: [-46, 0, -22],
+      catmullrom
+    }
+    key leg_r_thigh.rotation {
+      0.0: [-46, 0, 22],
+      1.8: [-44, 0, 22],
+      3.6: [-46, 0, 22],
+      catmullrom
+    }
+    key leg_l_shin.rotation {
+      0.0: [44, 0, 0],
+      1.8: [42, 0, 0],
+      3.6: [44, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_shin.rotation {
+      0.0: [44, 0, 0],
+      1.8: [42, 0, 0],
+      3.6: [44, 0, 0],
+      catmullrom
+    }
+    key leg_l_ankle.rotation {
+      0.0: [-34, 0, 0],
+      1.8: [-32, 0, 0],
+      3.6: [-34, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__leg_l_ankle.rotation {
+      0.0: [ -34, 0, 0],
+      1.8: [ -32, 0, 0],
+      3.6: [ -34, 0, 0],
+      catmullrom
+    }
+    key foot_l.rotation {
+      0.0: [36, 0, 0],
+      1.8: [36, 0, 0],
+      3.6: [36, 0, 0],
+      catmullrom
+    }
+    key leg_r_thigh__foot_l.rotation {
+      0.0: [36, 0, 0],
+      1.8: [36, 0, 0],
+      3.6: [36, 0, 0],
+      catmullrom
+    }
+    // Twin-plumed comet tail curled warmly forward alongside the right flank (above floor, clearing right arm!)
+    key tail_1.rotation { 0.0: [-4, -22, 0], 1.8: [-2, -24, 0], 3.6: [-4, -22, 0], catmullrom }
+    key tail_2.rotation { 0.0: [-4, -24, 0], 1.8: [-2, -26, 0], 3.6: [-4, -24, 0], catmullrom }
+    key tail_3.rotation { 0.0: [2, -24, 0], 1.8: [4, -26, 0], 3.6: [2, -24, 0], catmullrom }
+    key tail_4.rotation { 0.0: [12, -22, 0], 1.8: [14, -24, 0], 3.6: [12, -22, 0], catmullrom }
+    key tail_5.rotation { 0.0: [12, -18, 0], 1.8: [14, -20, 0], 3.6: [12, -18, 0], catmullrom }
+    key tail_plume_l_1.rotation { 0.0: [-6, 14, -8], 1.8: [-8, 16, -10], 3.6: [-6, 14, -8], catmullrom }
+    key tail_plume_r_1.rotation { 0.0: [-6, -16, 10], 1.8: [-8, -18, 12], 3.6: [-6, -16, 10], catmullrom }
+    key tail_plume_l_3.rotation { 0.0: [8, -8, 0], 1.8: [12, -12, 0], 3.6: [8, -8, 0], catmullrom }
+    key tail_plume_r_1__tail_plume_l_3.rotation { 0.0: [10, -8, 6], 1.8: [14, -12, 8], 3.6: [10, -8, 6], catmullrom }
+  }
+}

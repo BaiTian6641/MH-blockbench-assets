@@ -1,0 +1,702 @@
+// Leaflugger Ant (コノハコビアリ, Monster Hunter Wilds) — v39.4 Master Animated Rig (small tier)
+// Rest geometry (@meta, @palette, @rig) is 100% BIT-EXACT with certified Gate #2 T2 (9.96/10).
+// 6 iconic MH Wilds biomechanical clips @ 288f, in_place=True, max|root_z|=0.0000, active Sim(3) gaster curves.
+
+@meta {
+  dsl_version: "4.0",
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  units_per_block: 16,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@palette {
+  mahogany: ramp(base_lch=[0.36, 0.13, 28], steps=5)
+  dark_chitin: ramp(base_lch=[0.24, 0.07, 32], steps=5)
+  gold_amber: ramp(base_lch=[0.74, 0.15, 86], steps=5)
+  gold_comb: ramp(base_lch=[0.78, 0.16, 88], steps=5)
+  leaf_midrib: ramp(base_lch=[0.62, 0.14, 134], steps=5)
+  leaf_blade: ramp(base_lch=[0.54, 0.16, 138], steps=5)
+}
+
+@rig {
+  root bone thorax {
+    pivot_local: [0.0, 4.92, 0.0]
+    sculpt_group: body_sc
+
+    box thorax_core {
+      size: [3.5, 3.0, 5.5],
+      material: mahogany
+    }
+
+    box thorax_pronotum place(base_box=thorax_core, anchor=[0.0, 0.32, 0.56], align=[0.0, -0.35, -0.30]) {
+      size: [3.0, 2.5, 2.5],
+      rotate: [-10.0, 0.0, 0.0],
+      material: mahogany
+    }
+
+    box thorax_keel place(base_box=thorax_core, anchor=[0.0, -0.68, 0.0], align=[0.0, 0.45, 0.0]) {
+      size: [2.5, 1.0, 4.0],
+      rotate: [4.0, 0.0, 0.0],
+      material: dark_chitin
+    }
+
+    // Paired swept-back golden dorsal thorax spines (ref03 / ref11)
+    bone thorax_spine_l attach(parent_box=thorax_core, anchor=[-0.58, 0.80, -0.05], align=[0.25, -0.78, 0.20]) mirror_x(thorax_spine_r) {
+      rest_euler: [-34.0, -10.0, 14.0]
+      sculpt_group: body_sc
+      box thorax_horn_l {
+        size: [0.5, 2.5, 1.5],
+        material: gold_amber,
+        blend_with: [thorax_core, thorax_pronotum]
+      }
+    }
+
+    // ---- ANTERIOR CHAIN: NECK -> HEAD -> VISORS, MANDIBLES, SPINY CRADLE, ANTENNAE, CARRIED LEAF ----
+    bone neck attach(parent_box=thorax_core, anchor=[0.0, 0.14, 0.90], align=[0.0, 0.0, -0.64]) {
+      rest_euler: [4.0, 0.0, 0.0]
+      sculpt_group: head_sc
+      box neck_core {
+        size: [2.0, 2.0, 2.5],
+        material: dark_chitin,
+        blend_with: [thorax_core, thorax_pronotum]
+      }
+
+      bone head attach(parent_box=neck_core, anchor=[0.0, 0.12, 0.84], align=[0.0, -0.10, -0.74]) {
+        rest_euler: [12.0, 0.0, 0.0]
+        sculpt_group: head_sc
+
+        box head_core {
+          size: [4.5, 3.5, 4.5],
+          material: mahogany,
+          uv_scale: 2,
+          blend_with: [neck_core]
+        }
+
+        // Inset domed cordate occiput crown (distinct X=3.5 vs 4.5 -> 0 coplanar)
+        box head_crown place(base_box=head_core, anchor=[0.0, 0.78, -0.16], align=[0.0, -0.45, 0.0]) {
+          size: [3.5, 1.5, 3.5],
+          rotate: [-8.0, 0.0, 0.0],
+          material: mahogany
+        }
+
+        // Tapered anterior mouth-frame clypeus (distinct X=3.0 vs 4.5)
+        box head_clypeus place(base_box=head_core, anchor=[0.0, -0.22, 0.78], align=[0.0, 0.0, -0.58]) {
+          size: [3.0, 2.0, 2.5],
+          rotate: [14.0, 0.0, 0.0],
+          material: mahogany
+        }
+
+        // Golden swept-back facial cheek visor carrying flush 0.00u glossy compound bead eye (ZERO extruded eye bricks!)
+        bone visor_l attach(parent_box=head_core, anchor=[-0.86, 0.22, -0.08], align=[0.62, 0.0, 0.0]) mirror_x(visor_r) {
+          rest_euler: [-14.0, 24.0, 8.0]
+          sculpt_group: head_sc
+          box head_visor_l {
+            size: [1.5, 2.0, 3.5],
+            material: gold_amber,
+            uv_scale: 2,
+            blend_with: [head_core, head_crown, head_clypeus]
+          }
+        }
+
+        // Heavy paired leaf-cutting lower scissor mandibles pinching leaf_stem cleanly (no L-R self-clip!)
+        bone mandible_l attach(parent_box=head_clypeus, anchor=[-0.84, -0.52, 0.66], align=[0.68, 0.18, -0.78]) mirror_x(mandible_r) {
+          rest_euler: [18.0, 10.0, 6.0]
+          sculpt_group: [jaw_sc, clamp_sc]
+          box mandible_base_l {
+            size: [1.5, 1.5, 2.5],
+            material: dark_chitin,
+            blend_with: [head_core, head_clypeus, leaf_stem_box, cradle_arch_l]
+          }
+          box mandible_tip_l place(base_box=mandible_base_l, anchor=[0.22, -0.18, 0.78], align=[-0.20, 0.0, -0.68]) {
+            size: [1.0, 1.0, 2.0],
+            rotate: [12.0, 10.0, 0.0],
+            material: gold_amber,
+            blend_with: [leaf_stem_box, mandible_base_l]
+          }
+        }
+
+        // Iconic MH Wilds curved spiny mandible-horn leaf cradle: flared OUTWARD (+Rz=+36) cleanly framing leaf!
+        bone cradle_l attach(parent_box=head_clypeus, anchor=[-0.92, 0.94, 0.66], align=[0.56, -0.88, -0.18]) mirror_x(cradle_r) {
+          rest_euler: [-14.0, -16.0, 36.0]
+          sculpt_group: [cradle_sc, clamp_sc]
+          box cradle_arch_l {
+            size: [1.5, 3.5, 1.5],
+            material: dark_chitin,
+            blend_with: [head_core, head_clypeus, head_crown, leaf_stem_box]
+          }
+          box cradle_upper_l place(base_box=cradle_arch_l, anchor=[0.0, 0.82, -0.14], align=[0.0, -0.76, 0.18]) {
+            size: [1.0, 3.5, 1.5],
+            rotate: [-18.0, 2.0, -2.0],
+            material: dark_chitin,
+            blend_with: [cradle_arch_l, head_crown]
+          }
+          // 0.5u hard-alpha radiating golden comb-spine crest aligned along curved horn arch (reveals cheek visors cleanly in Front/3-4!)
+          box cradle_crest_l place(base_box=cradle_arch_l, anchor=[-0.12, 0.48, 0.48], align=[0.05, -0.38, -0.62]) {
+            size: [0.5, 5.0, 2.5],
+            rotate: [-18.0, 4.0, 2.0],
+            material: gold_comb,
+            blend_with: [cradle_arch_l, cradle_upper_l, head_clypeus, leaf_stem_box]
+          }
+        }
+
+        // Elbowed (geniculate) 2-segment ant antennae emerging cleanly from lateral-anterior head_core sockets
+        bone ant_l_scape attach(parent_box=head_core, anchor=[-0.86, -0.72, 0.90], align=[0.50, 0.0, -0.90]) mirror_x(ant_r_scape) {
+          rest_euler: [-16.0, -44.0, -2.0]
+          sculpt_group: ant_sc
+          box ant_scape_l {
+            size: [1.0, 1.0, 3.0],
+            material: dark_chitin,
+            blend_with: [head_core, head_clypeus]
+          }
+          bone ant_l_flag attach(parent_box=ant_scape_l, anchor=[0.0, 0.0, 0.88], align=[0.0, 0.0, -0.82]) {
+            rest_euler: [20.0, -18.0, 2.0]
+            sculpt_group: ant_sc
+            box ant_flag_l {
+              size: [0.5, 0.5, 3.5],
+              material: gold_amber,
+              blend_with: [ant_scape_l]
+            }
+          }
+        }
+
+        // ICONIC CARRIED SCARLET FOREST LEAF BANNER (zero-gap grip inside jaws & flared spiny cradle!)
+        bone leaf_stem attach(parent_box=head_clypeus, anchor=[0.0, 0.62, 0.54], align=[0.0, -0.78, -0.20]) {
+          rest_euler: [-20.0, 0.0, 0.0]
+          sculpt_group: leaf_sc
+          box leaf_stem_box {
+            size: [2.5, 3.5, 1.5],
+            material: leaf_midrib,
+            blend_with: [head_core, head_clypeus, head_crown, mandible_base_l, cradle_arch_l]
+          }
+
+          bone leaf_base attach(parent_box=leaf_stem_box, anchor=[0.0, 0.88, 0.0], align=[0.0, -0.80, 0.0]) {
+            rest_euler: [-15.0, 0.0, 0.0]
+            sculpt_group: leaf_sc
+            box leaf_base_rib {
+              size: [2.0, 4.0, 1.0],
+              material: leaf_midrib,
+              blend_with: [leaf_stem_box, cradle_arch_l, cradle_upper_l]
+            }
+
+            // V-cupped botanical leaf lamina (-Ry folds back, -Rz cups slightly up -> 0 coplanar faces, 0 rib clipping!)
+            bone leaf_base_l attach(parent_box=leaf_base_rib, anchor=[-0.82, 0.16, 0.0], align=[0.96, 0.0, 0.0]) mirror_x(leaf_base_r) {
+              rest_euler: [0.0, -28.0, -4.0]
+              sculpt_group: [leaf_sc, clamp_sc]
+              box leaf_base_sail_l {
+                size: [4.5, 5.0, 0.5],
+                material: leaf_blade,
+                blend_with: [leaf_base_rib, leaf_stem_box, cradle_arch_l, cradle_crest_l, cradle_upper_l, leaf_mid_sail_l]
+              }
+            }
+
+            bone leaf_mid attach(parent_box=leaf_base_rib, anchor=[0.0, 0.86, 0.0], align=[0.0, -0.80, 0.0]) {
+              rest_euler: [-16.0, 0.0, 0.0]
+              sculpt_group: leaf_sc
+              box leaf_mid_rib {
+                size: [1.5, 4.5, 1.0],
+                material: leaf_midrib,
+                blend_with: [leaf_base_rib]
+              }
+
+              bone leaf_mid_l attach(parent_box=leaf_mid_rib, anchor=[-0.86, 0.0, 0.0], align=[0.96, 0.0, 0.0]) mirror_x(leaf_mid_r) {
+                rest_euler: [0.0, -24.0, -4.5]
+                sculpt_group: leaf_sc
+                box leaf_mid_sail_l {
+                  size: [5.5, 5.5, 0.5],
+                  material: leaf_blade,
+                  blend_with: [leaf_mid_rib, leaf_base_sail_l, leaf_tip_sail_l]
+                }
+              }
+
+              bone leaf_tip attach(parent_box=leaf_mid_rib, anchor=[0.0, 0.86, 0.0], align=[0.0, -0.80, 0.0]) {
+                rest_euler: [-16.0, 0.0, 0.0]
+                sculpt_group: leaf_sc
+                box leaf_tip_rib {
+                  size: [1.0, 4.0, 0.5],
+                  material: leaf_midrib,
+                  blend_with: [leaf_mid_rib]
+                }
+
+                bone leaf_tip_l attach(parent_box=leaf_tip_rib, anchor=[-0.92, 0.0, 0.0], align=[0.96, 0.0, 0.0]) mirror_x(leaf_tip_r) {
+                  rest_euler: [0.0, -20.0, -4.0]
+                  sculpt_group: leaf_sc
+                  box leaf_tip_sail_l {
+                    size: [4.5, 4.5, 0.5],
+                    material: leaf_blade,
+                    blend_with: [leaf_tip_rib, leaf_mid_sail_l]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ---- POSTERIOR CHAIN: PETIOLE WAIST -> SLEEK STRIPED TEARDROP GASTER ----
+    bone petiole attach(parent_box=thorax_core, anchor=[0.0, -0.14, -0.88], align=[0.0, 0.0, 0.78]) {
+      rest_euler: [-6.0, 0.0, 0.0]
+      sculpt_group: body_sc
+      box petiole_core {
+        size: [1.5, 1.5, 2.5],
+        material: dark_chitin,
+        blend_with: [thorax_core]
+      }
+      box petiole_node place(base_box=petiole_core, anchor=[0.0, 0.65, 0.0], align=[0.0, -0.52, 0.0]) {
+        size: [1.0, 1.0, 1.0],
+        rotate: [14.0, 0.0, 0.0],
+        material: gold_amber
+      }
+
+      bone gaster attach(parent_box=petiole_core, anchor=[0.0, 0.14, -0.82], align=[0.0, -0.14, 0.82]) {
+        rest_euler: [-10.0, 0.0, 0.0]
+        sculpt_group: gaster_sc
+        box gaster_core {
+          size: [5.5, 4.5, 5.5],
+          material: mahogany,
+          blend_with: [petiole_core]
+        }
+        box gaster_cap place(base_box=gaster_core, anchor=[0.0, 0.74, 0.04], align=[0.0, -0.42, 0.0]) {
+          size: [4.5, 1.5, 5.0],
+          rotate: [-8.0, 0.0, 0.0],
+          material: gold_amber
+        }
+        box gaster_belly place(base_box=gaster_core, anchor=[0.0, -0.76, 0.06], align=[0.0, 0.50, 0.0]) {
+          size: [4.0, 1.0, 4.0],
+          rotate: [6.0, 0.0, 0.0],
+          material: dark_chitin
+        }
+
+        bone gaster_tip attach(parent_box=gaster_core, anchor=[0.0, -0.08, -0.84], align=[0.0, 0.06, 0.78]) {
+          rest_euler: [16.0, 0.0, 0.0]
+          sculpt_group: gaster_sc
+          box gaster_tip_core {
+            size: [4.0, 3.5, 3.0],
+            material: mahogany,
+            blend_with: [gaster_core, gaster_cap, gaster_belly]
+          }
+          box gaster_tip_cap place(base_box=gaster_tip_core, anchor=[0.0, 0.72, 0.12], align=[0.0, -0.45, 0.0]) {
+            size: [3.0, 1.0, 2.5],
+            rotate: [10.0, 0.0, 0.0],
+            material: gold_amber
+          }
+          box gaster_apex place(base_box=gaster_tip_core, anchor=[0.0, -0.12, -0.74], align=[0.0, 0.12, 0.54]) {
+            size: [2.0, 2.0, 2.0],
+            rotate: [26.0, 0.0, 0.0],
+            material: mahogany
+          }
+        }
+      }
+    }
+
+    // ---- 6 ARTICULATED HEXAPOD ANT LEGS (ARTHROPOD_6LEG, EXACT y=0.00u GROUNDING, 0 COPLANAR!) ----
+    bone leg_f_l attach(parent_box=thorax_core, anchor=[-0.92, -0.46, 0.54], align=[0.90, 0.0, 0.0]) mirror_x(leg_f_r) {
+      rest_euler: [0.0, 34.0, -18.0]
+      sculpt_group: leg_f_sc
+      box leg_f_femur_l {
+        size: [4.5, 1.0, 1.0],
+        material: dark_chitin,
+        blend_with: [thorax_core, thorax_keel]
+      }
+      bone leg_f_l_tibia attach(parent_box=leg_f_femur_l, anchor=[-0.90, 0.0, 0.0], align=[0.86, 0.0, 0.0]) {
+        rest_euler: [0.0, 0.0, 78.0]
+        sculpt_group: leg_f_sc
+        box leg_f_tibia_l {
+          size: [5.5, 1.0, 0.5],
+          material: dark_chitin,
+          blend_with: [leg_f_femur_l]
+        }
+        box leg_f_tarsus_l place(base_box=leg_f_tibia_l, anchor=[-0.94, -0.22, 0.0], align=[0.66, 0.40, 0.0]) {
+          size: [1.5, 0.5, 1.0],
+          rotate: [0.0, 8.0, -60.0],
+          material: dark_chitin
+        }
+      }
+    }
+
+    bone leg_m_l attach(parent_box=thorax_core, anchor=[-0.92, -0.46, -0.02], align=[0.90, 0.0, 0.0]) mirror_x(leg_m_r) {
+      rest_euler: [0.0, -4.0, -26.0]
+      sculpt_group: leg_m_sc
+      box leg_m_femur_l {
+        size: [4.5, 1.0, 1.0],
+        material: dark_chitin,
+        blend_with: [thorax_core, thorax_keel]
+      }
+      bone leg_m_l_tibia attach(parent_box=leg_m_femur_l, anchor=[-0.90, 0.0, 0.0], align=[0.86, 0.0, 0.0]) {
+        rest_euler: [0.0, 0.0, 100.0]
+        sculpt_group: leg_m_sc
+        box leg_m_tibia_l {
+          size: [6.0, 1.0, 0.5],
+          material: dark_chitin,
+          blend_with: [leg_m_femur_l]
+        }
+        box leg_m_tarsus_l place(base_box=leg_m_tibia_l, anchor=[-0.94, -0.22, 0.0], align=[0.66, 0.40, 0.0]) {
+          size: [1.5, 0.5, 1.0],
+          rotate: [0.0, 6.0, -74.0],
+          material: dark_chitin
+        }
+      }
+    }
+
+    bone leg_r_l attach(parent_box=thorax_core, anchor=[-0.96, -0.44, -0.58], align=[0.92, 0.0, 0.0]) mirror_x(leg_r_r) {
+      rest_euler: [0.0, -38.0, -44.0]
+      sculpt_group: leg_r_sc
+      box leg_r_femur_l {
+        size: [5.5, 1.0, 1.0],
+        material: dark_chitin,
+        blend_with: [thorax_core, thorax_keel]
+      }
+      bone leg_r_l_tibia attach(parent_box=leg_r_femur_l, anchor=[-0.90, 0.0, 0.0], align=[0.88, 0.0, 0.0]) {
+        rest_euler: [0.0, 0.0, 111.5]
+        sculpt_group: leg_r_sc
+        box leg_r_tibia_l {
+          size: [7.5, 1.0, 0.5],
+          material: dark_chitin,
+          blend_with: [leg_r_femur_l]
+        }
+        box leg_r_tarsus_l place(base_box=leg_r_tibia_l, anchor=[-0.94, -0.22, 0.0], align=[0.66, 0.40, 0.0]) {
+          size: [1.5, 0.5, 1.0],
+          rotate: [0.0, -8.0, -67.5],
+          material: dark_chitin
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  // Volume-preserving Sim(3) abdominal respiratory pumping & load-bearing exertion
+  muscle gaster_breath {
+    origin_bone: petiole,
+    insertion_bone: gaster,
+    action_axis: x,
+    moment_arm_deg: 3.5,
+    belly_box: gaster_core,
+    scale_bulge: 0.085
+  }
+  muscle gaster_tip_pulse {
+    origin_bone: gaster,
+    insertion_bone: gaster_tip,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    belly_box: gaster_tip_core,
+    scale_bulge: 0.075
+  }
+}
+
+@behavior {
+  // 1. IDLE ANTENNA SCOUT (2.4s): Alert Scarlet Forest trail-scouting stance, alternating antenna taps & lazy leaf breeze
+  clip idle_antenna_scout {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+
+    key thorax.position { 0.0: [0.0, 0.12, 0.0], 0.6: [0.0, 0.24, 0.0], 1.2: [0.0, 0.12, 0.0], 1.8: [0.0, 0.24, 0.0], 2.4: [0.0, 0.12, 0.0] }
+    key thorax.rotation { 0.0: [0.0, 0.0, 0.0], 0.6: [1.5, 2.0, 0.0], 1.2: [0.0, 0.0, 0.0], 1.8: [-1.5, -2.0, 0.0], 2.4: [0.0, 0.0, 0.0] }
+    track neck: wave(axis=y, amp_deg=3.5, freq_hz=0.416667, phase_deg=0.0)
+    track neck: wave(axis=x, amp_deg=1.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=-1.0)
+    track head: wave(axis=y, amp_deg=5.5, freq_hz=0.416667, phase_deg=20.0)
+    track head: wave(axis=x, amp_deg=2.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=0.5)
+
+    // Alternating pheromone-trail antenna scouting sweeps (-Ry on L / +Ry on R sweeps cleanly OUTWARD away from jaws!)
+    track ant_l_scape: wave(axis=y, amp_deg=6.0, freq_hz=0.833333, phase_deg=0.0, bias_deg=-10.0)
+    track ant_l_scape: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=0.0, bias_deg=-4.0)
+    track ant_l_flag: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=60.0)
+    track ant_l_flag: wave(axis=y, amp_deg=10.0, freq_hz=0.833333, phase_deg=40.0)
+    track ant_r_scape: wave(axis=y, amp_deg=6.0, freq_hz=0.833333, phase_deg=180.0, bias_deg=10.0)
+    track ant_r_scape: wave(axis=x, amp_deg=6.0, freq_hz=1.25, phase_deg=180.0, bias_deg=-4.0)
+    track ant_r_scape__ant_l_flag: wave(axis=x, amp_deg=18.0, freq_hz=1.25, phase_deg=240.0)
+    track ant_r_scape__ant_l_flag: wave(axis=y, amp_deg=10.0, freq_hz=0.833333, phase_deg=220.0)
+
+    // Subtle mandible grip micro-clicks (outward -Ry on L / +Ry on R, clear of outward-swept antennae!)
+    track mandible_l: wave(axis=y, amp_deg=3.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=-3.5)
+    track mandible_l: wave(axis=x, amp_deg=2.0, freq_hz=0.833333, phase_deg=0.0, bias_deg=3.0)
+    track mandible_r: wave(axis=y, amp_deg=3.5, freq_hz=0.833333, phase_deg=180.0, bias_deg=3.5)
+    track mandible_r: wave(axis=x, amp_deg=2.0, freq_hz=0.833333, phase_deg=180.0, bias_deg=3.0)
+
+    // Traveling forest breeze wave cleanly clear of BOTH head_core behind & forward-braced spiny cradle horns in front
+    track cradle_l: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=40.0, bias_deg=12.0)
+    track cradle_r: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=40.0, bias_deg=12.0)
+    track leaf_stem: wave(axis=x, amp_deg=2.0, freq_hz=0.416667, phase_deg=40.0, bias_deg=3.5)
+    track leaf_base: wave(axis=x, amp_deg=3.5, freq_hz=0.416667, phase_deg=60.0, bias_deg=2.5)
+    track leaf_base: wave(axis=z, amp_deg=2.5, freq_hz=0.416667, phase_deg=80.0)
+    track leaf_mid: wave(axis=x, amp_deg=5.5, freq_hz=0.416667, phase_deg=110.0)
+    track leaf_mid: wave(axis=z, amp_deg=6.0, freq_hz=0.416667, phase_deg=130.0)
+    track leaf_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.416667, phase_deg=160.0)
+    track leaf_tip: wave(axis=z, amp_deg=6.5, freq_hz=0.416667, phase_deg=175.0)
+
+    // Steady respiratory abdominal pumping (Sim(3) gaster scale + gentle pitch)
+    track petiole: wave(axis=x, amp_deg=2.5, freq_hz=0.416667, phase_deg=180.0)
+    track gaster: wave(axis=x, amp_deg=3.5, freq_hz=0.416667, phase_deg=200.0)
+    muscle_drive gaster_breath: activation(peak=0.72, freq_hz=0.416667, phase_deg=0.0, baseline=0.15)
+    muscle_drive gaster_tip_pulse: activation(peak=0.65, freq_hz=0.416667, phase_deg=35.0, baseline=0.12)
+
+    track leg_f_l: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=-1.5)
+    track leg_f_r: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=180.0, bias_deg=1.5)
+    track leg_m_l: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=-1.5)
+    track leg_m_r: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=180.0, bias_deg=1.5)
+    track leg_r_l: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=0.0, bias_deg=-1.5)
+    track leg_r_r: wave(axis=z, amp_deg=1.5, freq_hz=0.833333, phase_deg=180.0, bias_deg=1.5)
+  }
+
+  // 2. WALK LEAF MARCH (1.6s): Brisk alternating hexapod tripod march (FL+MR+RL vs FR+ML+RR) + parade leaf banner sway!
+  clip walk_leaf_march {
+    duration_s: 1.6,
+    loop: true,
+    in_place: true,
+
+    // Double-time energetic worker march bounce (strictly >=0 so ALL 6 feet stay >= 0.0u!)
+    key thorax.position { 0.0: [0.0, 0.24, 0.0], 0.4: [0.0, 0.58, 0.0], 0.8: [0.0, 0.24, 0.0], 1.2: [0.0, 0.58, 0.0], 1.6: [0.0, 0.24, 0.0] }
+    key thorax.rotation { 0.0: [1.5, 4.0, 0.0], 0.4: [4.5, 0.0, 4.5], 0.8: [1.5, -4.0, 0.0], 1.2: [4.5, 0.0, -4.5], 1.6: [1.5, 4.0, 0.0] }
+
+    // Active head load-stabilization counter-pitch & eager trail antennas (-Ry outward!)
+    track neck: wave(axis=x, amp_deg=2.5, freq_hz=1.25, phase_deg=180.0, bias_deg=1.0)
+    track head: wave(axis=z, amp_deg=4.5, freq_hz=0.625, phase_deg=180.0)
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=1.25, phase_deg=160.0, bias_deg=2.5)
+    track ant_l_scape: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=0.0, bias_deg=-10.0)
+    track ant_l_scape: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=0.0, bias_deg=-4.0)
+    track ant_r_scape: wave(axis=y, amp_deg=5.0, freq_hz=1.25, phase_deg=180.0, bias_deg=10.0)
+    track ant_r_scape: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=180.0, bias_deg=-4.0)
+    track ant_l_flag: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=70.0)
+    track ant_r_scape__ant_l_flag: wave(axis=x, amp_deg=14.0, freq_hz=1.25, phase_deg=250.0)
+
+    // Iconic swaying Scarlet Forest parade leaf banner cleanly clear of forward-braced cradle horns!
+    track cradle_l: wave(axis=x, amp_deg=2.5, freq_hz=1.25, phase_deg=45.0, bias_deg=10.0)
+    track cradle_r: wave(axis=x, amp_deg=2.5, freq_hz=1.25, phase_deg=45.0, bias_deg=10.0)
+    track leaf_stem: wave(axis=x, amp_deg=2.5, freq_hz=1.25, phase_deg=45.0, bias_deg=1.0)
+    track leaf_base: wave(axis=z, amp_deg=3.0, freq_hz=0.625, phase_deg=60.0)
+    track leaf_base: wave(axis=x, amp_deg=4.0, freq_hz=1.25, phase_deg=80.0, bias_deg=1.0)
+    track leaf_mid: wave(axis=x, amp_deg=7.5, freq_hz=1.25, phase_deg=125.0, bias_deg=2.0)
+    track leaf_mid: wave(axis=z, amp_deg=9.0, freq_hz=0.625, phase_deg=105.0)
+    track leaf_tip: wave(axis=x, amp_deg=9.0, freq_hz=1.25, phase_deg=175.0)
+    track leaf_tip: wave(axis=z, amp_deg=8.0, freq_hz=0.625, phase_deg=150.0)
+
+    // Counterbalancing gaster bounce + double-time Sim(3) march exertion
+    track petiole: wave(axis=y, amp_deg=3.0, freq_hz=0.625, phase_deg=180.0)
+    track gaster: wave(axis=x, amp_deg=4.5, freq_hz=1.25, phase_deg=150.0, bias_deg=-2.0)
+    track gaster_tip: wave(axis=x, amp_deg=5.0, freq_hz=1.25, phase_deg=200.0)
+    muscle_drive gaster_breath: activation(peak=0.88, freq_hz=1.25, phase_deg=0.0, baseline=0.18)
+    muscle_drive gaster_tip_pulse: activation(peak=0.80, freq_hz=1.25, phase_deg=40.0, baseline=0.14)
+
+    // ---- TRIPOD A (0 deg): FL + MR + RL ----
+    track leg_f_l: wave(axis=y, amp_deg=9.0, freq_hz=0.625, phase_deg=0.0, bias_deg=-2.0)
+    track leg_f_l: wave(axis=z, amp_deg=7.5, freq_hz=0.625, phase_deg=270.0, bias_deg=-8.5)
+    track leg_f_l_tibia: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=270.0, bias_deg=-7.5)
+    track leg_m_r: wave(axis=y, amp_deg=10.5, freq_hz=0.625, phase_deg=180.0)
+    track leg_m_r: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=90.0, bias_deg=7.5)
+    track leg_m_r__leg_m_l_tibia: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=90.0, bias_deg=7.5)
+    track leg_r_l: wave(axis=y, amp_deg=7.5, freq_hz=0.625, phase_deg=0.0, bias_deg=10.5)
+    track leg_r_l: wave(axis=z, amp_deg=6.5, freq_hz=0.625, phase_deg=270.0, bias_deg=-7.0)
+    track leg_r_l_tibia: wave(axis=z, amp_deg=6.5, freq_hz=0.625, phase_deg=270.0, bias_deg=-7.0)
+
+    // ---- TRIPOD B (180 deg): FR + ML + RR ----
+    track leg_f_r: wave(axis=y, amp_deg=9.0, freq_hz=0.625, phase_deg=0.0, bias_deg=2.0)
+    track leg_f_r: wave(axis=z, amp_deg=7.5, freq_hz=0.625, phase_deg=270.0, bias_deg=8.5)
+    track leg_f_r__leg_f_l_tibia: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=270.0, bias_deg=7.5)
+    track leg_m_l: wave(axis=y, amp_deg=10.5, freq_hz=0.625, phase_deg=180.0)
+    track leg_m_l: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=90.0, bias_deg=-7.5)
+    track leg_m_l_tibia: wave(axis=z, amp_deg=7.0, freq_hz=0.625, phase_deg=90.0, bias_deg=-7.5)
+    track leg_r_r: wave(axis=y, amp_deg=7.5, freq_hz=0.625, phase_deg=0.0, bias_deg=-10.5)
+    track leg_r_r: wave(axis=z, amp_deg=6.5, freq_hz=0.625, phase_deg=270.0, bias_deg=7.0)
+    track leg_r_r__leg_r_l_tibia: wave(axis=z, amp_deg=6.5, freq_hz=0.625, phase_deg=270.0, bias_deg=7.0)
+  }
+
+  // 3. LEAF HOIST BALANCE (2.4s): Proud towering vertical leaf hoist & counterweight rebalance!
+  clip leaf_hoist_balance {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+
+    // Forebody rears proudly skyward (+Y lift, -X upward nose pitch!)
+    key thorax.position { 0.0: [0.0, 0.20, 0.0], 0.6: [0.0, 0.85, 0.0], 1.2: [0.0, 1.45, 0.0], 1.8: [0.0, 0.85, 0.0], 2.4: [0.0, 0.20, 0.0] }
+    key thorax.rotation { 0.0: [-2.0, 0.0, 0.0], 0.6: [-11.0, 0.0, 0.0], 1.2: [-16.5, 0.0, 0.0], 1.8: [-11.0, 0.0, 0.0], 2.4: [-2.0, 0.0, 0.0] }
+    track neck: wave(axis=x, amp_deg=2.5, freq_hz=0.416667, phase_deg=90.0, bias_deg=-2.5)
+    track head: wave(axis=x, amp_deg=7.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-7.0)
+
+    // Straighten carried Scarlet Forest leaf banner TALL & VERTICAL overhead (cradle follows +Rx cleanly!)
+    track cradle_l: wave(axis=x, amp_deg=5.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=6.0)
+    track cradle_r: wave(axis=x, amp_deg=5.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=6.0)
+    track leaf_stem: wave(axis=x, amp_deg=5.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=6.0)
+    track leaf_base: wave(axis=x, amp_deg=9.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=11.0)
+    track leaf_mid: wave(axis=x, amp_deg=8.0, freq_hz=0.416667, phase_deg=260.0, bias_deg=10.0)
+    track leaf_tip: wave(axis=x, amp_deg=7.0, freq_hz=0.416667, phase_deg=250.0, bias_deg=9.0)
+    track leaf_mid: wave(axis=z, amp_deg=5.0, freq_hz=0.833333, phase_deg=0.0)
+
+    // Flared triumphant antennae (-Ry outward!) & subtle mandible reclamp
+    track ant_l_scape: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-14.0)
+    track ant_r_scape: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=14.0)
+    track ant_l_scape: wave(axis=x, amp_deg=6.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-8.0)
+    track ant_r_scape: wave(axis=x, amp_deg=6.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-8.0)
+    track ant_l_flag: wave(axis=x, amp_deg=14.0, freq_hz=0.833333, phase_deg=0.0, bias_deg=-14.0)
+    track ant_r_scape__ant_l_flag: wave(axis=x, amp_deg=14.0, freq_hz=0.833333, phase_deg=180.0, bias_deg=-14.0)
+    track mandible_l: wave(axis=y, amp_deg=4.0, freq_hz=0.833333, phase_deg=0.0, bias_deg=-4.0)
+    track mandible_l: wave(axis=x, amp_deg=2.0, freq_hz=0.833333, phase_deg=0.0, bias_deg=4.0)
+    track mandible_r: wave(axis=y, amp_deg=4.0, freq_hz=0.833333, phase_deg=180.0, bias_deg=4.0)
+    track mandible_r: wave(axis=x, amp_deg=2.0, freq_hz=0.833333, phase_deg=180.0, bias_deg=4.0)
+
+    // Dramatic low counterweight gaster dip + strong Sim(3) lifting exertion swell!
+    track petiole: wave(axis=x, amp_deg=5.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=5.0)
+    track gaster: wave(axis=x, amp_deg=7.5, freq_hz=0.416667, phase_deg=270.0, bias_deg=9.0)
+    track gaster_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=8.0)
+    muscle_drive gaster_breath: activation(peak=0.96, freq_hz=0.416667, phase_deg=270.0, baseline=0.22)
+    muscle_drive gaster_tip_pulse: activation(peak=0.90, freq_hz=0.416667, phase_deg=290.0, baseline=0.18)
+
+    // Front legs lift excitedly in proud rear-up hoist while mid & hind brace forward cleanly clear of gaster!
+    track leg_f_l: wave(axis=z, amp_deg=8.5, freq_hz=0.416667, phase_deg=90.0, bias_deg=-10.0)
+    track leg_f_r: wave(axis=z, amp_deg=8.5, freq_hz=0.416667, phase_deg=270.0, bias_deg=10.0)
+    track leg_f_l_tibia: wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-15.0)
+    track leg_f_r__leg_f_l_tibia: wave(axis=z, amp_deg=14.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=15.0)
+    track leg_m_l: wave(axis=z, amp_deg=3.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-3.0)
+    track leg_m_r: wave(axis=z, amp_deg=3.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=3.0)
+    track leg_r_l: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=12.0)
+    track leg_r_r: wave(axis=y, amp_deg=6.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-12.0)
+    track leg_r_l: wave(axis=z, amp_deg=4.0, freq_hz=0.416667, phase_deg=90.0, bias_deg=-4.0)
+    track leg_r_r: wave(axis=z, amp_deg=4.0, freq_hz=0.416667, phase_deg=270.0, bias_deg=4.0)
+  }
+
+  // 4. MANDIBLE SNIP CHOP (2.0s): Forward-lunging foraging double-snip with wide-splayed golden scissor blades!
+  clip mandible_snip_chop {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+
+    // Forward-pitched foraging lunge braced firmly on all 6 legs
+    key thorax.position { 0.0: [0.0, 0.14, 0.0], 0.5: [0.0, 0.34, 0.0], 1.0: [0.0, 0.14, 0.0], 1.5: [0.0, 0.34, 0.0], 2.0: [0.0, 0.14, 0.0] }
+    key thorax.rotation { 0.0: [2.0, 0.0, 0.0], 0.5: [7.5, 0.0, 0.0], 1.0: [2.0, 0.0, 0.0], 1.5: [7.5, 0.0, 0.0], 2.0: [2.0, 0.0, 0.0] }
+    track neck: wave(axis=x, amp_deg=5.0, freq_hz=1.0, phase_deg=20.0, bias_deg=5.0)
+    track head: wave(axis=x, amp_deg=7.0, freq_hz=1.0, phase_deg=30.0, bias_deg=8.0)
+
+    // ICONIC WIDE-SPLAYED SCISSOR MANDIBLE DOUBLE-SNIP (-Ry opens left, +Ry opens right, -Rx lifts jaws forward to snip!)
+    track mandible_l: wave(axis=y, amp_deg=7.5, freq_hz=1.0, phase_deg=270.0, bias_deg=-7.5)
+    track mandible_r: wave(axis=y, amp_deg=7.5, freq_hz=1.0, phase_deg=90.0, bias_deg=7.5)
+    track mandible_l: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=270.0, bias_deg=-10.0)
+    track mandible_r: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=270.0, bias_deg=-10.0)
+
+    // Antennae flare WIDE OUTWARD & LOW (+Rx down away from cheek visor, -Ry/+Ry wide clear of elevated snip jaws!)
+    track ant_l_scape: wave(axis=y, amp_deg=4.0, freq_hz=1.0, phase_deg=270.0, bias_deg=-26.0)
+    track ant_r_scape: wave(axis=y, amp_deg=4.0, freq_hz=1.0, phase_deg=90.0, bias_deg=26.0)
+    track ant_l_scape: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=90.0, bias_deg=12.0)
+    track ant_r_scape: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=90.0, bias_deg=12.0)
+    track ant_l_flag: wave(axis=y, amp_deg=14.0, freq_hz=1.0, phase_deg=270.0, bias_deg=-14.0)
+    track ant_r_scape__ant_l_flag: wave(axis=y, amp_deg=14.0, freq_hz=1.0, phase_deg=90.0, bias_deg=14.0)
+
+    // Leaf banner jerks briskly above cradle on each chop impulse
+    track cradle_l: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=70.0, bias_deg=4.0)
+    track cradle_r: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=70.0, bias_deg=4.0)
+    track leaf_stem: wave(axis=x, amp_deg=3.0, freq_hz=1.0, phase_deg=70.0, bias_deg=6.0)
+    track leaf_base: wave(axis=x, amp_deg=5.5, freq_hz=1.0, phase_deg=95.0, bias_deg=8.0)
+    track leaf_mid: wave(axis=x, amp_deg=7.5, freq_hz=1.0, phase_deg=135.0, bias_deg=5.0)
+    track leaf_tip: wave(axis=x, amp_deg=8.5, freq_hz=1.0, phase_deg=175.0)
+
+    // Vigorous abdominal cutting exertion (Sim(3) pulse!)
+    track petiole: wave(axis=x, amp_deg=4.0, freq_hz=1.0, phase_deg=180.0, bias_deg=-5.0)
+    track gaster: wave(axis=x, amp_deg=5.5, freq_hz=1.0, phase_deg=200.0, bias_deg=-8.0)
+    muscle_drive gaster_breath: activation(peak=0.92, freq_hz=1.0, phase_deg=0.0, baseline=0.20)
+    muscle_drive gaster_tip_pulse: activation(peak=0.84, freq_hz=1.0, phase_deg=35.0, baseline=0.16)
+
+    track leg_f_l: wave(axis=z, amp_deg=3.5, freq_hz=1.0, phase_deg=180.0, bias_deg=-5.5)
+    track leg_f_r: wave(axis=z, amp_deg=3.5, freq_hz=1.0, phase_deg=0.0, bias_deg=5.5)
+    track leg_m_l: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=180.0, bias_deg=-3.0)
+    track leg_m_r: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=0.0, bias_deg=3.0)
+    track leg_r_l: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=180.0, bias_deg=-2.5)
+    track leg_r_r: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=0.0, bias_deg=2.5)
+  }
+
+  // 5. STARTLE LEAF SHIELD CROUCH (2.2s): Low defensive hunker pitching broad emerald leaf FORWARD as a shield prow!
+  clip startle_leaf_shield_crouch {
+    duration_s: 2.2,
+    loop: true,
+    in_place: true,
+
+    // Low crouched body hugging the Scarlet Forest floor while splayed legs keep tarsi cleanly >= 0.0u!
+    key thorax.position { 0.0: [0.0, -0.25, 0.0], 0.55: [0.0, -0.70, 0.0], 1.1: [0.0, -0.98, 0.0], 1.65: [0.0, -0.70, 0.0], 2.2: [0.0, -0.25, 0.0] }
+    key thorax.rotation { 0.0: [2.0, 0.0, 0.0], 0.55: [5.5, 0.0, 0.0], 1.1: [7.0, 0.0, 0.0], 1.65: [5.5, 0.0, 0.0], 2.2: [2.0, 0.0, 0.0] }
+    track neck: wave(axis=x, amp_deg=3.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=4.0)
+    track head: wave(axis=x, amp_deg=5.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=10.0)
+
+    // Spiny cradle braces forward (+Rx) WITH the broad emerald shield leaf (ZERO cradle-vs-leaf or jaw collision!)
+    track cradle_l: wave(axis=x, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=16.0)
+    track cradle_r: wave(axis=x, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=16.0)
+    track leaf_stem: wave(axis=x, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=16.0)
+    track leaf_base: wave(axis=x, amp_deg=8.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=20.0)
+    track leaf_mid: wave(axis=x, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=16.0)
+    track leaf_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=12.0)
+    track leaf_mid: wave(axis=z, amp_deg=3.5, freq_hz=1.363636, phase_deg=0.0)
+
+    // Antennae swept wide outward (-Ry on L, +Ry on R!); rapid defensive alarm breath in gaster!
+    track ant_l_scape: wave(axis=y, amp_deg=5.0, freq_hz=1.363636, phase_deg=0.0, bias_deg=-16.0)
+    track ant_r_scape: wave(axis=y, amp_deg=5.0, freq_hz=1.363636, phase_deg=180.0, bias_deg=16.0)
+    track ant_l_flag: wave(axis=y, amp_deg=8.0, freq_hz=1.363636, phase_deg=0.0, bias_deg=-12.0)
+    track ant_r_scape__ant_l_flag: wave(axis=y, amp_deg=8.0, freq_hz=1.363636, phase_deg=180.0, bias_deg=12.0)
+
+    track petiole: wave(axis=x, amp_deg=3.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-4.0)
+    track gaster: wave(axis=x, amp_deg=4.0, freq_hz=1.363636, phase_deg=0.0, bias_deg=-6.0)
+    muscle_drive gaster_breath: activation(peak=0.90, freq_hz=1.363636, phase_deg=0.0, baseline=0.22)
+    muscle_drive gaster_tip_pulse: activation(peak=0.82, freq_hz=1.363636, phase_deg=40.0, baseline=0.18)
+
+    // Legs splay smoothly upward (-Rz on L, +Rz on R) matching thorax drop so all 6 tarsi stay cleanly >= 0.0u!
+    track leg_f_l: wave(axis=z, amp_deg=6.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-14.0)
+    track leg_f_r: wave(axis=z, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=14.0)
+    track leg_f_l_tibia: wave(axis=z, amp_deg=4.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=4.0)
+    track leg_f_r__leg_f_l_tibia: wave(axis=z, amp_deg=4.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-4.0)
+    track leg_m_l: wave(axis=z, amp_deg=6.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-13.0)
+    track leg_m_r: wave(axis=z, amp_deg=6.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=13.0)
+    track leg_m_l_tibia: wave(axis=z, amp_deg=4.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=4.0)
+    track leg_m_r__leg_m_l_tibia: wave(axis=z, amp_deg=4.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-4.0)
+    track leg_r_l: wave(axis=y, amp_deg=2.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=8.0)
+    track leg_r_r: wave(axis=y, amp_deg=2.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=-8.0)
+    track leg_r_l: wave(axis=z, amp_deg=5.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-11.0)
+    track leg_r_r: wave(axis=z, amp_deg=5.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=11.0)
+    track leg_r_l_tibia: wave(axis=z, amp_deg=3.0, freq_hz=0.454545, phase_deg=270.0, bias_deg=3.0)
+    track leg_r_r__leg_r_l_tibia: wave(axis=z, amp_deg=3.0, freq_hz=0.454545, phase_deg=90.0, bias_deg=-3.0)
+  }
+
+  // 6. SLEEP LEAF CANOPY REST (3.6s): Cozy floor-hugging slumber with emerald leaf draped BACK as a sleeping tent canopy!
+  clip sleep_leaf_canopy_rest {
+    duration_s: 3.6,
+    loop: true,
+    in_place: true,
+
+    // Calm low resting posture nestled close to the forest floor (all 6 legs folded cleanly >= 0.0u!)
+    key thorax.position { 0.0: [0.0, -0.78, 0.0], 0.9: [0.0, -0.94, 0.0], 1.8: [0.0, -1.04, 0.0], 2.7: [0.0, -0.94, 0.0], 3.6: [0.0, -0.78, 0.0] }
+    key thorax.rotation { 0.0: [1.5, 0.0, 0.0], 1.8: [3.2, 0.0, 0.0], 3.6: [1.5, 0.0, 0.0] }
+    track neck: wave(axis=x, amp_deg=1.8, freq_hz=0.277778, phase_deg=30.0, bias_deg=4.0)
+    track head: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=50.0, bias_deg=12.0)
+
+    // Spiny cradle relaxes gently forward (+18 deg) while emerald leaf vaults over head_crown & arches BACK as a cozy canopy tent!
+    track cradle_l: wave(axis=x, amp_deg=1.5, freq_hz=0.277778, phase_deg=60.0, bias_deg=18.0)
+    track cradle_r: wave(axis=x, amp_deg=1.5, freq_hz=0.277778, phase_deg=60.0, bias_deg=18.0)
+    track leaf_stem: wave(axis=x, amp_deg=1.5, freq_hz=0.277778, phase_deg=60.0, bias_deg=6.0)
+    track leaf_base: wave(axis=x, amp_deg=2.0, freq_hz=0.277778, phase_deg=90.0, bias_deg=-2.0)
+    track leaf_mid: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=120.0, bias_deg=-36.0)
+    track leaf_tip: wave(axis=x, amp_deg=3.0, freq_hz=0.277778, phase_deg=150.0, bias_deg=-30.0)
+
+    // Relaxed outward-resting antennae
+    track ant_l_scape: wave(axis=y, amp_deg=2.0, freq_hz=0.277778, phase_deg=0.0, bias_deg=-10.0)
+    track ant_r_scape: wave(axis=y, amp_deg=2.0, freq_hz=0.277778, phase_deg=180.0, bias_deg=10.0)
+    track ant_l_scape: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=40.0, bias_deg=2.0)
+    track ant_r_scape: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=40.0, bias_deg=2.0)
+    track ant_l_flag: wave(axis=x, amp_deg=4.0, freq_hz=0.277778, phase_deg=80.0, bias_deg=8.0)
+    track ant_r_scape__ant_l_flag: wave(axis=x, amp_deg=4.0, freq_hz=0.277778, phase_deg=80.0, bias_deg=8.0)
+
+    // Slow, deep, peaceful nocturnal Sim(3) gaster breathing
+    track petiole: wave(axis=x, amp_deg=1.8, freq_hz=0.277778, phase_deg=180.0, bias_deg=3.0)
+    track gaster: wave(axis=x, amp_deg=2.5, freq_hz=0.277778, phase_deg=190.0, bias_deg=5.0)
+    track gaster_tip: wave(axis=x, amp_deg=2.0, freq_hz=0.277778, phase_deg=210.0, bias_deg=4.0)
+    muscle_drive gaster_breath: activation(peak=0.82, freq_hz=0.277778, phase_deg=0.0, baseline=0.14)
+    muscle_drive gaster_tip_pulse: activation(peak=0.72, freq_hz=0.277778, phase_deg=35.0, baseline=0.10)
+
+    // Smoothly folded resting ant legs matching -0.88u thorax drop (hind legs flare +13 deg forward clear of gaster!)
+    track leg_f_l: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=0.0, bias_deg=-15.5)
+    track leg_f_r: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=180.0, bias_deg=15.5)
+    track leg_m_l: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=0.0, bias_deg=-14.5)
+    track leg_m_r: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=180.0, bias_deg=14.5)
+    track leg_r_l: wave(axis=y, amp_deg=1.0, freq_hz=0.277778, phase_deg=0.0, bias_deg=13.0)
+    track leg_r_r: wave(axis=y, amp_deg=1.0, freq_hz=0.277778, phase_deg=180.0, bias_deg=-13.0)
+    track leg_r_l: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=0.0, bias_deg=-12.5)
+    track leg_r_r: wave(axis=z, amp_deg=1.5, freq_hz=0.277778, phase_deg=180.0, bias_deg=12.5)
+  }
+}

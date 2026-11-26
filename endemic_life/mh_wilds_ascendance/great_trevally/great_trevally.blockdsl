@@ -1,0 +1,839 @@
+// Great Trevally (ドストレバリーパーチ, MH Wilds) — v39.4 Master Animated Rig
+// 100% Bit-Exact Locked W4/T2 Geometry (53 boxes, 30 bones, 0 BB5 coplanar hits, 29/29 joints 0.000u gap!)
+// Right-handed Y-up: -X = Left, +Y = Up, +Z = Forward (Nose), -Z = Backward (Tail)
+// Floating aquatic datum: body centerline Y = 13.0u (ALL_min >= +2.57u at rest)
+// 6 Iconic MH Wilds Scarlet Forest Whopper Clips @ 288f:
+//   1. idle_current_cruise   (3.2s loop — gentle river current hover, pectoral sculling, gill breathing Sim(3))
+//   2. swim_carangiform_surge (2.0s loop — native swim{} subcarangiform S-wave + head_stabilize + Sim(3) myomeres)
+//   3. bait_strike_gulp      (2.4s once — Tuff Joint Bait ambush lunge, +46 deg cavernous jaw gape + gill suction flare)
+//   4. whopper_line_thrash   (2.4s loop — hooked whopper tug-of-war roll, head-shake, gaping jaw & opposing tail thrash)
+//   5. startle_tail_snap     (2.0s once — teleost Mauthner C-start lateral coil -> explosive counter-whip dart)
+//   6. sleep_drift_float     (3.6s loop — tranquil nose-down +11 deg float, folded dorsals, sealed 0 deg jaw)
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+@layout {
+  budget max_boxes = 120
+  budget max_bones = 48
+  envelope grounded = false
+}
+@palette {
+  olive_back: ramp(base_lch=[0.44, 0.068, 134], steps=6, hue_shift=[22, -16])
+  sage_flank: ramp(base_lch=[0.56, 0.052, 152], steps=6, hue_shift=[20, -14])
+  celadon_belly: ramp(base_lch=[0.76, 0.028, 168], steps=6, hue_shift=[18, -12])
+  scute_ridge: ramp(base_lch=[0.46, 0.054, 142], steps=6, hue_shift=[20, -14])
+  gill_plate: ramp(base_lch=[0.52, 0.040, 160], steps=6, hue_shift=[18, -12])
+  gill_slit: ramp(base_lch=[0.32, 0.095, 22], steps=6, hue_shift=[16, -12])
+  cheek_eye: ramp(base_lch=[0.54, 0.044, 156], steps=6, hue_shift=[18, -12])
+  jaw_lip: ramp(base_lch=[0.70, 0.032, 166], steps=6, hue_shift=[16, -10])
+  gullet_inner: ramp(base_lch=[0.42, 0.065, 36], steps=6, hue_shift=[14, -10])
+  fin_spiny: ramp(base_lch=[0.35, 0.028, 162], steps=6, hue_shift=[18, -12])
+  fin_soft: ramp(base_lch=[0.42, 0.034, 148], steps=6, hue_shift=[18, -12])
+  fin_caudal: ramp(base_lch=[0.40, 0.048, 132], steps=6, hue_shift=[18, -12])
+}
+@rig {
+  root bone body_root {
+    pivot_local: [0, 13.0, 2.0]
+
+    // 1. Deep muscular fusiform anterior trunk core (W=7.5, H=9.0, L=11.0 -> Z in [-3.5, +7.5])
+    box body_core {
+      size: [7.5, 9.0, 11.0], material: sage_flank, sculpt_group: trunk_front_sc
+    }
+    // Smooth convex olive-green perch shoulder arch (W=5.0, gentle +3 deg pitch flowing smoothly into 23 deg forehead!)
+    box dorsal_arch_front place(base_box=body_core, anchor=[0, 1.0, 0.0], align=[0, -0.45, 0]) {
+      size: [5.0, 2.5, 10.5], material: olive_back, rotate: [3, 0, 0], sculpt_group: trunk_front_sc
+    }
+    // Plump celadon-silver chest/belly keel (W=5.5)
+    box belly_keel_front place(base_box=body_core, anchor=[0, -1.0, 0.02], align=[0, 0.45, 0]) {
+      size: [5.5, 2.5, 10.5], material: celadon_belly, rotate: [5, 0, 0], sculpt_group: trunk_front_sc
+    }
+    // Angled dorsal-shoulder chamfer bevels (sculpted hexagonal fish cross-section)
+    bone shoulder_bevel_l attach(parent_box=body_core, anchor=[-0.74, 0.78, -0.02], align=[0.28, -0.18, 0]) mirror_x(shoulder_bevel_r) {
+      rest_euler: [2, 0, 28]
+      box shoulder_slope {
+        size: [2.0, 2.5, 6.5], material: olive_back, sculpt_group: trunk_front_sc, blend_with: [body_core, dorsal_arch_front]
+      }
+    }
+    // Lower-flank ventral rounding bevel (softens flat vertical box wall into curved river-perch belly!)
+    bone belly_bevel_l attach(parent_box=body_core, anchor=[-0.78, -0.76, -0.02], align=[0.28, 0.22, 0]) mirror_x(belly_bevel_r) {
+      rest_euler: [2, 0, -28]
+      box belly_slope {
+        size: [1.5, 2.5, 6.5], material: celadon_belly, sculpt_group: trunk_front_sc, blend_with: [body_core, belly_keel_front]
+      }
+    }
+
+    // 2. Anterior Spiny 5-Ray Dorsal Fin (raked leading dorsal spine + swept 0.5u crest sail — clean ~0.5u burial!)
+    bone dorsal_front attach(parent_box=dorsal_arch_front, anchor=[0, 0.98, -0.04], align=[0, -0.92, 0.0], seat=0.04) {
+      rest_euler: [-10, 0, 0]
+      bio_joint: fin_root
+      box dorsal_front_base {
+        size: [1.5, 1.5, 5.0], material: olive_back, sculpt_group: dorsal_f_sc, blend_with: [dorsal_arch_front, body_core]
+      }
+      box dorsal_front_spine place(base_box=dorsal_front_base, anchor=[0, 0.65, 0.55], align=[0, -0.78, 0.15]) {
+        size: [1.0, 4.5, 1.5], material: fin_spiny, rotate: [-24, 0, 0], sculpt_group: dorsal_f_sc, blend_with: [dorsal_arch_front]
+      }
+      box dorsal_front_sail place(base_box=dorsal_front_base, anchor=[0, 0.55, -0.15], align=[0, -0.82, 0]) {
+        size: [0.5, 4.5, 8.0], material: fin_spiny, rotate: [-12, 0, 0], sculpt_group: dorsal_f_sc, blend_with: [dorsal_arch_front, body_core]
+      }
+    }
+
+    // 3. Paired Broad Rounded Paddle Pectoral Fins (clean ~0.55u burial, swept backward & outward!)
+    bone pectoral_l attach(parent_box=body_core, anchor=[-0.98, -0.56, 0.28], align=[0.74, 0, 0.45], seat=0.12) mirror_x(pectoral_r) {
+      rest_euler: [-8, 24, 20]
+      bio_joint: fin_root
+      box pectoral_root {
+        size: [2.0, 2.0, 2.5], material: gill_plate, sculpt_group: pec_sc, blend_with: [body_core, belly_keel_front, belly_slope, belly_bevel_r__belly_slope]
+      }
+      box pectoral_sail place(base_box=pectoral_root, anchor=[-0.35, -0.05, -0.55], align=[0.35, 0, 0.78]) {
+        size: [0.5, 4.0, 6.5], material: fin_soft, rotate: [-6, 12, 18], sculpt_group: pec_sc, blend_with: [body_core, belly_keel_front, belly_slope, belly_bevel_r__belly_slope]
+      }
+    }
+
+    // 4. Paired Ventral Pelvic Fins (cleanly separated across midline, swept neatly aft!)
+    bone pelvic_l attach(parent_box=belly_keel_front, anchor=[-0.64, -0.68, 0.02], align=[0.55, 0.55, 0.70], seat=0.18) mirror_x(pelvic_r) {
+      rest_euler: [-48, 16, 20]
+      bio_joint: fin_root
+      box pelvic_sail {
+        size: [0.5, 3.0, 5.0], material: fin_soft, sculpt_group: pelv_sc, blend_with: [belly_keel_front, body_core, belly_slope, belly_bevel_r__belly_slope]
+      }
+    }
+
+    // 5. Sculpted Predator Bass Head Assembly
+    bone head attach(parent_box=body_core, anchor=[0, 0.22, 1.0], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [0, 0, 0]
+      bio_joint: head_atlas
+      box cranium_core {
+        size: [6.5, 5.0, 7.5], material: sage_flank, sculpt_group: head_sc, blend_with: [body_core, dorsal_arch_front, belly_keel_front, shoulder_slope, shoulder_bevel_r__shoulder_slope]
+      }
+      box forehead_crest place(base_box=cranium_core, anchor=[0, 0.90, 0.08], align=[0, -0.22, -0.34]) {
+        size: [4.0, 2.5, 9.5], material: olive_back, rotate: [22, 0, 0], sculpt_group: head_sc, blend_with: [dorsal_arch_front, body_core]
+      }
+      box snout_upper place(base_box=cranium_core, anchor=[0, -0.06, 0.92], align=[0, 0.14, -0.78]) {
+        size: [5.5, 2.5, 5.0], material: olive_back, rotate: [24, 0, 0], sculpt_group: head_sc
+      }
+      box snout_lip_rim place(base_box=snout_upper, anchor=[0, -0.62, 0.72], align=[0, 0.26, -0.30]) {
+        size: [6.0, 1.0, 1.5], material: jaw_lip, rotate: [16, 0, 0], sculpt_group: head_sc
+      }
+      box gullet_back place(base_box=cranium_core, anchor=[0, -0.62, -0.02], align=[0, 0.24, -0.05]) {
+        size: [3.5, 2.5, 2.5], material: gullet_inner, sculpt_group: head_sc, blend_with: [body_core, belly_keel_front]
+      }
+      box throat_gular place(base_box=cranium_core, anchor=[0, -1.0, -0.44], align=[0, 0.65, 0.10]) {
+        size: [5.0, 2.5, 4.5], material: celadon_belly, rotate: [-16, 0, 0], sculpt_group: head_sc, blend_with: [body_core, belly_keel_front, belly_slope, belly_bevel_r__belly_slope]
+      }
+
+      bone head_cheek_l attach(parent_box=cranium_core, anchor=[-0.84, 0.22, 0.68], align=[0.42, 0, -0.22]) mirror_x(head_cheek_r) {
+        rest_euler: [6, 14, -5]
+        box cheek_eye_plate {
+          size: [1.5, 3.5, 4.0], material: cheek_eye, uv_scale: 2, sculpt_group: "head_sc|cheek_gill_seam", blend_with: [cranium_core, forehead_crest, snout_upper]
+        }
+        box maxilla_rail place(base_box=cheek_eye_plate, anchor=[-0.66, -0.78, 0.14], align=[0.58, 0.24, -0.26]) {
+          size: [1.0, 2.0, 5.5], material: jaw_lip, rotate: [16, 2, 0], sculpt_group: head_sc, blend_with: [cranium_core, snout_upper, snout_lip_rim, throat_gular]
+        }
+      }
+
+      bone operculum_l attach(parent_box=cranium_core, anchor=[-1.0, -0.14, -0.12], align=[1.0, 0, 0.30], seat=0.04) mirror_x(operculum_r) {
+        rest_euler: [2, 22, -4]
+        bio_joint: fin_root
+        box operculum_shield {
+          size: [1.0, 5.5, 3.0], material: gill_plate, sculpt_group: "gill_sc|cheek_gill_seam", blend_with: [cranium_core, throat_gular]
+        }
+      }
+
+      bone jaw attach(parent_box=throat_gular, anchor=[0, -0.18, 0.90], align=[0, 0.48, -0.86], seat=0.14) {
+        rest_euler: [2.0, 0, 0]
+        bio_joint: jaw_hinge
+        box jaw_floor {
+          size: [4.5, 2.0, 8.0], material: jaw_lip, sculpt_group: jaw_sc, blend_with: [cranium_core, throat_gular, gullet_back]
+        }
+        box jaw_chin_prow place(base_box=jaw_floor, anchor=[0, 0.48, 0.86], align=[0, -0.18, -0.36]) {
+          size: [4.0, 2.0, 2.5], material: jaw_lip, rotate: [-14, 0, 0], sculpt_group: jaw_sc, blend_with: [snout_lip_rim, snout_upper]
+        }
+        box jaw_tongue_bed place(base_box=jaw_floor, anchor=[0, 0.86, -0.26], align=[0, -0.45, 0]) {
+          size: [2.5, 0.5, 3.5], material: gullet_inner, sculpt_group: jaw_sc, blend_with: [throat_gular, gullet_back]
+        }
+        bone jaw_side_l attach(parent_box=jaw_floor, anchor=[-0.92, 0.14, 0.28], align=[0.42, -0.18, 0]) mirror_x(jaw_side_r) {
+          rest_euler: [0, 8, 0]
+          box jaw_ramus {
+            size: [1.0, 1.5, 5.0], material: jaw_lip, sculpt_group: jaw_sc, blend_with: [jaw_floor, jaw_chin_prow, throat_gular]
+          }
+        }
+      }
+    }
+
+    // 6. Mid-Rear Trunk Segment
+    bone trunk_mid attach(parent_box=body_core, anchor=[0, -0.02, -1.0], align=[0, 0, 1], seat=0.30) {
+      rest_euler: [0, 0, 0]
+      bio_joint: spine_vertebra
+      box trunk_mid_core {
+        size: [6.0, 7.5, 9.5], material: sage_flank, sculpt_group: trunk_mid_sc, blend_with: [body_core, dorsal_arch_front, belly_keel_front, shoulder_slope, shoulder_bevel_r__shoulder_slope, belly_slope, belly_bevel_r__belly_slope]
+      }
+      box dorsal_arch_mid place(base_box=trunk_mid_core, anchor=[0, 0.92, 0.08], align=[0, -0.42, 0]) {
+        size: [3.5, 2.0, 9.0], material: olive_back, rotate: [11, 0, 0], sculpt_group: trunk_mid_sc, blend_with: [dorsal_arch_front, body_core]
+      }
+      box belly_keel_mid place(base_box=trunk_mid_core, anchor=[0, -0.92, 0.08], align=[0, 0.42, 0]) {
+        size: [4.0, 2.0, 9.0], material: celadon_belly, rotate: [-12, 0, 0], sculpt_group: trunk_mid_sc, blend_with: [belly_keel_front, body_core]
+      }
+      bone flank_scute_mid_l attach(parent_box=trunk_mid_core, anchor=[-0.88, -0.02, 0.02], align=[0.18, 0, 0]) mirror_x(flank_scute_mid_r) {
+        box scute_mid_bar {
+          size: [1.0, 1.5, 7.0], material: scute_ridge, rotate: [0, 4, 45], sculpt_group: "trunk_mid_sc|trunk_front_sc|scute_keel", blend_with: [body_core, tail_1_core]
+        }
+      }
+
+      bone dorsal_rear attach(parent_box=dorsal_arch_mid, anchor=[0, 0.74, -0.06], align=[0, -0.68, 0], seat=0.16) {
+        rest_euler: [-24, 0, 0]
+        bio_joint: fin_root
+        box dorsal_rear_sail {
+          size: [0.5, 4.5, 6.0], material: fin_soft, sculpt_group: dorsal_r_sc, blend_with: [dorsal_arch_mid, trunk_mid_core]
+        }
+      }
+
+      bone anal_fin attach(parent_box=belly_keel_mid, anchor=[0, -0.74, -0.06], align=[0, 0.68, 0], seat=0.16) {
+        rest_euler: [26, 0, 0]
+        bio_joint: fin_root
+        box anal_fin_sail {
+          size: [0.5, 4.5, 6.0], material: fin_soft, sculpt_group: anal_sc, blend_with: [belly_keel_mid, trunk_mid_core]
+        }
+      }
+
+      // 7. Anterior Stout Caudal Peduncle
+      bone tail_1 attach(parent_box=trunk_mid_core, anchor=[0, 0.02, -1.0], align=[0, 0, 1], seat=0.32) {
+        rest_euler: [0, 0, 0]
+        bio_joint: tail_vertebra
+        box tail_1_core {
+          size: [4.5, 5.5, 7.0], material: olive_back, sculpt_group: tail1_sc, blend_with: [trunk_mid_core, dorsal_arch_mid, belly_keel_mid]
+        }
+        box tail_1_top place(base_box=tail_1_core, anchor=[0, 0.88, 0.08], align=[0, -0.35, 0]) {
+          size: [2.5, 1.5, 6.0], material: olive_back, rotate: [9, 0, 0], sculpt_group: tail1_sc, blend_with: [dorsal_arch_mid, trunk_mid_core]
+        }
+        box tail_1_bot place(base_box=tail_1_core, anchor=[0, -0.88, 0.08], align=[0, 0.35, 0]) {
+          size: [3.0, 1.5, 6.0], material: celadon_belly, rotate: [-9, 0, 0], sculpt_group: tail1_sc, blend_with: [belly_keel_mid, trunk_mid_core]
+        }
+        bone flank_scute_t1_l attach(parent_box=tail_1_core, anchor=[-0.86, 0.0, 0.0], align=[0.18, 0, 0]) mirror_x(flank_scute_t1_r) {
+          box scute_t1_bar {
+            size: [1.0, 1.0, 5.5], material: scute_ridge, rotate: [0, 4, 45], sculpt_group: "tail1_sc|trunk_mid_sc|scute_keel", blend_with: [trunk_mid_core, tail_2_core]
+          }
+        }
+
+        // 8. Posterior Caudal Peduncle
+        bone tail_2 attach(parent_box=tail_1_core, anchor=[0, 0.0, -1.0], align=[0, 0, 1], seat=0.32) {
+          rest_euler: [0, 0, 0]
+          bio_joint: tail_vertebra
+          box tail_2_core {
+            size: [3.5, 4.5, 5.5], material: olive_back, sculpt_group: tail2_sc, blend_with: [tail_1_core, tail_1_top, tail_1_bot]
+          }
+          bone flank_scute_t2_l attach(parent_box=tail_2_core, anchor=[-0.84, 0.0, -0.02], align=[0.20, 0, 0]) mirror_x(flank_scute_t2_r) {
+            box scute_t2_bar {
+              size: [1.0, 1.0, 4.0], material: scute_ridge, rotate: [0, 3, 45], sculpt_group: "tail2_sc|tail1_sc|scute_keel", blend_with: [tail_1_core, caudal_root_up, caudal_root_lo]
+            }
+          }
+
+          // 9. Flared Twin-Lobe Broom-Fan Caudal Tail Fin
+          bone tail_fin attach(parent_box=tail_2_core, anchor=[0, 0.02, -1.0], align=[0, 0, 1], seat=0.34) {
+            rest_euler: [0, 0, 0]
+            bio_joint: fin_ray
+            box caudal_root_up {
+              size: [2.0, 3.0, 4.5], material: olive_back, rotate: [24, 0, 0], sculpt_group: caudal_sc, blend_with: [tail_2_core]
+            }
+            box caudal_root_lo place(base_box=caudal_root_up, anchor=[0, -0.60, 0.14], align=[0, 0.42, 0.0]) {
+              size: [1.5, 2.5, 4.0], material: olive_back, rotate: [-22, 0, 0], sculpt_group: caudal_sc, blend_with: [tail_2_core]
+            }
+            box caudal_web_mid place(base_box=caudal_root_up, anchor=[0, -0.35, -0.45], align=[0, 0.05, 0.72]) {
+              size: [1.0, 5.0, 6.5], material: fin_caudal, rotate: [0, 0, 0], sculpt_group: caudal_sc, blend_with: [tail_2_core, caudal_root_up, caudal_root_lo]
+            }
+            box tail_fan_upper place(base_box=caudal_root_up, anchor=[0, 0.82, -0.78], align=[0, -0.62, 0.88]) {
+              size: [0.5, 4.0, 9.5], material: fin_caudal, rotate: [23, 0, 0], sculpt_group: caudal_sc, blend_with: [tail_2_core, caudal_root_up, caudal_web_mid]
+            }
+            box tail_fan_lower place(base_box=caudal_root_lo, anchor=[0, -0.82, -0.78], align=[0, 0.62, 0.88]) {
+              size: [0.5, 3.5, 8.5], material: fin_caudal, rotate: [-21, 0, 0], sculpt_group: caudal_sc, blend_with: [tail_2_core, caudal_root_lo, caudal_web_mid]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@muscles {
+  // Dedicated leaf-bone Sim(3) gill/buccal breathing & suction-flare muscles (exact bilateral symmetry!)
+  muscle gill_flare_l {
+    origin_bone: head,
+    insertion_bone: operculum_l,
+    action_axis: y,
+    moment_arm_deg: 16.0,
+    scale_bulge: 0.055
+  }
+  muscle gill_flare_r {
+    origin_bone: head,
+    insertion_bone: operculum_r,
+    action_axis: y,
+    moment_arm_deg: -16.0,
+    scale_bulge: 0.055
+  }
+  // Paired pectoral paddle stabilizer muscles (mild Sim(3) shoulder muscle flex!)
+  muscle pec_brace_l {
+    origin_bone: body_root,
+    insertion_bone: pectoral_l,
+    action_axis: y,
+    moment_arm_deg: 10.0,
+    scale_bulge: 0.032
+  }
+  muscle pec_brace_r {
+    origin_bone: body_root,
+    insertion_bone: pectoral_r,
+    action_axis: y,
+    moment_arm_deg: -10.0,
+    scale_bulge: 0.032
+  }
+  // Midline axial breathing pitch on tail_1 (scale_bulge: 0.0 per v39.4 axial Sim(3) shear-free law; 0 dorsal pinch!)
+  muscle trunk_diaphragm {
+    origin_bone: trunk_mid,
+    insertion_bone: tail_1,
+    action_axis: x,
+    moment_arm_deg: -2.4,
+    scale_bulge: 0.0
+  }
+}
+
+@kinematics {
+  spring tail_fin { stiffness: 36.0, damping: 7.2 }
+}
+
+@behavior {
+  // -------------------------------------------------------------------------
+  // CLIP 1 (A): idle_current_cruise — Scarlet Forest River Current Hover (3.2s loop)
+  // -------------------------------------------------------------------------
+  clip idle_current_cruise {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Gentle buoyant vertical hover + subtle roll balance (max|root_z| == 0.0000!)
+    key body_root.position {
+      0.0: [0.0, 0.4, 0.0],
+      0.8: [0.22, 1.15, 0.0],
+      1.6: [0.0, 0.4, 0.0],
+      2.4: [-0.22, -0.35, 0.0],
+      3.2: [0.0, 0.4, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.8: [-1.5, 2.2, 2.0],
+      1.6: [0.0, 0.0, 0.0],
+      2.4: [1.5, -2.2, -2.0],
+      3.2: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Subtle vestibulo-ocular head steady + gentle rhythmic buccal jaw breathing (linear >= 0 deg!)
+    track head: wave(axis=y, amp_deg=2.2, freq_hz=0.3125, phase_deg=180.0)
+    track head: wave(axis=x, amp_deg=1.4, freq_hz=0.625, phase_deg=0.0)
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.8: [4.5, 0.0, 0.0],
+      1.6: [0.0, 0.0, 0.0],
+      2.4: [4.5, 0.0, 0.0],
+      3.2: [0.0, 0.0, 0.0],
+      linear
+    }
+
+    // Progressive gentle river-hover tail S-wave (monotonically increasing amplitude & phase lag!)
+    track trunk_mid: wave(axis=y, amp_deg=5.5, freq_hz=0.3125, phase_deg=25.0)
+    track tail_1: wave(axis=y, amp_deg=9.0, freq_hz=0.3125, phase_deg=70.0)
+    track tail_2: wave(axis=y, amp_deg=12.5, freq_hz=0.3125, phase_deg=120.0)
+    track tail_fin: wave(axis=y, amp_deg=16.0, freq_hz=0.3125, phase_deg=170.0)
+
+    // Rhythmic anti-phase pectoral oar sculling & clean hydrodynamic dorsal/anal/pelvic stabilization!
+    track pectoral_l: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=0.0, bias_deg=10.0)
+    track pectoral_r: wave(axis=y, amp_deg=10.0, freq_hz=0.625, phase_deg=0.0, bias_deg=-10.0)
+    track pectoral_l: wave(axis=z, amp_deg=5.0, freq_hz=0.625, phase_deg=90.0, bias_deg=4.0)
+    track pectoral_r: wave(axis=z, amp_deg=5.0, freq_hz=0.625, phase_deg=90.0, bias_deg=-4.0)
+    track pelvic_l: wave(axis=y, amp_deg=5.0, freq_hz=0.625, phase_deg=45.0, bias_deg=8.0)
+    track pelvic_r: wave(axis=y, amp_deg=5.0, freq_hz=0.625, phase_deg=45.0, bias_deg=-8.0)
+    track dorsal_front: wave(axis=x, amp_deg=3.5, freq_hz=0.625, phase_deg=0.0, bias_deg=1.0)
+    track dorsal_rear: wave(axis=y, amp_deg=7.5, freq_hz=0.3125, phase_deg=60.0)
+    track anal_fin: wave(axis=y, amp_deg=7.5, freq_hz=0.3125, phase_deg=80.0)
+    // Gentle outward gill-breathing clearance bias so opercula always float cleanly off body_core!
+    track operculum_l: wave(axis=y, amp_deg=2.0, freq_hz=0.625, phase_deg=40.0, bias_deg=5.0)
+    track operculum_r: wave(axis=y, amp_deg=2.0, freq_hz=0.625, phase_deg=40.0, bias_deg=-5.0)
+
+    // Active Sim(3) gill breathing & shoulder stabilizer pulse!
+    muscle_drive gill_flare_l: activation(peak=0.45, freq_hz=0.625, phase_deg=40.0, baseline=0.14)
+    muscle_drive gill_flare_r: activation(peak=0.45, freq_hz=0.625, phase_deg=40.0, baseline=0.14)
+    muscle_drive pec_brace_l: activation(peak=0.32, freq_hz=0.625, phase_deg=0.0, baseline=0.06)
+    muscle_drive pec_brace_r: activation(peak=0.32, freq_hz=0.625, phase_deg=180.0, baseline=0.06)
+    muscle_drive trunk_diaphragm: activation(peak=0.22, freq_hz=0.625, phase_deg=20.0, baseline=0.04)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 2 (B): swim_carangiform_surge — Native swim{} Subcarangiform Propulsion (2.0s loop)
+  // -------------------------------------------------------------------------
+  clip swim_carangiform_surge {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    swim carangiform_patrol {
+      mode: subcarangiform,
+      freq_hz: 1.0,
+      wave_amp_deg: 19.0,
+      wavelength_ratio: 0.92,
+      buoyancy_y: 2.2,
+      heave_amp_u: 0.9,
+      body_pitch_deg: -2.0,
+      roll_bank_deg: 4.5,
+      head_stabilize: 0.85,
+      limb_mode: none,
+      limb_tuck: 0.0,
+      myomere_bulge: 0.45,
+      fin_lag_deg: 12.0,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true,
+      digit_articulation: 0.0
+    }
+
+    // Bridge mid-trunk & whip broom caudal tail smoothly into the traveling S-wave + sleek slicked-back hydro fins!
+    track trunk_mid: wave(axis=y, amp_deg=9.0, freq_hz=1.0, phase_deg=35.0)
+    track tail_fin: wave(axis=y, amp_deg=20.0, freq_hz=1.0, phase_deg=190.0)
+    track dorsal_front: wave(axis=x, amp_deg=2.0, freq_hz=1.0, phase_deg=0.0, bias_deg=-6.0)
+    track dorsal_rear: wave(axis=y, amp_deg=9.0, freq_hz=1.0, phase_deg=85.0)
+    track dorsal_rear: wave(axis=x, amp_deg=2.0, freq_hz=1.0, phase_deg=0.0, bias_deg=-6.0)
+    track anal_fin: wave(axis=y, amp_deg=9.0, freq_hz=1.0, phase_deg=95.0)
+    track anal_fin: wave(axis=x, amp_deg=2.0, freq_hz=1.0, phase_deg=0.0, bias_deg=6.0)
+    // Streamlined hydro pectorals & cleanly separated pelvics (outward Ry bias -> 0 midline touch!)
+    track pectoral_l: wave(axis=y, amp_deg=5.0, freq_hz=1.0, phase_deg=0.0, bias_deg=6.0)
+    track pectoral_r: wave(axis=y, amp_deg=5.0, freq_hz=1.0, phase_deg=0.0, bias_deg=-6.0)
+    track pelvic_l: wave(axis=y, amp_deg=4.0, freq_hz=1.0, phase_deg=45.0, bias_deg=10.0)
+    track pelvic_r: wave(axis=y, amp_deg=4.0, freq_hz=1.0, phase_deg=45.0, bias_deg=-10.0)
+
+    // Active gill ram-ventilation & pectoral trim Sim(3)
+    muscle_drive gill_flare_l: activation(peak=0.36, freq_hz=1.0, phase_deg=15.0, baseline=0.12)
+    muscle_drive gill_flare_r: activation(peak=0.36, freq_hz=1.0, phase_deg=15.0, baseline=0.12)
+    muscle_drive pec_brace_l: activation(peak=0.26, freq_hz=1.0, phase_deg=0.0, baseline=0.05)
+    muscle_drive pec_brace_r: activation(peak=0.26, freq_hz=1.0, phase_deg=180.0, baseline=0.05)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 3 (C): bait_strike_gulp — Iconic MH Wilds Tuff Joint Bait Suction-Gulp Strike (2.4s)
+  // -------------------------------------------------------------------------
+  clip bait_strike_gulp {
+    duration_s: 2.4,
+    loop: false,
+    in_place: true,
+    auto_bio_limits: true
+
+    // 4-Beat Lunge Arc: crouch-stalk (0-0.55s) -> explosive upward-forward strike apex (1.15s) -> gulp snap (1.65s) -> level recovery (2.4s)
+    key body_root.position {
+      0.0: [0.0, 0.4, 0.0],
+      0.55: [0.35, -0.45, 0.0],
+      1.15: [-0.25, 2.75, 0.0],
+      1.65: [0.15, 1.15, 0.0],
+      2.4: [0.0, 0.4, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [7.0, -7.0, -4.0],
+      1.15: [-21.0, 4.0, 2.5],
+      1.65: [-6.0, -3.5, -2.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [4.0, 5.0, 0.0],
+      1.15: [-11.0, -2.0, 0.0],
+      1.65: [2.0, 2.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // SIGNATURE +46 DEG CAVERNOUS BASS SUCTION GAPE (strict linear interp -> 0.00 deg sealed rest, zero negative overshoot!)
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [3.0, 0.0, 0.0],
+      0.88: [36.0, 0.0, 0.0],
+      1.15: [46.0, 0.0, 0.0],
+      1.38: [38.0, 0.0, 0.0],
+      1.60: [0.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      linear
+    }
+
+    // Wide buccal suction flare on armored gill opercula (+22 deg outward on left, -22 deg on mirrored right!)
+    key operculum_l.rotation {
+      0.0: [0.0, 2.0, 0.0],
+      0.55: [0.0, 8.0, 0.0],
+      1.15: [0.0, 22.0, -3.0],
+      1.55: [0.0, 12.0, -2.0],
+      2.0: [0.0, 4.0, 0.0],
+      2.4: [0.0, 2.0, 0.0],
+      linear
+    }
+    key operculum_r.rotation {
+      0.0: [0.0, -2.0, 0.0],
+      0.55: [0.0, -8.0, 0.0],
+      1.15: [0.0, -22.0, 3.0],
+      1.55: [0.0, -12.0, 2.0],
+      2.0: [0.0, -4.0, 0.0],
+      2.4: [0.0, -2.0, 0.0],
+      linear
+    }
+
+    // Bristled erect anterior dorsal spine + hydrodynamic lateral rear dorsal/anal + wide braking pectorals!
+    key dorsal_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [8.0, 0.0, 0.0],
+      1.15: [12.0, 0.0, 0.0],
+      1.65: [5.0, 0.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key dorsal_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [0.0, 8.0, 0.0],
+      1.15: [0.0, -10.0, 0.0],
+      1.65: [0.0, 7.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [0.0, 8.0, 0.0],
+      1.15: [0.0, -10.0, 0.0],
+      1.65: [0.0, 7.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 4.0, 0.0],
+      0.55: [-3.0, 10.0, 4.0],
+      1.15: [-7.0, 20.0, 9.0],
+      1.65: [-2.0, 12.0, 5.0],
+      2.4: [0.0, 4.0, 0.0],
+      catmullrom
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, -4.0, 0.0],
+      0.55: [-3.0, -10.0, -4.0],
+      1.15: [-7.0, -20.0, -9.0],
+      1.65: [-2.0, -12.0, -5.0],
+      2.4: [0.0, -4.0, 0.0],
+      catmullrom
+    }
+    key pelvic_l.rotation {
+      0.0: [0.0, 6.0, 0.0],
+      1.15: [14.0, 14.0, 6.0],
+      2.4: [0.0, 6.0, 0.0],
+      catmullrom
+    }
+    key pelvic_r.rotation {
+      0.0: [0.0, -6.0, 0.0],
+      1.15: [14.0, -14.0, -6.0],
+      2.4: [0.0, -6.0, 0.0],
+      catmullrom
+    }
+
+    // Power coil -> explosive lateral tail drive -> elastic follow-through whip (0 dorsal/ventral pinch!)
+    key trunk_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [0.0, 14.0, 0.0],
+      1.15: [0.0, -14.0, 0.0],
+      1.65: [0.0, 10.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-1.0, 18.0, 0.0],
+      1.15: [2.0, -20.0, 0.0],
+      1.65: [0.0, 14.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-2.0, 20.0, 0.0],
+      1.15: [4.0, -24.0, 0.0],
+      1.65: [0.0, 18.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.55: [-2.0, 22.0, 0.0],
+      1.15: [5.0, -28.0, 0.0],
+      1.65: [0.0, 22.0, 0.0],
+      2.4: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Explosive Sim(3) buccal/operculum suction expansion peaking EXACTLY at t=1.2s (phase_deg=0.0!)
+    muscle_drive gill_flare_l: activation(peak=0.92, freq_hz=0.4167, phase_deg=0.0, baseline=0.06)
+    muscle_drive gill_flare_r: activation(peak=0.92, freq_hz=0.4167, phase_deg=0.0, baseline=0.06)
+    muscle_drive pec_brace_l: activation(peak=0.72, freq_hz=0.4167, phase_deg=0.0, baseline=0.05)
+    muscle_drive pec_brace_r: activation(peak=0.72, freq_hz=0.4167, phase_deg=0.0, baseline=0.05)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 4 (D): whopper_line_thrash — Hooked Whopper Head-Shake & Banked Tug Struggle (2.4s loop)
+  // -------------------------------------------------------------------------
+  clip whopper_line_thrash {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Heavy banked roll & surging pitch pull against the fishing line (max|root_z| == 0.0000!)
+    key body_root.position {
+      0.0: [0.0, 2.3, 0.0],
+      0.6: [-1.1, 3.4, 0.0],
+      1.2: [0.0, 2.1, 0.0],
+      1.8: [1.1, 3.4, 0.0],
+      2.4: [0.0, 2.3, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [-6.0, 0.0, 0.0],
+      0.6: [-12.0, 14.0, -24.0],
+      1.2: [-4.0, 0.0, 0.0],
+      1.8: [-12.0, -14.0, 24.0],
+      2.4: [-6.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Violent side-to-side head shake fighting the hook + hooked gaping jaw (+20..+34 deg linear!)
+    track head: wave(axis=y, amp_deg=16.0, freq_hz=0.8333, phase_deg=0.0)
+    track head: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=90.0, bias_deg=-4.0)
+    key jaw.rotation {
+      0.0: [20.0, 0.0, 0.0],
+      0.6: [34.0, 0.0, 0.0],
+      1.2: [18.0, 0.0, 0.0],
+      1.8: [34.0, 0.0, 0.0],
+      2.4: [20.0, 0.0, 0.0],
+      linear
+    }
+
+    // Opposing high-amplitude thrashing body/tail whip (phase-delayed muscular counter-torque!)
+    track trunk_mid: wave(axis=y, amp_deg=15.0, freq_hz=0.8333, phase_deg=140.0)
+    track tail_1: wave(axis=y, amp_deg=21.0, freq_hz=0.8333, phase_deg=185.0)
+    track tail_2: wave(axis=y, amp_deg=25.0, freq_hz=0.8333, phase_deg=235.0)
+    track tail_fin: wave(axis=y, amp_deg=29.0, freq_hz=0.8333, phase_deg=285.0)
+
+    // Bristling spiny dorsal & hydro-swept rear dorsal/anal + thrashing braking pectorals!
+    track dorsal_front: wave(axis=x, amp_deg=3.0, freq_hz=0.8333, phase_deg=0.0, bias_deg=9.0)
+    track dorsal_rear: wave(axis=y, amp_deg=12.0, freq_hz=0.8333, phase_deg=150.0)
+    track anal_fin: wave(axis=y, amp_deg=12.0, freq_hz=0.8333, phase_deg=170.0)
+    track pectoral_l: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=0.0, bias_deg=12.0)
+    track pectoral_r: wave(axis=y, amp_deg=8.0, freq_hz=0.8333, phase_deg=0.0, bias_deg=-12.0)
+    track pectoral_l: wave(axis=z, amp_deg=5.0, freq_hz=0.8333, phase_deg=90.0, bias_deg=5.0)
+    track pectoral_r: wave(axis=z, amp_deg=5.0, freq_hz=0.8333, phase_deg=90.0, bias_deg=-5.0)
+    // Outward gill flare keeps opercula sweeping cleanly clear of shoulders during head-shake!
+    track operculum_l: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=180.0, bias_deg=12.0)
+    track operculum_r: wave(axis=y, amp_deg=5.0, freq_hz=0.8333, phase_deg=0.0, bias_deg=-12.0)
+
+    // Sustained gill distress flare & Sim(3) strain swell!
+    muscle_drive gill_flare_l: activation(peak=0.85, freq_hz=0.8333, phase_deg=45.0, baseline=0.32)
+    muscle_drive gill_flare_r: activation(peak=0.85, freq_hz=0.8333, phase_deg=45.0, baseline=0.32)
+    muscle_drive pec_brace_l: activation(peak=0.65, freq_hz=0.8333, phase_deg=0.0, baseline=0.18)
+    muscle_drive pec_brace_r: activation(peak=0.65, freq_hz=0.8333, phase_deg=180.0, baseline=0.18)
+    muscle_drive trunk_diaphragm: activation(peak=0.25, freq_hz=0.8333, phase_deg=0.0, baseline=0.06)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 5 (E): startle_tail_snap — Mauthner C-Start Lateral Coil -> Snap Dart (2.0s)
+  // -------------------------------------------------------------------------
+  clip startle_tail_snap {
+    duration_s: 2.0,
+    loop: false,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Tight C-coil to Left (-X: head -Ry, trunk/tail +Ry!) at 0.65s -> explosive snap whip to Right at 1.15s -> glide!
+    key body_root.position {
+      0.0: [0.0, 0.8, 0.0],
+      0.65: [-1.4, 1.8, 0.0],
+      1.15: [1.3, 1.4, 0.0],
+      1.60: [-0.3, 0.9, 0.0],
+      2.0: [0.0, 0.8, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [-4.0, -18.0, -12.0],
+      1.15: [-2.0, 14.0, 10.0],
+      1.60: [0.0, -4.0, -3.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Head bends toward -X (-Ry) while trunk+tail bend toward -X (+Ry) -> TRUE UNMISTAKABLE C-SHAPE COIL!
+    key head.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, -18.0, -5.0],
+      1.15: [0.0, 16.0, 4.0],
+      1.60: [0.0, -4.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Flare concave-side operculum outward during sharp C-coil & snap so gill plate rides cleanly outside shoulder!
+    key operculum_l.rotation {
+      0.0: [0.0, 4.0, 0.0],
+      0.65: [0.0, 18.0, 0.0],
+      1.15: [0.0, 6.0, 0.0],
+      2.0: [0.0, 4.0, 0.0],
+      linear
+    }
+    key operculum_r.rotation {
+      0.0: [0.0, -4.0, 0.0],
+      0.65: [0.0, -6.0, 0.0],
+      1.15: [0.0, -18.0, 0.0],
+      2.0: [0.0, -4.0, 0.0],
+      linear
+    }
+    key trunk_mid.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 17.5, 0.0],
+      1.15: [0.0, -16.0, 0.0],
+      1.60: [0.0, 5.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_1.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 28.0, 0.0],
+      1.15: [0.0, -25.0, 0.0],
+      1.60: [0.0, 9.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_2.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 28.0, 0.0],
+      1.15: [0.0, -27.0, 0.0],
+      1.60: [0.0, 11.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 25.0, 0.0],
+      1.15: [0.0, -28.0, 0.0],
+      1.60: [0.0, 14.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Startle flinch gasp + braking fins on coil -> slick tuck on escape dart!
+    key jaw.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.50: [14.0, 0.0, 0.0],
+      0.95: [0.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      linear
+    }
+    key dorsal_front.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [11.0, 0.0, 0.0],
+      1.15: [-8.0, 0.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key dorsal_rear.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 12.0, 0.0],
+      1.15: [0.0, -12.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key anal_fin.rotation {
+      0.0: [0.0, 0.0, 0.0],
+      0.65: [0.0, 12.0, 0.0],
+      1.15: [0.0, -12.0, 0.0],
+      2.0: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key pectoral_l.rotation {
+      0.0: [0.0, 4.0, 0.0],
+      0.65: [-5.0, 20.0, 8.0],
+      1.15: [2.0, 4.0, 2.0],
+      2.0: [0.0, 4.0, 0.0],
+      catmullrom
+    }
+    key pectoral_r.rotation {
+      0.0: [0.0, -4.0, 0.0],
+      0.65: [-5.0, -20.0, -8.0],
+      1.15: [2.0, -4.0, -2.0],
+      2.0: [0.0, -4.0, 0.0],
+      catmullrom
+    }
+
+    muscle_drive gill_flare_l: activation(peak=0.68, freq_hz=0.5, phase_deg=0.0, baseline=0.10)
+    muscle_drive gill_flare_r: activation(peak=0.68, freq_hz=0.5, phase_deg=0.0, baseline=0.10)
+    muscle_drive pec_brace_l: activation(peak=0.58, freq_hz=0.5, phase_deg=0.0, baseline=0.06)
+    muscle_drive pec_brace_r: activation(peak=0.58, freq_hz=0.5, phase_deg=0.0, baseline=0.06)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 6 (F): sleep_drift_float — Tranquil Exhausted Nose-Down Drift (3.6s loop)
+  // -------------------------------------------------------------------------
+  clip sleep_drift_float {
+    duration_s: 3.6,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true
+
+    // Calm nose-down +12 deg tranquil resting drift (elevated +2.2u -> ALL_min > +2.5u throughout!)
+    key body_root.position {
+      0.0: [0.0, 2.2, 0.0],
+      0.9: [0.0, 2.95, 0.0],
+      1.8: [0.0, 2.2, 0.0],
+      2.7: [0.0, 1.45, 0.0],
+      3.6: [0.0, 2.2, 0.0],
+      catmullrom
+    }
+    key body_root.rotation {
+      0.0: [12.0, 0.0, 0.0],
+      0.9: [10.5, 0.0, 2.5],
+      1.8: [12.0, 0.0, 0.0],
+      2.7: [13.5, 0.0, -2.5],
+      3.6: [12.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Peaceful resting slight head dip & 100% SEALED 0 deg jaw!
+    key head.rotation {
+      0.0: [4.0, 0.0, 0.0],
+      1.8: [5.5, 0.0, 0.0],
+      3.6: [4.0, 0.0, 0.0],
+      catmullrom
+    }
+
+    // Relaxed folded-back dorsal crests & softly drooping slow-feathering pectoral/pelvic paddles!
+    track dorsal_front: wave(axis=x, amp_deg=1.0, freq_hz=0.2778, phase_deg=0.0, bias_deg=-7.5)
+    track dorsal_rear: wave(axis=y, amp_deg=3.5, freq_hz=0.2778, phase_deg=30.0)
+    track anal_fin: wave(axis=y, amp_deg=3.5, freq_hz=0.2778, phase_deg=45.0)
+    track pectoral_l: wave(axis=z, amp_deg=3.0, freq_hz=0.2778, phase_deg=0.0, bias_deg=10.0)
+    track pectoral_r: wave(axis=z, amp_deg=3.0, freq_hz=0.2778, phase_deg=0.0, bias_deg=-10.0)
+    track pectoral_l: wave(axis=y, amp_deg=3.5, freq_hz=0.2778, phase_deg=90.0, bias_deg=11.0)
+    track pectoral_r: wave(axis=y, amp_deg=3.5, freq_hz=0.2778, phase_deg=90.0, bias_deg=-11.0)
+    track pelvic_l: wave(axis=y, amp_deg=2.5, freq_hz=0.2778, phase_deg=30.0, bias_deg=9.0)
+    track pelvic_r: wave(axis=y, amp_deg=2.5, freq_hz=0.2778, phase_deg=30.0, bias_deg=-9.0)
+
+    // Slow tranquil buoyant tail pendulum drift (graceful living drift, 0 ventral/dorsal pinch!)
+    track trunk_mid: wave(axis=y, amp_deg=3.5, freq_hz=0.2778, phase_deg=40.0)
+    track tail_1: wave(axis=y, amp_deg=5.5, freq_hz=0.2778, phase_deg=85.0)
+    track tail_2: wave(axis=y, amp_deg=7.5, freq_hz=0.2778, phase_deg=135.0)
+    track tail_fin: wave(axis=y, amp_deg=10.5, freq_hz=0.2778, phase_deg=185.0)
+
+    // Slow rhythmic sleeping gill breathing Sim(3)
+    muscle_drive gill_flare_l: activation(peak=0.28, freq_hz=0.2778, phase_deg=0.0, baseline=0.06)
+    muscle_drive gill_flare_r: activation(peak=0.28, freq_hz=0.2778, phase_deg=0.0, baseline=0.06)
+    muscle_drive trunk_diaphragm: activation(peak=0.18, freq_hz=0.2778, phase_deg=25.0, baseline=0.03)
+  }
+}

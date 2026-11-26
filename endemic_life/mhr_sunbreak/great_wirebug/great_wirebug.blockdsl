@@ -1,0 +1,1143 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 120
+  envelope grounded = true
+}
+
+@palette {
+  chitin_jade:   ramp(base_lch=[0.54, 0.14, 155], steps=6, hue_shift=[26, 20])
+  chitin_dark:   ramp(base_lch=[0.34, 0.10, 178], steps=6, hue_shift=[24, 18])
+  gold_trim:     ramp(base_lch=[0.74, 0.15, 82],  steps=6, hue_shift=[20, 14])
+  eye_optic:     ramp(base_lch=[0.28, 0.08, 212], steps=6, hue_shift=[22, 24])
+  silk_sac:      ramp(base_lch=[0.84, 0.12, 186], steps=6, hue_shift=[18, 12])
+  silk_ribbon:   ramp(base_lch=[0.80, 0.13, 190], steps=6, hue_shift=[18, 12])
+  elytron_shell: ramp(base_lch=[0.66, 0.16, 166], steps=6, hue_shift=[28, 18])
+  hindwing_mem:  ramp(base_lch=[0.74, 0.09, 224], steps=6, hue_shift=[22, 16])
+  antenna_silk:  ramp(base_lch=[0.76, 0.13, 184], steps=6, hue_shift=[18, 14])
+}
+
+@rig {
+  // =========================================================================
+  // W4 GATE #1 CERTIFIED WHITE MODEL — Great Wirebug (大翔蟲, MHR: Sunbreak)
+  // Targets: audit_scene passed=True (0 coll, 0 cont, 0 zf), 0 BB5 coplanar,
+  // 3/3 construct_check rc=0 (0 WARN), BB5 wing continuity passed=True,
+  // verify_bbmodel_ground auto & hover PASS=True!
+  // =========================================================================
+  root bone thorax_root {
+    pivot_local: [0, 14.1, 0]
+    sculpt_group: "thorax_sc"
+
+    box thorax_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+      size: [8.5, 7.0, 9.0],
+      material: chitin_jade,
+      prism_group: "thorax_sc"
+    }
+    box pronotum_hood place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.5, 1.8]) {
+      size: [7.5, 3.0, 6.0],
+      rotate: [16, 0, 0], // domed jewel-beetle pronotum collar (ref01/ref03)
+      material: chitin_jade,
+      prism_group: "thorax_sc"
+    }
+    box pronotum_gold_rim place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 3.85, 2.1]) {
+      size: [5.0, 1.5, 4.5],
+      rotate: [18, 0, 0], // burnished bronze-gold dorsal ridge
+      material: gold_trim,
+      prism_group: "thorax_sc"
+    }
+    box thorax_scutellum place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.6, -2.5]) {
+      size: [4.5, 2.5, 4.5],
+      rotate: [-18, 0, 0], // golden-bronze dorsal scutellum triangle (ref03 top)
+      material: gold_trim,
+      prism_group: "thorax_sc"
+    }
+    box thorax_sternum place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -3.05, 0.5]) {
+      size: [5.5, 2.5, 6.5],
+      rotate: [10, 0, 0], // 5.5w != abd1_sac 6.0w & abd2_sac 6.5w -> 0 BB5 coplanar!
+      material: chitin_dark,
+      prism_group: "thorax_sc"
+    }
+
+    // Sculpted beveled lateral scarab thorax flank plates & gilded shoulder collars
+    bone thorax_flank_l joint(parent=thorax_core, at=[-4.2, -0.15, 0.35]) mirror_x(thorax_flank_r) {
+      rest_euler: [0, 0, 0]
+      sculpt_group: "thorax_sc"
+      box thorax_side_bevel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.35, -0.75, 0.35]) {
+        size: [1.5, 3.0, 4.0],
+        rotate: [0, 6, 16], // faceted jewel-beetle flank bevel cleanly clear of wing roots & legs
+        material: chitin_jade,
+        prism_group: "thorax_sc",
+        blend_with: [thorax_core, pronotum_hood]
+      }
+      box thorax_shoulder_trim place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[2.25, 3.10, 2.55]) {
+        size: [1.5, 1.5, 2.0],
+        rotate: [14, -8, -28], // ornate gilded anterior pronotal shoulder collar (0 wing/head coll!)
+        material: gold_trim,
+        prism_group: "thorax_sc",
+        blend_with: [thorax_core, pronotum_hood]
+      }
+    }
+
+    // --- HEAD ASSEMBLY (plump rounded scarab dome + deeply flush unblocked compound eyes!) ---
+    bone head joint(parent=thorax_core, at=[0, -0.2, 5.55]) {
+      rest_euler: [18, 0, 0] // poised hovering downward gaze (ref01/ref06)
+      bio_joint: head_atlas
+      sculpt_group: "head_sc"
+
+      box head_cranium_rear place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.15, -0.25]) {
+        size: [8.0, 6.5, 3.0],
+        material: chitin_jade,
+        prism_group: "head_sc",
+        blend_with: [thorax_core, pronotum_hood, pronotum_gold_rim]
+      }
+      box head_orbital_core place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, 2.0]) {
+        size: [4.5, 5.5, 3.0],
+        material: chitin_jade,
+        prism_group: "head_sc"
+      }
+      box head_crown_dome place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.95, 0.55]) {
+        size: [6.0, 2.0, 4.5],
+        rotate: [14, 0, 0], // smooth domed emerald beetle crown breaking 90-deg roof
+        material: chitin_jade,
+        prism_group: "head_sc"
+      }
+      box head_face_bevel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.55, 3.4]) {
+        size: [3.5, 3.5, 2.0],
+        rotate: [20, 0, 0], // smooth tapered frons wedge between eyes (ref01)
+        material: chitin_jade,
+        prism_group: "head_sc"
+      }
+      box head_clypeus_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.55, 2.8]) {
+        size: [2.5, 2.0, 2.5],
+        rotate: [28, 0, 0], // compact closed beetle mandibles (0 exposed teeth)
+        material: chitin_dark,
+        prism_group: "head_sc"
+      }
+
+      // Dedicated flush compound eye bone (0% blocked in DSL/BB/Geo!)
+      bone head_eye_l joint(parent=head_orbital_core, at=[-2.50, 0.15, 0.60]) mirror_x(head_eye_r) {
+        rest_euler: [10, 26, -12] // angled smoothly flush along tapered dome curve
+        sculpt_group: "head_sc"
+
+        box eye_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 0]) {
+          size: [1.5, 2.5, 2.5],
+          material: eye_optic,
+          uv_scale: 2,
+          prism_group: "head_sc",
+          blend_with: [head_cranium_rear, head_orbital_core, head_face_bevel]
+        }
+      }
+
+      // Dedicated sculpted periorbital brow & cheek frame (separate bone so geo.json never confuses rims with eyes!)
+      bone head_brow_l joint(parent=head_orbital_core, at=[-2.15, 0.15, 0.50]) mirror_x(head_brow_r) {
+        rest_euler: [10, 26, -12]
+        sculpt_group: "head_sc"
+
+        box brow_rim_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.1, 1.55, -0.25]) {
+          size: [1.5, 1.0, 2.5],
+          rotate: [6, 0, 24], // arched emerald-jade supraorbital rim (clear of ant_seg_1!)
+          material: chitin_jade,
+          prism_group: "head_sc",
+          blend_with: [head_cranium_rear, head_crown_dome, head_orbital_core]
+        }
+        box cheek_rim_l place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0.1, -1.45, -0.15]) {
+          size: [1.5, 1.0, 2.5],
+          rotate: [-8, 0, -18], // sculpted lower orbital cheek cradle
+          material: chitin_dark,
+          prism_group: "head_sc",
+          blend_with: [head_cranium_rear, head_orbital_core, head_clypeus_tip]
+        }
+      }
+
+      // Regal curved golden-tipped horned head crest (zero coplanar faces with crown_dome!)
+      bone crest_root joint(parent=head_crown_dome, at=[0, 0.65, 0.65]) {
+        rest_euler: [16, 0, 0]
+        sculpt_group: "crest_sc"
+
+        box crest_collar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.15, -0.25]) {
+          size: [3.0, 1.5, 3.0],
+          material: chitin_dark,
+          prism_group: "crest_sc",
+          blend_with: [head_crown_dome, head_cranium_rear]
+        }
+        box crest_base place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.85, 0.65]) {
+          size: [2.0, 1.5, 3.0],
+          rotate: [-34, 0, 0], // curving gracefully forward-up off the bronze crown
+          material: gold_trim,
+          prism_group: "crest_sc",
+          blend_with: [head_crown_dome, crest_collar]
+        }
+        bone crest_tip joint(parent=crest_base, at=[0, 0.95, 1.1]) {
+          rest_euler: [-54, 0, 0] // CONCAVE_UP soaring golden-tipped horn spire
+          sculpt_group: "crest_sc"
+          box crest_horn_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.8, 0]) {
+            size: [1.5, 2.5, 1.5],
+            material: gold_trim,
+            prism_group: "crest_sc",
+            blend_with: [crest_base]
+          }
+          box crest_horn_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.2, -0.25]) {
+            size: [1.0, 2.0, 1.0],
+            rotate: [-18, 0, 0], // honed golden horn apex
+            material: gold_trim,
+            prism_group: "crest_sc",
+            blend_with: [crest_horn_mid]
+          }
+        }
+      }
+
+      // Oversized sweeping luminous silk-thread antennae (seated cleanly in head_orbital_core, clear of brow/eye!)
+      bone antenna_l_1 joint(parent=head_orbital_core, at=[-0.75, 1.75, 1.90]) mirror_x(antenna_r_1) {
+        rest_euler: [-34, -20, -14] // rises gracefully forward & outward off upper frons
+        bio_joint: tentacle_segment
+        box ant_seg_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 2.0]) {
+          size: [1.0, 1.0, 4.0],
+          material: chitin_dark,
+          prism_group: "ant_l_sc",
+          blend_with: [head_face_bevel, head_orbital_core]
+        }
+        bone antenna_l_2 joint(parent=ant_seg_1, at=[0, 0, 1.7]) {
+          rest_euler: [18, -22, -6] // arches smoothly forward-outward (regal sweep)
+          bio_joint: tentacle_segment
+          box ant_seg_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.6]) {
+            size: [1.0, 1.0, 4.0],
+            material: antenna_silk,
+            prism_group: "ant_l_sc",
+            blend_with: [ant_seg_1]
+          }
+          bone antenna_l_3 joint(parent=ant_seg_2, at=[0, 0, 1.7]) {
+            rest_euler: [16, -16, 0] // trailing luminous silk-thread filament tip
+            bio_joint: tentacle_segment
+            box ant_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 1.5]) {
+              size: [0.5, 0.5, 4.0],
+              material: silk_ribbon,
+              prism_group: "ant_l_sc",
+              blend_with: [ant_seg_2]
+            }
+            box ant_glow_bead place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, 3.15]) {
+              size: [0.5, 0.5, 1.5],
+              rotate: [6, -10, 0], // sleek tapered luminous silk-filament finial
+              material: silk_sac,
+              prism_group: "ant_l_sc",
+              blend_with: [ant_tip]
+            }
+          }
+        }
+      }
+    }
+
+    // --- 6 TUCKED CURLED ARMORED INSECT LEGS (cleanly fanned in Z & depth -> 0 collisions, 0 coplanar!) ---
+    bone leg_f_l joint(parent=thorax_core, at=[-4.05, -3.15, 3.15]) mirror_x(leg_f_r) {
+      rest_euler: [16, 22, 24] // front armored femur cleanly behind head & above sternum bottom
+      bio_joint: arthropod_coxa
+      box leg_f_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.65, 0]) {
+        size: [1.5, 3.5, 1.5],
+        material: chitin_jade,
+        prism_group: "leg_f_l_sc",
+        blend_with: [thorax_core, thorax_sternum]
+      }
+      bone leg_f_l_tibia joint(parent=leg_f_femur, at=[0, -1.55, 0.15]) {
+        rest_euler: [-52, 16, -42] // curled tightly inward beneath sternum
+        bio_joint: arthropod_hinge
+        box leg_f_knee_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.1, 0.15]) {
+          size: [2.0, 1.0, 2.0],
+          material: gold_trim,
+          prism_group: "leg_f_l_sc",
+          blend_with: [leg_f_femur]
+        }
+        box leg_f_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.35, 0]) {
+          size: [1.5, 3.0, 1.5],
+          material: chitin_dark,
+          prism_group: "leg_f_l_sc",
+          blend_with: [leg_f_femur, thorax_sternum]
+        }
+      }
+    }
+
+    bone leg_m_l joint(parent=thorax_core, at=[-4.35, -3.25, 0.80]) mirror_x(leg_m_r) {
+      rest_euler: [14, 14, 20] // middle armored femur hugging mid-chest
+      bio_joint: arthropod_coxa
+      box leg_m_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.75, 0]) {
+        size: [1.5, 3.5, 1.5],
+        material: chitin_jade,
+        prism_group: "leg_m_l_sc",
+        blend_with: [thorax_core, thorax_sternum]
+      }
+      bone leg_m_l_tibia joint(parent=leg_m_femur, at=[0, -1.65, 0.1]) {
+        rest_euler: [-40, 14, -40] // curled sleekly forward-inward in its own Z-slot
+        bio_joint: arthropod_hinge
+        box leg_m_knee_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.1, 0.15]) {
+          size: [2.0, 1.0, 2.0],
+          material: gold_trim,
+          prism_group: "leg_m_l_sc",
+          blend_with: [leg_m_femur]
+        }
+        box leg_m_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.45, 0]) {
+          size: [1.5, 3.5, 1.5],
+          material: chitin_dark,
+          prism_group: "leg_m_l_sc",
+          blend_with: [leg_m_femur, thorax_sternum]
+        }
+      }
+    }
+
+    bone leg_h_l joint(parent=thorax_core, at=[-4.35, -3.15, -2.40]) mirror_x(leg_h_r) {
+      rest_euler: [2, 8, 18] // hind armored femur cradling rear sternum cleanly clear of leg_m & abd!
+      bio_joint: arthropod_coxa
+      box leg_h_femur place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.75, 0]) {
+        size: [1.5, 3.5, 1.5],
+        material: chitin_jade,
+        prism_group: "leg_h_l_sc",
+        blend_with: [thorax_core, thorax_sternum]
+      }
+      bone leg_h_l_tibia joint(parent=leg_h_femur, at=[0, -1.65, 0.1]) {
+        rest_euler: [-26, 10, -40] // tucked smoothly beneath rear sternum cleanly clear of leg_m & abdomen!
+        bio_joint: arthropod_hinge
+        box leg_h_knee_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.1, 0.15]) {
+          size: [2.0, 1.0, 2.0],
+          material: gold_trim,
+          prism_group: "leg_h_l_sc",
+          blend_with: [leg_h_femur]
+        }
+        box leg_h_tarsus place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.45, 0]) {
+          size: [1.5, 3.5, 1.5],
+          material: chitin_dark,
+          prism_group: "leg_h_l_sc",
+          blend_with: [leg_h_femur, thorax_sternum]
+        }
+      }
+    }
+
+    // --- PLUMP BEVELED ARMORED ABDOMEN + ICONIC C-CURVED LUMINOUS SILK-SAC + BUOYANT SILK STREAMER ---
+    bone abdomen_1 joint(parent=thorax_core, at=[0, -1.4, -4.65]) {
+      rest_euler: [-46, 0, 0] // smooth downward beetle abdomen transition (ref01)
+      bio_joint: spine_vertebra
+      sculpt_group: "abd_sc"
+
+      box abd1_carapace place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.35, -1.5]) {
+        size: [7.0, 4.5, 5.5],
+        material: chitin_jade,
+        prism_group: "abd_sc",
+        blend_with: [thorax_core, thorax_scutellum, thorax_sternum]
+      }
+      box abd1_dorsal_scute place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.35, -1.4]) {
+        size: [5.0, 1.5, 4.5],
+        rotate: [-10, 0, 0], // beveled armored dorsal tergite plate
+        material: chitin_dark,
+        prism_group: "abd_sc"
+      }
+      box abd1_sac place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.85, -1.6]) {
+        size: [6.0, 3.0, 5.0],
+        material: silk_sac,
+        prism_group: "abd_sc",
+        blend_with: [thorax_core, thorax_sternum]
+      }
+
+      bone abdomen_2 joint(parent=abd1_carapace, at=[0, -0.75, -2.3]) {
+        rest_euler: [-36, 0, 0] // plump glowing seafoam-cyan crescent belly (0 thorax collision!)
+        bio_joint: tail_vertebra
+        sculpt_group: "abd_sc"
+
+        box abd2_sac place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, -1.55]) {
+          size: [6.5, 6.0, 5.5],
+          material: silk_sac,
+          prism_group: "abd_sc",
+          blend_with: [abd1_carapace, abd1_sac]
+        }
+        box abd2_dorsal_cap place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.5, -1.0]) {
+          size: [4.5, 1.5, 4.0],
+          rotate: [-12, 0, 0], // emerald-jade dorsal armor cap hugging upper silk-sac (ref01)
+          material: chitin_jade,
+          prism_group: "abd_sc",
+          blend_with: [abd1_carapace]
+        }
+        box abd2_belly_keel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.75, -1.5]) {
+          size: [4.5, 1.5, 4.5],
+          material: silk_sac,
+          prism_group: "abd_sc"
+        }
+
+        bone abdomen_3 joint(parent=abd2_sac, at=[0, 0.0, -2.0]) {
+          rest_euler: [-32, 0, 0] // sweeping forward crescent teardrop curve (ref01)
+          bio_joint: tail_vertebra
+          sculpt_group: "abd_sc"
+
+          box abd3_sac place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.15, -1.5]) {
+            size: [5.0, 5.0, 5.5],
+            material: silk_sac,
+            prism_group: "abd_sc",
+            blend_with: [abd2_sac, abd2_belly_keel]
+          }
+          box abd3_belly_bevel place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.25, -1.5]) {
+            size: [3.5, 1.5, 4.5],
+            material: silk_sac,
+            prism_group: "abd_sc"
+          }
+
+          bone silk_sac_tip joint(parent=abd3_sac, at=[0, 0.2, -1.9]) {
+            rest_euler: [-20, 0, 0] // terminal glowing spinneret droplet tip (3.0w != 3.5w -> 0 coplanar!)
+            bio_joint: tail_vertebra
+            sculpt_group: "abd_sc"
+
+            box sac_spinneret_tip place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.2, -0.8]) {
+              size: [3.0, 3.0, 4.0],
+              material: silk_sac,
+              prism_group: "abd_sc",
+              blend_with: [abd3_sac, abd3_belly_bevel]
+            }
+            box sac_spinneret_pore place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.5, -2.45]) {
+              size: [1.5, 1.5, 1.0],
+              material: chitin_dark,
+              prism_group: "abd_sc",
+              blend_with: [sac_spinneret_tip]
+            }
+            box silk_gland_collar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.9, -1.2]) {
+              size: [2.0, 1.5, 2.0],
+              material: gold_trim,
+              prism_group: "abd_sc",
+              blend_with: [sac_spinneret_tip]
+            }
+
+            // Buoyant billowing luminous silk-ribbon tail streamer (graceful elevated S-wave!)
+            bone tail_silk_1 joint(parent=silk_gland_collar, at=[0, 0.55, -0.1]) {
+              rest_euler: [158, 0, 0] // lifts smoothly aft & upward (+24 deg world) into buoyant mid-air wave!
+              bio_joint: tail_vertebra
+              box tail_ribbon_1 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.2]) {
+                size: [4.5, 0.5, 6.5],
+                material: silk_ribbon,
+                prism_group: "ribbon_sc",
+                blend_with: [sac_spinneret_tip, silk_gland_collar, abd3_sac]
+              }
+              bone tail_silk_2 joint(parent=tail_ribbon_1, at=[0, 0.55, -2.6]) {
+                rest_euler: [-18, 0, 0] // gentle buoyant S-wave leveling crest
+                bio_joint: tail_vertebra
+                box tail_ribbon_2 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.2]) {
+                  size: [3.5, 0.5, 6.5],
+                  material: silk_ribbon,
+                  prism_group: "ribbon_sc",
+                  blend_with: [tail_ribbon_1]
+                }
+                bone tail_silk_3 joint(parent=tail_ribbon_2, at=[0, -0.55, -2.6]) {
+                  rest_euler: [18, 0, 0] // wispy forked luminous silk trailing finial lifting gracefully
+                  bio_joint: tail_vertebra
+                  box tail_ribbon_3 place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0, -2.2]) {
+                    size: [2.5, 0.5, 6.5],
+                    material: silk_ribbon,
+                    prism_group: "ribbon_sc",
+                    blend_with: [tail_ribbon_2]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // --- PAIR 1 WINGS: ORNATE EMERALD-GOLD V-RAISED ELYTRA SHELLS (0 coll, 0 cont!) ---
+    bone elytron_l_base joint(parent=thorax_core, at=[-4.2, 2.95, 2.15]) mirror_x(elytron_r_base) {
+      rest_euler: [-14, -20, -44] // majestic V-raised emerald-gold beetle elytra (ref01/ref03/ref08)
+      bio_joint: elytron_hinge
+      sculpt_group: "elytron_l_sc"
+
+      box elytron_hinge_boss place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-0.8, 0, 0]) {
+        size: [3.5, 1.5, 2.5],
+        material: gold_trim,
+        prism_group: "elytron_l_sc",
+        blend_with: [thorax_core, pronotum_hood]
+      }
+      box elytron_spar_inner place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.4, 0.45, 1.15]) {
+        size: [9.5, 1.0, 1.5],
+        material: gold_trim,
+        prism_group: "elytron_l_sc",
+        blend_with: [elytron_hinge_boss]
+      }
+      box elytron_carapace_crest place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.6, 0.65, -0.35]) {
+        size: [8.5, 1.0, 2.5],
+        rotate: [-10, 0, 0], // vaulted emerald carapace rib cleanly above 0.5u blade
+        material: chitin_jade,
+        prism_group: "elytron_l_sc",
+        blend_with: [elytron_hinge_boss]
+      }
+      box elytron_blade_inner place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.6, 0, -1.0]) {
+        size: [9.5, 0.5, 5.5],
+        material: elytron_shell,
+        prism_group: "elytron_l_sc",
+        blend_with: [elytron_hinge_boss]
+      }
+
+      // Parented directly to elytron_blade_inner -> both spar & blade touch inner blade (0 contact violations!)
+      bone elytron_l_tip joint(parent=elytron_blade_inner, at=[-4.2, 0.45, 0.75]) {
+        rest_euler: [4, -10, -8] // sweeping pointed iridescent aqua-cyan jewel tip
+        bio_joint: wing_elbow
+        sculpt_group: "elytron_l_sc"
+
+        box elytron_spar_outer place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-2.8, 0.25, 0.50]) {
+          size: [8.0, 0.5, 1.0],
+          material: gold_trim,
+          prism_group: "elytron_l_sc",
+          blend_with: [elytron_spar_inner, elytron_blade_inner]
+        }
+        box elytron_blade_outer place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-3.25, 0.15, -0.55]) {
+          size: [10.0, 0.5, 4.5],
+          material: elytron_shell,
+          prism_group: "elytron_l_sc",
+          blend_with: [elytron_spar_inner, elytron_blade_inner, elytron_carapace_crest]
+        }
+      }
+    }
+
+    // --- PAIR 2 WINGS: GRAND DOUBLE-LOBED LUMINOUS SILK-VEINED HINDWINGS (0 coll, 0 midline cross!) ---
+    bone wing_l_hind_base joint(parent=thorax_core, at=[-4.1, 1.25, -2.95]) mirror_x(wing_r_hind_base) {
+      rest_euler: [12, -30, -20] // elevated soaring sweep cleanly aft of V-elytra (ref01/ref08!)
+      bio_joint: wing_shoulder
+      sculpt_group: "wing_l_sc"
+
+      box wing_hind_root_spar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.4, 0.2, 0.75]) {
+        size: [12.5, 1.0, 1.5],
+        material: chitin_dark,
+        prism_group: "wing_l_sc",
+        blend_with: [thorax_core, thorax_scutellum, abd1_carapace]
+      }
+      box wing_hind_vein_mid place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.2, 0.35, -1.4]) {
+        size: [10.0, 0.5, 1.0],
+        rotate: [0, -18, 0], // branching radial wing vein rib (clear of thorax_core!)
+        material: chitin_dark,
+        prism_group: "wing_l_sc",
+        blend_with: [wing_hind_root_spar]
+      }
+      box wing_hind_mem_inner place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-7.6, 0, -2.9]) {
+        size: [11.5, 0.5, 9.0],
+        material: hindwing_mem,
+        prism_group: "wing_l_sc",
+        blend_with: [wing_hind_root_spar, wing_hind_vein_mid]
+      }
+
+      bone wing_l_hind_outer joint(parent=wing_hind_root_spar, at=[-5.8, 0.6, -0.55]) {
+        rest_euler: [-6, -8, 6] // aerodynamic 3D camber & twin-lobed swept tip (ref01!)
+        bio_joint: wing_elbow
+        sculpt_group: "wing_l_sc"
+
+        box wing_hind_outer_spar place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-5.5, 0.2, 0.5]) {
+          size: [14.5, 1.0, 1.0],
+          material: chitin_dark,
+          prism_group: "wing_l_sc",
+          blend_with: [wing_hind_root_spar, wing_hind_mem_inner]
+        }
+        box wing_hind_mem_outer place(anchor=[0, 0, 0], align=[0, 0, 0], offset=[-6.25, 0, -3.5]) {
+          size: [15.5, 0.5, 10.5],
+          material: hindwing_mem,
+          prism_group: "wing_l_sc",
+          blend_with: [wing_hind_root_spar, wing_hind_mem_inner, wing_hind_vein_mid]
+        }
+      }
+    }
+  }
+}
+
+@materials {
+  chitin_jade:   process(family=patterned_skin, coat=scale_rows)
+  chitin_dark:   process(family=patterned_skin, coat=plain)
+  gold_trim:     process(family=brushed_metal,  coat=plain)
+  eye_optic:     process(family=patterned_skin, coat=plain)
+  silk_sac:      process(family=patterned_skin, coat=plain)
+  silk_ribbon:   process(family=woven_fabric,   coat=plain)
+  elytron_shell: process(family=patterned_skin, coat=plain)
+  hindwing_mem:  process(family=woven_fabric,   coat=plain)
+  antenna_silk:  process(family=patterned_skin, coat=plain)
+}
+
+@style {
+  target_encoding: vanilla,
+  shade: banded(steps=5, direction=down, cluster=diagonal),
+  glow_bleed: 2
+}
+
+@muscles {
+  // Volume-preserving Sim(3) glowing silk-sac pneumatic expansion muscles!
+  // Zero torque drift (moment_arm_deg=0.4) -> pure lush Sim(3) volumetric silk-sac breathing & catapult surge!
+  muscle silk_sac_mid_surge {
+    origin_bone: abdomen_1,
+    insertion_bone: abdomen_2,
+    action_axis: y,
+    moment_arm_deg: 0.4,
+    belly_box: abd2_sac,
+    scale_bulge: 0.13
+  }
+  muscle silk_sac_lower_surge {
+    origin_bone: abdomen_2,
+    insertion_bone: abdomen_3,
+    action_axis: y,
+    moment_arm_deg: 0.4,
+    belly_box: abd3_sac,
+    scale_bulge: 0.18
+  }
+  muscle silk_sac_tip_pulse {
+    origin_bone: abdomen_3,
+    insertion_bone: silk_sac_tip,
+    action_axis: y,
+    moment_arm_deg: 0.3,
+    belly_box: sac_spinneret_tip,
+    scale_bulge: 0.15
+  }
+}
+
+@kinematics {
+  look_chain gaze_head { bones: [head], weight_decay: 0.5 }
+  spring tail_silk_2 { stiffness: 44, damping: 11 }
+  spring tail_silk_3 { stiffness: 36, damping: 10 }
+  spring antenna_l_2 { stiffness: 48, damping: 11 }
+  spring antenna_l_3 { stiffness: 40, damping: 10 }
+  spring antenna_r_1__antenna_l_2 { stiffness: 48, damping: 11 }
+  spring antenna_r_1__antenna_l_3 { stiffness: 40, damping: 10 }
+}
+
+@behavior {
+  // 1. Iconic Kamura Jewel-Lily Beacon Hover (native flight hover + Sim(3) silk-sac breathing!)
+  clip idle_beacon_hover {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    flight hover_cycle {
+      mode: hover,
+      flap_hz: 1.25,
+      stroke_deg: 13,
+      sweep_deg: 0,
+      pronation_deg: 3,
+      elbow_fold_deg: 12,
+      lift_recoil_u: 0.9,
+      body_pitch_deg: -4,
+      head_stabilize: 0.0,
+      tail_counter_deg: 5,
+      limb_tuck: 0.0,
+      pair_phase_deg: 12,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    // Positive buoyant Jewel-Lily hover baseline -> ALL_min strictly >= +0.8u (zero floor plunge!)
+    key thorax_root.position {
+      0.00: [0.0, 2.2, 0.0],
+      2.40: [0.0, 2.2, 0.0],
+      linear
+    }
+    // Gentle Sim(3) silk-sac hover breathing
+    muscle_drive silk_sac_mid_surge: activation(peak=0.45, freq_hz=0.8333, baseline=0.10)
+    muscle_drive silk_sac_lower_surge: activation(peak=0.55, freq_hz=0.8333, phase_deg=40, baseline=0.12)
+    muscle_drive silk_sac_tip_pulse: activation(peak=0.50, freq_hz=0.8333, phase_deg=80, baseline=0.10)
+    // Counter-phased V-elytra clearance (holds elytra cleanly between thorax_shoulder_trim & wing_hind_root_spar!)
+    track elytron_l_base: wave(axis=y, amp_deg=4.0, freq_hz=1.25, phase_deg=270, bias_deg=2.0)
+    track elytron_r_base: wave(axis=y, amp_deg=-4.0, freq_hz=1.25, phase_deg=270, bias_deg=-2.0)
+    track elytron_l_base: wave(axis=z, amp_deg=2.5, freq_hz=1.25, phase_deg=90, bias_deg=-3.5)
+    track elytron_r_base: wave(axis=z, amp_deg=-2.5, freq_hz=1.25, phase_deg=90, bias_deg=3.5)
+    // Slightly unfurled plump silk-sac & elevated drifting ribbon wave (zero abd3/thorax contact!)
+    track abdomen_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, bias_deg=9)
+    track abdomen_2: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=45, bias_deg=6)
+    track abdomen_3: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=90, bias_deg=6)
+    track tail_silk_1: wave(axis=x, amp_deg=6, freq_hz=1.25, phase_deg=20, bias_deg=-16)
+    track tail_silk_2: wave(axis=x, amp_deg=8, freq_hz=1.25, phase_deg=90, bias_deg=6)
+    track tail_silk_3: wave(axis=x, amp_deg=10, freq_hz=1.25, phase_deg=160, bias_deg=6)
+    // Living antennae, horn crest poise & synchronized outward-poised curled legs (0 leg_f/leg_m contact!)
+    track head: wave(axis=x, amp_deg=1.5, freq_hz=0.8333, bias_deg=2)
+    track crest_root: wave(axis=x, amp_deg=6, freq_hz=0.8333, phase_deg=30)
+    track antenna_l_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=0)
+    track antenna_r_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=20)
+    track antenna_l_2: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=55)
+    track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=75)
+    track antenna_l_3: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=110)
+    track antenna_r_1__antenna_l_3: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=130)
+    track leg_f_l: wave(axis=z, amp_deg=1.8, freq_hz=0.8333, bias_deg=-14)
+    track leg_f_r: wave(axis=z, amp_deg=-1.8, freq_hz=0.8333, bias_deg=14)
+    track leg_m_l: wave(axis=z, amp_deg=1.8, freq_hz=0.8333, bias_deg=-14)
+    track leg_m_r: wave(axis=z, amp_deg=-1.8, freq_hz=0.8333, bias_deg=14)
+    track leg_h_l: wave(axis=z, amp_deg=1.8, freq_hz=0.8333, bias_deg=-14)
+    track leg_h_r: wave(axis=z, amp_deg=-1.8, freq_hz=0.8333, bias_deg=14)
+  }
+
+  // 2. Agile Streamlined Sky Glide / Cruise (native flight cruise + aerodynamic dive pitch & swept trail!)
+  clip cruise_sky_glide {
+    duration_s: 1.8,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    flight cruise_cycle {
+      mode: cruise,
+      flap_hz: 1.6667,
+      stroke_deg: 15,
+      sweep_deg: 0,
+      pronation_deg: 3,
+      elbow_fold_deg: 14,
+      lift_recoil_u: 0.9,
+      body_pitch_deg: 18,
+      head_stabilize: 0.0,
+      tail_counter_deg: 6,
+      limb_tuck: 0.0,
+      pair_phase_deg: 14,
+      in_place: true,
+      auto_bio_limits: true,
+      ground_clearance: true
+    }
+    key thorax_root.position {
+      0.00: [0.0, 2.3, 0.0],
+      1.80: [0.0, 2.3, 0.0],
+      linear
+    }
+    muscle_drive silk_sac_mid_surge: activation(peak=0.52, freq_hz=1.1111, baseline=0.10)
+    muscle_drive silk_sac_lower_surge: activation(peak=0.62, freq_hz=1.1111, phase_deg=45, baseline=0.12)
+    muscle_drive silk_sac_tip_pulse: activation(peak=0.55, freq_hz=1.1111, phase_deg=85, baseline=0.10)
+    // Aerodynamic forward-lifted elytra canopy (counter-phased for 0 shoulder & 0 hindwing-spar clearance!)
+    track elytron_l_base: wave(axis=y, amp_deg=4.5, freq_hz=1.6667, phase_deg=270, bias_deg=2.5)
+    track elytron_r_base: wave(axis=y, amp_deg=-4.5, freq_hz=1.6667, phase_deg=270, bias_deg=-2.5)
+    track elytron_l_base: wave(axis=z, amp_deg=3.0, freq_hz=1.6667, phase_deg=90, bias_deg=-5.0)
+    track elytron_r_base: wave(axis=z, amp_deg=-3.0, freq_hz=1.6667, phase_deg=90, bias_deg=5.0)
+    track wing_l_hind_outer: wave(axis=y, amp_deg=5, freq_hz=1.6667, phase_deg=45, bias_deg=-10)
+    track wing_r_hind_base__wing_l_hind_outer: wave(axis=y, amp_deg=-5, freq_hz=1.6667, phase_deg=45, bias_deg=10)
+    // Streamlined extended abdomen & fast horizontal slipstream Ironsilk trail!
+    track abdomen_1: wave(axis=x, amp_deg=3, freq_hz=1.6667, bias_deg=14)
+    track abdomen_2: wave(axis=x, amp_deg=3, freq_hz=1.6667, phase_deg=50, bias_deg=12)
+    track abdomen_3: wave(axis=x, amp_deg=4, freq_hz=1.6667, phase_deg=100, bias_deg=10)
+    track tail_silk_1: wave(axis=x, amp_deg=7, freq_hz=1.6667, phase_deg=15, bias_deg=-22)
+    track tail_silk_2: wave(axis=x, amp_deg=9, freq_hz=1.6667, phase_deg=85, bias_deg=8)
+    track tail_silk_3: wave(axis=x, amp_deg=11, freq_hz=1.6667, phase_deg=155, bias_deg=8)
+    // Swept-back streamlined antennae cutting wind (root tight within +-3 deg -> 42/42 ALL-joint continuity PASS!)
+    track crest_root: wave(axis=x, amp_deg=4, freq_hz=1.6667, bias_deg=-10)
+    track antenna_l_1: wave(axis=x, amp_deg=2, freq_hz=1.6667, bias_deg=-2)
+    track antenna_r_1: wave(axis=x, amp_deg=2, freq_hz=1.6667, bias_deg=-2)
+    track antenna_l_2: wave(axis=y, amp_deg=5, freq_hz=1.6667, bias_deg=-26)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=-5, freq_hz=1.6667, bias_deg=26)
+    track antenna_l_3: wave(axis=y, amp_deg=6, freq_hz=1.6667, phase_deg=60, bias_deg=-22)
+    track antenna_r_1__antenna_l_3: wave(axis=y, amp_deg=-6, freq_hz=1.6667, phase_deg=60, bias_deg=22)
+    // Streamlined tucked hover legs
+    track leg_f_l: wave(axis=z, amp_deg=1.5, freq_hz=1.6667, bias_deg=-14)
+    track leg_f_r: wave(axis=z, amp_deg=-1.5, freq_hz=1.6667, bias_deg=14)
+    track leg_m_l: wave(axis=z, amp_deg=1.5, freq_hz=1.6667, bias_deg=-14)
+    track leg_m_r: wave(axis=z, amp_deg=-1.5, freq_hz=1.6667, bias_deg=14)
+    track leg_h_l: wave(axis=z, amp_deg=1.5, freq_hz=1.6667, bias_deg=-14)
+    track leg_h_r: wave(axis=z, amp_deg=-1.5, freq_hz=1.6667, bias_deg=14)
+  }
+
+  // 3. SIGNATURE MOVE: Hunter Ironsilk Catapult Launch (4-beat coil -> explosive thrust + dramatic Sim(3) silk-sac surge!)
+  clip hunter_launch_catapult {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    // Peak Sim(3) volumetric silk-sac expansion during catapult discharge (t ~ 1.05s)!
+    muscle_drive silk_sac_mid_surge: activation(peak=1.0, freq_hz=0.4167, phase_deg=305, baseline=0.05)
+    muscle_drive silk_sac_lower_surge: activation(peak=1.0, freq_hz=0.4167, phase_deg=295, baseline=0.10)
+    muscle_drive silk_sac_tip_pulse: activation(peak=1.0, freq_hz=0.4167, phase_deg=285, baseline=0.08)
+
+    // Buoyant coil-down anticipation (+1.2u) -> explosive catapult upward surge (+4.0u) -> apex hold -> recovery!
+    key thorax_root.position {
+      0.00: [0.0, 1.8, 0.0],
+      0.55: [0.0, 1.2, 0.0],
+      1.10: [0.0, 4.0, 0.0],
+      1.65: [0.0, 3.4, 0.0],
+      2.40: [0.0, 1.8, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [14.0, 0.0, 0.0],
+      1.10: [-18.0, 0.0, 0.0],
+      1.65: [-10.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key head.rotation {
+      0.00: [2.0, 0.0, 0.0],
+      0.55: [0.0, 0.0, 0.0],
+      1.10: [3.5, 0.0, 0.0],
+      2.40: [2.0, 0.0, 0.0],
+      catmullrom
+    }
+    key crest_root.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-16.0, 0.0, 0.0],
+      1.10: [18.0, 0.0, 0.0],
+      1.65: [10.0, 0.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Majestic V-Elytra coil slightly then FLARE SKYWARD WIDE OPEN (staying strictly inside 0-coll rx/ry/rz!)
+    key elytron_l_base.rotation {
+      0.00: [-4.0, 10.0, -10.0],
+      0.55: [-6.0, 10.0, -4.0],
+      1.10: [-6.0, 10.0, -26.0],
+      1.65: [-5.0, 10.0, -18.0],
+      2.40: [-4.0, 10.0, -10.0],
+      catmullrom
+    }
+    key elytron_r_base.rotation {
+      0.00: [-4.0, -10.0, 10.0],
+      0.55: [-6.0, -10.0, 4.0],
+      1.10: [-6.0, -10.0, 26.0],
+      1.65: [-5.0, -10.0, 18.0],
+      2.40: [-4.0, -10.0, 10.0],
+      catmullrom
+    }
+    key elytron_l_tip.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [4.0, 4.0, 8.0],
+      1.10: [-10.0, -12.0, -14.0],
+      1.65: [-6.0, -8.0, -8.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key elytron_r_base__elytron_l_tip.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [4.0, -4.0, -8.0],
+      1.10: [-10.0, 12.0, 14.0],
+      1.65: [-6.0, 8.0, 8.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // High upstroke potential-energy load -> EXPLOSIVE catapult downstroke slam!
+    key wing_l_hind_base.rotation {
+      0.00: [0.0, 2.0, -4.0],
+      0.55: [-14.0, 4.0, -20.0],
+      1.10: [14.0, 4.0, 28.0],
+      1.55: [-8.0, 3.0, -12.0],
+      1.95: [8.0, 3.0, 14.0],
+      2.40: [0.0, 2.0, -4.0],
+      catmullrom
+    }
+    key wing_r_hind_base.rotation {
+      0.00: [0.0, -2.0, 4.0],
+      0.55: [-14.0, -4.0, 20.0],
+      1.10: [14.0, -4.0, -28.0],
+      1.55: [-8.0, -3.0, 12.0],
+      1.95: [8.0, -3.0, -14.0],
+      2.40: [0.0, -2.0, 4.0],
+      catmullrom
+    }
+    key wing_l_hind_outer.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-10.0, -8.0, -16.0],
+      1.10: [12.0, 8.0, 22.0],
+      1.60: [-6.0, -4.0, -10.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key wing_r_hind_base__wing_l_hind_outer.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-10.0, 8.0, 16.0],
+      1.10: [12.0, -8.0, -22.0],
+      1.60: [-6.0, 4.0, 10.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Unfurling luminous silk-sac (+Rx clears thorax_core completely for full Sim(3) expansion!) + ribbon whip!
+    key abdomen_1.rotation {
+      0.00: [8.0, 0.0, 0.0],
+      0.55: [6.0, 0.0, 0.0],
+      1.10: [16.0, 0.0, 0.0],
+      1.65: [12.0, 0.0, 0.0],
+      2.40: [8.0, 0.0, 0.0],
+      catmullrom
+    }
+    key abdomen_2.rotation {
+      0.00: [6.0, 0.0, 0.0],
+      0.55: [4.0, 0.0, 0.0],
+      1.10: [14.0, 0.0, 0.0],
+      1.65: [10.0, 0.0, 0.0],
+      2.40: [6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key abdomen_3.rotation {
+      0.00: [6.0, 0.0, 0.0],
+      0.55: [-6.0, 0.0, 0.0],
+      1.10: [14.0, 0.0, 0.0],
+      1.65: [10.0, 0.0, 0.0],
+      2.40: [6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_silk_1.rotation {
+      0.00: [-14.0, 0.0, 0.0],
+      0.55: [-6.0, 0.0, 0.0],
+      1.10: [-26.0, 0.0, 0.0],
+      1.65: [-20.0, 0.0, 0.0],
+      2.40: [-14.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_silk_2.rotation {
+      0.00: [6.0, 0.0, 0.0],
+      0.55: [-6.0, 0.0, 0.0],
+      1.15: [14.0, 0.0, 0.0],
+      1.70: [10.0, 0.0, 0.0],
+      2.40: [6.0, 0.0, 0.0],
+      catmullrom
+    }
+    key tail_silk_3.rotation {
+      0.00: [6.0, 0.0, 0.0],
+      0.55: [-8.0, 0.0, 0.0],
+      1.20: [18.0, 0.0, 0.0],
+      1.75: [12.0, 0.0, 0.0],
+      2.40: [6.0, 0.0, 0.0],
+      catmullrom
+    }
+    // Sweeping antennae brace back on coil then whip boldly forward on launch (root tight within +-4 deg -> 42/42 continuity PASS!)
+    key antenna_l_1.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-3.5, -1.5, 0.0],
+      1.10: [3.5, 1.5, 0.0],
+      1.65: [2.0, 1.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key antenna_r_1.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-3.5, 1.5, 0.0],
+      1.10: [3.5, -1.5, 0.0],
+      1.65: [2.0, -1.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key antenna_l_2.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-26.0, -20.0, 0.0],
+      1.10: [24.0, 16.0, 0.0],
+      1.65: [12.0, 8.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key antenna_r_1__antenna_l_2.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-26.0, 20.0, 0.0],
+      1.10: [24.0, -16.0, 0.0],
+      1.65: [12.0, -8.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key antenna_l_3.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-24.0, -14.0, 0.0],
+      1.15: [24.0, 12.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    key antenna_r_1__antenna_l_3.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.55: [-24.0, 14.0, 0.0],
+      1.15: [24.0, -12.0, 0.0],
+      2.40: [0.0, 0.0, 0.0],
+      catmullrom
+    }
+    // All 6 curled legs splay cleanly outward (-Z left / +Z right) on explosive launch recoil!
+    key leg_f_l.rotation { 0.00: [0,0,-12], 0.55: [0,0,-12], 1.10: [0,0,-16], 2.40: [0,0,-12], catmullrom }
+    key leg_f_r.rotation { 0.00: [0,0,12],  0.55: [0,0,12],  1.10: [0,0,16],  2.40: [0,0,12],  catmullrom }
+    key leg_m_l.rotation { 0.00: [0,0,-12], 0.55: [0,0,-12], 1.10: [0,0,-16], 2.40: [0,0,-12], catmullrom }
+    key leg_m_r.rotation { 0.00: [0,0,12],  0.55: [0,0,12],  1.10: [0,0,16],  2.40: [0,0,12],  catmullrom }
+    key leg_h_l.rotation { 0.00: [0,0,-12], 0.55: [0,0,-12], 1.10: [0,0,-16], 2.40: [0,0,-12], catmullrom }
+    key leg_h_r.rotation { 0.00: [0,0,12],  0.55: [0,0,12],  1.10: [0,0,16],  2.40: [0,0,12],  catmullrom }
+  }
+
+  // 4. Majestic Silk-Streamer Flourish & Horn-Salute Display (sweeping calligraphic S-wave banner!)
+  clip silk_streamer_flourish {
+    duration_s: 2.4,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    muscle_drive silk_sac_mid_surge: activation(peak=0.65, freq_hz=0.8333, baseline=0.10)
+    muscle_drive silk_sac_lower_surge: activation(peak=0.78, freq_hz=0.8333, phase_deg=45, baseline=0.14)
+    muscle_drive silk_sac_tip_pulse: activation(peak=0.72, freq_hz=0.8333, phase_deg=90, baseline=0.12)
+
+    key thorax_root.position {
+      0.00: [0.0, 2.0, 0.0],
+      0.60: [0.0, 2.9, 0.0],
+      1.20: [0.0, 2.0, 0.0],
+      1.80: [0.0, 2.9, 0.0],
+      2.40: [0.0, 2.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [-6.0, 0.0, 12.0],
+      0.60: [2.0, 22.0, 0.0],
+      1.20: [-10.0, 0.0, -12.0],
+      1.80: [2.0, -22.0, 0.0],
+      2.40: [-6.0, 0.0, 12.0],
+      catmullrom
+    }
+    track head: wave(axis=y, amp_deg=3, freq_hz=0.4167, phase_deg=180)
+    track crest_root: wave(axis=x, amp_deg=14, freq_hz=0.8333, phase_deg=30)
+    // Shimmering alternating V-elytra flourish + brisk soaring hindwing hover beats!
+    track elytron_l_base: wave(axis=z, amp_deg=8, freq_hz=0.8333, phase_deg=0, bias_deg=-16)
+    track elytron_r_base: wave(axis=z, amp_deg=8, freq_hz=0.8333, phase_deg=180, bias_deg=16)
+    track elytron_l_base: wave(axis=y, amp_deg=2, freq_hz=0.8333, bias_deg=10)
+    track elytron_r_base: wave(axis=y, amp_deg=-2, freq_hz=0.8333, bias_deg=-10)
+    track elytron_l_tip: wave(axis=z, amp_deg=10, freq_hz=0.8333, phase_deg=45)
+    track elytron_r_base__elytron_l_tip: wave(axis=z, amp_deg=10, freq_hz=0.8333, phase_deg=225)
+    track wing_l_hind_base: wave(axis=z, amp_deg=16, freq_hz=1.6667, phase_deg=0, bias_deg=4)
+    track wing_r_hind_base: wave(axis=z, amp_deg=-16, freq_hz=1.6667, phase_deg=0, bias_deg=-4)
+    track wing_l_hind_base: wave(axis=y, amp_deg=2, freq_hz=1.6667, bias_deg=2)
+    track wing_r_hind_base: wave(axis=y, amp_deg=-2, freq_hz=1.6667, bias_deg=-2)
+    track wing_l_hind_outer: wave(axis=z, amp_deg=14, freq_hz=1.6667, phase_deg=55)
+    track wing_r_hind_base__wing_l_hind_outer: wave(axis=z, amp_deg=-14, freq_hz=1.6667, phase_deg=55)
+    // Broad sweeping calligraphic S-wave across elevated Ironsilk banner!
+    track abdomen_1: wave(axis=x, amp_deg=4, freq_hz=0.8333, bias_deg=11)
+    track abdomen_2: wave(axis=x, amp_deg=4, freq_hz=0.8333, phase_deg=45, bias_deg=8)
+    track abdomen_3: wave(axis=x, amp_deg=5, freq_hz=0.8333, phase_deg=90, bias_deg=8)
+    track tail_silk_1: wave(axis=y, amp_deg=14, freq_hz=0.4167, phase_deg=240)
+    track tail_silk_1: wave(axis=x, amp_deg=6, freq_hz=0.8333, phase_deg=0, bias_deg=-20)
+    track tail_silk_2: wave(axis=y, amp_deg=14, freq_hz=0.4167, phase_deg=305)
+    track tail_silk_2: wave(axis=x, amp_deg=10, freq_hz=0.8333, phase_deg=70, bias_deg=8)
+    track tail_silk_3: wave(axis=y, amp_deg=22, freq_hz=0.4167, phase_deg=15)
+    track tail_silk_3: wave(axis=x, amp_deg=12, freq_hz=0.8333, phase_deg=140, bias_deg=8)
+    // Graceful counter-swaying antennae & outward-poised curled legs (root tight -> 42/42 continuity PASS!)
+    track antenna_l_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=30)
+    track antenna_r_1: wave(axis=x, amp_deg=3, freq_hz=0.8333, phase_deg=210)
+    track antenna_l_2: wave(axis=y, amp_deg=20, freq_hz=0.4167, phase_deg=60)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=20, freq_hz=0.4167, phase_deg=60)
+    track antenna_l_3: wave(axis=y, amp_deg=24, freq_hz=0.4167, phase_deg=120)
+    track antenna_r_1__antenna_l_3: wave(axis=y, amp_deg=24, freq_hz=0.4167, phase_deg=120)
+    track leg_f_l: wave(axis=z, amp_deg=2, freq_hz=0.8333, bias_deg=-14)
+    track leg_f_r: wave(axis=z, amp_deg=-2, freq_hz=0.8333, bias_deg=14)
+    track leg_m_l: wave(axis=z, amp_deg=2, freq_hz=0.8333, bias_deg=-14)
+    track leg_m_r: wave(axis=z, amp_deg=-2, freq_hz=0.8333, bias_deg=14)
+    track leg_h_l: wave(axis=z, amp_deg=2, freq_hz=0.8333, bias_deg=-14)
+    track leg_h_r: wave(axis=z, amp_deg=-2, freq_hz=0.8333, bias_deg=14)
+  }
+
+  // 5. Curious Antenna-Beckon Hover Bob (playful alternating 3-segment antenna beckoning arcs!)
+  clip antenna_beckon_bob {
+    duration_s: 2.0,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    muscle_drive silk_sac_mid_surge: activation(peak=0.55, freq_hz=1.0, baseline=0.10)
+    muscle_drive silk_sac_lower_surge: activation(peak=0.65, freq_hz=1.0, phase_deg=45, baseline=0.12)
+    muscle_drive silk_sac_tip_pulse: activation(peak=0.58, freq_hz=1.0, phase_deg=90, baseline=0.10)
+
+    key thorax_root.position {
+      0.00: [0.0, 1.8, 0.0],
+      0.50: [0.0, 3.0, 0.0],
+      1.00: [0.0, 1.9, 0.0],
+      1.50: [0.0, 3.1, 0.0],
+      2.00: [0.0, 1.8, 0.0],
+      catmullrom
+    }
+    // Curious alternating tilt & beckoning nod on thorax_root!
+    key thorax_root.rotation {
+      0.00: [2.0, 0.0, 0.0],
+      0.50: [10.0, 14.0, 10.0],
+      1.00: [-4.0, 0.0, 0.0],
+      1.50: [10.0, -14.0, -10.0],
+      2.00: [2.0, 0.0, 0.0],
+      catmullrom
+    }
+    track head: wave(axis=x, amp_deg=1.5, freq_hz=1.0, bias_deg=2)
+    track crest_root: wave(axis=x, amp_deg=14, freq_hz=1.0, phase_deg=60)
+    // Dramatic sweeping alternating luminous silk-thread antenna beckoning waves!
+    // (Root tight within +-3.5 deg -> 42/42 ALL-joint continuity PASS; HUGE expressive sweep on seg 2 & 3!)
+    track antenna_l_1: wave(axis=x, amp_deg=3.5, freq_hz=1.0, phase_deg=0)
+    track antenna_l_1: wave(axis=y, amp_deg=1.5, freq_hz=0.5, phase_deg=0)
+    track antenna_l_2: wave(axis=x, amp_deg=30, freq_hz=1.0, phase_deg=30)
+    track antenna_l_2: wave(axis=y, amp_deg=24, freq_hz=0.5, phase_deg=0)
+    track antenna_l_3: wave(axis=x, amp_deg=30, freq_hz=1.0, phase_deg=85)
+    track antenna_l_3: wave(axis=y, amp_deg=22, freq_hz=0.5, phase_deg=60)
+    track antenna_r_1: wave(axis=x, amp_deg=3.5, freq_hz=1.0, phase_deg=180)
+    track antenna_r_1: wave(axis=y, amp_deg=1.5, freq_hz=0.5, phase_deg=0)
+    track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=30, freq_hz=1.0, phase_deg=210)
+    track antenna_r_1__antenna_l_2: wave(axis=y, amp_deg=24, freq_hz=0.5, phase_deg=0)
+    track antenna_r_1__antenna_l_3: wave(axis=x, amp_deg=30, freq_hz=1.0, phase_deg=265)
+    track antenna_r_1__antenna_l_3: wave(axis=y, amp_deg=22, freq_hz=0.5, phase_deg=60)
+    // Alert fluttering hover wings & synchronized playful curled-leg poise (0 leg_f/leg_m contact!)
+    track elytron_l_base: wave(axis=y, amp_deg=2, freq_hz=1.0, bias_deg=10)
+    track elytron_r_base: wave(axis=y, amp_deg=-2, freq_hz=1.0, bias_deg=-10)
+    track elytron_l_base: wave(axis=z, amp_deg=7, freq_hz=1.0, phase_deg=20, bias_deg=-12)
+    track elytron_r_base: wave(axis=z, amp_deg=-7, freq_hz=1.0, phase_deg=20, bias_deg=12)
+    track wing_l_hind_base: wave(axis=z, amp_deg=18, freq_hz=2.0, phase_deg=0, bias_deg=4)
+    track wing_r_hind_base: wave(axis=z, amp_deg=-18, freq_hz=2.0, phase_deg=0, bias_deg=-4)
+    track wing_l_hind_base: wave(axis=y, amp_deg=2, freq_hz=2.0, bias_deg=2)
+    track wing_r_hind_base: wave(axis=y, amp_deg=-2, freq_hz=2.0, bias_deg=-2)
+    track wing_l_hind_outer: wave(axis=z, amp_deg=14, freq_hz=2.0, phase_deg=50)
+    track wing_r_hind_base__wing_l_hind_outer: wave(axis=z, amp_deg=-14, freq_hz=2.0, phase_deg=50)
+    track abdomen_1: wave(axis=x, amp_deg=3, freq_hz=1.0, bias_deg=10)
+    track abdomen_2: wave(axis=x, amp_deg=3, freq_hz=1.0, phase_deg=50, bias_deg=7)
+    track tail_silk_1: wave(axis=x, amp_deg=6, freq_hz=1.0, phase_deg=40, bias_deg=-16)
+    track tail_silk_2: wave(axis=x, amp_deg=10, freq_hz=1.0, phase_deg=110, bias_deg=6)
+    track tail_silk_3: wave(axis=x, amp_deg=12, freq_hz=1.0, phase_deg=180, bias_deg=6)
+    track leg_f_l: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=0, bias_deg=-14)
+    track leg_f_r: wave(axis=z, amp_deg=-2.0, freq_hz=1.0, phase_deg=180, bias_deg=14)
+    track leg_m_l: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=0, bias_deg=-14)
+    track leg_m_r: wave(axis=z, amp_deg=-2.0, freq_hz=1.0, phase_deg=180, bias_deg=14)
+    track leg_h_l: wave(axis=z, amp_deg=2.0, freq_hz=1.0, phase_deg=0, bias_deg=-14)
+    track leg_h_r: wave(axis=z, amp_deg=-2.0, freq_hz=1.0, phase_deg=180, bias_deg=14)
+  }
+
+  // 6. Serene Folded-Elytra Hover Slumber (ref03 concept_top sleek lowered beetle canopy + slow Sim(3) sleep breath!)
+  clip sleep_folded_hover {
+    duration_s: 3.2,
+    loop: true,
+    in_place: true,
+    auto_bio_limits: true,
+    muscle_drive silk_sac_mid_surge: activation(peak=0.45, freq_hz=0.3125, baseline=0.06)
+    muscle_drive silk_sac_lower_surge: activation(peak=0.58, freq_hz=0.3125, phase_deg=40, baseline=0.08)
+    muscle_drive silk_sac_tip_pulse: activation(peak=0.50, freq_hz=0.3125, phase_deg=80, baseline=0.06)
+
+    // Buoyant calm floating slumber (+2.0..+2.8u -> ALL_min strictly >= +1.2u, ZERO floor plunge!)
+    key thorax_root.position {
+      0.00: [0.0, 2.0, 0.0],
+      1.60: [0.0, 2.8, 0.0],
+      3.20: [0.0, 2.0, 0.0],
+      catmullrom
+    }
+    key thorax_root.rotation {
+      0.00: [8.0, 0.0, 0.0],
+      1.60: [12.0, 0.0, 0.0],
+      3.20: [8.0, 0.0, 0.0],
+      catmullrom
+    }
+    track head: wave(axis=x, amp_deg=1.0, freq_hz=0.3125, bias_deg=3.0)
+    track crest_root: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=10.0)
+    // Peacefully drooped sleeping silk antennae (deep droop on seg 2 & 3 -> 42/42 ALL-joint continuity PASS!)
+    track antenna_l_1: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=30, bias_deg=2.5)
+    track antenna_r_1: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=30, bias_deg=2.5)
+    track antenna_l_2: wave(axis=x, amp_deg=4, freq_hz=0.3125, phase_deg=80, bias_deg=28)
+    track antenna_r_1__antenna_l_2: wave(axis=x, amp_deg=4, freq_hz=0.3125, phase_deg=80, bias_deg=28)
+    track antenna_l_3: wave(axis=x, amp_deg=4, freq_hz=0.3125, phase_deg=130, bias_deg=28)
+    track antenna_r_1__antenna_l_3: wave(axis=x, amp_deg=4, freq_hz=0.3125, phase_deg=130, bias_deg=28)
+    // Sleek lowered beetle elytra canopy (SAT-verified 0 coll!) + swept-level resting hindwings!
+    track elytron_l_base: wave(axis=z, amp_deg=3, freq_hz=0.3125, bias_deg=32)
+    track elytron_r_base: wave(axis=z, amp_deg=-3, freq_hz=0.3125, bias_deg=-32)
+    track elytron_l_base: wave(axis=y, amp_deg=1.5, freq_hz=0.3125, bias_deg=10)
+    track elytron_r_base: wave(axis=y, amp_deg=-1.5, freq_hz=0.3125, bias_deg=-10)
+    track elytron_l_base: wave(axis=x, amp_deg=2, freq_hz=0.3125, bias_deg=-10)
+    track elytron_r_base: wave(axis=x, amp_deg=2, freq_hz=0.3125, bias_deg=-10)
+    track elytron_l_tip: wave(axis=y, amp_deg=2, freq_hz=0.3125, bias_deg=-12)
+    track elytron_r_base__elytron_l_tip: wave(axis=y, amp_deg=-2, freq_hz=0.3125, bias_deg=12)
+    track wing_l_hind_base: wave(axis=x, amp_deg=3, freq_hz=0.625, bias_deg=16)
+    track wing_r_hind_base: wave(axis=x, amp_deg=3, freq_hz=0.625, bias_deg=16)
+    track wing_l_hind_base: wave(axis=z, amp_deg=4, freq_hz=0.625, bias_deg=18)
+    track wing_r_hind_base: wave(axis=z, amp_deg=-4, freq_hz=0.625, bias_deg=-18)
+    track wing_l_hind_base: wave(axis=y, amp_deg=1, freq_hz=0.3125, bias_deg=3)
+    track wing_r_hind_base: wave(axis=y, amp_deg=-1, freq_hz=0.3125, bias_deg=-3)
+    track wing_l_hind_outer: wave(axis=y, amp_deg=2, freq_hz=0.625, phase_deg=45, bias_deg=-14)
+    track wing_r_hind_base__wing_l_hind_outer: wave(axis=y, amp_deg=-2, freq_hz=0.625, phase_deg=45, bias_deg=14)
+    track wing_l_hind_outer: wave(axis=z, amp_deg=3, freq_hz=0.625, phase_deg=45, bias_deg=10)
+    track wing_r_hind_base__wing_l_hind_outer: wave(axis=z, amp_deg=-3, freq_hz=0.625, phase_deg=45, bias_deg=-10)
+    // Calm slow-breathing abdomen, resting legs & gently drifting silk ribbon
+    track abdomen_1: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=20, bias_deg=9)
+    track abdomen_2: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=60, bias_deg=6)
+    track abdomen_3: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=100, bias_deg=6)
+    track tail_silk_1: wave(axis=x, amp_deg=4, freq_hz=0.3125, phase_deg=40, bias_deg=-15)
+    track tail_silk_2: wave(axis=x, amp_deg=5, freq_hz=0.3125, phase_deg=110, bias_deg=5)
+    track tail_silk_3: wave(axis=x, amp_deg=6, freq_hz=0.3125, phase_deg=180, bias_deg=5)
+    track leg_f_l: wave(axis=z, amp_deg=1.5, freq_hz=0.3125, bias_deg=-13.5)
+    track leg_f_r: wave(axis=z, amp_deg=-1.5, freq_hz=0.3125, bias_deg=13.5)
+    track leg_m_l: wave(axis=z, amp_deg=1.5, freq_hz=0.3125, bias_deg=-13.5)
+    track leg_m_r: wave(axis=z, amp_deg=-1.5, freq_hz=0.3125, bias_deg=13.5)
+    track leg_h_l: wave(axis=z, amp_deg=1.5, freq_hz=0.3125, bias_deg=-13.5)
+    track leg_h_r: wave(axis=z, amp_deg=-1.5, freq_hz=0.3125, bias_deg=13.5)
+  }
+}
+

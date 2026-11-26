@@ -1,0 +1,801 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 64
+  budget max_bones = 36
+  envelope max_span = [28, 28, 28]
+  envelope grounded = true
+}
+
+@palette {
+  bark_dark:     ramp(base_lch=[0.32, 0.05, 52], steps=5, hue_shift=[-18, 18])
+  moss_stem:     ramp(base_lch=[0.46, 0.09, 125], steps=5, hue_shift=[-20, 22])
+  sepal_moss:    ramp(base_lch=[0.54, 0.12, 130], steps=5, hue_shift=[-22, 24])
+  sac_ochre:     ramp(base_lch=[0.74, 0.11, 82], steps=5, hue_shift=[-22, 20])
+  sac_cream:     ramp(base_lch=[0.84, 0.07, 88], steps=5, hue_shift=[-16, 14])
+  pore_plum:     ramp(base_lch=[0.44, 0.08, 315], steps=5, hue_shift=[-18, 20])
+  vent_glow:     ramp(base_lch=[0.70, 0.16, 305], steps=4, hue_shift=[-12, 14], emissive=true)
+}
+
+@rig {
+  root bone root_base {
+    // Pivot at Y = 1.25 so root_core (height 2.5u) sits EXACTLY grounded at Y = 0.00..2.50!
+    pivot_local: [0, 1.25, 0]
+    sculpt_group: root_sg
+
+    // Grounded woody anchor stump (Y = 0.00..2.50)
+    box root_core {
+      size: [6.0, 2.5, 6.0],
+      material: bark_dark,
+      prism_group: root_pg,
+      sculpt_group: root_sg
+    }
+    // 45-deg octagonal gnarled root collar (Y = 0.25..2.25 => 0.25u clear of root_core caps!)
+    box root_oct place(base_box=root_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+      size: [5.5, 2.0, 5.5],
+      rotate: [0, 45, 0],
+      material: bark_dark,
+      prism_group: root_pg,
+      sculpt_group: root_sg
+    }
+
+    // 4 splayed gnarled woody root buttresses (2 mirror_x pairs) anchored on ground Y = 0.00
+    bone root_spur_fl attach(parent_box=root_core, anchor=[-0.75, -1, 0.75], align=[0, -1, -1], seat=0.25, offset=[0.0, 0.0, -0.35]) mirror_x(root_spur_fr) {
+      rest_euler: [0, -40, 0]
+      joint_limits: [[-8, 8], [-8, 8], [-8, 8]]
+      sculpt_group: root_sg
+      box spur_f {
+        size: [2.0, 1.5, 3.5],
+        material: bark_dark,
+        sculpt_group: root_sg,
+        blend_with: [root_core, root_oct]
+      }
+      box spur_f_tip place(base_box=spur_f, anchor=[0, -1, 1], align=[0, -1, -1], offset=[0, 0.05, -0.35]) {
+        size: [1.5, 1.0, 1.5],
+        material: bark_dark,
+        sculpt_group: root_sg,
+        blend_with: [spur_f]
+      }
+    }
+    bone root_spur_bl attach(parent_box=root_core, anchor=[-0.75, -1, -0.75], align=[0, -1, 1], seat=0.25, offset=[0.0, 0.0, 0.35]) mirror_x(root_spur_br) {
+      rest_euler: [0, 40, 0]
+      joint_limits: [[-8, 8], [-8, 8], [-8, 8]]
+      sculpt_group: root_sg
+      box spur_b {
+        size: [2.0, 1.5, 3.5],
+        material: bark_dark,
+        sculpt_group: root_sg,
+        blend_with: [root_core, root_oct]
+      }
+      box spur_b_tip place(base_box=spur_b, anchor=[0, -1, -1], align=[0, -1, 1], offset=[0, 0.05, 0.35]) {
+        size: [1.5, 1.0, 1.5],
+        material: bark_dark,
+        sculpt_group: root_sg,
+        blend_with: [spur_b]
+      }
+    }
+
+    // Sturdy tapered mossy-bark stalk neck + wide flared calyx receptacle bowl
+    bone stalk_neck attach(parent_box=root_core, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.30) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-26, 26], [-24, 24], [-26, 26]]
+      sculpt_group: stalk_sg
+
+      box stalk_core {
+        size: [4.5, 3.0, 4.5],
+        material: moss_stem,
+        prism_group: stalk_pg,
+        sculpt_group: stalk_sg,
+        blend_with: [root_core, root_oct]
+      }
+      box stalk_oct place(base_box=stalk_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [4.0, 2.5, 4.0],
+        rotate: [0, 45, 0],
+        material: moss_stem,
+        prism_group: stalk_pg,
+        sculpt_group: stalk_sg,
+        blend_with: [root_core, root_oct]
+      }
+
+      // Flared leafy calyx bowl cupping the lower puffball sac
+      box calyx_cup place(base_box=stalk_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.75, 0]) {
+        size: [8.0, 2.0, 8.0],
+        material: sepal_moss,
+        prism_group: calyx_pg,
+        sculpt_group: stalk_sg,
+        blend_with: [stalk_core, stalk_oct]
+      }
+      box calyx_cup_oct place(base_box=calyx_cup, anchor=[0, 0, 0], align=[0, 0, 0]) {
+        size: [7.5, 1.5, 7.5],
+        rotate: [0, 45, 0],
+        material: sepal_moss,
+        prism_group: calyx_pg,
+        sculpt_group: stalk_sg,
+        blend_with: [stalk_core, stalk_oct]
+      }
+
+      // -------------------------------------------------------------------
+      // 6 ARTICULATED CURLED CALYX SEPAL LEAVES (3 mirror_x pairs = 6)
+      // -------------------------------------------------------------------
+      bone sepal_1_l attach(parent_box=calyx_cup, anchor=[-0.72, -0.45, 1], align=[0, 0, -1], seat=0.18, offset=[0.1, 0.0, -0.20]) mirror_x(sepal_1_r) {
+        rest_euler: [-6, -36, 0]
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box leaf_base_1 {
+          size: [3.0, 0.5, 4.5],
+          material: sepal_moss,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+        bone sepal_1_l_tip attach(parent_box=leaf_base_1, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.22) {
+          rest_euler: [-28, 0, 0]
+          joint_limits: [[-55, 55], [-20, 20], [-20, 20]]
+          box leaf_tip_1 {
+            size: [3.5, 0.5, 5.0],
+            material: sepal_moss,
+            blend_with: [leaf_base_1]
+          }
+        }
+      }
+
+      bone sepal_2_l attach(parent_box=calyx_cup, anchor=[-1, -0.60, 0], align=[0, 0, -1], seat=0.18, offset=[0.20, 0.0, 0.0]) mirror_x(sepal_2_r) {
+        rest_euler: [-4, -90, 0]
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box leaf_base_2 {
+          size: [3.0, 0.5, 4.5],
+          material: sepal_moss,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+        bone sepal_2_l_tip attach(parent_box=leaf_base_2, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.22) {
+          rest_euler: [-30, 0, 0]
+          joint_limits: [[-55, 55], [-20, 20], [-20, 20]]
+          box leaf_tip_2 {
+            size: [3.5, 0.5, 5.0],
+            material: sepal_moss,
+            blend_with: [leaf_base_2]
+          }
+        }
+      }
+
+      bone sepal_3_l attach(parent_box=calyx_cup, anchor=[-0.72, -0.45, -1], align=[0, 0, -1], seat=0.18, offset=[0.1, 0.0, 0.20]) mirror_x(sepal_3_r) {
+        rest_euler: [-6, -144, 0]
+        joint_limits: [[-55, 55], [-25, 25], [-25, 25]]
+        box leaf_base_3 {
+          size: [3.0, 0.5, 4.5],
+          material: sepal_moss,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+        bone sepal_3_l_tip attach(parent_box=leaf_base_3, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.22) {
+          rest_euler: [-28, 0, 0]
+          joint_limits: [[-55, 55], [-20, 20], [-20, 20]]
+          box leaf_tip_3 {
+            size: [3.5, 0.5, 5.0],
+            material: sepal_moss,
+            blend_with: [leaf_base_3]
+          }
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // MULTI-FACETED PLUMP SPHERICAL-TEARDROP PUFFBALL SPORE SAC
+      // -------------------------------------------------------------------
+      bone bulb_lower attach(parent_box=calyx_cup, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.30) {
+        rest_euler: [0, 0, 0]
+        joint_limits: [[-22, 22], [-25, 25], [-22, 22]]
+        sculpt_group: bulb_lo_sg
+
+        box sac_belly_base {
+          size: [7.5, 2.0, 7.5],
+          material: sac_ochre,
+          prism_group: bulb_lo_pg,
+          sculpt_group: bulb_lo_sg,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+        box sac_belly_core place(base_box=sac_belly_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.65, 0]) {
+          size: [11.0, 4.5, 11.0],
+          material: sac_ochre,
+          prism_group: bulb_lo_pg,
+          sculpt_group: bulb_lo_sg,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+        box sac_belly_oct place(base_box=sac_belly_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+          size: [10.5, 3.5, 10.5],
+          rotate: [0, 45, 0],
+          material: sac_ochre,
+          prism_group: bulb_lo_pg,
+          sculpt_group: bulb_lo_sg,
+          blend_with: [calyx_cup, calyx_cup_oct]
+        }
+
+        bone bulb_upper attach(parent_box=sac_belly_core, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.32) {
+          rest_euler: [0, 0, 0]
+          joint_limits: [[-24, 24], [-25, 25], [-24, 24]]
+          sculpt_group: bulb_up_sg
+
+          box sac_dome_core {
+            size: [11.5, 4.5, 11.5],
+            material: sac_cream,
+            prism_group: bulb_up_pg,
+            sculpt_group: bulb_up_sg,
+            blend_with: [sac_belly_core, sac_belly_oct]
+          }
+          box sac_dome_oct place(base_box=sac_dome_core, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [11.0, 3.5, 11.0],
+            rotate: [0, 45, 0],
+            material: sac_cream,
+            prism_group: bulb_up_pg,
+            sculpt_group: bulb_up_sg,
+            blend_with: [sac_belly_core, sac_belly_oct]
+          }
+          box sac_crown_cap place(base_box=sac_dome_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.60, 0]) {
+            size: [9.0, 2.0, 9.0],
+            material: sac_cream,
+            prism_group: bulb_up_pg,
+            sculpt_group: bulb_up_sg
+          }
+          box sac_crown_oct place(base_box=sac_crown_cap, anchor=[0, 0, 0], align=[0, 0, 0]) {
+            size: [8.5, 1.5, 8.5],
+            rotate: [0, 45, 0],
+            material: sac_cream,
+            prism_group: bulb_up_pg,
+            sculpt_group: bulb_up_sg
+          }
+
+          // -------------------------------------------------------------------
+          // ARTICULATED RINGED APICAL PUFF-VENT CHIMNEY PORE + 6 STAR PETALS
+          // -------------------------------------------------------------------
+          bone pore_crown attach(parent_box=sac_crown_cap, anchor=[0, 1, 0], align=[0, -1, 0], seat=0.35) {
+            rest_euler: [0, 0, 0]
+            joint_limits: [[-20, 20], [-25, 25], [-20, 20]]
+            sculpt_group: pore_sg
+
+            box pore_collar {
+              size: [5.5, 1.5, 5.5],
+              material: pore_plum,
+              uv_scale: 2,
+              prism_group: pore_pg,
+              sculpt_group: pore_sg,
+              blend_with: [sac_crown_cap, sac_crown_oct]
+            }
+            box pore_collar_oct place(base_box=pore_collar, anchor=[0, 0, 0], align=[0, 0, 0]) {
+              size: [5.0, 1.0, 5.0],
+              rotate: [0, 45, 0],
+              material: pore_plum,
+              uv_scale: 2,
+              prism_group: pore_pg,
+              sculpt_group: pore_sg,
+              blend_with: [sac_crown_cap, sac_crown_oct]
+            }
+            box pore_vent_rim place(base_box=pore_collar, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.45, 0]) {
+              size: [3.0, 1.0, 3.0],
+              material: vent_glow,
+              uv_scale: 2,
+              prism_group: pore_pg,
+              sculpt_group: pore_sg
+            }
+
+            bone vent_petal_f attach(parent_box=pore_collar, anchor=[0, 1, 0.85], align=[0, -1, 0], seat=0.20, offset=[0, -0.25, 0.0]) {
+              rest_euler: [12, 0, 0]
+              joint_limits: [[-40, 55], [-15, 15], [-15, 15]]
+              box vpetal_f {
+                size: [2.0, 2.5, 0.5],
+                material: pore_plum,
+                uv_scale: 2,
+                blend_with: [pore_collar, pore_collar_oct]
+              }
+            }
+            bone vent_petal_b attach(parent_box=pore_collar, anchor=[0, 1, -0.85], align=[0, -1, 0], seat=0.20, offset=[0, -0.25, 0.0]) {
+              rest_euler: [-12, 0, 0]
+              joint_limits: [[-55, 40], [-15, 15], [-15, 15]]
+              box vpetal_b {
+                size: [2.0, 2.5, 0.5],
+                material: pore_plum,
+                uv_scale: 2,
+                blend_with: [pore_collar, pore_collar_oct]
+              }
+            }
+            bone vent_petal_fl attach(parent_box=pore_collar, anchor=[-0.85, 1, 0.45], align=[0, -1, 0], seat=0.20, offset=[0.0, -0.25, 0.0]) mirror_x(vent_petal_fr) {
+              rest_euler: [12, -60, 0]
+              joint_limits: [[-40, 55], [-15, 15], [-15, 15]]
+              box vpetal_fl {
+                size: [2.0, 2.5, 0.5],
+                material: pore_plum,
+                uv_scale: 2,
+                blend_with: [pore_collar, pore_collar_oct]
+              }
+            }
+            bone vent_petal_bl attach(parent_box=pore_collar, anchor=[-0.85, 1, -0.45], align=[0, -1, 0], seat=0.20, offset=[0.0, -0.25, 0.0]) mirror_x(vent_petal_br) {
+              rest_euler: [12, -120, 0]
+              joint_limits: [[-40, 55], [-15, 15], [-15, 15]]
+              box vpetal_bl {
+                size: [2.0, 2.5, 0.5],
+                material: pore_plum,
+                uv_scale: 2,
+                blend_with: [pore_collar, pore_collar_oct]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@behavior {
+  // -------------------------------------------------------------------------
+  // CLIP 1: idle_spore_breathe (3.2s loop, in_place, slow Sim(3) respiration)
+  // -------------------------------------------------------------------------
+  clip idle_spore_breathe {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+
+    // Gentle Ancient Forest breeze sway (stalk stays clear of root spurs; sac carries sway!)
+    track stalk_neck: wave(axis=z, amp_deg=2.8, freq_hz=0.3125, phase_deg=0)
+    track stalk_neck: wave(axis=x, amp_deg=1.8, freq_hz=0.3125, phase_deg=70)
+    track bulb_lower: wave(axis=z, amp_deg=3.2, freq_hz=0.3125, phase_deg=-40)
+    track bulb_upper: wave(axis=z, amp_deg=3.5, freq_hz=0.3125, phase_deg=-85)
+    track bulb_upper: wave(axis=x, amp_deg=2.2, freq_hz=0.3125, phase_deg=-20)
+    track pore_crown: wave(axis=y, amp_deg=4.5, freq_hz=0.3125, phase_deg=30)
+
+    // Rhythmic Sim(3) volume-preserving turgor inhalation & exhalation (true cumulative scale!)
+    key bulb_lower.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.80: [1.08, 0.93, 1.08],
+      1.60: [1.00, 1.00, 1.00],
+      2.40: [0.94, 1.07, 0.94],
+      3.20: [1.00, 1.00, 1.00]
+      catmullrom
+    }
+    key bulb_upper.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.95: [1.03, 0.97, 1.03],
+      1.75: [1.00, 1.00, 1.00],
+      2.55: [0.97, 1.03, 0.97],
+      3.20: [1.00, 1.00, 1.00]
+      catmullrom
+    }
+    key pore_crown.scale {
+      0.00: [1.00, 1.00, 1.00],
+      1.00: [1.04, 0.97, 1.04],
+      2.55: [0.96, 1.04, 0.96],
+      3.20: [1.00, 1.00, 1.00]
+      catmullrom
+    }
+
+    // Calyx sepals gently rise & settle in sync with sac breathing
+    track sepal_1_l: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=0, bias_deg=5.0)
+    track sepal_1_r: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=20, bias_deg=5.0)
+    track sepal_2_l: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=45, bias_deg=5.5)
+    track sepal_2_r: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=65, bias_deg=5.5)
+    track sepal_3_l: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=90, bias_deg=5.0)
+    track sepal_3_r: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=110, bias_deg=5.0)
+    track sepal_1_l_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-35, bias_deg=2.0)
+    track sepal_1_r__sepal_1_l_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=-15, bias_deg=2.0)
+    track sepal_2_l_tip: wave(axis=x, amp_deg=8.0, freq_hz=0.3125, phase_deg=10, bias_deg=2.0)
+    track sepal_2_r__sepal_2_l_tip: wave(axis=x, amp_deg=8.0, freq_hz=0.3125, phase_deg=30, bias_deg=2.0)
+    track sepal_3_l_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=55, bias_deg=2.0)
+    track sepal_3_r__sepal_3_l_tip: wave(axis=x, amp_deg=7.5, freq_hz=0.3125, phase_deg=75, bias_deg=2.0)
+
+    // Delicate breathing pulse on all 6 apical star-lip vent petals (zero sibling kiss!)
+    track vent_petal_f: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-40, bias_deg=7.0)
+    track vent_petal_b: wave(axis=x, amp_deg=-6.0, freq_hz=0.3125, phase_deg=-40, bias_deg=-7.0)
+    track vent_petal_fl: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-30, bias_deg=7.0)
+    track vent_petal_fr: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-30, bias_deg=7.0)
+    track vent_petal_bl: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-50, bias_deg=7.0)
+    track vent_petal_br: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=-50, bias_deg=7.0)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 2: wind_sway_flutter (2.6s loop, sweeping forest gust & sepal wave)
+  // -------------------------------------------------------------------------
+  clip wind_sway_flutter {
+    duration_s: 2.6
+    loop: true
+    in_place: true
+
+    // Sweeping canopy gust: stalk & lower sac flex cleanly, heavy upper dome whips leeward!
+    key stalk_neck.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.65: [1.2, 4.0, 3.2],
+      1.30: [-1.0, 0.0, -0.5],
+      1.95: [1.2, -4.0, -3.2],
+      2.60: [0.0, 0.0, 0.0]
+      catmullrom
+    }
+    key bulb_lower.rotation {
+      0.00: [0.0, 0.0, -1.5],
+      0.72: [2.0, 5.0, 6.8],
+      1.36: [-1.5, 0.0, 1.0],
+      2.02: [2.0, -5.0, -6.8],
+      2.60: [0.0, 0.0, -1.5]
+      catmullrom
+    }
+    key bulb_upper.rotation {
+      0.00: [-1.5, -3.0, -5.0],
+      0.86: [4.5, 8.0, 19.5],
+      1.50: [-3.0, 2.0, 4.0],
+      2.16: [4.0, -7.0, -19.0],
+      2.60: [-1.5, -3.0, -5.0]
+      catmullrom
+    }
+    key pore_crown.rotation {
+      0.00: [0.0, -4.0, -1.5],
+      0.94: [2.5, 9.0, 5.5],
+      1.60: [-2.0, 2.0, 1.5],
+      2.24: [2.5, -8.0, -5.5],
+      2.60: [0.0, -4.0, -1.5]
+      catmullrom
+    }
+
+    // Active Sim(3) radially symmetric elastic wind-gust squeeze & rebound across sac
+    key bulb_lower.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.65: [1.06, 0.94, 1.06],
+      1.30: [0.95, 1.06, 0.95],
+      1.95: [1.06, 0.94, 1.06],
+      2.60: [1.00, 1.00, 1.00]
+      catmullrom
+    }
+    key bulb_upper.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.78: [1.03, 0.97, 1.03],
+      1.42: [0.97, 1.03, 0.97],
+      2.08: [1.03, 0.97, 1.03],
+      2.60: [1.00, 1.00, 1.00]
+      catmullrom
+    }
+
+    // Dynamic cascading wind flutter across all 6 serrated calyx sepals (clear of leaning bulb!)
+    track sepal_1_l: wave(axis=x, amp_deg=7.5, freq_hz=0.7692, phase_deg=0, bias_deg=14.0)
+    track sepal_1_r: wave(axis=x, amp_deg=7.5, freq_hz=0.7692, phase_deg=180, bias_deg=14.0)
+    track sepal_2_l: wave(axis=x, amp_deg=8.5, freq_hz=0.7692, phase_deg=40, bias_deg=14.5)
+    track sepal_2_r: wave(axis=x, amp_deg=8.5, freq_hz=0.7692, phase_deg=220, bias_deg=14.5)
+    track sepal_3_l: wave(axis=x, amp_deg=7.5, freq_hz=0.7692, phase_deg=85, bias_deg=14.0)
+    track sepal_3_r: wave(axis=x, amp_deg=7.5, freq_hz=0.7692, phase_deg=265, bias_deg=14.0)
+
+    track sepal_1_l_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.7692, phase_deg=-50, bias_deg=8.0)
+    track sepal_1_r__sepal_1_l_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.7692, phase_deg=130, bias_deg=8.0)
+    track sepal_2_l_tip: wave(axis=x, amp_deg=15.0, freq_hz=0.7692, phase_deg=-10, bias_deg=9.0)
+    track sepal_2_r__sepal_2_l_tip: wave(axis=x, amp_deg=15.0, freq_hz=0.7692, phase_deg=170, bias_deg=9.0)
+    track sepal_3_l_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.7692, phase_deg=35, bias_deg=8.0)
+    track sepal_3_r__sepal_3_l_tip: wave(axis=x, amp_deg=14.0, freq_hz=0.7692, phase_deg=215, bias_deg=8.0)
+
+    // Star-lip vent petals ripple lively in the forest gust (open bias avoids sibling & crown kiss!)
+    track vent_petal_f: wave(axis=x, amp_deg=5.5, freq_hz=0.7692, phase_deg=0, bias_deg=9.0)
+    track vent_petal_b: wave(axis=x, amp_deg=-5.5, freq_hz=0.7692, phase_deg=180, bias_deg=-9.0)
+    track vent_petal_fl: wave(axis=x, amp_deg=5.5, freq_hz=0.7692, phase_deg=45, bias_deg=9.0)
+    track vent_petal_fr: wave(axis=x, amp_deg=5.5, freq_hz=0.7692, phase_deg=225, bias_deg=9.0)
+    track vent_petal_bl: wave(axis=x, amp_deg=5.5, freq_hz=0.7692, phase_deg=90, bias_deg=9.0)
+    track vent_petal_br: wave(axis=x, amp_deg=5.5, freq_hz=0.7692, phase_deg=270, bias_deg=9.0)
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 3: hunter_kick_erupt (2.0s non-loop, explosive Sim(3) squash + burst!)
+  // -------------------------------------------------------------------------
+  clip hunter_kick_erupt {
+    duration_s: 2.0
+    loop: false
+    in_place: true
+
+    // Kinetic strike whip-back -> impact compression -> rocket rebound -> elastic wobble
+    key stalk_neck.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.24: [-3.2, -3.0, -2.5],
+      0.56: [3.2, 3.0, 2.8],
+      0.96: [-2.8, 2.0, -2.2],
+      1.36: [2.0, -2.0, 1.8],
+      1.70: [-1.0, 0.0, -0.8],
+      2.00: [0.0, 0.0, 0.0]
+      linear
+    }
+    key bulb_lower.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.26: [-5.0, 0.0, -3.0],
+      0.58: [6.0, 5.0, 5.5],
+      0.98: [-5.5, -3.0, -4.0],
+      1.40: [3.0, 2.0, 2.5],
+      2.00: [0.0, 0.0, 0.0]
+      linear
+    }
+    key bulb_upper.rotation {
+      0.00: [0.0, 0.0, 0.0],
+      0.28: [-15.5, 0.0, -8.0],
+      0.60: [10.0, -5.0, 8.5],
+      1.02: [-8.5, 3.0, -6.5],
+      1.46: [4.5, -2.0, 3.5],
+      2.00: [0.0, 0.0, 0.0]
+      linear
+    }
+
+    // EXPLOSIVE TRUE CUMULATIVE Sim(3) SQUASH [1.30, 0.72, 1.30] -> ROCKET STRETCH [0.85, 1.22, 0.85]!
+    key bulb_lower.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.22: [0.94, 1.08, 0.94],
+      0.54: [1.30, 0.72, 1.30],
+      0.94: [0.86, 1.19, 0.86],
+      1.34: [1.11, 0.91, 1.11],
+      1.68: [0.97, 1.03, 0.97],
+      2.00: [1.00, 1.00, 1.00]
+      linear
+    }
+    key bulb_upper.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.24: [0.98, 1.03, 0.98],
+      0.56: [1.03, 0.97, 1.03],
+      0.98: [0.97, 1.04, 0.97],
+      1.38: [1.03, 0.97, 1.03],
+      1.70: [0.99, 1.01, 0.99],
+      2.00: [1.00, 1.00, 1.00]
+      linear
+    }
+    key pore_crown.scale {
+      0.00: [1.00, 1.00, 1.00],
+      0.24: [0.96, 1.04, 0.96],
+      0.56: [0.96, 1.14, 0.96],
+      0.96: [1.10, 1.04, 1.10],
+      1.38: [1.02, 0.98, 1.02],
+      2.00: [1.00, 1.00, 1.00]
+      linear
+    }
+
+    // All 6 calyx sepals flare WIDE down & out during 1.30x squash impact (0 collisions, Y>=0!)
+    key sepal_1_l.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [24,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_1_r.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [24,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_2_l.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [25,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_2_r.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [25,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_3_l.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [24,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_3_r.rotation { 0.00: [0,0,0], 0.22: [4,0,0], 0.54: [24,0,0], 0.96: [-2,0,0], 1.40: [10,0,0], 2.00: [0,0,0] linear }
+
+    key sepal_1_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [22,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_1_r__sepal_1_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [22,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_2_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [24,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_2_r__sepal_2_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [24,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_3_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [22,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+    key sepal_3_r__sepal_3_l_tip.rotation { 0.00: [0,0,0], 0.24: [0,0,0], 0.58: [22,0,0], 1.00: [-8,0,0], 1.44: [10,0,0], 2.00: [0,0,0] linear }
+
+    // ALL 6 STAR-LIP VENT PETALS BLAST WIDE OPEN (+38 deg) ON ERUPTION (0 crown/sibling clip!)
+    key vent_petal_f.rotation  { 0.00: [0,0,0], 0.22: [-2,0,0], 0.54: [38,0,0], 0.96: [30,0,0], 1.42: [10,0,0], 2.00: [0,0,0] linear }
+    key vent_petal_b.rotation  { 0.00: [0,0,0], 0.22: [2,0,0],  0.54: [-38,0,0], 0.96: [-30,0,0], 1.42: [-10,0,0], 2.00: [0,0,0] linear }
+    key vent_petal_fl.rotation { 0.00: [0,0,0], 0.22: [-2,0,0], 0.54: [38,0,0], 0.96: [30,0,0], 1.42: [10,0,0], 2.00: [0,0,0] linear }
+    key vent_petal_fr.rotation { 0.00: [0,0,0], 0.22: [-2,0,0], 0.54: [38,0,0], 0.96: [30,0,0], 1.42: [10,0,0], 2.00: [0,0,0] linear }
+    key vent_petal_bl.rotation { 0.00: [0,0,0], 0.22: [-2,0,0], 0.54: [38,0,0], 0.96: [30,0,0], 1.42: [10,0,0], 2.00: [0,0,0] linear }
+    key vent_petal_br.rotation { 0.00: [0,0,0], 0.22: [-2,0,0], 0.54: [38,0,0], 0.96: [30,0,0], 1.42: [10,0,0], 2.00: [0,0,0] linear }
+
+    effect 0.52: { sound: "mhw.sporepuff.burst", particle: "mhw:sporepuff_stealth_cloud" }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 4: smoke_cloud_billow (2.4s loop, rhythmic bellows smoke pumping!)
+  // -------------------------------------------------------------------------
+  clip smoke_cloud_billow {
+    duration_s: 2.4
+    loop: true
+    in_place: true
+
+    // Rhythmic bellows tilt & swirl while pumping billowing stealth clouds (stalk <= 3.2 deg!)
+    track stalk_neck: wave(axis=x, amp_deg=2.8, freq_hz=0.8333, phase_deg=0)
+    track stalk_neck: wave(axis=z, amp_deg=2.8, freq_hz=0.4167, phase_deg=45)
+    track bulb_lower: wave(axis=y, amp_deg=8.0, freq_hz=0.4167, phase_deg=0)
+    track bulb_lower: wave(axis=x, amp_deg=4.5, freq_hz=0.8333, phase_deg=-25)
+    track bulb_upper: wave(axis=y, amp_deg=-8.0, freq_hz=0.4167, phase_deg=60)
+    track pore_crown: wave(axis=y, amp_deg=12.0, freq_hz=0.8333, phase_deg=-30)
+
+    // 2-beat rhythmic Sim(3) bellows pumping per 2.4s cycle (true cumulative scale!)
+    key bulb_lower.scale {
+      0.00: [0.94, 1.07, 0.94],
+      0.55: [1.20, 0.82, 1.20],
+      1.15: [0.92, 1.10, 0.92],
+      1.75: [1.20, 0.82, 1.20],
+      2.40: [0.94, 1.07, 0.94]
+      catmullrom
+    }
+    key bulb_upper.scale {
+      0.00: [0.98, 1.02, 0.98],
+      0.62: [1.04, 0.96, 1.04],
+      1.22: [0.97, 1.04, 0.97],
+      1.82: [1.04, 0.96, 1.04],
+      2.40: [0.98, 1.02, 0.98]
+      catmullrom
+    }
+    key pore_crown.scale {
+      0.00: [1.02, 1.00, 1.02],
+      0.62: [1.00, 1.10, 1.00],
+      1.22: [1.06, 1.04, 1.06],
+      1.82: [1.00, 1.10, 1.00],
+      2.40: [1.02, 1.00, 1.02]
+      catmullrom
+    }
+
+    // Sepals fan smoothly outward on each bellows compression (wide clearance!)
+    track sepal_1_l: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=-40, bias_deg=15.0)
+    track sepal_1_r: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=-40, bias_deg=15.0)
+    track sepal_2_l: wave(axis=x, amp_deg=8.5, freq_hz=0.8333, phase_deg=-25, bias_deg=16.0)
+    track sepal_2_r: wave(axis=x, amp_deg=8.5, freq_hz=0.8333, phase_deg=-25, bias_deg=16.0)
+    track sepal_3_l: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=-40, bias_deg=15.0)
+    track sepal_3_r: wave(axis=x, amp_deg=8.0, freq_hz=0.8333, phase_deg=-40, bias_deg=15.0)
+
+    track sepal_1_l_tip: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-80, bias_deg=10.0)
+    track sepal_1_r__sepal_1_l_tip: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-80, bias_deg=10.0)
+    track sepal_2_l_tip: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=-65, bias_deg=11.0)
+    track sepal_2_r__sepal_2_l_tip: wave(axis=x, amp_deg=11.0, freq_hz=0.8333, phase_deg=-65, bias_deg=11.0)
+    track sepal_3_l_tip: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-80, bias_deg=10.0)
+    track sepal_3_r__sepal_3_l_tip: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-80, bias_deg=10.0)
+
+    // Wide flared pulsing star-lip vent petals pumping smoke jets (stays <= 36 deg clear of crown!)
+    track vent_petal_f: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-60, bias_deg=24.0)
+    track vent_petal_b: wave(axis=x, amp_deg=-10.0, freq_hz=0.8333, phase_deg=-60, bias_deg=-24.0)
+    track vent_petal_fl: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-50, bias_deg=24.0)
+    track vent_petal_fr: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-50, bias_deg=24.0)
+    track vent_petal_bl: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-70, bias_deg=24.0)
+    track vent_petal_br: wave(axis=x, amp_deg=10.0, freq_hz=0.8333, phase_deg=-70, bias_deg=24.0)
+
+    effect 0.58: { particle: "mhw:sporepuff_billow_ring" }
+    effect 1.78: { particle: "mhw:sporepuff_billow_ring" }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 5: deflated_recharge_gulp (3.0s non-loop, collapsed -> 3 gulps -> plump!)
+  // -------------------------------------------------------------------------
+  clip deflated_recharge_gulp {
+    duration_s: 3.0
+    loop: false
+    in_place: true
+
+    // Slumped deflated sac gradually straightening upright with each air gulp (stalk <= 3.5 deg, 0 floor dip!)
+    key stalk_neck.rotation {
+      0.00: [3.2, 0.0, 2.5],
+      0.70: [2.8, 2.0, 2.0],
+      1.35: [1.8, -3.0, 1.0],
+      2.05: [0.5, 2.0, -0.8],
+      2.55: [-1.0, 0.0, 0.5],
+      3.00: [0.0, 0.0, 0.0]
+      linear
+    }
+    key bulb_lower.rotation {
+      0.00: [8.0, 0.0, 5.0],
+      0.75: [6.5, 0.0, 4.0],
+      1.45: [3.5, 0.0, 2.0],
+      2.15: [-2.0, 0.0, -1.5],
+      3.00: [0.0, 0.0, 0.0]
+      linear
+    }
+    key bulb_upper.rotation {
+      0.00: [20.0, 0.0, 12.0],
+      0.80: [15.5, 0.0, 9.0],
+      1.50: [7.5, 0.0, 4.5],
+      2.20: [-4.0, 5.0, -2.5],
+      2.65: [1.5, -4.0, 1.0],
+      3.00: [0.0, 0.0, 0.0]
+      linear
+    }
+    key pore_crown.rotation {
+      0.00: [11.0, 0.0, 7.0],
+      0.85: [8.0, 0.0, 5.0],
+      1.55: [4.0, 0.0, 2.5],
+      2.25: [-3.0, 4.0, -2.0],
+      3.00: [0.0, 0.0, 0.0]
+      linear
+    }
+
+    // Dramatic Sim(3) shriveled deflation [0.76, 0.74, 0.76] -> 3 rhythmic gulps -> plump rebound!
+    key bulb_lower.scale {
+      0.00: [0.76, 0.74, 0.76],
+      0.55: [0.74, 0.78, 0.74],
+      0.95: [0.88, 0.83, 0.88],
+      1.30: [0.83, 0.88, 0.83],
+      1.70: [0.97, 0.93, 0.97],
+      2.05: [0.93, 0.98, 0.93],
+      2.48: [1.08, 1.05, 1.08],
+      3.00: [1.00, 1.00, 1.00]
+      linear
+    }
+    key bulb_upper.scale {
+      0.00: [0.94, 0.94, 0.94],
+      0.62: [0.93, 0.96, 0.93],
+      1.02: [0.98, 0.96, 0.98],
+      1.38: [0.96, 0.99, 0.96],
+      1.78: [1.01, 0.99, 1.01],
+      2.12: [0.99, 1.02, 0.99],
+      2.55: [1.03, 1.02, 1.03],
+      3.00: [1.00, 1.00, 1.00]
+      linear
+    }
+    key pore_crown.scale {
+      0.00: [0.92, 0.94, 0.92],
+      0.85: [1.14, 0.95, 1.14],
+      1.25: [0.94, 0.98, 0.94],
+      1.62: [1.16, 0.95, 1.16],
+      2.00: [0.96, 1.01, 0.96],
+      2.42: [1.12, 1.02, 1.12],
+      3.00: [1.00, 1.00, 1.00]
+      linear
+    }
+
+    // Drooping sepals perk up gradually while staying solidly ABOVE floor (ALL_min == 0.0u!)
+    key sepal_1_l.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+    key sepal_1_r.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+    key sepal_2_l.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+    key sepal_2_r.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+    key sepal_3_l.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+    key sepal_3_r.rotation { 0.00: [12,0,0], 1.10: [8,0,0], 2.10: [3,0,0], 2.60: [-2,0,0], 3.00: [0,0,0] linear }
+
+    key sepal_1_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+    key sepal_1_r__sepal_1_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+    key sepal_2_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+    key sepal_2_r__sepal_2_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+    key sepal_3_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+    key sepal_3_r__sepal_3_l_tip.rotation { 0.00: [16,0,0], 1.15: [10,0,0], 2.15: [4,0,0], 2.65: [-3,0,0], 3.00: [0,0,0] linear }
+
+    // Vent petals open wide on each of the 3 gulps to suck air back in (min -2 deg = 0 sibling kiss!)
+    key vent_petal_f.rotation  { 0.00: [-2,0,0], 0.80: [28,0,0], 1.20: [0,0,0], 1.60: [32,0,0], 2.00: [2,0,0], 2.40: [24,0,0], 3.00: [0,0,0] linear }
+    key vent_petal_b.rotation  { 0.00: [2,0,0],  0.80: [-28,0,0], 1.20: [0,0,0], 1.60: [-32,0,0], 2.00: [-2,0,0], 2.40: [-24,0,0], 3.00: [0,0,0] linear }
+    key vent_petal_fl.rotation { 0.00: [-2,0,0], 0.80: [28,0,0], 1.20: [0,0,0], 1.60: [32,0,0], 2.00: [2,0,0], 2.40: [24,0,0], 3.00: [0,0,0] linear }
+    key vent_petal_fr.rotation { 0.00: [-2,0,0], 0.80: [28,0,0], 1.20: [0,0,0], 1.60: [32,0,0], 2.00: [2,0,0], 2.40: [24,0,0], 3.00: [0,0,0] linear }
+    key vent_petal_bl.rotation { 0.00: [-2,0,0], 0.80: [28,0,0], 1.20: [0,0,0], 1.60: [32,0,0], 2.00: [2,0,0], 2.40: [24,0,0], 3.00: [0,0,0] linear }
+    key vent_petal_br.rotation { 0.00: [-2,0,0], 0.80: [28,0,0], 1.20: [0,0,0], 1.60: [32,0,0], 2.00: [2,0,0], 2.40: [24,0,0], 3.00: [0,0,0] linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 6: dormant_night_curl (3.2s loop, sepals cocoon upward + sealed vent!)
+  // -------------------------------------------------------------------------
+  clip dormant_night_curl {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+
+    // Gentle sleepy nod on lowered compact resting pod (stalk <= 2.8 deg)
+    track stalk_neck: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=1.5)
+    track bulb_lower: wave(axis=z, amp_deg=1.8, freq_hz=0.3125, phase_deg=45)
+    track bulb_upper: wave(axis=x, amp_deg=2.2, freq_hz=0.3125, phase_deg=-30, bias_deg=3.5)
+
+    // Compact hunkered nocturnal resting Sim(3) sleep-breathing (narrowed cleanly inside lotus sepal cocoon!)
+    key bulb_lower.scale {
+      0.00: [0.88, 0.88, 0.88],
+      1.60: [0.92, 0.85, 0.92],
+      3.20: [0.88, 0.88, 0.88]
+      catmullrom
+    }
+    key bulb_upper.scale {
+      0.00: [0.96, 0.94, 0.96],
+      1.60: [0.99, 0.92, 0.99],
+      3.20: [0.96, 0.94, 0.96]
+      catmullrom
+    }
+    key pore_crown.scale {
+      0.00: [0.94, 0.94, 0.94],
+      1.60: [0.98, 0.92, 0.98],
+      3.20: [0.94, 0.94, 0.94]
+      catmullrom
+    }
+
+    // ALL 6 SERRATED CALYX SEPALS CURL HIGH UPWARD INTO A PROTECTIVE LOTUS-BUD COCOON (0 bulb clip!)
+    track sepal_1_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=0, bias_deg=-8.0)
+    track sepal_1_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=0, bias_deg=-8.0)
+    track sepal_2_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=30, bias_deg=-9.0)
+    track sepal_2_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=30, bias_deg=-9.0)
+    track sepal_3_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=60, bias_deg=-8.0)
+    track sepal_3_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=60, bias_deg=-8.0)
+
+    track sepal_1_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=-20, bias_deg=-34.0)
+    track sepal_1_r__sepal_1_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=-20, bias_deg=-34.0)
+    track sepal_2_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=10, bias_deg=-34.0)
+    track sepal_2_r__sepal_2_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=10, bias_deg=-34.0)
+    track sepal_3_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=40, bias_deg=-34.0)
+    track sepal_3_r__sepal_3_l_tip: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=40, bias_deg=-34.0)
+
+    // ALL 6 STAR-LIP VENT PETALS PINCH TIGHTLY CLOSED SEALING THE GLOWING PORE (0 sibling kiss!)
+    track vent_petal_f: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+    track vent_petal_b: wave(axis=x, amp_deg=-1.5, freq_hz=0.3125, phase_deg=0, bias_deg=2.5)
+    track vent_petal_fl: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+    track vent_petal_fr: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+    track vent_petal_bl: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+    track vent_petal_br: wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0, bias_deg=-2.5)
+  }
+}

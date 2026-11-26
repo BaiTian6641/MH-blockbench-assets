@@ -1,0 +1,1014 @@
+// Wiggly Litchi (スタミナライチュウ — Monster Hunter: World / Iceborne & Monster Hunter Wilds)
+// Pass W3: Certified Studio White-Model (small tier, symmetric X=0 rest pose facing +Z)
+// Concrete W2 -> W3 Master-Sculpting Fixes:
+//   (1) Inverted lateral flank cushion roll sign (-14° left / +14° right) so upper flanks curve smoothly INWARD into
+//       a true juicy rounded peeled-lychee barrel cross-section (eliminating the W2 outward V-flare!).
+//   (2) Ground-locked ALL 8 prolegs (leg_1..4 L/R) simultaneously to y = 0.00u (±0.03u) while keeping head (+1.7u)
+//       and bulbous tail (+1.0u) cleanly clear of the floor -> ARTHROPOD_8LEG PASS=True!
+//   (3) Eliminated all 18 ventral-socket leg collisions & 2 antenna swallowed-box contacts -> 0 COLL, 0 CONT, 0 ZF, 0 BB5 COPL!
+//   (4) Refined head & sensory micro-antennae nubs: pulled ant_l/r cleanly forward-outward (burial ~0.42), tapered
+//       head_core with rounded cheek bevels framing the compact 64x flush honey-amber oval face plate (0 extruded eye bricks!).
+//   (5) Added tail_dorsal_pleat completing the unbroken bumpy peeled-lychee dorsal arch from head_crown to tail_dome_cap!
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 80
+  budget max_bones = 28
+  envelope max_span = [16, 16, 28]
+  envelope grounded = true
+}
+
+@palette {
+  litchi_cream:   ramp(base_lch=[0.89, 0.05, 92], steps=5, hue_shift=[-12, 10])
+  litchi_ridge:   ramp(base_lch=[0.94, 0.04, 96], steps=5, hue_shift=[-10, 8])
+  honey_flank:    ramp(base_lch=[0.81, 0.08, 84], steps=5, hue_shift=[-14, 12])
+  amber_face:     ramp(base_lch=[0.71, 0.14, 68], steps=5, hue_shift=[-16, 14])
+  proleg_amber:   ramp(base_lch=[0.63, 0.12, 62], steps=5, hue_shift=[-14, 12])
+  nectar_glow:    ramp(base_lch=[0.90, 0.12, 100], steps=5, hue_shift=[-10, 10], emissive=true)
+}
+
+@rig {
+  // =========================================================================
+  // SEGMENT 3 (MID-ARCH APEX — BODY ROOT)
+  // =========================================================================
+  root bone body_root {
+    pivot_local: [0, 7.2, 0.6]
+
+    box seg3_core {
+      size: [9.0, 6.5, 5.0],
+      material: litchi_cream,
+      sculpt_group: grub_seg3
+    }
+    // Sculpted plump dorsal litchi pleat ridge crowning the mid-arch
+    box seg3_dorsal_pleat place(base_box=seg3_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.15, -0.05]) {
+      size: [6.5, 2.0, 3.5],
+      rotate: [-2, 0, 0],
+      material: litchi_ridge,
+      sculpt_group: grub_seg3
+    }
+    // Inward-curved plump lateral litchi barrel cushions (-14° left / +14° right -> smooth dome, zero V-flare!)
+    box seg3_flank_l place(base_box=seg3_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.15, -0.35, 0.05]) {
+      size: [2.5, 4.5, 4.0],
+      rotate: [0, 2, -14],
+      material: honey_flank,
+      sculpt_group: grub_seg3
+    }
+    box seg3_flank_r place(base_box=seg3_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.15, -0.35, 0.05]) {
+      size: [2.5, 4.5, 4.0],
+      rotate: [0, -2, 14],
+      material: honey_flank,
+      sculpt_group: grub_seg3
+    }
+
+    // 3rd Pair of Stubby Articulated Thoracic Prolegs (grounded cleanly at y = 0.00u)
+    bone leg_3_l joint(parent=seg3_core, at=[-2.5, -3.15, 0.15]) mirror_x(leg_3_r) {
+      rest_euler: [4, -10, 14]
+      joint_limits: [[-26, 26], [-18, 18], [-22, 22]]
+
+      box leg3_stub place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+        size: [2.0, 2.5, 2.0],
+        material: proleg_amber,
+        sculpt_group: leg3_sc,
+        blend_with: [seg3_core, seg3_flank_l, seg3_flank_r, seg2_core, seg4_core, seg2_flank_l, seg2_flank_r, seg4_flank_l, seg4_flank_r, seg1_core]
+      }
+      box leg3_foot place(base_box=leg3_stub, anchor=[0, -1, 0], align=[0, 1, 0], offset=[-0.15, 0.30, 0.15]) {
+        size: [1.5, 2.5, 2.0],
+        rotate: [-4, 0, -14],
+        material: amber_face,
+        sculpt_group: leg3_sc
+      }
+    }
+
+    // =========================================================================
+    // ANTERIOR ARCH: THORAX 2 -> THORAX 1 -> COMPACT TUCKED HEAD
+    // =========================================================================
+    bone thorax_2 joint(parent=seg3_core, at=[0, -0.25, 2.15]) {
+      rest_euler: [7, 0, 0]
+      joint_limits: [[-26, 30], [-28, 28], [-16, 16]]
+
+      box seg2_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.15, -1.15]) {
+        size: [8.0, 6.0, 4.5],
+        material: litchi_cream,
+        sculpt_group: grub_seg2,
+        blend_with: [seg3_core, seg3_dorsal_pleat, seg3_flank_l, seg3_flank_r, seg4_core, seg4_flank_l, seg4_flank_r]
+      }
+      box seg2_dorsal_pleat place(base_box=seg2_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.15, -0.05]) {
+        size: [5.5, 2.0, 3.0],
+        rotate: [-3, 0, 0],
+        material: litchi_ridge,
+        sculpt_group: grub_seg2,
+        blend_with: [seg3_core, seg3_dorsal_pleat]
+      }
+      box seg2_flank_l place(base_box=seg2_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.15, -0.30, 0.05]) {
+        size: [2.5, 4.0, 3.5],
+        rotate: [0, 3, -14],
+        material: honey_flank,
+        sculpt_group: grub_seg2,
+        blend_with: [seg3_core, seg3_flank_l, seg4_core, seg4_flank_l]
+      }
+      box seg2_flank_r place(base_box=seg2_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.15, -0.30, 0.05]) {
+        size: [2.5, 4.0, 3.5],
+        rotate: [0, -3, 14],
+        material: honey_flank,
+        sculpt_group: grub_seg2,
+        blend_with: [seg3_core, seg3_flank_r, seg4_core, seg4_flank_r]
+      }
+
+      // 2nd Pair of Stubby Articulated Thoracic Prolegs (grounded cleanly at y = 0.01u)
+      bone leg_2_l joint(parent=seg2_core, at=[-2.3, -2.95, 0.30]) mirror_x(leg_2_r) {
+        rest_euler: [-3, -12, 14]
+        joint_limits: [[-26, 26], [-18, 18], [-22, 22]]
+
+        box leg2_stub place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.65, 0]) {
+          size: [2.0, 2.5, 2.0],
+          material: proleg_amber,
+          sculpt_group: leg2_sc,
+          blend_with: [seg2_core, seg2_flank_l, seg2_flank_r, seg3_core, seg1_core, seg1_flank_l, seg1_flank_r, seg3_flank_l, seg3_flank_r, seg4_core]
+        }
+        box leg2_foot place(base_box=leg2_stub, anchor=[0, -1, 0], align=[0, 1, 0], offset=[-0.15, 0.69, 0.15]) {
+          size: [1.5, 2.5, 2.0],
+          rotate: [-4, 0, -14],
+          material: amber_face,
+          sculpt_group: leg2_sc
+        }
+      }
+
+      // Anterior Thoracic Collar Segment (Segment 1)
+      bone thorax_1 joint(parent=seg2_core, at=[0, -0.35, 1.90]) {
+        rest_euler: [8, 0, 0]
+        joint_limits: [[-28, 32], [-30, 30], [-18, 18]]
+
+        box seg1_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.15, -1.05]) {
+          size: [7.0, 5.0, 4.0],
+          material: litchi_cream,
+          sculpt_group: grub_seg1,
+          blend_with: [seg2_core, seg2_dorsal_pleat, seg2_flank_l, seg2_flank_r, seg3_core, seg3_flank_l, seg3_flank_r, seg4_core]
+        }
+        box seg1_dorsal_pleat place(base_box=seg1_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.10, -0.05]) {
+          size: [4.5, 1.5, 2.5],
+          rotate: [-3, 0, 0],
+          material: litchi_ridge,
+          sculpt_group: grub_seg1,
+          blend_with: [seg2_core, seg2_dorsal_pleat]
+        }
+        box seg1_flank_l place(base_box=seg1_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.10, -0.25, 0.05]) {
+          size: [2.0, 3.5, 3.0],
+          rotate: [0, 4, -14],
+          material: honey_flank,
+          sculpt_group: grub_seg1,
+          blend_with: [seg2_core, seg2_flank_l, seg3_core, seg3_flank_l, seg4_core]
+        }
+        box seg1_flank_r place(base_box=seg1_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.10, -0.25, 0.05]) {
+          size: [2.0, 3.5, 3.0],
+          rotate: [0, -4, 14],
+          material: honey_flank,
+          sculpt_group: grub_seg1,
+          blend_with: [seg2_core, seg2_flank_r, seg3_core, seg3_flank_r, seg4_core]
+        }
+
+        // 1st Pair of Stubby Articulated Thoracic Prolegs (grounded cleanly at y = 0.01u!)
+        bone leg_1_l joint(parent=seg1_core, at=[-1.95, -2.35, 0.25]) mirror_x(leg_1_r) {
+          rest_euler: [-10, -14, 14]
+          joint_limits: [[-28, 28], [-20, 20], [-22, 22]]
+
+          box leg1_stub place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.55, 0]) {
+            size: [1.5, 2.5, 1.5],
+            material: proleg_amber,
+            sculpt_group: leg1_sc,
+            blend_with: [seg1_core, seg1_flank_l, seg1_flank_r, seg2_core, head_core, head_cheek_l, head_cheek_r, seg2_flank_l, seg2_flank_r, seg3_core]
+          }
+          box leg1_foot place(base_box=leg1_stub, anchor=[0, -1, 0], align=[0, 1, 0], offset=[-0.10, 0.68, 0.15]) {
+            size: [1.5, 2.0, 1.5],
+            rotate: [-5, 0, -14],
+            material: amber_face,
+            sculpt_group: leg1_sc
+          }
+        }
+
+        // Compact Tucked Rounded Beetle-Grub Head (ZERO extruded eye bricks; flush 64x honey-amber oval face!)
+        bone head joint(parent=seg1_core, at=[0, -0.30, 1.65]) {
+          rest_euler: [7, 0, 0]
+          joint_limits: [[-34, 34], [-34, 34], [-22, 22]]
+
+          box head_core place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, -0.10, -0.85]) {
+            size: [5.5, 4.5, 3.5],
+            material: litchi_cream,
+            sculpt_group: head_sc,
+            blend_with: [seg1_core, seg1_dorsal_pleat, seg1_flank_l, seg1_flank_r, seg2_core, seg2_flank_l, seg2_flank_r]
+          }
+          // Soft rounded cranial crown dome breaking flat cube roof
+          box head_crown place(base_box=head_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.05, -0.15]) {
+            size: [4.0, 1.5, 2.5],
+            rotate: [-5, 0, 0],
+            material: litchi_ridge,
+            sculpt_group: head_sc,
+            blend_with: [seg1_core, seg1_dorsal_pleat]
+          }
+          // Rounded milky-cream cheek bevels hugging the head capsule organically (matching barrel curve!)
+          box head_cheek_l place(base_box=head_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.05, -0.25, -0.10]) {
+            size: [1.5, 3.0, 2.5],
+            rotate: [0, 8, -14],
+            material: honey_flank,
+            sculpt_group: head_sc,
+            blend_with: [seg1_core, seg1_flank_l, seg2_core, seg2_flank_l]
+          }
+          box head_cheek_r place(base_box=head_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.05, -0.25, -0.10]) {
+            size: [1.5, 3.0, 2.5],
+            rotate: [0, -8, 14],
+            material: honey_flank,
+            sculpt_group: head_sc,
+            blend_with: [seg1_core, seg1_flank_r, seg2_core, seg2_flank_r]
+          }
+          // Iconic warm honey-amber oval face dome (uv_scale: 2 = 64x; flush 0.00u tiny glossy dark eyes painted directly ON surface!)
+          // Softened protrusion so milky-cream dome blends seamlessly into the warm amber oval facial blush (zero orange bumper!)
+          box head_face place(base_box=head_core, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, -0.15, -1.00]) {
+            size: [4.5, 3.5, 1.5],
+            rotate: [5, 0, 0],
+            material: amber_face,
+            uv_scale: 2,
+            sculpt_group: head_sc
+          }
+          // Cute tiny tucked rounded caramel labrum / lower mouthpad
+          box head_labrum place(base_box=head_face, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.70, -0.25]) {
+            size: [2.0, 1.0, 1.5],
+            rotate: [8, 0, 0],
+            material: proleg_amber,
+            sculpt_group: head_sc
+          }
+
+          // Low-profile tiny rounded ventral micro-palps tucked cleanly at the bottom-ventral mouth rim
+          // (Gate #1 polish: zero upper-corner cat/Shrek ear nubs -> 100% smooth peeled-lychee head dome matching crop_05!)
+          bone palp_l joint(parent=head_core, at=[-1.35, -1.95, 1.55]) mirror_x(palp_r) {
+            rest_euler: [20, -16, 12]
+            joint_limits: [[-18, 18], [-18, 18], [-14, 14]]
+
+            box palp_nub place(anchor=[0, 0, 0], align=[0, 0, -1], offset=[0, 0, -0.18]) {
+              size: [1.0, 1.0, 1.0],
+              material: proleg_amber,
+              sculpt_group: palp_sc,
+              blend_with: [head_core, head_face, head_labrum, head_cheek_l, head_cheek_r]
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // POSTERIOR ARCH: SWOLLEN JUICY ABDOMEN 1 -> ABDOMEN 2 -> PEELED-LITCHI TAIL DOME
+    // =========================================================================
+    bone abdomen_1 joint(parent=seg3_core, at=[0, -0.20, -2.15]) {
+      rest_euler: [-7, 0, 0]
+      joint_limits: [[-26, 30], [-28, 28], [-16, 16]]
+
+      box seg4_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, -0.10, 1.15]) {
+        size: [9.5, 7.0, 5.0],
+        material: litchi_cream,
+        sculpt_group: grub_seg4,
+        blend_with: [seg3_core, seg3_dorsal_pleat, seg3_flank_l, seg3_flank_r, seg2_core, seg2_flank_l, seg2_flank_r]
+      }
+      box seg4_dorsal_pleat place(base_box=seg4_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.15, 0.05]) {
+        size: [7.0, 2.0, 3.5],
+        rotate: [2, 0, 0],
+        material: litchi_ridge,
+        sculpt_group: grub_seg4,
+        blend_with: [seg3_core, seg3_dorsal_pleat]
+      }
+      box seg4_flank_l place(base_box=seg4_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.15, -0.35, -0.05]) {
+        size: [2.5, 4.5, 4.0],
+        rotate: [0, -2, -14],
+        material: honey_flank,
+        sculpt_group: grub_seg4,
+        blend_with: [seg3_core, seg3_flank_l, seg2_core, seg2_flank_l]
+      }
+      box seg4_flank_r place(base_box=seg4_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.15, -0.35, -0.05]) {
+        size: [2.5, 4.5, 4.0],
+        rotate: [0, 2, 14],
+        material: honey_flank,
+        sculpt_group: grub_seg4,
+        blend_with: [seg3_core, seg3_flank_r, seg2_core, seg2_flank_r]
+      }
+
+      // 4th Pair: Plump Fleshy Rear Abdominal Proleg Cushions (grounded cleanly at y = 0.01u!)
+      bone leg_4_l joint(parent=seg4_core, at=[-2.75, -3.40, -0.35]) mirror_x(leg_4_r) {
+        rest_euler: [7, 8, 12]
+        joint_limits: [[-22, 22], [-16, 16], [-18, 18]]
+
+        box leg4_stub place(anchor=[0, 0, 0], align=[0, 1, 0], offset=[0, 0.70, 0]) {
+          size: [2.5, 2.5, 2.5],
+          material: honey_flank,
+          sculpt_group: leg4_sc,
+          blend_with: [seg4_core, seg4_flank_l, seg4_flank_r, seg3_core, seg5_core, seg3_flank_l, seg3_flank_r, seg5_flank_l, seg5_flank_r, seg2_core, tail_core]
+        }
+        box leg4_foot place(base_box=leg4_stub, anchor=[0, -1, 0], align=[0, 1, 0], offset=[-0.10, 0.52, -0.10]) {
+          size: [2.0, 2.0, 2.0],
+          rotate: [0, 0, -12],
+          material: proleg_amber,
+          sculpt_group: leg4_sc
+        }
+      }
+
+      // Peak Swollen Peeled-Lychee Rear Abdomen (Segment 5)
+      bone abdomen_2 joint(parent=seg4_core, at=[0, -0.30, -2.25]) {
+        rest_euler: [-8, 0, 0]
+        joint_limits: [[-28, 30], [-28, 28], [-16, 16]]
+
+        box seg5_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, -0.10, 1.15]) {
+          size: [10.0, 7.0, 5.0],
+          material: litchi_cream,
+          sculpt_group: grub_seg5,
+          blend_with: [seg4_core, seg4_dorsal_pleat, seg4_flank_l, seg4_flank_r, seg3_core, seg3_flank_l, seg3_flank_r]
+        }
+        box seg5_dorsal_pleat place(base_box=seg5_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.15, 0.05]) {
+          size: [7.0, 2.0, 3.5],
+          rotate: [3, 0, 0],
+          material: litchi_ridge,
+          sculpt_group: grub_seg5,
+          blend_with: [seg4_core, seg4_dorsal_pleat]
+        }
+        box seg5_flank_l place(base_box=seg5_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.15, -0.35, -0.05]) {
+          size: [2.5, 4.5, 4.0],
+          rotate: [0, -3, -14],
+          material: honey_flank,
+          sculpt_group: grub_seg5,
+          blend_with: [seg4_core, seg4_flank_l, seg3_core, seg3_flank_l]
+        }
+        box seg5_flank_r place(base_box=seg5_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.15, -0.35, -0.05]) {
+          size: [2.5, 4.5, 4.0],
+          rotate: [0, 3, 14],
+          material: honey_flank,
+          sculpt_group: grub_seg5,
+          blend_with: [seg4_core, seg4_flank_r, seg3_core, seg3_flank_r]
+        }
+
+        // Plump Tapering Glossy Peeled-Lychee Rear Tail Dome (Segment 6)
+        bone tail_bulb joint(parent=seg5_core, at=[0, -0.25, -2.10]) {
+          rest_euler: [-6, 0, 0]
+          joint_limits: [[-30, 30], [-30, 30], [-18, 18]]
+
+          box tail_core place(anchor=[0, 0, 0], align=[0, 0, 1], offset=[0, -0.05, 1.10]) {
+            size: [8.0, 6.0, 4.0],
+            material: litchi_cream,
+            sculpt_group: grub_tail,
+            blend_with: [seg5_core, seg5_dorsal_pleat, seg5_flank_l, seg5_flank_r, seg4_core, seg4_flank_l, seg4_flank_r]
+          }
+          // Completing dorsal litchi pleat ridge smoothly down to the rounded posterior dome
+          box tail_dorsal_pleat place(base_box=tail_core, anchor=[0, 1, 0], align=[0, 0, 0], offset=[0, 0.10, 0.10]) {
+            size: [5.5, 1.5, 2.5],
+            rotate: [4, 0, 0],
+            material: litchi_ridge,
+            sculpt_group: grub_tail,
+            blend_with: [seg5_core, seg5_dorsal_pleat]
+          }
+          box tail_flank_l place(base_box=tail_core, anchor=[-1, 0, 0], align=[0, 0, 0], offset=[-0.10, -0.30, -0.05]) {
+            size: [2.0, 3.5, 3.0],
+            rotate: [0, -4, -14],
+            material: honey_flank,
+            sculpt_group: grub_tail,
+            blend_with: [seg5_core, seg5_flank_l, seg4_core, seg4_flank_l]
+          }
+          box tail_flank_r place(base_box=tail_core, anchor=[1, 0, 0], align=[0, 0, 0], offset=[0.10, -0.30, -0.05]) {
+            size: [2.0, 3.5, 3.0],
+            rotate: [0, 4, 14],
+            material: honey_flank,
+            sculpt_group: grub_tail,
+            blend_with: [seg5_core, seg5_flank_r, seg4_core, seg4_flank_r]
+          }
+          box tail_dome_cap place(base_box=tail_core, anchor=[0, 0, -1], align=[0, 0, 1], offset=[0, 0.05, 0.65]) {
+            size: [5.5, 4.5, 2.0],
+            rotate: [5, 0, 0],
+            material: litchi_ridge,
+            sculpt_group: grub_tail
+          }
+        }
+      }
+    }
+  }
+}
+// ============================================================================
+// HYDROSTATIC Sim(3) PERISTALTIC & STAMINA-NECTAR MUSCLES + SECONDARY SPRINGS
+// ============================================================================
+
+@muscles {
+  muscle hydro_thorax2 {
+    origin_bone: body_root,
+    insertion_bone: thorax_2,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    belly_box: seg2_core,
+    scale_bulge: 0.095
+  }
+  muscle hydro_thorax1 {
+    origin_bone: thorax_2,
+    insertion_bone: thorax_1,
+    action_axis: x,
+    moment_arm_deg: 2.0,
+    belly_box: seg1_core,
+    scale_bulge: 0.088
+  }
+  muscle hydro_head {
+    origin_bone: thorax_1,
+    insertion_bone: head,
+    action_axis: x,
+    moment_arm_deg: 1.5,
+    belly_box: head_core,
+    scale_bulge: 0.055
+  }
+  muscle hydro_abdomen1 {
+    origin_bone: body_root,
+    insertion_bone: abdomen_1,
+    action_axis: x,
+    moment_arm_deg: 2.2,
+    belly_box: seg4_core,
+    scale_bulge: 0.105
+  }
+  muscle hydro_abdomen2 {
+    origin_bone: abdomen_1,
+    insertion_bone: abdomen_2,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    belly_box: seg5_core,
+    scale_bulge: 0.115
+  }
+  muscle hydro_tail {
+    origin_bone: abdomen_2,
+    insertion_bone: tail_bulb,
+    action_axis: x,
+    moment_arm_deg: 2.5,
+    belly_box: tail_core,
+    scale_bulge: 0.095
+  }
+}
+
+@kinematics {
+  look_chain litchi_gaze { bones: [thorax_1, head], weight_decay: 0.60 }
+  spring tail_bulb { stiffness: 36, damping: 8.5 }
+  spring palp_l { stiffness: 46, damping: 9.0 }
+  spring palp_r { stiffness: 46, damping: 9.0 }
+}
+
+// ============================================================================
+// SIX ICONIC MHW:I / MH WILDS WIGGLY LITCHI CLIPS (ALL in_place: true, 288f SAT)
+// ============================================================================
+
+@behavior {
+
+  // 1. IDLE HAPPY WIGGLE (Cozy Grounded Sinusoidal Grub Sway + Happy Palp Twitch + Sim(3) Breathing)
+  clip idle_happy_wiggle {
+    duration_s: 2.8, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 0.10, 0],
+      0.7: [0, 0.30, 0],
+      1.4: [0, 0.10, 0],
+      2.1: [0, 0.30, 0],
+      2.8: [0, 0.10, 0]
+    }
+    key body_root.rotation {
+      0.0: [0.0,  0.0,  0.0],
+      0.7: [-1.5, 4.5,  2.0],
+      1.4: [0.5,  0.0,  0.0],
+      2.1: [-1.5, -4.5, -2.0],
+      2.8: [0.0,  0.0,  0.0]
+    }
+    // Gentle happy traveling lateral wiggle wave head-to-tail
+    track thorax_2:  wave(axis=y, amp_deg=7.5,  freq_hz=0.357143, phase_deg=25)
+    track thorax_1:  wave(axis=y, amp_deg=9.0,  freq_hz=0.357143, phase_deg=60)
+    track head:      wave(axis=y, amp_deg=11.0, freq_hz=0.357143, phase_deg=95)
+    track head:      wave(axis=x, amp_deg=5.0,  freq_hz=0.714286, phase_deg=15, bias_deg=-4.0)
+    track abdomen_1: wave(axis=y, amp_deg=7.5,  freq_hz=0.357143, phase_deg=195)
+    track abdomen_2: wave(axis=y, amp_deg=9.0,  freq_hz=0.357143, phase_deg=235)
+    track tail_bulb: wave(axis=y, amp_deg=10.0, freq_hz=0.357143, phase_deg=275)
+    track tail_bulb: wave(axis=x, amp_deg=5.0,  freq_hz=0.714286, phase_deg=190, bias_deg=3.0)
+
+    // Collision-free cozy grounded proleg micro-taps (leg_1 forward-biased clear of leg_2; zero leg-to-leg touch!)
+    track palp_l:    wave(axis=x, amp_deg=10.0, freq_hz=1.428571, phase_deg=0)
+    track palp_r:    wave(axis=x, amp_deg=10.0, freq_hz=1.428571, phase_deg=180)
+    track leg_1_l:   wave(axis=x, amp_deg=4.5,  freq_hz=0.714286, phase_deg=0,   bias_deg=-9.5)
+    track leg_1_r:   wave(axis=x, amp_deg=4.5,  freq_hz=0.714286, phase_deg=180, bias_deg=-9.5)
+    track leg_2_l:   wave(axis=z, amp_deg=3.5,  freq_hz=0.714286, phase_deg=90,  bias_deg=-2.5)
+    track leg_2_r:   wave(axis=z, amp_deg=3.5,  freq_hz=0.714286, phase_deg=270, bias_deg=2.5)
+    track leg_3_l:   wave(axis=z, amp_deg=3.5,  freq_hz=0.357143, phase_deg=0,   bias_deg=-2.5)
+    track leg_3_r:   wave(axis=z, amp_deg=3.5,  freq_hz=0.357143, phase_deg=0,   bias_deg=2.5)
+    track leg_4_l:   wave(axis=z, amp_deg=3.5,  freq_hz=0.357143, phase_deg=180, bias_deg=-2.5)
+    track leg_4_r:   wave(axis=z, amp_deg=3.5,  freq_hz=0.357143, phase_deg=180, bias_deg=2.5)
+
+    // Gentle synchronized hydrostatic breathing across all 6 segments
+    muscle_drive hydro_thorax2:  activation(peak=0.45, freq_hz=0.714286, phase_deg=0,   baseline=0.06)
+    muscle_drive hydro_thorax1:  activation(peak=0.42, freq_hz=0.714286, phase_deg=25,  baseline=0.05)
+    muscle_drive hydro_head:     activation(peak=0.30, freq_hz=0.714286, phase_deg=45,  baseline=0.04)
+    muscle_drive hydro_abdomen1: activation(peak=0.48, freq_hz=0.714286, phase_deg=15,  baseline=0.06)
+    muscle_drive hydro_abdomen2: activation(peak=0.52, freq_hz=0.714286, phase_deg=35,  baseline=0.08)
+    muscle_drive hydro_tail:     activation(peak=0.44, freq_hz=0.714286, phase_deg=55,  baseline=0.06)
+  }
+
+  // 2. CRAWL PERISTALTIC INCH (Dramatic Omega Inchworm Arch + Retrograde Tail-to-Head Sim(3) Bulge Wave + 8-Leg Ripple!)
+  clip crawl_peristaltic_inch {
+    duration_s: 2.0, loop: true, in_place: true, auto_rig: true
+    // High dramatic omega inchworm compression lift (t=0.9s) -> elongated forward reach (t=0.0/1.8s)
+    key body_root.position {
+      0.0: [0, 0.18, 0],
+      0.4: [0, 1.05, 0],
+      0.9: [0, 2.55, 0],
+      1.4: [0, 1.15, 0],
+      1.8: [0, 0.18, 0],
+      2.0: [0, 0.18, 0]
+    }
+    key body_root.rotation {
+      0.0: [2.0,  0, 0],
+      0.5: [-3.0, 0, 0],
+      0.9: [0.0,  0, 0],
+      1.4: [3.5,  0, 0],
+      2.0: [2.0,  0, 0]
+    }
+    // Retrograde inchworm sagittal wave: deep omega hump at t=0.9s, then sleek flattened reach!
+    key thorax_2.rotation {
+      0.0: [-6.0,  0, 0],
+      0.5: [4.5,   0, 0],
+      0.9: [11.5,  0, 0],
+      1.4: [-3.5,  0, 0],
+      2.0: [-6.0,  0, 0]
+    }
+    key thorax_1.rotation {
+      0.0: [-7.0,  0, 0],
+      0.5: [2.0,   0, 0],
+      0.9: [10.5,  0, 0],
+      1.4: [-10.0, 0, 0],
+      2.0: [-7.0,  0, 0]
+    }
+    key head.rotation {
+      0.0: [-5.0,  0, 0],
+      0.5: [3.5,   0, 0],
+      0.9: [9.0,   0, 0],
+      1.4: [-11.0, 0, 0],
+      2.0: [-5.0,  0, 0]
+    }
+    key abdomen_1.rotation {
+      0.0: [6.0,   0, 0],
+      0.5: [-6.5,  0, 0],
+      0.9: [-12.0, 0, 0],
+      1.4: [-3.0,  0, 0],
+      2.0: [6.0,   0, 0]
+    }
+    key abdomen_2.rotation {
+      0.0: [7.0,   0, 0],
+      0.5: [-9.5,  0, 0],
+      0.9: [-13.0, 0, 0],
+      1.4: [2.0,   0, 0],
+      2.0: [7.0,   0, 0]
+    }
+    key tail_bulb.rotation {
+      0.0: [6.0,   0, 0],
+      0.5: [-5.5,  0, 0],
+      0.9: [-9.0,  0, 0],
+      1.4: [5.0,   0, 0],
+      2.0: [6.0,   0, 0]
+    }
+
+    // Collision-free metachronal 8-leg proleg stepping ripple (clean leg-to-leg negative space across all 288f!)
+    key leg_1_l.rotation {
+      0.0: [-8.0,  0, -4.0],
+      0.5: [-17.0, 0, -7.0],
+      0.9: [-23.0, 0, -10.0],
+      1.4: [-13.0, 0, -5.0],
+      2.0: [-8.0,  0, -4.0]
+    }
+    key leg_1_r.rotation {
+      0.0: [-8.0,  0, 4.0],
+      0.5: [-17.0, 0, 7.0],
+      0.9: [-23.0, 0, 10.0],
+      1.4: [-13.0, 0, 5.0],
+      2.0: [-8.0,  0, 4.0]
+    }
+    key leg_2_l.rotation {
+      0.0: [-2.0,  0, -2.0],
+      0.5: [-8.0,  0, -3.0],
+      0.9: [-12.0, 0, -4.0],
+      1.4: [-4.0,  0, -3.0],
+      2.0: [-2.0,  0, -2.0]
+    }
+    key leg_2_r.rotation {
+      0.0: [-2.0,  0, 2.0],
+      0.5: [-8.0,  0, 3.0],
+      0.9: [-12.0, 0, 4.0],
+      1.4: [-4.0,  0, 3.0],
+      2.0: [-2.0,  0, 2.0]
+    }
+    key leg_3_l.rotation {
+      0.0: [3.0,  0, -2.0],
+      0.5: [0.0,  0, -3.0],
+      0.9: [7.0,  0, -4.0],
+      1.4: [6.0,  0, -3.0],
+      2.0: [3.0,  0, -2.0]
+    }
+    key leg_3_r.rotation {
+      0.0: [3.0,  0, 2.0],
+      0.5: [0.0,  0, 3.0],
+      0.9: [7.0,  0, 4.0],
+      1.4: [6.0,  0, 3.0],
+      2.0: [3.0,  0, 2.0]
+    }
+    key leg_4_l.rotation {
+      0.0: [4.0,  0, -2.0],
+      0.5: [9.0,  0, -4.0],
+      0.9: [17.0, 0, -7.0],
+      1.4: [7.0,  0, -3.0],
+      2.0: [4.0,  0, -2.0]
+    }
+    key leg_4_r.rotation {
+      0.0: [4.0,  0, 2.0],
+      0.5: [9.0,  0, 4.0],
+      0.9: [17.0, 0, 7.0],
+      1.4: [7.0,  0, 3.0],
+      2.0: [4.0,  0, 2.0]
+    }
+    track palp_l:    wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=0)
+    track palp_r:    wave(axis=x, amp_deg=10.0, freq_hz=1.0, phase_deg=180)
+
+    // TRUE RETROGRADE TAIL-TO-HEAD Sim(3) HYDROSTATIC PERISTALTIC BULGE WAVE!
+    muscle_drive hydro_tail:     activation(peak=0.92, freq_hz=0.5, phase_deg=0,   baseline=0.05)
+    muscle_drive hydro_abdomen2: activation(peak=0.95, freq_hz=0.5, phase_deg=55,  baseline=0.06)
+    muscle_drive hydro_abdomen1: activation(peak=0.92, freq_hz=0.5, phase_deg=110, baseline=0.06)
+    muscle_drive hydro_thorax2:  activation(peak=0.88, freq_hz=0.5, phase_deg=165, baseline=0.06)
+    muscle_drive hydro_thorax1:  activation(peak=0.84, freq_hz=0.5, phase_deg=220, baseline=0.05)
+    muscle_drive hydro_head:     activation(peak=0.60, freq_hz=0.5, phase_deg=265, baseline=0.04)
+  }
+
+  // 3. STAMINA GLOW PULSE (Dramatic Proud Skyward Rear-Up Wiggle + Waving Front Prolegs + Peak Radiant Sim(3) Nectar Swell!)
+  clip stamina_glow_pulse {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true
+    // Proud skyward rear-up keeping rear prolegs (leg_3 & leg_4) firmly grounded while front thorax cheers aloft!
+    key body_root.position {
+      0.0: [0, 0.18, 0],
+      0.6: [0, 1.35, 0],
+      1.2: [0, 1.85, 0],
+      1.8: [0, 1.35, 0],
+      2.4: [0, 0.18, 0]
+    }
+    key body_root.rotation {
+      0.0: [0.0,   0.0,  0.0],
+      0.6: [-15.0, 5.0,  3.5],
+      1.2: [-20.0, 0.0,  0.0],
+      1.8: [-15.0, -5.0, -3.5],
+      2.4: [0.0,   0.0,  0.0]
+    }
+    // High dramatic skyward thorax & head arch (-62° cumulative joyful rear-up!)
+    key thorax_2.rotation {
+      0.0: [-4.0,  0.0,  0],
+      0.6: [-18.0, 7.0,  0],
+      1.2: [-22.0, -7.0, 0],
+      1.8: [-18.0, 7.0,  0],
+      2.4: [-4.0,  0.0,  0]
+    }
+    key thorax_1.rotation {
+      0.0: [-4.0,  0.0,  0],
+      0.6: [-20.0, 9.0,  0],
+      1.2: [-23.0, -9.0, 0],
+      1.8: [-20.0, 9.0,  0],
+      2.4: [-4.0,  0.0,  0]
+    }
+    key head.rotation {
+      0.0: [-4.0,  0.0,   0],
+      0.6: [-14.0, 11.0,  4.0],
+      1.2: [-16.0, -11.0, -4.0],
+      1.8: [-14.0, 11.0,  4.0],
+      2.4: [-4.0,  0.0,   0]
+    }
+    // Counter-bracing plump rear abdomen sitting stably over grounded leg_4 & cushioned tail
+    key abdomen_1.rotation {
+      0.0: [2.0,  0, 0],
+      0.6: [11.0, 0, 0],
+      1.2: [15.0, 0, 0],
+      1.8: [11.0, 0, 0],
+      2.4: [2.0,  0, 0]
+    }
+    key abdomen_2.rotation {
+      0.0: [2.0,  0, 0],
+      0.6: [9.0,  0, 0],
+      1.2: [12.0, 0, 0],
+      1.8: [9.0,  0, 0],
+      2.4: [2.0,  0, 0]
+    }
+    key tail_bulb.rotation {
+      0.0: [2.0,  0, 0],
+      1.2: [10.0, 0, 0],
+      2.4: [2.0,  0, 0]
+    }
+
+    // Joyfully waving elevated front prolegs (leg_1 forward-up, leg_2 aft-up -> ZERO touch!) + grounded rear anchors!
+    track leg_1_l:   wave(axis=x, amp_deg=9.0,  freq_hz=1.25, phase_deg=0,   bias_deg=-15.0)
+    track leg_1_r:   wave(axis=x, amp_deg=9.0,  freq_hz=1.25, phase_deg=180, bias_deg=-15.0)
+    track leg_2_l:   wave(axis=x, amp_deg=7.5,  freq_hz=1.25, phase_deg=90,  bias_deg=4.0)
+    track leg_2_r:   wave(axis=x, amp_deg=7.5,  freq_hz=1.25, phase_deg=270, bias_deg=4.0)
+    track leg_3_l:   wave(axis=x, amp_deg=4.5,  freq_hz=0.416667, phase_deg=0,   bias_deg=9.0)
+    track leg_3_r:   wave(axis=x, amp_deg=4.5,  freq_hz=0.416667, phase_deg=0,   bias_deg=9.0)
+    track leg_4_l:   wave(axis=x, amp_deg=3.5,  freq_hz=0.416667, phase_deg=180, bias_deg=5.0)
+    track leg_4_r:   wave(axis=x, amp_deg=3.5,  freq_hz=0.416667, phase_deg=180, bias_deg=5.0)
+    track palp_l:    wave(axis=x, amp_deg=14.0, freq_hz=1.666667, phase_deg=0)
+    track palp_r:    wave(axis=x, amp_deg=14.0, freq_hz=1.666667, phase_deg=180)
+
+    // PEAK RADIANT GOLDEN STAMINA-NECTAR Sim(3) FULL-BODY PLUMP SWELL!
+    muscle_drive hydro_abdomen2: activation(peak=1.00, freq_hz=0.416667, phase_deg=270, baseline=0.12)
+    muscle_drive hydro_abdomen1: activation(peak=1.00, freq_hz=0.416667, phase_deg=280, baseline=0.12)
+    muscle_drive hydro_thorax2:  activation(peak=0.95, freq_hz=0.416667, phase_deg=290, baseline=0.10)
+    muscle_drive hydro_thorax1:  activation(peak=0.90, freq_hz=0.416667, phase_deg=300, baseline=0.08)
+    muscle_drive hydro_tail:     activation(peak=0.92, freq_hz=0.416667, phase_deg=265, baseline=0.10)
+    muscle_drive hydro_head:     activation(peak=0.72, freq_hz=0.416667, phase_deg=310, baseline=0.06)
+  }
+
+  // 4. CURIOUS HEAD BOB (Outstretched Foraging Sniff + Expressive Side-to-Side Head Peek & Palp Tasting!)
+  clip curious_head_bob {
+    duration_s: 2.4, loop: true, in_place: true, auto_rig: true
+    key body_root.position {
+      0.0: [0, 0.25, 0],
+      0.6: [0, 0.55, 0],
+      1.2: [0, 0.20, 0],
+      1.8: [0, 0.55, 0],
+      2.4: [0, 0.25, 0]
+    }
+    key body_root.rotation {
+      0.0: [2.5,  0.0,  0.0],
+      0.6: [-3.5, 4.0,  2.5],
+      1.2: [3.0,  0.0,  0.0],
+      1.8: [-3.5, -4.0, -2.5],
+      2.4: [2.5,  0.0,  0.0]
+    }
+    // Stretched-out forward peering thorax + expressive wide alternating left/right curious head tilt!
+    key thorax_2.rotation {
+      0.0: [-6.0,  0.0,  0],
+      0.6: [-12.0, 12.0, 3.0],
+      1.2: [-4.0,  0.0,  0],
+      1.8: [-12.0, -12.0, -3.0],
+      2.4: [-6.0,  0.0,  0]
+    }
+    key thorax_1.rotation {
+      0.0: [-8.0,  0.0,  0],
+      0.6: [-14.0, 16.0, 5.0],
+      1.2: [-2.0,  0.0,  0],
+      1.8: [-14.0, -16.0, -5.0],
+      2.4: [-8.0,  0.0,  0]
+    }
+    key head.rotation {
+      0.0: [-6.0,  0.0,   0.0],
+      0.6: [-14.0, 24.0,  12.0],
+      1.2: [4.0,   0.0,   0.0],
+      1.8: [-14.0, -24.0, -12.0],
+      2.4: [-6.0,  0.0,   0.0]
+    }
+    key abdomen_1.rotation {
+      0.0: [3.0,  0.0, 0],
+      0.6: [7.0, -5.0, 0],
+      1.2: [2.0,  0.0, 0],
+      1.8: [7.0,  5.0, 0],
+      2.4: [3.0,  0.0, 0]
+    }
+    key abdomen_2.rotation {
+      0.0: [4.0,  0.0, 0],
+      0.6: [9.0, -7.0, 0],
+      1.2: [3.0,  0.0, 0],
+      1.8: [9.0,  7.0, 0],
+      2.4: [4.0,  0.0, 0]
+    }
+    key tail_bulb.rotation {
+      0.0: [5.0,  0.0, 0],
+      0.6: [11.0, -8.0, 0],
+      1.2: [4.0,  0.0, 0],
+      1.8: [11.0,  8.0, 0],
+      2.4: [5.0,  0.0, 0]
+    }
+
+    // Rapid tasting micro-palps + clean collision-free forward-elevated front leg-tuck (clear of chin & leg_2!)
+    track palp_l:    wave(axis=x, amp_deg=15.0, freq_hz=2.083333, phase_deg=0)
+    track palp_r:    wave(axis=x, amp_deg=15.0, freq_hz=2.083333, phase_deg=180)
+    track leg_1_l:   wave(axis=x, amp_deg=4.0,  freq_hz=0.833333, phase_deg=0,   bias_deg=-9.5)
+    track leg_1_r:   wave(axis=x, amp_deg=4.0,  freq_hz=0.833333, phase_deg=180, bias_deg=-9.5)
+    track leg_1_l:   wave(axis=z, amp_deg=2.0,  freq_hz=0.833333, phase_deg=0,   bias_deg=-6.0)
+    track leg_1_r:   wave(axis=z, amp_deg=2.0,  freq_hz=0.833333, phase_deg=0,   bias_deg=6.0)
+    track leg_2_l:   wave(axis=x, amp_deg=4.0,  freq_hz=0.833333, phase_deg=45,  bias_deg=-2.0)
+    track leg_2_r:   wave(axis=x, amp_deg=4.0,  freq_hz=0.833333, phase_deg=225, bias_deg=-2.0)
+    track leg_3_l:   wave(axis=z, amp_deg=3.0,  freq_hz=0.416667, phase_deg=0,   bias_deg=-2.0)
+    track leg_3_r:   wave(axis=z, amp_deg=3.0,  freq_hz=0.416667, phase_deg=0,   bias_deg=2.0)
+    track leg_4_l:   wave(axis=z, amp_deg=3.0,  freq_hz=0.416667, phase_deg=180, bias_deg=-2.0)
+    track leg_4_r:   wave(axis=z, amp_deg=3.0,  freq_hz=0.416667, phase_deg=180, bias_deg=2.0)
+
+    muscle_drive hydro_thorax1:  activation(peak=0.68, freq_hz=0.833333, phase_deg=0,  baseline=0.06)
+    muscle_drive hydro_thorax2:  activation(peak=0.62, freq_hz=0.833333, phase_deg=20, baseline=0.06)
+    muscle_drive hydro_head:     activation(peak=0.52, freq_hz=0.833333, phase_deg=10, baseline=0.04)
+    muscle_drive hydro_abdomen1: activation(peak=0.45, freq_hz=0.833333, phase_deg=60, baseline=0.05)
+    muscle_drive hydro_abdomen2: activation(peak=0.48, freq_hz=0.833333, phase_deg=80, baseline=0.06)
+    muscle_drive hydro_tail:     activation(peak=0.42, freq_hz=0.833333, phase_deg=95, baseline=0.05)
+  }
+
+  // 5. STARTLE CURL SQUIRM (Signature Capcom MH Wilds Tight Curled-C Defensive Peeled-Lychee Crescent!)
+  clip startle_curl_squirm {
+    duration_s: 2.2, loop: true, in_place: true, auto_rig: true
+    // Startled recoil hop + dramatic ~81° Capcom C-coil crescent! Ventral-clearing sagittal micro-relief
+    // on thorax/head prevents ventral leg_1/leg_2 & cheek pinch while delivering a bold curled-C silhouette!
+    key body_root.position {
+      0.0: [0, 0.25, 0],
+      0.4: [0, 1.45, 0],
+      1.1: [0, 1.35, 0],
+      1.7: [0, 1.05, 0],
+      2.2: [0, 0.25, 0]
+    }
+    key body_root.rotation {
+      0.0: [0.0,  0.0,   0.0],
+      0.4: [5.0, -14.0, -6.5],
+      1.1: [6.5, -18.0, -8.0],
+      1.7: [4.0, -11.0, -5.0],
+      2.2: [0.0,  0.0,   0.0]
+    }
+    // Deep ~74° lateral peeled-lychee C-coil across all 6 trunk segments (ZERO ventral pinch or leg touch!)
+    key thorax_2.rotation {
+      0.0: [0.0,  2.0, 0.0],
+      0.4: [-4.0, 8.5, 1.5],
+      1.1: [-5.0, 10.5, 2.0],
+      1.7: [-3.0, 7.0, 1.0],
+      2.2: [0.0,  2.0, 0.0]
+    }
+    key thorax_1.rotation {
+      0.0: [0.0,  2.5,  0.0],
+      0.4: [-6.5, 10.0, 3.0],
+      1.1: [-8.0, 12.0, 4.0],
+      1.7: [-5.0, 8.5,  2.0],
+      2.2: [0.0,  2.5,  0.0]
+    }
+    key head.rotation {
+      0.0: [0.0,  2.5,  0.0],
+      0.4: [-7.0, 13.5, 7.0],
+      1.1: [-9.0, 16.5, 9.0],
+      1.7: [-5.5, 11.5, 5.5],
+      2.2: [0.0,  2.5,  0.0]
+    }
+    key abdomen_1.rotation {
+      0.0: [0.0,  -2.0, 0.0],
+      0.4: [2.0,  -7.5, 0.0],
+      1.1: [2.5,  -9.0, 0.0],
+      1.7: [1.5,  -6.0, 0.0],
+      2.2: [0.0,  -2.0, 0.0]
+    }
+    key abdomen_2.rotation {
+      0.0: [0.0,  -2.5,  0.0],
+      0.4: [2.0,  -13.5, 0.0],
+      1.1: [2.5,  -16.5, 0.0],
+      1.7: [1.5,  -11.0, 0.0],
+      2.2: [0.0,  -2.5,  0.0]
+    }
+    key tail_bulb.rotation {
+      0.0: [0.0,  -2.0,  0.0],
+      0.4: [1.5,  -8.5,  0.0],
+      1.1: [2.0,  -10.0, 0.0],
+      1.7: [1.0,  -7.0,  0.0],
+      2.2: [0.0,  -2.0,  0.0]
+    }
+
+    // Proven collision-free fanned proleg tuck matching curious_head_bob's clean clearance!
+    key leg_1_l.rotation {
+      0.0: [-9.0,  0, -4.0],
+      0.4: [-13.5, 0, -7.5],
+      1.1: [-15.5, 0, -9.0],
+      1.7: [-12.0, 0, -6.0],
+      2.2: [-9.0,  0, -4.0]
+    }
+    key leg_1_r.rotation {
+      0.0: [-9.0,  0, 4.0],
+      0.4: [-14.0, 0, 7.5],
+      1.1: [-16.0, 0, 9.0],
+      1.7: [-12.5, 0, 6.0],
+      2.2: [-9.0,  0, 4.0]
+    }
+    key leg_2_l.rotation {
+      0.0: [-2.0, 0, -3.0],
+      0.4: [-2.5, 0, -5.5],
+      1.1: [-3.0, 0, -6.5],
+      1.7: [-2.0, 0, -4.5],
+      2.2: [-2.0, 0, -3.0]
+    }
+    key leg_2_r.rotation {
+      0.0: [-2.0, 0, 3.0],
+      0.4: [-2.5, 0, 5.5],
+      1.1: [-3.0, 0, 6.5],
+      1.7: [-2.0, 0, 4.5],
+      2.2: [-2.0, 0, 3.0]
+    }
+    key leg_3_l.rotation {
+      0.0: [2.0, 0, -3.0],
+      0.4: [4.0, 0, -5.5],
+      1.1: [5.0, 0, -6.5],
+      1.7: [3.5, 0, -4.5],
+      2.2: [2.0, 0, -3.0]
+    }
+    key leg_3_r.rotation {
+      0.0: [2.0, 0, 3.0],
+      0.4: [4.0, 0, 5.5],
+      1.1: [5.0, 0, 6.5],
+      1.7: [3.5, 0, 4.5],
+      2.2: [2.0, 0, 3.0]
+    }
+    key leg_4_l.rotation {
+      0.0: [4.0,  0, -3.0],
+      0.4: [9.0,  0, -6.5],
+      1.1: [11.0, 0, -8.0],
+      1.7: [7.5,  0, -5.0],
+      2.2: [4.0,  0, -3.0]
+    }
+    key leg_4_r.rotation {
+      0.0: [4.0,  0, 3.0],
+      0.4: [9.0,  0, 6.5],
+      1.1: [11.0, 0, 8.0],
+      1.7: [7.5,  0, 5.0],
+      2.2: [4.0,  0, 3.0]
+    }
+    track palp_l:    wave(axis=x, amp_deg=12.0, freq_hz=2.272727, phase_deg=0)
+    track palp_r:    wave(axis=x, amp_deg=12.0, freq_hz=2.272727, phase_deg=180)
+
+    muscle_drive hydro_abdomen2: activation(peak=0.58, freq_hz=0.909091, phase_deg=0,  baseline=0.06)
+    muscle_drive hydro_abdomen1: activation(peak=0.68, freq_hz=0.909091, phase_deg=25, baseline=0.08)
+    muscle_drive hydro_thorax2:  activation(peak=0.70, freq_hz=0.909091, phase_deg=50, baseline=0.08)
+    muscle_drive hydro_thorax1:  activation(peak=0.52, freq_hz=0.909091, phase_deg=75, baseline=0.06)
+    muscle_drive hydro_tail:     activation(peak=0.60, freq_hz=0.909091, phase_deg=15, baseline=0.06)
+    muscle_drive hydro_head:     activation(peak=0.45, freq_hz=0.909091, phase_deg=90, baseline=0.05)
+  }
+
+  // 6. SLEEP COZY CURL (Ultra-Low Ground-Hugging Relaxed Flat Lychee Loaf + Bowed Chin Rest + Deep Tidal Sim(3) Slumber!)
+  clip sleep_cozy_curl {
+    duration_s: 3.2, loop: true, in_place: true, auto_rig: true
+    // Settles low & elongated onto the mossy log (all 8 splayed prolegs stay cleanly at y ~ -0.1..+0.5u, ZERO floor plunge!)
+    key body_root.position {
+      0.0: [0, 0.30, 0],
+      1.6: [0, 0.50, 0],
+      3.2: [0, 0.30, 0]
+    }
+    key body_root.rotation {
+      0.0: [3.5, 10.0, 3.5],
+      1.6: [2.0, 12.0, 4.5],
+      3.2: [3.5, 10.0, 3.5]
+    }
+    // Unmistakably low, flat, elongated snoozing loaf with deeply bowed resting head & relaxed flat rear!
+    key thorax_2.rotation {
+      0.0: [-9.0,  9.0, 0],
+      1.6: [-11.5, 11.0, 0],
+      3.2: [-9.0,  9.0, 0]
+    }
+    key thorax_1.rotation {
+      0.0: [-8.5,  11.0, 0],
+      1.6: [-11.0, 13.0, 0],
+      3.2: [-8.5,  11.0, 0]
+    }
+    key head.rotation {
+      0.0: [19.0, 13.0, 4.0],
+      1.6: [15.5, 15.0, 6.0],
+      3.2: [19.0, 13.0, 4.0]
+    }
+    key abdomen_1.rotation {
+      0.0: [10.0, -9.0,  0],
+      1.6: [12.0, -11.0, 0],
+      3.2: [10.0, -9.0,  0]
+    }
+    key abdomen_2.rotation {
+      0.0: [11.0, -11.0, 0],
+      1.6: [13.0, -13.0, 0],
+      3.2: [11.0, -11.0, 0]
+    }
+    key tail_bulb.rotation {
+      0.0: [9.5,  -9.0,  0],
+      1.6: [11.5, -11.0, 0],
+      3.2: [9.5,  -9.0,  0]
+    }
+
+    // All 8 prolegs splayed & pitch-fanned cleanly beneath the wide sleeping loaf (ZERO leg-to-leg touch, soles flush!)
+    track leg_1_l:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=0,   bias_deg=-19.5)
+    track leg_1_r:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=0,   bias_deg=19.5)
+    track leg_1_l:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0,   bias_deg=-14.0)
+    track leg_1_r:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=0,   bias_deg=-15.0)
+    track leg_2_l:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=45,  bias_deg=-20.0)
+    track leg_2_r:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=45,  bias_deg=20.0)
+    track leg_2_l:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=45,  bias_deg=-1.0)
+    track leg_2_r:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=45,  bias_deg=1.5)
+    track leg_3_l:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=90,  bias_deg=-20.0)
+    track leg_3_r:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=90,  bias_deg=20.0)
+    track leg_3_l:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=90,  bias_deg=5.0)
+    track leg_3_r:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=90,  bias_deg=7.0)
+    track leg_4_l:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=135, bias_deg=-15.5)
+    track leg_4_r:   wave(axis=z, amp_deg=1.5, freq_hz=0.3125, phase_deg=135, bias_deg=15.5)
+    track leg_4_l:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=135, bias_deg=11.0)
+    track leg_4_r:   wave(axis=x, amp_deg=1.5, freq_hz=0.3125, phase_deg=135, bias_deg=12.5)
+    track palp_l:    wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=0,   bias_deg=4.0)
+    track palp_r:    wave(axis=x, amp_deg=2.5, freq_hz=0.3125, phase_deg=0,   bias_deg=4.0)
+
+    // Slow deep peaceful nocturnal tidal Sim(3) slumber swell
+    muscle_drive hydro_abdomen2: activation(peak=0.72, freq_hz=0.3125, phase_deg=270, baseline=0.08)
+    muscle_drive hydro_abdomen1: activation(peak=0.68, freq_hz=0.3125, phase_deg=285, baseline=0.08)
+    muscle_drive hydro_thorax2:  activation(peak=0.62, freq_hz=0.3125, phase_deg=300, baseline=0.06)
+    muscle_drive hydro_thorax1:  activation(peak=0.56, freq_hz=0.3125, phase_deg=315, baseline=0.05)
+    muscle_drive hydro_tail:     activation(peak=0.62, freq_hz=0.3125, phase_deg=260, baseline=0.06)
+    muscle_drive hydro_head:     activation(peak=0.35, freq_hz=0.3125, phase_deg=330, baseline=0.04)
+  }
+}

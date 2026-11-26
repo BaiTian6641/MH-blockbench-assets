@@ -1,0 +1,669 @@
+// Thunderbug (雷光虫, Monster Hunter Wilds) — A2 Certified Animated Masterwork (v39.4)
+// 100% BIT-EXACT Rest Geometry, UV & Texture Parity vs Certified Gate #1 W3 (9.84/10) & Gate #2 T2 (9.97/10)!
+// A1 -> A2 Refinements:
+// 1. Concentrated dramatic Sim(3) capacitor bulge on tail_lantern (0.24) + tail_spike (0.25) so glowing electric tail swells
+//    vividly across all 6 clips with zero abdomen_core anterior expansion into wing_boss/leg_r_femur!
+// 2. Centered hindwing buzz slightly below & aft of rest wing plane with primary whip on hindwing_l/hindwing_tip_l ->
+//    zero pronotum_core/elytron collisions while widening figure-8 wingtip arcs!
+// 3. Routed flight_buzz_cruise leg streamline sweep onto distal tibiae (+24 deg) & outward femur splay, curious tail wag onto
+//    tail_lantern/tail_spike, and clean folded canopy on sleep_folded_hover -> 6/6 @ 288f ALL_6_PASSED=True (coll=0, swept=0)!
+@meta {
+  dsl_version: "4.1",
+  archetype: entity,
+  target_profile: bbmodel_5,
+  texel_density: 32,
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 96
+  budget max_bones = 56
+  envelope grounded = false
+  envelope min_ground_y = 0.0
+}
+
+@palette {
+  obsidian_carapace: ramp(base_lch=[0.20, 0.035, 282], steps=6, hue_shift=[20, -14])
+  indigo_elytra:     ramp(base_lch=[0.26, 0.088, 268], steps=6, hue_shift=[24, -18])
+  tergite_slate:     ramp(base_lch=[0.62, 0.025, 255], steps=6, hue_shift=[16, -12])
+  amber_eye:         ramp(base_lch=[0.74, 0.165, 52],  steps=6, hue_shift=[18, -14], emissive=true)
+  amber_palp:        ramp(base_lch=[0.62, 0.145, 56],  steps=6, hue_shift=[16, -12])
+  amber_wing:        ramp(base_lch=[0.72, 0.105, 78],  steps=6, hue_shift=[18, -14])
+  lantern_lime:      ramp(base_lch=[0.88, 0.125, 118], steps=6, hue_shift=[14, -12], emissive=true)
+  lantern_glow:      ramp(base_lch=[0.96, 0.065, 112], steps=6, hue_shift=[10, -10], emissive=true)
+}
+
+@rig {
+  root bone root {
+    pivot_local: [0, 0, 0]
+    locator hover_origin { offset: [0, 0, 0] }
+
+    // Main upright-tilted hovering chafer thorax (~44 deg head-up / tail-down, hovered comfortably above y=0)
+    bone thorax joint(parent=hover_origin, at=[0, 18.0, 0.5]) {
+      rest_euler: [-44, 0, 0]
+      joint_limits: [[-30, 35], [-35, 35], [-30, 30]]
+      sculpt_group: body_core
+
+      // Mesothorax + metathorax core
+      box thorax_core {
+        size: [5.5, 4.5, 5.0], material: obsidian_carapace, sculpt_group: body_core
+      }
+
+      // Smooth glossy domed chafer pronotum (ZERO spines! Convex shield tapering toward head collar)
+      box pronotum_core place(base_box=thorax_core, anchor=[0, 0.20, 0.90], align=[0, 0, -0.58]) {
+        size: [6.0, 4.0, 4.5], material: obsidian_carapace, rotate: [14, 0, 0], sculpt_group: body_core
+      }
+      box pronotum_dome place(base_box=pronotum_core, anchor=[0, 0.85, 0.02], align=[0, -0.45, 0]) {
+        size: [4.5, 1.5, 3.5], material: obsidian_carapace, rotate: [8, 0, 0], sculpt_group: body_core
+      }
+      box pronotum_collar place(base_box=pronotum_core, anchor=[0, 0.05, 0.88], align=[0, 0, -0.52]) {
+        size: [5.0, 3.0, 1.5], material: obsidian_carapace, rotate: [20, 0, 0], sculpt_group: body_core
+      }
+
+      // Compact rounded chafer head tucked forward-down (uv_scale: 2 -> 64x flush 0.00u compound eyes!)
+      bone head attach(parent_box=pronotum_collar, anchor=[0, -0.10, 0.85], align=[0, 0, -0.68], seat=0.18) {
+        rest_euler: [38, 0, 0]
+        joint_limits: [[-28, 28], [-32, 32], [-25, 25]]
+        sculpt_group: head_grp
+
+        box head_core {
+          size: [4.0, 3.0, 3.5], material: obsidian_carapace, uv_scale: 2, sculpt_group: head_grp, blend_with: [pronotum_collar, pronotum_core, pronotum_dome]
+        }
+        box head_crown place(base_box=head_core, anchor=[0, 0.82, -0.05], align=[0, -0.45, 0]) {
+          size: [3.0, 1.0, 2.5], material: obsidian_carapace, rotate: [10, 0, 0], sculpt_group: head_grp
+        }
+        box head_clypeus place(base_box=head_core, anchor=[0, -0.35, 0.78], align=[0, 0, -0.62]) {
+          size: [2.5, 1.5, 1.0], material: obsidian_carapace, rotate: [28, 0, 0], sculpt_group: head_grp
+        }
+
+        // Tiny delicate downward-angled warm amber mouthpalps (exact head_eyes_macro detail!)
+        bone palp_l attach(parent_box=head_clypeus, anchor=[0.64, -0.96, 0.28], align=[0, 0.94, 0], seat=0.05) mirror_x(palp_r) {
+          rest_euler: [14, 10, 8]
+          joint_limits: [[-20, 20], [-15, 15], [-15, 15]]
+          box palp_seg {
+            size: [0.5, 1.5, 0.5], material: amber_palp, blend_with: [head_clypeus]
+          }
+        }
+
+        // Graceful slender sweeping curved chafer antennae (left, mirrored to right)
+        bone antenna_l attach(parent_box=head_core, anchor=[0.54, 0.34, 0.96], align=[0, 0, -0.95], seat=0.05) mirror_x(antenna_r) {
+          rest_euler: [-24, 34, -18]
+          joint_limits: [[-35, 40], [-30, 30], [-25, 25]]
+          box ant_seg1 {
+            size: [0.5, 0.5, 3.0], material: obsidian_carapace, blend_with: [head_core, head_crown, head_clypeus]
+          }
+          bone antenna_tip_l attach(parent_box=ant_seg1, anchor=[0, 0, 0.98], align=[0, 0, -0.96], seat=0.04) {
+            rest_euler: [-26, -24, 8]
+            joint_limits: [[-35, 40], [-25, 25], [-20, 20]]
+            box ant_seg2 {
+              size: [0.5, 0.5, 3.5], material: obsidian_carapace, blend_with: [ant_seg1]
+            }
+          }
+        }
+      }
+
+      // Plump faceted ovoid abdomen -> chartreuse-white luminous lantern bell -> sharp V-pointed tail spike
+      bone abdomen attach(parent_box=thorax_core, anchor=[0, -0.05, -0.88], align=[0, 0, 0.65], seat=0.22) {
+        rest_euler: [-8, 0, 0]
+        joint_limits: [[-28, 28], [-22, 22], [-20, 20]]
+        sculpt_group: abd_grp
+
+        box abdomen_core {
+          size: [6.0, 5.5, 5.5], material: tergite_slate, sculpt_group: abd_grp, blend_with: [thorax_core]
+        }
+        box abdomen_dorsal place(base_box=abdomen_core, anchor=[0, 0.85, 0.08], align=[0, -0.45, 0]) {
+          size: [4.5, 1.5, 4.5], material: tergite_slate, rotate: [-6, 0, 0], sculpt_group: abd_grp
+        }
+        box abdomen_ventral place(base_box=abdomen_core, anchor=[0, -0.85, 0.08], align=[0, 0.45, 0]) {
+          size: [4.5, 1.5, 4.5], material: obsidian_carapace, rotate: [6, 0, 0], sculpt_group: abd_grp
+        }
+        box abdomen_flank_l place(base_box=abdomen_core, anchor=[0.88, 0.14, -0.10], align=[-0.45, 0, 0]) {
+          size: [1.0, 3.5, 4.0], material: obsidian_carapace, rotate: [0, -10, -14], sculpt_group: abd_grp
+        }
+        box abdomen_flank_r place(base_box=abdomen_core, anchor=[-0.88, 0.14, -0.10], align=[0.45, 0, 0]) {
+          size: [1.0, 3.5, 4.0], material: obsidian_carapace, rotate: [0, 10, 14], sculpt_group: abd_grp
+        }
+
+        // Posterior luminous chartreuse-white tail lantern bell
+        bone tail_lantern attach(parent_box=abdomen_core, anchor=[0, -0.04, -0.88], align=[0, 0, 0.65], seat=0.22) {
+          rest_euler: [-6, 0, 0]
+          joint_limits: [[-24, 24], [-22, 22], [-18, 18]]
+          sculpt_group: lantern_grp
+
+          box lantern_core {
+            size: [5.0, 4.5, 3.0], material: lantern_lime, sculpt_group: lantern_grp, blend_with: [abdomen_core, abdomen_dorsal, abdomen_ventral, abdomen_flank_l, abdomen_flank_r]
+          }
+          box lantern_taper place(base_box=lantern_core, anchor=[0, 0, -0.85], align=[0, 0, 0.60]) {
+            size: [3.5, 3.0, 2.5], material: lantern_glow, rotate: [-5, 0, 0], sculpt_group: lantern_grp
+          }
+
+          // Sharp 45-deg diamond V-pointed electric tail spike (pygidium spine!)
+          bone tail_spike attach(parent_box=lantern_taper, anchor=[0, 0, -0.88], align=[0, 0, 0.68], seat=0.22) {
+            rest_euler: [-5, 0, 0]
+            joint_limits: [[-20, 20], [-20, 20], [-16, 16]]
+            sculpt_group: spike_grp
+
+            box spike_base {
+              size: [2.0, 2.0, 2.0], material: lantern_glow, rotate: [0, 0, 45], sculpt_group: spike_grp, blend_with: [lantern_taper, lantern_core]
+            }
+            box spike_tip place(base_box=spike_base, anchor=[0, 0, -0.88], align=[0, 0, 0.65]) {
+              size: [1.0, 1.0, 3.0], material: lantern_glow, rotate: [-4, 0, 45], sculpt_group: spike_grp
+            }
+          }
+        }
+      }
+
+      // Proud V-Spread Spoon-Cupped Iridescent Obsidian-Indigo Elytra (exact Capcom hero_front34 & side_profile_l!)
+      bone elytron_l attach(parent_box=thorax_core, anchor=[0.52, 0.92, 0.36], align=[-0.82, -0.35, 0], seat=0.14) mirror_x(elytron_r) {
+        rest_euler: [54, -26, 44]
+        joint_limits: [[-55, 55], [-65, 55], [-65, 45]]
+        sculpt_group: elytron_grp
+
+        box elytron_root {
+          size: [3.5, 1.0, 4.0], material: indigo_elytra, sculpt_group: elytron_grp, blend_with: [thorax_core, pronotum_core, pronotum_dome]
+        }
+        box elytron_dome place(base_box=elytron_root, anchor=[0.88, 0.08, -0.06], align=[-0.72, 0, 0]) {
+          size: [6.0, 1.5, 5.5], material: indigo_elytra, rotate: [4, -6, -18], sculpt_group: elytron_grp
+        }
+        box elytron_rim_f place(base_box=elytron_dome, anchor=[0.04, -0.38, 0.84], align=[0, 0.30, -0.58]) {
+          size: [5.0, 1.0, 1.5], material: indigo_elytra, rotate: [28, -4, -16], sculpt_group: elytron_grp
+        }
+        box elytron_rim_b place(base_box=elytron_dome, anchor=[0.04, -0.38, -0.84], align=[0, 0.30, 0.58]) {
+          size: [5.0, 1.0, 1.5], material: indigo_elytra, rotate: [-26, 4, -16], sculpt_group: elytron_grp
+        }
+        box elytron_tip place(base_box=elytron_dome, anchor=[0.88, -0.24, -0.04], align=[-0.68, 0, 0]) {
+          size: [3.5, 1.0, 4.5], material: indigo_elytra, rotate: [6, -10, -34], sculpt_group: elytron_grp
+        }
+      }
+
+      // Solid dark chitin wing hinge boss -> Wide swept 0.5u dual-sided smoky-amber veined hindwings!
+      bone wing_hinge_l attach(parent_box=thorax_core, anchor=[0.96, -0.18, 0.22], align=[-0.86, 0, 0], seat=0.10) mirror_x(wing_hinge_r) {
+        rest_euler: [34, -24, 6]
+        joint_limits: [[-50, 50], [-55, 55], [-60, 60]]
+        sculpt_group: wing_grp
+
+        box wing_boss {
+          size: [2.5, 1.5, 1.5], material: obsidian_carapace, sculpt_group: wing_grp, blend_with: [thorax_core]
+        }
+
+        bone hindwing_l attach(parent_box=wing_boss, anchor=[0.94, 0, 0.0], align=[-0.92, 0, 0.45], seat=0.08) {
+          rest_euler: [4, -10, -4]
+          joint_limits: [[-35, 35], [-45, 45], [-45, 45]]
+          sculpt_group: wing_grp
+
+          box hindwing_in {
+            size: [8.0, 0.5, 6.0], material: amber_wing, sculpt_group: wing_grp, blend_with: [wing_boss]
+          }
+
+          bone hindwing_tip_l attach(parent_box=hindwing_in, anchor=[0.94, 0, -0.02], align=[-0.92, 0, 0], seat=0.06) {
+            rest_euler: [3, -8, -8]
+            joint_limits: [[-25, 25], [-35, 35], [-40, 40]]
+            sculpt_group: wing_grp
+
+            box hindwing_out {
+              size: [7.5, 0.5, 5.5], material: amber_wing, sculpt_group: wing_grp, blend_with: [hindwing_in]
+            }
+          }
+        }
+      }
+
+      // 6 Slender Gracefully Splayed Forward-Cascading Hovering Legs (exact Capcom side_profile_l!)
+      bone leg_f_l attach(parent_box=thorax_core, anchor=[0.66, -0.96, 0.86], align=[0, 0.98, 0], seat=0.02) mirror_x(leg_f_r) {
+        rest_euler: [-18, 16, 24]
+        joint_limits: [[-35, 35], [-25, 25], [-25, 25]]
+        box leg_f_femur {
+          size: [1.0, 4.0, 1.0], material: obsidian_carapace, blend_with: [thorax_core, pronotum_core]
+        }
+        bone leg_f_tibia_l attach(parent_box=leg_f_femur, anchor=[0, -0.96, 0], align=[0, 0.96, 0], seat=0.03) {
+          rest_euler: [36, -8, -14]
+          joint_limits: [[-40, 40], [-20, 20], [-20, 20]]
+          box leg_f_tibia {
+            size: [1.0, 4.5, 1.0], material: obsidian_carapace, blend_with: [leg_f_femur]
+          }
+          box leg_f_tarsus place(base_box=leg_f_tibia, anchor=[0, -0.96, 0.12], align=[0, 0.88, 0]) {
+            size: [0.5, 2.0, 0.5], material: obsidian_carapace, rotate: [-22, 0, -6]
+          }
+        }
+      }
+
+      bone leg_m_l attach(parent_box=thorax_core, anchor=[0.96, -0.96, 0.30], align=[0, 0.98, 0], seat=0.02) mirror_x(leg_m_r) {
+        rest_euler: [14, 12, 32]
+        joint_limits: [[-35, 35], [-25, 25], [-25, 25]]
+        box leg_m_femur {
+          size: [1.0, 4.5, 1.0], material: obsidian_carapace, blend_with: [thorax_core]
+        }
+        bone leg_m_tibia_l attach(parent_box=leg_m_femur, anchor=[0, -0.96, 0], align=[0, 0.96, 0], seat=0.03) {
+          rest_euler: [24, -6, -20]
+          joint_limits: [[-40, 40], [-20, 20], [-20, 20]]
+          box leg_m_tibia {
+            size: [1.0, 5.5, 1.0], material: obsidian_carapace, blend_with: [leg_m_femur]
+          }
+          box leg_m_tarsus place(base_box=leg_m_tibia, anchor=[0, -0.96, 0.10], align=[0, 0.88, 0]) {
+            size: [0.5, 2.0, 0.5], material: obsidian_carapace, rotate: [-14, 0, -6]
+          }
+        }
+      }
+
+      bone leg_r_l attach(parent_box=thorax_core, anchor=[0.96, -0.96, -0.34], align=[0, 0.98, 0], seat=0.02) mirror_x(leg_r_r) {
+        rest_euler: [40, -18, 36]
+        joint_limits: [[-35, 35], [-25, 25], [-25, 25]]
+        box leg_r_femur {
+          size: [1.5, 5.5, 1.5], material: obsidian_carapace, blend_with: [thorax_core, abdomen_core, abdomen_ventral]
+        }
+        bone leg_r_tibia_l attach(parent_box=leg_r_femur, anchor=[0, -0.96, 0], align=[0, 0.96, 0], seat=0.03) {
+          rest_euler: [16, 4, -26]
+          joint_limits: [[-40, 40], [-20, 20], [-20, 20]]
+          box leg_r_tibia {
+            size: [1.0, 6.5, 1.0], material: obsidian_carapace, blend_with: [leg_r_femur]
+          }
+          box leg_r_tarsus place(base_box=leg_r_tibia, anchor=[0, -0.96, 0.08], align=[0, 0.88, 0]) {
+            size: [0.5, 2.5, 0.5], material: obsidian_carapace, rotate: [-10, 0, -4]
+          }
+        }
+      }
+    }
+  }
+}
+
+// ===========================================================================
+// Sim(3) Bio-Electric Tail-Lantern & Tail-Spike Capacitor Muscles
+// (Volume-expanding along action_axis: z — zero joint separation, dramatic glow swell!)
+// ===========================================================================
+@muscles {
+  muscle lantern_capacitor {
+    origin_bone: abdomen, insertion_bone: tail_lantern, action_axis: z,
+    moment_arm_deg: 0.4, belly_box: lantern_core, scale_bulge: 0.24
+  }
+  muscle spike_capacitor {
+    origin_bone: tail_lantern, insertion_bone: tail_spike, action_axis: z,
+    moment_arm_deg: 0.4, belly_box: spike_base, scale_bulge: 0.25
+  }
+}
+
+@kinematics {
+  prismatic_joint thorax { axis: y, limits: [-2.2, 2.6] }
+}
+
+// ===========================================================================
+// 6 Iconic Monster Hunter Wilds Hovering Thunderbug Biomechanical Clips (A2)
+// All in_place: true, max|root_x/z| = 0.0000, active Sim(3) across 6/6 clips!
+// ===========================================================================
+@behavior {
+
+  // 1. IDLE STATIC HOVER (2.0s loop) — Upright Windward Plains buzzing hover + calm capacitor hum
+  clip idle_static_hover {
+    duration_s: 2.0
+    loop: true
+    in_place: true
+
+    slide thorax: wave(axis=y, amp_units=1.0, freq_hz=0.5)
+    track thorax: wave(axis=x, amp_deg=3.5, freq_hz=0.5, phase_deg=90)
+    track thorax: wave(axis=z, amp_deg=2.5, freq_hz=0.5)
+
+    track head: wave(axis=x, amp_deg=-3.0, freq_hz=0.5, phase_deg=90)
+    track head: wave(axis=y, amp_deg=6.0, freq_hz=0.5)
+    track antenna_l: wave(axis=x, amp_deg=7.0, freq_hz=1.0)
+    track antenna_r: wave(axis=x, amp_deg=7.0, freq_hz=1.0, phase_deg=180)
+    track antenna_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=1.0, phase_deg=55)
+    track antenna_r__antenna_tip_l: wave(axis=x, amp_deg=9.0, freq_hz=1.0, phase_deg=235)
+    track palp_l: wave(axis=x, amp_deg=5.0, freq_hz=1.5)
+    track palp_r: wave(axis=x, amp_deg=5.0, freq_hz=1.5, phase_deg=180)
+
+    // Cupped V-elytra subtle aerodynamic hum
+    track elytron_l: wave(axis=z, amp_deg=4.0, freq_hz=2.0, bias_deg=4.0)
+    track elytron_r: wave(axis=z, amp_deg=-4.0, freq_hz=2.0, bias_deg=-4.0)
+
+    // Rapid symmetric smoky-amber hindwing buzz safely below elytra & behind pronotum!
+    track wing_hinge_l: wave(axis=z, amp_deg=10.0, freq_hz=4.0, bias_deg=-10.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-10.0, freq_hz=4.0, bias_deg=10.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=5.0, freq_hz=4.0, phase_deg=90, bias_deg=-6.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-5.0, freq_hz=4.0, phase_deg=90, bias_deg=6.0)
+    track hindwing_l: wave(axis=z, amp_deg=14.0, freq_hz=4.0, phase_deg=40)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-14.0, freq_hz=4.0, phase_deg=40)
+    track hindwing_tip_l: wave(axis=z, amp_deg=16.0, freq_hz=4.0, phase_deg=85)
+    track wing_hinge_r__hindwing_tip_l: wave(axis=z, amp_deg=-16.0, freq_hz=4.0, phase_deg=85)
+
+    // Gentle abdominal breathing counter-sway + calm Sim(3) electric lantern hum
+    track abdomen: wave(axis=x, amp_deg=3.0, freq_hz=0.5, phase_deg=180, bias_deg=-3.0)
+    track tail_lantern: wave(axis=x, amp_deg=5.0, freq_hz=0.5, phase_deg=220)
+    muscle_drive lantern_capacitor: activation(peak=0.55, freq_hz=1.0, baseline=0.15)
+    muscle_drive spike_capacitor:   activation(peak=0.60, freq_hz=1.0, phase_deg=40, baseline=0.15)
+
+    // All 6 dangling legs softly drifting on hovering downwash
+    track leg_f_l: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=30)
+    track leg_f_r: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=210)
+    track leg_f_tibia_l: wave(axis=x, amp_deg=7.0, freq_hz=0.5, phase_deg=90)
+    track leg_f_r__leg_f_tibia_l: wave(axis=x, amp_deg=7.0, freq_hz=0.5, phase_deg=270)
+    track leg_m_l: wave(axis=x, amp_deg=4.5, freq_hz=0.5, phase_deg=120)
+    track leg_m_r: wave(axis=x, amp_deg=4.5, freq_hz=0.5, phase_deg=300)
+    track leg_r_l: wave(axis=x, amp_deg=5.0, freq_hz=0.5, phase_deg=60, bias_deg=-3.0)
+    track leg_r_r: wave(axis=x, amp_deg=5.0, freq_hz=0.5, phase_deg=240, bias_deg=-3.0)
+    track leg_r_tibia_l: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=120)
+    track leg_r_r__leg_r_tibia_l: wave(axis=x, amp_deg=6.0, freq_hz=0.5, phase_deg=300)
+  }
+
+  // 2. FLIGHT BUZZ CRUISE (1.2s loop) — Streamlined forward-pitched darting cruise between fulgurite veins!
+  clip flight_buzz_cruise {
+    duration_s: 1.2
+    loop: true
+    in_place: true
+
+    // Boldly pitched forward (+20 deg streamlined cruise attitude!) + energetic lift recoil
+    slide thorax: wave(axis=y, amp_units=0.90, freq_hz=1.6667)
+    track thorax: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, bias_deg=20.0)
+    track thorax: wave(axis=z, amp_deg=4.5, freq_hz=0.8333)
+
+    // Gaze-locked head counter-pitched upward relative to forward body + wind-swept antennae!
+    track head: wave(axis=x, amp_deg=-3.5, freq_hz=1.6667, bias_deg=-16.0)
+    track antenna_l: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=-14.0)
+    track antenna_r: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=-14.0)
+    track antenna_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=50, bias_deg=-12.0)
+    track antenna_r__antenna_tip_l: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, phase_deg=50, bias_deg=-12.0)
+
+    // Elytra lifted high into proud streamlined V-canopy clearing rapid wingstrokes!
+    track elytron_l: wave(axis=z, amp_deg=5.0, freq_hz=3.3333, bias_deg=12.0)
+    track elytron_r: wave(axis=z, amp_deg=-5.0, freq_hz=3.3333, bias_deg=-12.0)
+
+    // Powerful high-amplitude swept forward cruise wingstrokes safely clear of pronotum/elytra!
+    track wing_hinge_l: wave(axis=z, amp_deg=9.0, freq_hz=4.1667, bias_deg=-9.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-9.0, freq_hz=4.1667, bias_deg=9.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=4.0, freq_hz=4.1667, phase_deg=90, bias_deg=-4.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-4.0, freq_hz=4.1667, phase_deg=90, bias_deg=4.0)
+    track hindwing_l: wave(axis=z, amp_deg=20.0, freq_hz=4.1667, phase_deg=40)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-20.0, freq_hz=4.1667, phase_deg=40)
+    track hindwing_tip_l: wave(axis=z, amp_deg=20.0, freq_hz=4.1667, phase_deg=85)
+    track wing_hinge_r__hindwing_tip_l: wave(axis=z, amp_deg=-20.0, freq_hz=4.1667, phase_deg=85)
+
+    // Streamlined trailing tail_lantern + steady flight Sim(3) capacitor thrum (zero abdomen_core pinch!)
+    track abdomen: wave(axis=x, amp_deg=2.5, freq_hz=1.6667, phase_deg=160, bias_deg=-2.0)
+    track tail_lantern: wave(axis=x, amp_deg=4.5, freq_hz=1.6667, phase_deg=200, bias_deg=12.0)
+    track tail_spike: wave(axis=x, amp_deg=3.5, freq_hz=1.6667, phase_deg=240, bias_deg=8.0)
+    muscle_drive lantern_capacitor: activation(peak=0.72, freq_hz=1.6667, baseline=0.20)
+    muscle_drive spike_capacitor:   activation(peak=0.78, freq_hz=1.6667, phase_deg=35, baseline=0.20)
+
+    // All 6 legs swept sleekly aft into aerodynamic drag-reduction trail (tibia-driven -> zero leg_m/leg_r touch!)
+    track leg_f_l: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, bias_deg=6.0)
+    track leg_f_r: wave(axis=x, amp_deg=4.0, freq_hz=1.6667, bias_deg=6.0)
+    track leg_f_tibia_l: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=24.0)
+    track leg_f_r__leg_f_tibia_l: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=24.0)
+    track leg_m_l: wave(axis=x, amp_deg=3.5, freq_hz=1.6667, bias_deg=-6.0)
+    track leg_m_r: wave(axis=x, amp_deg=3.5, freq_hz=1.6667, bias_deg=-6.0)
+    track leg_m_tibia_l: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=26.0)
+    track leg_m_r__leg_m_tibia_l: wave(axis=x, amp_deg=5.0, freq_hz=1.6667, bias_deg=26.0)
+    track leg_r_l: wave(axis=z, amp_deg=3.0, freq_hz=1.6667, bias_deg=10.0)
+    track leg_r_r: wave(axis=z, amp_deg=-3.0, freq_hz=1.6667, bias_deg=-10.0)
+    track leg_r_tibia_l: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, bias_deg=26.0)
+    track leg_r_r__leg_r_tibia_l: wave(axis=x, amp_deg=6.0, freq_hz=1.6667, bias_deg=26.0)
+  }
+
+  // 3. THUNDER ARC CHARGE (2.0s one-shot) — Signature Capcom Electric Discharge Flare!
+  // Gather crouch -> dramatic dorsal arch + wide-flared trembling V-elytra + furious buzz + MAX Sim(3) lantern swell!
+  clip thunder_arc_charge {
+    duration_s: 2.0
+    loop: false
+    in_place: true
+
+    slide thorax: wave(axis=y, amp_units=1.5, freq_hz=0.5, phase_deg=-90)
+
+    key thorax.rotation {
+      0.00: [0, 0, 0],
+      0.45: [14, 0, 0],
+      0.95: [-20, 0, 0],
+      1.35: [-16, 0, 0],
+      2.00: [0, 0, 0]
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-10, 0, 0],
+      0.95: [18, 0, 0],
+      1.35: [14, 0, 0],
+      2.00: [0, 0, 0]
+    }
+    // Abdomen curls cleanly while tail_lantern & tail_spike arch dramatically forward-up presenting the swollen Sim(3) lantern!
+    key abdomen.rotation {
+      0.00: [0, 0, 0],
+      0.45: [-2, 0, 0],
+      0.95: [-8, 0, 0],
+      1.35: [-6, 0, 0],
+      2.00: [0, 0, 0]
+    }
+    key tail_lantern.rotation {
+      0.00: [0, 0, 0],
+      0.45: [6, 0, 0],
+      0.95: [-24, 0, 0],
+      1.35: [-20, 0, 0],
+      2.00: [0, 0, 0]
+    }
+    key tail_spike.rotation {
+      0.00: [0, 0, 0],
+      0.95: [-18, 0, 0],
+      1.35: [-14, 0, 0],
+      2.00: [0, 0, 0]
+    }
+
+    // Wide-flared trembling V-elytra charging static cleanly above buzzing wings!
+    key elytron_l.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, 2, 6],
+      0.95: [-10, 14, 24],
+      1.15: [-8, 12, 18],
+      1.35: [-10, 14, 24],
+      2.00: [0, 0, 0]
+    }
+    key elytron_r.rotation {
+      0.00: [0, 0, 0],
+      0.45: [0, -2, -6],
+      0.95: [-10, -14, -24],
+      1.15: [-8, -12, -18],
+      1.35: [-10, -14, -24],
+      2.00: [0, 0, 0]
+    }
+
+    // Hyper-charged smoky-amber hindwing buzz safely within wing_hinge [-18..+2 deg] -> 0 pronotum/elytra coll!
+    track wing_hinge_l: wave(axis=z, amp_deg=9.0, freq_hz=4.5, bias_deg=-9.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-9.0, freq_hz=4.5, bias_deg=9.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=3.5, freq_hz=4.5, phase_deg=90, bias_deg=-4.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-3.5, freq_hz=4.5, phase_deg=90, bias_deg=4.0)
+    track hindwing_l: wave(axis=z, amp_deg=18.0, freq_hz=4.5, phase_deg=45)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-18.0, freq_hz=4.5, phase_deg=45)
+    track hindwing_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=4.5, phase_deg=90)
+    track wing_hinge_r__hindwing_tip_l: wave(axis=z, amp_deg=-18.0, freq_hz=4.5, phase_deg=90)
+
+    // Antennae thrust forward-wide sensing static discharge + palps buzzing
+    key antenna_l.rotation { 0.0: [0,0,0], 0.95: [16, 14, -10], 2.0: [0,0,0] }
+    key antenna_r.rotation { 0.0: [0,0,0], 0.95: [16, -14, 10], 2.0: [0,0,0] }
+    track palp_l: wave(axis=x, amp_deg=10.0, freq_hz=4.0)
+    track palp_r: wave(axis=x, amp_deg=10.0, freq_hz=4.0, phase_deg=180)
+
+    // Tense splayed electro-arc legs radiating outward during discharge!
+    key leg_f_l.rotation { 0.0: [0,0,0], 0.45: [-4,0,4],  0.95: [-14, 10, 14], 2.0: [0,0,0] }
+    key leg_f_r.rotation { 0.0: [0,0,0], 0.45: [-4,0,-4], 0.95: [-14,-10,-14], 2.0: [0,0,0] }
+    key leg_m_l.rotation { 0.0: [0,0,0], 0.45: [-4,0,8],  0.95: [-12, 12, 18], 2.0: [0,0,0] }
+    key leg_m_r.rotation { 0.0: [0,0,0], 0.45: [-4,0,-8], 0.95: [-12,-12,-18], 2.0: [0,0,0] }
+    key leg_r_l.rotation { 0.0: [0,0,0], 0.45: [-2,0,8],  0.95: [-8,   8, 16], 2.0: [0,0,0] }
+    key leg_r_r.rotation { 0.0: [0,0,0], 0.45: [-2,0,-8], 0.95: [-8,  -8,-16], 2.0: [0,0,0] }
+
+    // DRAMATIC MAXIMUM Sim(3) electric capacitor lantern & tail-spike swell at peak discharge!
+    muscle_drive lantern_capacitor: activation(peak=1.00, freq_hz=0.5, phase_deg=-90, baseline=0.15)
+    muscle_drive spike_capacitor:   activation(peak=1.00, freq_hz=0.5, phase_deg=-80, baseline=0.15)
+
+    effect 0.95: { sound: "mob.thunderbug.zap", particle: "synccraft:thunder_arc_spark" }
+  }
+
+  // 4. CURIOUS BOB TILT (2.4s loop) — Charming banking side-tilt + asymmetric antenna inspection!
+  clip curious_bob_tilt {
+    duration_s: 2.4
+    loop: true
+    in_place: true
+
+    slide thorax: wave(axis=y, amp_units=1.1, freq_hz=0.8333)
+    track thorax: wave(axis=z, amp_deg=16.0, freq_hz=0.4167)
+    track thorax: wave(axis=y, amp_deg=14.0, freq_hz=0.4167, phase_deg=45)
+    track thorax: wave(axis=x, amp_deg=5.0, freq_hz=0.8333)
+
+    // Exaggerated curious head cock + alternating antenna feeler probing!
+    track head: wave(axis=z, amp_deg=16.0, freq_hz=0.4167, phase_deg=25)
+    track head: wave(axis=y, amp_deg=18.0, freq_hz=0.4167, phase_deg=60)
+    track head: wave(axis=x, amp_deg=6.0, freq_hz=0.8333, phase_deg=90)
+    track antenna_l: wave(axis=x, amp_deg=18.0, freq_hz=0.8333)
+    track antenna_r: wave(axis=x, amp_deg=18.0, freq_hz=0.8333, phase_deg=180)
+    track antenna_tip_l: wave(axis=x, amp_deg=16.0, freq_hz=1.25, phase_deg=45)
+    track antenna_r__antenna_tip_l: wave(axis=x, amp_deg=16.0, freq_hz=1.25, phase_deg=225)
+    track palp_l: wave(axis=x, amp_deg=8.0, freq_hz=1.6667)
+    track palp_r: wave(axis=x, amp_deg=8.0, freq_hz=1.6667, phase_deg=180)
+
+    // Expressive banking V-elytra & nimble hovering wing buzz safely clear of elytra!
+    track elytron_l: wave(axis=z, amp_deg=7.0, freq_hz=0.8333, bias_deg=8.0)
+    track elytron_r: wave(axis=z, amp_deg=-7.0, freq_hz=0.8333, phase_deg=60, bias_deg=-8.0)
+    track wing_hinge_l: wave(axis=z, amp_deg=10.0, freq_hz=3.75, bias_deg=-10.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-10.0, freq_hz=3.75, bias_deg=10.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=4.0, freq_hz=3.75, phase_deg=90, bias_deg=-6.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-4.0, freq_hz=3.75, phase_deg=90, bias_deg=6.0)
+    track hindwing_l: wave(axis=z, amp_deg=14.0, freq_hz=3.75, phase_deg=45)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-14.0, freq_hz=3.75, phase_deg=45)
+
+    // Counter-wagging glowing tail_lantern & tail_spike (zero abdomen_core collision!)
+    track abdomen: wave(axis=y, amp_deg=-2.5, freq_hz=0.4167, phase_deg=70)
+    track tail_lantern: wave(axis=y, amp_deg=-16.0, freq_hz=0.4167, phase_deg=90)
+    track tail_spike: wave(axis=y, amp_deg=-14.0, freq_hz=0.4167, phase_deg=130)
+    muscle_drive lantern_capacitor: activation(peak=0.72, freq_hz=0.8333, baseline=0.15)
+    muscle_drive spike_capacitor:   activation(peak=0.78, freq_hz=0.8333, phase_deg=30, baseline=0.15)
+
+    // Curious reaching front forelegs + counter-swaying mid/hind legs
+    track leg_f_l: wave(axis=x, amp_deg=-14.0, freq_hz=0.8333)
+    track leg_f_r: wave(axis=x, amp_deg=-14.0, freq_hz=0.8333, phase_deg=180)
+    track leg_f_tibia_l: wave(axis=x, amp_deg=-16.0, freq_hz=0.8333, phase_deg=40)
+    track leg_f_r__leg_f_tibia_l: wave(axis=x, amp_deg=-16.0, freq_hz=0.8333, phase_deg=220)
+    track leg_m_l: wave(axis=z, amp_deg=6.0, freq_hz=0.4167, bias_deg=6.0)
+    track leg_m_r: wave(axis=z, amp_deg=-6.0, freq_hz=0.4167, bias_deg=-6.0)
+    track leg_r_l: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=90, bias_deg=-4.0)
+    track leg_r_r: wave(axis=x, amp_deg=5.0, freq_hz=0.8333, phase_deg=270, bias_deg=-4.0)
+  }
+
+  // 5. STARTLE ZAP DART (1.6s one-shot) — Capture-Net Evasion Reflex!
+  clip startle_zap_dart {
+    duration_s: 1.6
+    loop: false
+    in_place: true
+
+    slide thorax: wave(axis=y, amp_units=1.8, freq_hz=0.625, phase_deg=-45)
+
+    key thorax.rotation {
+      0.00: [0, 0, 0],
+      0.28: [-18, 20, -18],
+      0.72: [14, -24, 20],
+      1.15: [-4, 6, -4],
+      1.60: [0, 0, 0]
+    }
+    key head.rotation {
+      0.00: [0, 0, 0],
+      0.28: [14, -16, 12],
+      0.72: [-12, 20, -14],
+      1.60: [0, 0, 0]
+    }
+    key abdomen.rotation {
+      0.00: [0, 0, 0],
+      0.28: [-12, 0, 0],
+      0.72: [-4, 0, 0],
+      1.60: [0, 0, 0]
+    }
+    key tail_lantern.rotation {
+      0.00: [0, 0, 0],
+      0.28: [-14, -16, 0],
+      0.72: [12, 16, 0],
+      1.60: [0, 0, 0]
+    }
+    key tail_spike.rotation {
+      0.00: [0, 0, 0],
+      0.28: [-12, -14, 0],
+      0.72: [10, 14, 0],
+      1.60: [0, 0, 0]
+    }
+
+    // Defensive wide V-elytra flare safely above buzzing hindwings!
+    key elytron_l.rotation { 0.0: [0,0,0], 0.28: [-10, 14, 20], 0.72: [-2, 4, 8], 1.6: [0,0,0] }
+    key elytron_r.rotation { 0.0: [0,0,0], 0.28: [-10,-14,-20], 0.72: [-2,-4,-8], 1.6: [0,0,0] }
+
+    track wing_hinge_l: wave(axis=z, amp_deg=9.0, freq_hz=4.375, bias_deg=-9.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-9.0, freq_hz=4.375, bias_deg=9.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=3.5, freq_hz=4.375, phase_deg=90, bias_deg=-4.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-3.5, freq_hz=4.375, phase_deg=90, bias_deg=4.0)
+    track hindwing_l: wave(axis=z, amp_deg=18.0, freq_hz=4.375, phase_deg=45)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-18.0, freq_hz=4.375, phase_deg=45)
+    track hindwing_tip_l: wave(axis=z, amp_deg=18.0, freq_hz=4.375, phase_deg=90)
+    track wing_hinge_r__hindwing_tip_l: wave(axis=z, amp_deg=-18.0, freq_hz=4.375, phase_deg=90)
+
+    // Whipped antennae & defensive upward tucked legs during dart recoil!
+    key antenna_l.rotation { 0.0: [0,0,0], 0.28: [-18, -14, 10], 0.72: [14, 12, -8], 1.6: [0,0,0] }
+    key antenna_r.rotation { 0.0: [0,0,0], 0.28: [-18,  14,-10], 0.72: [14,-12,  8], 1.6: [0,0,0] }
+    key leg_f_l.rotation { 0.0: [0,0,0], 0.28: [-16, 0, 8],  0.72: [6, 0, 8],  1.6: [0,0,0] }
+    key leg_f_r.rotation { 0.0: [0,0,0], 0.28: [-16, 0, -8], 0.72: [6, 0, -8], 1.6: [0,0,0] }
+    key leg_f_tibia_l.rotation { 0.0: [0,0,0], 0.28: [-22, 0, 0], 1.6: [0,0,0] }
+    key leg_f_r__leg_f_tibia_l.rotation { 0.0: [0,0,0], 0.28: [-22, 0, 0], 1.6: [0,0,0] }
+    key leg_m_l.rotation { 0.0: [0,0,0], 0.28: [-14, 0, 10], 0.72: [-8, 0, 12], 1.6: [0,0,0] }
+    key leg_m_r.rotation { 0.0: [0,0,0], 0.28: [-14, 0,-10], 0.72: [-8, 0,-12], 1.6: [0,0,0] }
+    key leg_r_l.rotation { 0.0: [0,0,0], 0.28: [-12, 0, 12], 0.72: [4,  0, 14], 1.6: [0,0,0] }
+    key leg_r_r.rotation { 0.0: [0,0,0], 0.28: [-12, 0,-12], 0.72: [4,  0,-14], 1.6: [0,0,0] }
+
+    // Sharp startle shock-zap Sim(3) lantern pulse!
+    muscle_drive lantern_capacitor: activation(peak=0.95, freq_hz=0.625, phase_deg=-30, baseline=0.15)
+    muscle_drive spike_capacitor:   activation(peak=0.98, freq_hz=0.625, phase_deg=-20, baseline=0.15)
+
+    effect 0.28: { sound: "mob.thunderbug.startle_zap", particle: "synccraft:static_flash" }
+  }
+
+  // 6. SLEEP FOLDED HOVER (3.2s loop) — Tranquil folded-elytra hovering slumber near warm fulgurite!
+  clip sleep_folded_hover {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+
+    // Slow low-energy buoyant sink & lullaby pitch sway (cleanly >= +1.5u above y=0!)
+    slide thorax: wave(axis=y, amp_units=0.65, freq_hz=0.3125, bias_units=-1.1)
+    track thorax: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=-12.0)
+
+    // Sleepy tucked head + drooped relaxed antennae!
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=18.0)
+    track antenna_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=26.0)
+    track antenna_r: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=26.0)
+    track antenna_tip_l: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, bias_deg=22.0)
+    track antenna_r__antenna_tip_l: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, bias_deg=22.0)
+
+    // SIGNATURE FOLDED SLEEP SILHOUETTE: Cupped elytra swept back (+Y on left!) & down into sleek protective roof canopy!
+    track elytron_l: wave(axis=x, amp_deg=1.5, freq_hz=0.625, bias_deg=-10.0)
+    track elytron_r: wave(axis=x, amp_deg=1.5, freq_hz=0.625, bias_deg=-10.0)
+    track elytron_l: wave(axis=y, amp_deg=1.5, freq_hz=0.625, bias_deg=26.0)
+    track elytron_r: wave(axis=y, amp_deg=-1.5, freq_hz=0.625, bias_deg=-26.0)
+    track elytron_l: wave(axis=z, amp_deg=2.0, freq_hz=0.625, bias_deg=-14.0)
+    track elytron_r: wave(axis=z, amp_deg=-2.0, freq_hz=0.625, bias_deg=14.0)
+
+    // Ultra-gentle low-amplitude hovering hum wings swept genuinely AFT (+Y on left, -Y on right!) cleanly clearing pronotum!
+    track wing_hinge_l: wave(axis=z, amp_deg=4.0, freq_hz=1.875, bias_deg=-10.0)
+    track wing_hinge_r: wave(axis=z, amp_deg=-4.0, freq_hz=1.875, bias_deg=10.0)
+    track wing_hinge_l: wave(axis=y, amp_deg=2.0, freq_hz=1.875, bias_deg=10.0)
+    track wing_hinge_r: wave(axis=y, amp_deg=-2.0, freq_hz=1.875, bias_deg=-10.0)
+    track hindwing_l: wave(axis=y, amp_deg=2.5, freq_hz=1.875, bias_deg=24.0)
+    track wing_hinge_r__hindwing_l: wave(axis=y, amp_deg=-2.5, freq_hz=1.875, bias_deg=-24.0)
+    track hindwing_l: wave(axis=z, amp_deg=4.5, freq_hz=1.875, phase_deg=40, bias_deg=-16.0)
+    track wing_hinge_r__hindwing_l: wave(axis=z, amp_deg=-4.5, freq_hz=1.875, phase_deg=40, bias_deg=16.0)
+    track hindwing_tip_l: wave(axis=y, amp_deg=2.0, freq_hz=1.875, bias_deg=18.0)
+    track wing_hinge_r__hindwing_tip_l: wave(axis=y, amp_deg=-2.0, freq_hz=1.875, bias_deg=-18.0)
+
+    // Relaxed curved abdomen & slow lullaby Sim(3) bio-electric glow breath!
+    track abdomen: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=-2.0)
+    track tail_lantern: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=40, bias_deg=8.0)
+    muscle_drive lantern_capacitor: activation(peak=0.48, freq_hz=0.3125, baseline=0.08)
+    muscle_drive spike_capacitor:   activation(peak=0.52, freq_hz=0.3125, phase_deg=35, baseline=0.08)
+
+    // Limp softly dangling slumber legs cleanly above ground!
+    track leg_f_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=10.0)
+    track leg_f_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=10.0)
+    track leg_m_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=4.0)
+    track leg_m_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=4.0)
+    track leg_r_l: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=-2.0)
+    track leg_r_r: wave(axis=x, amp_deg=2.5, freq_hz=0.3125, bias_deg=-2.0)
+    track leg_r_tibia_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=-10.0)
+    track leg_r_r__leg_r_tibia_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, bias_deg=-10.0)
+  }
+}

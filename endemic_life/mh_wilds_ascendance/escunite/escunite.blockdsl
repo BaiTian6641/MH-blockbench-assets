@@ -1,0 +1,849 @@
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 64
+  envelope grounded = false
+}
+
+@palette {
+  shell_ridge: ramp(base_lch=[0.62, 0.14, 112], steps=5, hue_shift=[-24, 16])
+  shell_valley: ramp(base_lch=[0.78, 0.06, 156], steps=5, hue_shift=[-18, 12])
+  shell_coil_mat: ramp(base_lch=[0.70, 0.10, 120], steps=5, hue_shift=[-22, 14])
+  mantle_skin: ramp(base_lch=[0.42, 0.11, 275], steps=5, hue_shift=[-20, 18])
+  tentacle_mat: ramp(base_lch=[0.38, 0.12, 268], steps=5, hue_shift=[-18, 22])
+  plume_glow: ramp(base_lch=[0.68, 0.14, 210], steps=5, hue_shift=[-16, 14])
+}
+
+@rig {
+  root bone mantle_root {
+    pivot_local: [0, 15.0, 0]
+    sculpt_group: esc_body
+
+    box body_hub {
+      size: [3.0, 3.5, 5.5],
+      material: mantle_skin,
+      sculpt_group: esc_body
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. UPPER CONICAL HELMET SHELL (Tall Sweeping Kite-Cone & Upturned Rear Lip)
+    // -----------------------------------------------------------------------
+    bone shell_cap joint(parent=body_hub, at=[0, 2.2, -0.4]) {
+      sculpt_group: [esc_body, cap_sc]
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-14, 14], [-12, 12], [-12, 12]]
+
+      box cap_core {
+        size: [9.0, 3.0, 10.0],
+        material: shell_ridge,
+        sculpt_group: [esc_body, cap_sc],
+        blend_with: [body_hub, coil_core, head_collar, head_core]
+      }
+
+      box cap_prow_visor place(base_box=cap_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.5, 5.1]) {
+        size: [6.5, 2.0, 7.5],
+        rotate: [22, 0, 0],
+        material: shell_ridge,
+        sculpt_group: [esc_body, cap_sc],
+        blend_with: [cap_core, head_core, head_hood_lobe]
+      }
+
+      box cap_prow_tip place(base_box=cap_prow_visor, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.15, 3.6]) {
+        size: [3.5, 1.5, 4.0],
+        rotate: [25, 0, 0],
+        material: shell_ridge,
+        sculpt_group: cap_sc,
+        blend_with: [cap_prow_visor]
+      }
+
+      box cap_dome_lower place(base_box=cap_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.05, -0.4]) {
+        size: [7.5, 3.5, 9.5],
+        rotate: [27, 0, 0],
+        material: shell_ridge,
+        sculpt_group: cap_sc,
+        blend_with: [cap_core, cap_prow_visor, spire_base]
+      }
+
+      box cap_dome_upper place(base_box=cap_dome_lower, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.15, -1.1]) {
+        size: [5.5, 3.0, 7.0],
+        rotate: [26, 0, 0],
+        material: shell_ridge,
+        sculpt_group: cap_sc,
+        blend_with: [cap_dome_lower, spire_base]
+      }
+
+      box cap_rear_lip place(base_box=cap_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.45, -6.2]) {
+        size: [8.0, 2.0, 5.5],
+        rotate: [26, 0, 0],
+        material: shell_valley,
+        sculpt_group: cap_sc,
+        blend_with: [cap_core, coil_rear_chamber]
+      }
+
+      box cap_rear_rim_tip place(base_box=cap_rear_lip, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.35, -2.85]) {
+        size: [5.0, 1.5, 3.5],
+        rotate: [40, 0, 0],
+        material: shell_ridge,
+        sculpt_group: cap_sc,
+        blend_with: [cap_rear_lip]
+      }
+
+      bone shell_spire joint(parent=cap_dome_upper, at=[0, 1.55, -1.25]) {
+        sculpt_group: cap_sc
+        rest_euler: [-3, 0, 0]
+        joint_limits: [[-8, 8], [-8, 8], [-8, 8]]
+
+        box spire_base {
+          size: [4.5, 3.5, 5.5],
+          rotate: [10, 0, 0],
+          material: shell_ridge,
+          sculpt_group: cap_sc,
+          blend_with: [cap_dome_upper, cap_dome_lower, cap_core]
+        }
+
+        box spire_mid place(base_box=spire_base, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 2.05, -0.55]) {
+          size: [3.0, 3.0, 3.5],
+          rotate: [4, 0, 0],
+          material: shell_valley,
+          sculpt_group: cap_sc,
+          blend_with: [spire_base]
+        }
+
+        box spire_tip place(base_box=spire_mid, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 1.75, -0.45]) {
+          size: [1.5, 2.5, 2.0],
+          rotate: [-2, 0, 0],
+          material: shell_valley,
+          sculpt_group: cap_sc,
+          blend_with: [spire_mid]
+        }
+      }
+
+      bone shell_eave_l joint(parent=cap_core, at=[-5.25, 0.65, -0.65]) mirror_x(shell_eave_r) {
+        sculpt_group: cap_sc
+        rest_euler: [8, -12, 10]
+        joint_limits: [[-10, 10], [-10, 10], [-12, 12]]
+
+        box eave_front {
+          size: [4.5, 2.0, 8.5],
+          rotate: [15, 24, 6],
+          material: shell_ridge,
+          sculpt_group: cap_sc,
+          blend_with: [cap_core, cap_prow_visor, cap_dome_lower]
+        }
+
+        box eave_wing place(base_box=eave_front, anchor=[0, 0, 0], align=[0, 0, 0], offset=[-1.95, 0.25, -2.55]) {
+          size: [6.0, 1.5, 6.5],
+          rotate: [14, -16, 6],
+          material: shell_ridge,
+          sculpt_group: cap_sc,
+          blend_with: [cap_core, cap_rear_lip, eave_front, cap_dome_lower]
+        }
+
+        box eave_slope place(base_box=eave_front, anchor=[0, 0, 0], align=[0, 0, 0], offset=[1.15, 1.45, -1.45]) {
+          size: [4.5, 2.5, 7.5],
+          rotate: [20, 8, 28],
+          material: shell_ridge,
+          sculpt_group: cap_sc,
+          blend_with: [cap_core, cap_dome_lower, cap_dome_upper, eave_front, eave_wing]
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. VENTRAL REAR COILED CHAMBERED NAUTILUS SHELL
+    // -----------------------------------------------------------------------
+    bone shell_coil joint(parent=body_hub, at=[0, -1.9, -2.0]) {
+      sculpt_group: [esc_body, coil_sc]
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-12, 12], [-10, 10], [-10, 10]]
+
+      box coil_core {
+        size: [7.5, 5.5, 7.5],
+        material: shell_coil_mat,
+        sculpt_group: [esc_body, coil_sc],
+        blend_with: [body_hub, cap_core, head_collar]
+      }
+
+      box coil_rear_chamber place(base_box=coil_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.4, -3.45]) {
+        size: [6.0, 4.5, 4.5],
+        rotate: [-28, 0, 0],
+        material: shell_coil_mat,
+        sculpt_group: coil_sc,
+        blend_with: [coil_core, cap_rear_lip]
+      }
+
+      box coil_ventral_chamber place(base_box=coil_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.6, -0.35]) {
+        size: [7.0, 3.5, 6.5],
+        rotate: [12, 0, 0],
+        material: shell_coil_mat,
+        sculpt_group: coil_sc,
+        blend_with: [coil_core]
+      }
+
+      box coil_front_aperture place(base_box=coil_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.45, 2.95]) {
+        size: [6.5, 4.5, 3.5],
+        rotate: [18, 0, 0],
+        material: shell_valley,
+        sculpt_group: [esc_body, coil_sc],
+        blend_with: [coil_core, head_collar, head_core, siphon_base]
+      }
+
+      box coil_flute_rear place(base_box=coil_rear_chamber, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -2.55, -0.6]) {
+        size: [4.5, 2.5, 3.0],
+        rotate: [-44, 0, 0],
+        material: shell_ridge,
+        sculpt_group: coil_sc,
+        blend_with: [coil_core, coil_rear_chamber, coil_ventral_chamber]
+      }
+
+      box coil_flute_mid place(base_box=coil_ventral_chamber, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.6, -0.95]) {
+        size: [5.0, 2.5, 3.0],
+        rotate: [-12, 0, 0],
+        material: shell_ridge,
+        sculpt_group: coil_sc,
+        blend_with: [coil_ventral_chamber]
+      }
+
+      box coil_flute_front place(base_box=coil_ventral_chamber, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.3, 1.9]) {
+        size: [4.0, 2.5, 3.0],
+        rotate: [26, 0, 0],
+        material: shell_ridge,
+        sculpt_group: coil_sc,
+        blend_with: [coil_ventral_chamber, coil_front_aperture]
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. CEPHALOPOD HEAD, FLUSH 64x CAMERA EYES, SIPHON & 8-ARM CROWN
+    // -----------------------------------------------------------------------
+    bone head joint(parent=body_hub, at=[0, -1.75, 2.15]) {
+      sculpt_group: [esc_body, head_sc]
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-20, 24], [-22, 22], [-18, 18]]
+
+      box head_collar {
+        size: [5.5, 4.0, 3.5],
+        material: mantle_skin,
+        sculpt_group: [esc_body, head_sc],
+        blend_with: [body_hub, cap_core, coil_core, coil_front_aperture]
+      }
+
+      box head_core place(base_box=head_collar, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.5, 2.5]) {
+        size: [6.0, 4.5, 5.5],
+        rotate: [14, 0, 0],
+        material: mantle_skin,
+        uv_scale: 2,
+        sculpt_group: [esc_body, head_sc],
+        blend_with: [head_collar, cap_prow_visor, coil_front_aperture, siphon_base]
+      }
+
+      box head_hood_lobe place(base_box=head_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.75, 2.35]) {
+        size: [4.0, 2.0, 3.0],
+        rotate: [24, 0, 0],
+        material: mantle_skin,
+        sculpt_group: head_sc,
+        blend_with: [head_core, cap_prow_visor]
+      }
+
+      box oral_crown place(base_box=head_core, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -1.35, 1.9]) {
+        size: [5.5, 3.5, 3.5],
+        rotate: [28, 0, 0],
+        material: tentacle_mat,
+        sculpt_group: head_sc,
+        blend_with: [head_core, siphon_base]
+      }
+
+      bone siphon joint(parent=head_core, at=[0, -2.05, -0.85]) {
+        sculpt_group: [head_sc, siphon_sc]
+        rest_euler: [44, 0, 0]
+        joint_limits: [[-35, 35], [-35, 35], [-20, 20]]
+
+        box siphon_base {
+          size: [3.0, 2.5, 3.0],
+          material: mantle_skin,
+          sculpt_group: [head_sc, siphon_sc],
+          blend_with: [head_core, oral_crown, coil_front_aperture, coil_core]
+        }
+
+        box siphon_nozzle place(base_box=siphon_base, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, -0.35, 1.8]) {
+          size: [2.0, 2.0, 2.5],
+          rotate: [6, 0, 0],
+          material: plume_glow,
+          sculpt_group: siphon_sc,
+          blend_with: [siphon_base]
+        }
+      }
+
+      bone tent_plume_l joint(parent=oral_crown, at=[-0.9, 1.1, 1.5], align=[0, 0, -1]) mirror_x(tent_plume_r) {
+        sculpt_group: tent_p_sc
+        rest_euler: [18, -4, 2]
+        joint_limits: [[-45, 55], [-40, 40], [-30, 30]]
+
+        box tent_plume_seg1 {
+          size: [1.5, 1.5, 4.5],
+          material: tentacle_mat,
+          sculpt_group: tent_p_sc,
+          blend_with: [oral_crown, head_core, head_hood_lobe]
+        }
+
+        bone tent_plume_l_mid attach(parent_box=tent_plume_seg1, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+          sculpt_group: tent_p_sc
+          rest_euler: [14, -4, 0]
+          joint_limits: [[-45, 50], [-40, 40], [-25, 25]]
+
+          box tent_plume_seg2 {
+            size: [1.5, 1.0, 4.5],
+            material: tentacle_mat,
+            sculpt_group: tent_p_sc,
+            blend_with: [tent_plume_seg1]
+          }
+
+          bone tent_plume_l_tip attach(parent_box=tent_plume_seg2, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+            sculpt_group: tent_p_sc
+            rest_euler: [-12, -5, 0]
+            joint_limits: [[-45, 45], [-40, 40], [-25, 25]]
+
+            box tent_plume_spine {
+              size: [1.0, 1.0, 3.5],
+              material: plume_glow,
+              sculpt_group: tent_p_sc,
+              blend_with: [tent_plume_seg2]
+            }
+
+            box tent_plume_blade place(base_box=tent_plume_spine, anchor=[0, 0, 0], align=[0, 0, 0], offset=[0, 0.05, 1.65]) {
+              size: [1.5, 0.5, 4.0],
+              rotate: [-4, -4, 0],
+              material: plume_glow,
+              sculpt_group: tent_p_sc,
+              blend_with: [tent_plume_spine, tent_plume_seg2]
+            }
+          }
+        }
+      }
+
+      bone tent_upper_l joint(parent=oral_crown, at=[-2.7, 0.75, 1.15], align=[0, 0, -1]) mirror_x(tent_upper_r) {
+        sculpt_group: tent_u_sc
+        rest_euler: [26, -30, 12]
+        joint_limits: [[-45, 55], [-45, 45], [-35, 35]]
+
+        box tent_upper_seg1 {
+          size: [1.5, 1.5, 3.5],
+          material: tentacle_mat,
+          sculpt_group: tent_u_sc,
+          blend_with: [oral_crown, head_core]
+        }
+
+        bone tent_upper_l_mid attach(parent_box=tent_upper_seg1, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+          sculpt_group: tent_u_sc
+          rest_euler: [20, -10, 0]
+          joint_limits: [[-45, 50], [-40, 40], [-25, 25]]
+
+          box tent_upper_seg2 {
+            size: [1.0, 1.0, 3.5],
+            material: tentacle_mat,
+            sculpt_group: tent_u_sc,
+            blend_with: [tent_upper_seg1]
+          }
+
+          bone tent_upper_l_tip attach(parent_box=tent_upper_seg2, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+            sculpt_group: tent_u_sc
+            rest_euler: [16, -6, 0]
+            joint_limits: [[-45, 45], [-40, 40], [-25, 25]]
+
+            box tent_upper_seg3 {
+              size: [0.5, 1.0, 3.0],
+              material: plume_glow,
+              sculpt_group: tent_u_sc,
+              blend_with: [tent_upper_seg2]
+            }
+          }
+        }
+      }
+
+      bone tent_mid_l joint(parent=oral_crown, at=[-2.75, -1.1, 0.95], align=[0, 0, -1]) mirror_x(tent_mid_r) {
+        sculpt_group: tent_m_sc
+        rest_euler: [50, -28, 12]
+        joint_limits: [[-45, 55], [-45, 45], [-35, 35]]
+
+        box tent_mid_seg1 {
+          size: [1.5, 1.5, 3.5],
+          material: tentacle_mat,
+          sculpt_group: tent_m_sc,
+          blend_with: [oral_crown, head_core]
+        }
+
+        bone tent_mid_l_mid attach(parent_box=tent_mid_seg1, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+          sculpt_group: tent_m_sc
+          rest_euler: [18, -6, 0]
+          joint_limits: [[-45, 50], [-40, 40], [-25, 25]]
+
+          box tent_mid_seg2 {
+            size: [1.0, 1.0, 3.0],
+            material: tentacle_mat,
+            sculpt_group: tent_m_sc,
+            blend_with: [tent_mid_seg1]
+          }
+
+          bone tent_mid_l_tip attach(parent_box=tent_mid_seg2, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+            sculpt_group: tent_m_sc
+            rest_euler: [16, -4, 0]
+            joint_limits: [[-45, 45], [-40, 40], [-25, 25]]
+
+            box tent_mid_seg3 {
+              size: [0.5, 1.0, 2.5],
+              material: plume_glow,
+              sculpt_group: tent_m_sc,
+              blend_with: [tent_mid_seg2]
+            }
+          }
+        }
+      }
+
+      bone tent_lower_l joint(parent=oral_crown, at=[-0.95, -1.65, 0.85], align=[0, 0, -1]) mirror_x(tent_lower_r) {
+        sculpt_group: tent_l_sc
+        rest_euler: [66, -5, 3]
+        joint_limits: [[-45, 50], [-35, 35], [-25, 25]]
+
+        box tent_lower_seg1 {
+          size: [1.5, 1.5, 3.0],
+          material: tentacle_mat,
+          sculpt_group: tent_l_sc,
+          blend_with: [oral_crown, head_core, siphon_base]
+        }
+
+        bone tent_lower_l_tip attach(parent_box=tent_lower_seg1, anchor=[0, 0, 1], align=[0, 0, -1], seat=0.25) {
+          sculpt_group: tent_l_sc
+          rest_euler: [18, -4, 0]
+          joint_limits: [[-45, 45], [-35, 35], [-25, 25]]
+
+          box tent_lower_seg2 {
+            size: [1.0, 1.0, 3.0],
+            material: plume_glow,
+            sculpt_group: tent_l_sc,
+            blend_with: [tent_lower_seg1]
+          }
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ACTIVE Sim(3) CEPHALOPOD HYDROSTATIC & HYPONOME MUSCULATURE
+// ---------------------------------------------------------------------------
+@muscles {
+  // Hyponome jet-siphon squeeze & thrust pulse (volume-preserving Sim(3) scale!)
+  muscle siphon_jet {
+    origin_bone: head,
+    insertion_bone: siphon,
+    action_axis: x,
+    moment_arm_deg: 6,
+    belly_box: siphon_base,
+    scale_bulge: 0.14
+  }
+
+  // Mantle respiratory breathing expansion/contraction (Sim(3) head swell!)
+  muscle mantle_breathe {
+    origin_bone: mantle_root,
+    insertion_bone: head,
+    action_axis: x,
+    moment_arm_deg: 2,
+    belly_box: head_core,
+    scale_bulge: 0.06
+  }
+
+  // Paired glowing feeding-plume hydraulic extension muscles
+  muscle plume_flex_l {
+    origin_bone: head,
+    insertion_bone: tent_plume_l,
+    action_axis: x,
+    moment_arm_deg: -2,
+    belly_box: tent_plume_seg1,
+    scale_bulge: 0.07
+  }
+
+  muscle plume_flex_r {
+    origin_bone: head,
+    insertion_bone: tent_plume_r,
+    action_axis: x,
+    moment_arm_deg: -2,
+    belly_box: tent_plume_r__tent_plume_seg1,
+    scale_bulge: 0.07
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6 ICONIC MONSTER HUNTER WILDS AQUATIC CLIPS (ALL in_place: true, 288f!)
+// ---------------------------------------------------------------------------
+@behavior {
+  // 1. IDLE BUOYANT BOB — Serene Scarlet Forest cave-pool neutral-buoyancy hover
+  clip idle_buoyant_bob {
+    duration_s: 2.4
+    loop: true
+    in_place: true
+
+    key mantle_root.position {
+      0.0: [0, 0.4, 0]
+      0.6: [0, 1.55, 0]
+      1.2: [0, 0.4, 0]
+      1.8: [0, -0.55, 0]
+      2.4: [0, 0.4, 0]
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [1.5, 0, 2.4]
+      0.6: [2.8, 0, -1.4]
+      1.2: [-2.5, 0, -2.4]
+      1.8: [-3.5, 0, 1.4]
+      2.4: [1.5, 0, 2.4]
+      catmullrom
+    }
+    track shell_cap: wave(axis=x, amp_deg=1.4, freq_hz=0.416667, phase_deg=70)
+    track shell_coil: wave(axis=x, amp_deg=1.6, freq_hz=0.416667, phase_deg=90)
+    track head: wave(axis=x, amp_deg=3.0, freq_hz=0.416667, phase_deg=180)
+    track siphon: wave(axis=x, amp_deg=5.5, freq_hz=0.416667, phase_deg=20)
+
+    muscle_drive mantle_breathe: activation(peak=0.75, freq_hz=0.416667, phase_deg=0, baseline=0.15)
+    muscle_drive siphon_jet: activation(peak=0.45, freq_hz=0.416667, phase_deg=150, baseline=0.10)
+
+    // Languid travelling hydrodynamic tentacle drift (open buoyant S-curve fan, +55 deg distal lag)
+    track tent_plume_l: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=30, bias_deg=2)
+    track tent_plume_l_mid: wave(axis=x, amp_deg=13, freq_hz=0.416667, phase_deg=85, bias_deg=-8)
+    track tent_plume_l_tip: wave(axis=x, amp_deg=16, freq_hz=0.416667, phase_deg=140, bias_deg=-4)
+    track tent_plume_r: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=75, bias_deg=2)
+    track tent_plume_r__tent_plume_l_mid: wave(axis=x, amp_deg=13, freq_hz=0.416667, phase_deg=130, bias_deg=-8)
+    track tent_plume_r__tent_plume_l_tip: wave(axis=x, amp_deg=16, freq_hz=0.416667, phase_deg=185, bias_deg=-4)
+
+    track tent_upper_l: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=60, bias_deg=-3)
+    track tent_upper_l_mid: wave(axis=x, amp_deg=11, freq_hz=0.416667, phase_deg=115, bias_deg=-5)
+    track tent_upper_l_tip: wave(axis=x, amp_deg=14, freq_hz=0.416667, phase_deg=170)
+    track tent_upper_r: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=105, bias_deg=-3)
+    track tent_upper_r__tent_upper_l_mid: wave(axis=x, amp_deg=11, freq_hz=0.416667, phase_deg=160, bias_deg=-5)
+    track tent_upper_r__tent_upper_l_tip: wave(axis=x, amp_deg=14, freq_hz=0.416667, phase_deg=215)
+
+    track tent_mid_l: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=90)
+    track tent_mid_l_mid: wave(axis=x, amp_deg=10, freq_hz=0.416667, phase_deg=145)
+    track tent_mid_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.416667, phase_deg=200)
+    track tent_mid_r: wave(axis=x, amp_deg=7, freq_hz=0.416667, phase_deg=135)
+    track tent_mid_r__tent_mid_l_mid: wave(axis=x, amp_deg=10, freq_hz=0.416667, phase_deg=190)
+    track tent_mid_r__tent_mid_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.416667, phase_deg=245)
+
+    track tent_lower_l: wave(axis=x, amp_deg=6, freq_hz=0.416667, phase_deg=120)
+    track tent_lower_l_tip: wave(axis=x, amp_deg=9, freq_hz=0.416667, phase_deg=175)
+    track tent_lower_r: wave(axis=x, amp_deg=6, freq_hz=0.416667, phase_deg=165)
+    track tent_lower_r__tent_lower_l_tip: wave(axis=x, amp_deg=9, freq_hz=0.416667, phase_deg=220)
+  }
+
+  // 2. SWIM JET PROPULSION — Rhythmic hyponome jet burst + shell pitch recoil + streamlined wake
+  clip swim_jet_propulsion {
+    duration_s: 1.4
+    loop: true
+    in_place: true
+
+    key mantle_root.position {
+      0.0: [0, 0.7, 0]
+      0.35: [0, 2.45, 0]
+      0.70: [0, 1.50, 0]
+      1.05: [0, 0.15, 0]
+      1.4: [0, 0.7, 0]
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [-9.0, 0, 2.2]
+      0.35: [-15.0, 0, 0.0]
+      0.70: [-4.0, 0, -2.2]
+      1.05: [2.0, 0, 0.0]
+      1.4: [-9.0, 0, 2.2]
+      catmullrom
+    }
+    track shell_cap: wave(axis=x, amp_deg=2.0, freq_hz=0.714286, phase_deg=220)
+    track shell_coil: wave(axis=x, amp_deg=2.2, freq_hz=0.714286, phase_deg=240)
+    track head: wave(axis=x, amp_deg=3.5, freq_hz=0.714286, phase_deg=25, bias_deg=1)
+    track siphon: wave(axis=x, amp_deg=12.0, freq_hz=0.714286, phase_deg=0, bias_deg=8)
+
+    muscle_drive siphon_jet: activation(peak=1.0, freq_hz=0.714286, phase_deg=0, baseline=0.15)
+    muscle_drive mantle_breathe: activation(peak=0.90, freq_hz=0.714286, phase_deg=180, baseline=0.10)
+    muscle_drive plume_flex_l: activation(peak=0.65, freq_hz=0.714286, phase_deg=40, baseline=0.10)
+    muscle_drive plume_flex_r: activation(peak=0.65, freq_hz=0.714286, phase_deg=40, baseline=0.10)
+
+    // Sleek hydrodynamic streamlining (proximal segment stays clear below visor; mid/tip whip horizontally!)
+    track tent_plume_l: wave(axis=x, amp_deg=4.5, freq_hz=0.714286, phase_deg=40, bias_deg=5)
+    track tent_plume_l_mid: wave(axis=x, amp_deg=15, freq_hz=0.714286, phase_deg=95, bias_deg=-18)
+    track tent_plume_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.714286, phase_deg=150, bias_deg=-4)
+    track tent_plume_r: wave(axis=x, amp_deg=4.5, freq_hz=0.714286, phase_deg=40, bias_deg=5)
+    track tent_plume_r__tent_plume_l_mid: wave(axis=x, amp_deg=15, freq_hz=0.714286, phase_deg=95, bias_deg=-18)
+    track tent_plume_r__tent_plume_l_tip: wave(axis=x, amp_deg=18, freq_hz=0.714286, phase_deg=150, bias_deg=-4)
+
+    track tent_upper_l: wave(axis=x, amp_deg=10, freq_hz=0.714286, phase_deg=55, bias_deg=-10)
+    track tent_upper_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.714286, phase_deg=110, bias_deg=-12)
+    track tent_upper_l_tip: wave(axis=x, amp_deg=16, freq_hz=0.714286, phase_deg=165, bias_deg=-8)
+    track tent_upper_r: wave(axis=x, amp_deg=10, freq_hz=0.714286, phase_deg=55, bias_deg=-10)
+    track tent_upper_r__tent_upper_l_mid: wave(axis=x, amp_deg=14, freq_hz=0.714286, phase_deg=110, bias_deg=-12)
+    track tent_upper_r__tent_upper_l_tip: wave(axis=x, amp_deg=16, freq_hz=0.714286, phase_deg=165, bias_deg=-8)
+
+    track tent_mid_l: wave(axis=x, amp_deg=10, freq_hz=0.714286, phase_deg=65, bias_deg=-12)
+    track tent_mid_l_mid: wave(axis=x, amp_deg=13, freq_hz=0.714286, phase_deg=120, bias_deg=-12)
+    track tent_mid_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.714286, phase_deg=175, bias_deg=-8)
+    track tent_mid_r: wave(axis=x, amp_deg=10, freq_hz=0.714286, phase_deg=65, bias_deg=-12)
+    track tent_mid_r__tent_mid_l_mid: wave(axis=x, amp_deg=13, freq_hz=0.714286, phase_deg=120, bias_deg=-12)
+    track tent_mid_r__tent_mid_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.714286, phase_deg=175, bias_deg=-8)
+
+    track tent_lower_l: wave(axis=x, amp_deg=9, freq_hz=0.714286, phase_deg=75, bias_deg=-14)
+    track tent_lower_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.714286, phase_deg=130, bias_deg=-10)
+    track tent_lower_r: wave(axis=x, amp_deg=9, freq_hz=0.714286, phase_deg=75, bias_deg=-14)
+    track tent_lower_r__tent_lower_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.714286, phase_deg=130, bias_deg=-10)
+  }
+
+  // 3. TURN SIPHON BANK — Directional siphon-vectored underwater banking carve!
+  clip turn_siphon_bank {
+    duration_s: 2.0
+    loop: true
+    in_place: true
+
+    key mantle_root.position {
+      0.0: [0, 0.9, 0]
+      0.5: [0, 1.75, 0]
+      1.0: [0, 0.9, 0]
+      1.5: [0, 1.75, 0]
+      2.0: [0, 0.9, 0]
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [0.0, 7.0, 0.0]
+      0.5: [-6.5, 13.0, 18.0]
+      1.0: [0.0, -7.0, 0.0]
+      1.5: [-6.5, -13.0, -18.0]
+      2.0: [0.0, 7.0, 0.0]
+      catmullrom
+    }
+    track head: wave(axis=y, amp_deg=11.0, freq_hz=0.5, phase_deg=20)
+    track head: wave(axis=z, amp_deg=5.0, freq_hz=0.5, phase_deg=180)
+    // Siphon aims laterally opposite to turn direction to vector jet thrust!
+    track siphon: wave(axis=y, amp_deg=25.0, freq_hz=0.5, phase_deg=195)
+    track siphon: wave(axis=x, amp_deg=8.0, freq_hz=1.0, phase_deg=0)
+
+    muscle_drive siphon_jet: activation(peak=0.85, freq_hz=1.0, phase_deg=0, baseline=0.15)
+    muscle_drive mantle_breathe: activation(peak=0.65, freq_hz=0.5, phase_deg=90, baseline=0.12)
+
+    // Synchronized parallel lateral ribbon wake across ALL 8 tentacles (matching phase on _l and _r -> SAME world swing!)
+    track tent_plume_l: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=210)
+    track tent_plume_l_mid: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=260)
+    track tent_plume_l_tip: wave(axis=y, amp_deg=18, freq_hz=0.5, phase_deg=310)
+    track tent_plume_r: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=210)
+    track tent_plume_r__tent_plume_l_mid: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=260)
+    track tent_plume_r__tent_plume_l_tip: wave(axis=y, amp_deg=18, freq_hz=0.5, phase_deg=310)
+
+    track tent_upper_l: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=220)
+    track tent_upper_l_mid: wave(axis=y, amp_deg=14, freq_hz=0.5, phase_deg=270)
+    track tent_upper_l_tip: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=320)
+    track tent_upper_r: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=220)
+    track tent_upper_r__tent_upper_l_mid: wave(axis=y, amp_deg=14, freq_hz=0.5, phase_deg=270)
+    track tent_upper_r__tent_upper_l_tip: wave(axis=y, amp_deg=16, freq_hz=0.5, phase_deg=320)
+
+    track tent_mid_l: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=230)
+    track tent_mid_l_mid: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=280)
+    track tent_mid_r: wave(axis=y, amp_deg=11, freq_hz=0.5, phase_deg=230)
+    track tent_mid_r__tent_mid_l_mid: wave(axis=y, amp_deg=13, freq_hz=0.5, phase_deg=280)
+
+    track tent_lower_l: wave(axis=y, amp_deg=10, freq_hz=0.5, phase_deg=240)
+    track tent_lower_l_tip: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=290)
+    track tent_lower_r: wave(axis=y, amp_deg=10, freq_hz=0.5, phase_deg=240)
+    track tent_lower_r__tent_lower_l_tip: wave(axis=y, amp_deg=12, freq_hz=0.5, phase_deg=290)
+  }
+
+  // 4. TENTACLE FORAGE REACH — MH Wilds Tentacle Jig inspection & alternating plume snagging!
+  clip tentacle_forage_reach {
+    duration_s: 2.2
+    loop: true
+    in_place: true
+
+    key mantle_root.position {
+      0.0: [0, 1.3, 0]
+      0.55: [0, 2.15, 0]
+      1.10: [0, 1.3, 0]
+      1.65: [0, 0.55, 0]
+      2.2: [0, 1.3, 0]
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [10.5, 0.0, 0.0]
+      0.55: [13.0, 6.5, 2.5]
+      1.10: [6.0, 0.0, 0.0]
+      1.65: [13.0, -6.5, -2.5]
+      2.2: [10.5, 0.0, 0.0]
+      catmullrom
+    }
+    track head: wave(axis=y, amp_deg=9.5, freq_hz=0.454545, phase_deg=20)
+    track head: wave(axis=x, amp_deg=4.0, freq_hz=0.909091, phase_deg=0, bias_deg=6)
+    track siphon: wave(axis=x, amp_deg=7.0, freq_hz=0.909091, phase_deg=180)
+
+    muscle_drive mantle_breathe: activation(peak=0.80, freq_hz=0.909091, phase_deg=0, baseline=0.18)
+    muscle_drive siphon_jet: activation(peak=0.55, freq_hz=0.909091, phase_deg=180, baseline=0.10)
+    muscle_drive plume_flex_l: activation(peak=0.95, freq_hz=0.454545, phase_deg=0, baseline=0.15)
+    muscle_drive plume_flex_r: activation(peak=0.95, freq_hz=0.454545, phase_deg=180, baseline=0.15)
+
+    // Alternating forward-reaching glowing feeding plumes (dramatic scissor split beneath visor!)
+    track tent_plume_l: wave(axis=x, amp_deg=11, freq_hz=0.454545, phase_deg=0, bias_deg=-5)
+    track tent_plume_l_mid: wave(axis=x, amp_deg=18, freq_hz=0.454545, phase_deg=45, bias_deg=-18)
+    track tent_plume_l_tip: wave(axis=x, amp_deg=20, freq_hz=0.454545, phase_deg=95, bias_deg=8)
+    track tent_plume_r: wave(axis=x, amp_deg=11, freq_hz=0.454545, phase_deg=180, bias_deg=-5)
+    track tent_plume_r__tent_plume_l_mid: wave(axis=x, amp_deg=18, freq_hz=0.454545, phase_deg=225, bias_deg=-18)
+    track tent_plume_r__tent_plume_l_tip: wave(axis=x, amp_deg=20, freq_hz=0.454545, phase_deg=275, bias_deg=8)
+
+    // Outer sensory arms flare SYMMETRICALLY OUTWARD (left: -yaw, mirrored right: +yaw!)
+    track tent_upper_l: wave(axis=y, amp_deg=8, freq_hz=0.454545, phase_deg=0, bias_deg=-16)
+    track tent_upper_l: wave(axis=x, amp_deg=7, freq_hz=0.454545, phase_deg=60, bias_deg=-10)
+    track tent_upper_l_mid: wave(axis=x, amp_deg=12, freq_hz=0.454545, phase_deg=110, bias_deg=6)
+    track tent_upper_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.454545, phase_deg=160, bias_deg=10)
+    track tent_upper_r: wave(axis=y, amp_deg=8, freq_hz=0.454545, phase_deg=180, bias_deg=16)
+    track tent_upper_r: wave(axis=x, amp_deg=7, freq_hz=0.454545, phase_deg=240, bias_deg=-10)
+    track tent_upper_r__tent_upper_l_mid: wave(axis=x, amp_deg=12, freq_hz=0.454545, phase_deg=290, bias_deg=6)
+    track tent_upper_r__tent_upper_l_tip: wave(axis=x, amp_deg=15, freq_hz=0.454545, phase_deg=340, bias_deg=10)
+
+    track tent_mid_l: wave(axis=y, amp_deg=8, freq_hz=0.454545, phase_deg=30, bias_deg=-14)
+    track tent_mid_l_mid: wave(axis=x, amp_deg=11, freq_hz=0.454545, phase_deg=90, bias_deg=8)
+    track tent_mid_r: wave(axis=y, amp_deg=8, freq_hz=0.454545, phase_deg=210, bias_deg=14)
+    track tent_mid_r__tent_mid_l_mid: wave(axis=x, amp_deg=11, freq_hz=0.454545, phase_deg=270, bias_deg=8)
+
+    track tent_lower_l: wave(axis=x, amp_deg=8, freq_hz=0.454545, phase_deg=50, bias_deg=-8)
+    track tent_lower_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.454545, phase_deg=105, bias_deg=8)
+    track tent_lower_r: wave(axis=x, amp_deg=8, freq_hz=0.454545, phase_deg=230, bias_deg=-8)
+    track tent_lower_r__tent_lower_l_tip: wave(axis=x, amp_deg=12, freq_hz=0.454545, phase_deg=285, bias_deg=8)
+  }
+
+  // 5. STARTLE SHELL RETRACT — Explosive siphon recoil & defensive tentacle tuck behind conical helmet!
+  clip startle_shell_retract {
+    duration_s: 1.6
+    loop: false
+    in_place: true
+
+    // Sharp vertical startle jump + dramatic backward shell-shielding recoil
+    key mantle_root.position {
+      0.0: [0, 0.2, 0]
+      0.28: [0, 2.9, 0]
+      0.75: [0, 2.3, 0]
+      1.20: [0, 1.1, 0]
+      1.6: [0, 0.2, 0]
+    }
+    key mantle_root.rotation {
+      0.0: [0, 0, 0]
+      0.25: [-19, 0, 0]
+      0.75: [-22, 0, 0]
+      1.25: [-8, 0, 0]
+      1.6: [0, 0, 0]
+    }
+    key head.rotation {
+      0.0: [0, 0, 0]
+      0.28: [-10, 0, 0]
+      0.80: [-12, 0, 0]
+      1.30: [-4, 0, 0]
+      1.6: [0, 0, 0]
+    }
+    key siphon.rotation {
+      0.0: [0, 0, 0]
+      0.22: [18, 0, 0]
+      0.70: [10, 0, 0]
+      1.20: [4, 0, 0]
+      1.6: [0, 0, 0]
+    }
+
+    muscle_drive siphon_jet: activation(peak=1.0, freq_hz=0.625, phase_deg=0, baseline=0.10)
+    muscle_drive mantle_breathe: activation(peak=0.85, freq_hz=0.625, phase_deg=90, baseline=0.10)
+
+    // Tiered defensive curl-tuck of all 8 tentacles (upper root stays lifted clear of mid; distal segments C-hook tight!)
+    key tent_plume_l.rotation { 0.0: [0, 0, 0] 0.30: [18, -3, 0] 0.85: [20, -3, 0] 1.6: [0, 0, 0] }
+    key tent_plume_l_mid.rotation { 0.0: [0, 0, 0] 0.32: [28, 0, 0] 0.85: [30, 0, 0] 1.6: [0, 0, 0] }
+    key tent_plume_l_tip.rotation { 0.0: [0, 0, 0] 0.36: [28, 0, 0] 0.85: [30, 0, 0] 1.6: [0, 0, 0] }
+    key tent_plume_r.rotation { 0.0: [0, 0, 0] 0.30: [18, 3, 0] 0.85: [20, 3, 0] 1.6: [0, 0, 0] }
+    key tent_plume_r__tent_plume_l_mid.rotation { 0.0: [0, 0, 0] 0.32: [28, 0, 0] 0.85: [30, 0, 0] 1.6: [0, 0, 0] }
+    key tent_plume_r__tent_plume_l_tip.rotation { 0.0: [0, 0, 0] 0.36: [28, 0, 0] 0.85: [30, 0, 0] 1.6: [0, 0, 0] }
+
+    key tent_upper_l.rotation { 0.0: [0, 0, 0] 0.30: [-8, -20, 0] 0.85: [-9, -20, 0] 1.6: [0, 0, 0] }
+    key tent_upper_l_mid.rotation { 0.0: [0, 0, 0] 0.34: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_upper_l_tip.rotation { 0.0: [0, 0, 0] 0.38: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_upper_r.rotation { 0.0: [0, 0, 0] 0.30: [-8, 20, 0] 0.85: [-9, 20, 0] 1.6: [0, 0, 0] }
+    key tent_upper_r__tent_upper_l_mid.rotation { 0.0: [0, 0, 0] 0.34: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_upper_r__tent_upper_l_tip.rotation { 0.0: [0, 0, 0] 0.38: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+
+    key tent_mid_l.rotation { 0.0: [0, 0, 0] 0.30: [15, -14, 0] 0.85: [17, -14, 0] 1.6: [0, 0, 0] }
+    key tent_mid_l_mid.rotation { 0.0: [0, 0, 0] 0.34: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_mid_l_tip.rotation { 0.0: [0, 0, 0] 0.38: [22, 0, 0] 0.85: [24, 0, 0] 1.6: [0, 0, 0] }
+    key tent_mid_r.rotation { 0.0: [0, 0, 0] 0.30: [15, 14, 0] 0.85: [17, 14, 0] 1.6: [0, 0, 0] }
+    key tent_mid_r__tent_mid_l_mid.rotation { 0.0: [0, 0, 0] 0.34: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_mid_r__tent_mid_l_tip.rotation { 0.0: [0, 0, 0] 0.38: [22, 0, 0] 0.85: [24, 0, 0] 1.6: [0, 0, 0] }
+
+    key tent_lower_l.rotation { 0.0: [0, 0, 0] 0.30: [17, 0, 0] 0.85: [19, 0, 0] 1.6: [0, 0, 0] }
+    key tent_lower_l_tip.rotation { 0.0: [0, 0, 0] 0.36: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+    key tent_lower_r.rotation { 0.0: [0, 0, 0] 0.30: [17, 0, 0] 0.85: [19, 0, 0] 1.6: [0, 0, 0] }
+    key tent_lower_r__tent_lower_l_tip.rotation { 0.0: [0, 0, 0] 0.36: [24, 0, 0] 0.85: [26, 0, 0] 1.6: [0, 0, 0] }
+  }
+
+  // 6. SLEEP DRIFT TUCK — Tranquil nocturnal Scarlet Forest lantern-hood floating slumber
+  clip sleep_drift_tuck {
+    duration_s: 3.2
+    loop: true
+    in_place: true
+
+    // Bowed lantern-dome calm breathing float (ALL_min safely above seabed!)
+    key mantle_root.position {
+      0.0: [0, 2.8, 0]
+      0.8: [0, 3.45, 0]
+      1.6: [0, 2.8, 0]
+      2.4: [0, 2.15, 0]
+      3.2: [0, 2.8, 0]
+      catmullrom
+    }
+    key mantle_root.rotation {
+      0.0: [16.5, 0, 2.8]
+      0.8: [18.0, 0, -1.2]
+      1.6: [14.0, 0, -2.8]
+      2.4: [13.0, 0, 1.2]
+      3.2: [16.5, 0, 2.8]
+      catmullrom
+    }
+    track head: wave(axis=x, amp_deg=2.0, freq_hz=0.3125, phase_deg=180, bias_deg=-3)
+    track siphon: wave(axis=x, amp_deg=3.5, freq_hz=0.3125, phase_deg=40)
+
+    muscle_drive mantle_breathe: activation(peak=0.70, freq_hz=0.3125, phase_deg=0, baseline=0.12)
+    muscle_drive siphon_jet: activation(peak=0.32, freq_hz=0.3125, phase_deg=180, baseline=0.08)
+
+    // Soft vertical lantern-curtain drape (upper/mid fanned radially clear of lower; distal joints hang straight down!)
+    track tent_plume_l: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, phase_deg=40, bias_deg=20)
+    track tent_plume_l_mid: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=95, bias_deg=28)
+    track tent_plume_l_tip: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=150, bias_deg=20)
+    track tent_plume_r: wave(axis=x, amp_deg=4.0, freq_hz=0.3125, phase_deg=75, bias_deg=20)
+    track tent_plume_r__tent_plume_l_mid: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=130, bias_deg=28)
+    track tent_plume_r__tent_plume_l_tip: wave(axis=x, amp_deg=6.5, freq_hz=0.3125, phase_deg=185, bias_deg=20)
+
+    track tent_upper_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=60, bias_deg=-5)
+    track tent_upper_l: wave(axis=y, amp_deg=2.0, freq_hz=0.3125, phase_deg=60, bias_deg=-16)
+    track tent_upper_l_mid: wave(axis=x, amp_deg=5.0, freq_hz=0.3125, phase_deg=115, bias_deg=30)
+    track tent_upper_l_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=170, bias_deg=24)
+    track tent_upper_r: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=95, bias_deg=-5)
+    track tent_upper_r: wave(axis=y, amp_deg=2.0, freq_hz=0.3125, phase_deg=95, bias_deg=16)
+    track tent_upper_r__tent_upper_l_mid: wave(axis=x, amp_deg=5.0, freq_hz=0.3125, phase_deg=150, bias_deg=30)
+    track tent_upper_r__tent_upper_l_tip: wave(axis=x, amp_deg=6.0, freq_hz=0.3125, phase_deg=205, bias_deg=24)
+
+    track tent_mid_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=80, bias_deg=14)
+    track tent_mid_l: wave(axis=y, amp_deg=2.0, freq_hz=0.3125, phase_deg=80, bias_deg=-14)
+    track tent_mid_l_mid: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=135, bias_deg=22)
+    track tent_mid_l_tip: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=190, bias_deg=18)
+    track tent_mid_r: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=115, bias_deg=14)
+    track tent_mid_r: wave(axis=y, amp_deg=2.0, freq_hz=0.3125, phase_deg=115, bias_deg=14)
+    track tent_mid_r__tent_mid_l_mid: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=170, bias_deg=22)
+    track tent_mid_r__tent_mid_l_tip: wave(axis=x, amp_deg=5.5, freq_hz=0.3125, phase_deg=225, bias_deg=18)
+
+    track tent_lower_l: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=100, bias_deg=14)
+    track tent_lower_l_tip: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=155, bias_deg=18)
+    track tent_lower_r: wave(axis=x, amp_deg=3.0, freq_hz=0.3125, phase_deg=135, bias_deg=14)
+    track tent_lower_r__tent_lower_l_tip: wave(axis=x, amp_deg=4.5, freq_hz=0.3125, phase_deg=190, bias_deg=18)
+  }
+}

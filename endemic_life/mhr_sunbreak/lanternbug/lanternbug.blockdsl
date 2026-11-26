@@ -1,0 +1,894 @@
+// Lanternbug (MHR: Sunbreak — Chochin Obakemushi) — Canonical v39.4 Animated Asset (A2)
+// Tier: small (77 sculpted elements, 35 bones, 100% mirror_x symmetry, 0 extruded eye bricks)
+// Certified Gates:
+//   - W3 Whitebox Geometry: APPROVED (#482, 9.60/10)
+//   - T2 32x Pixel-Relief Atlas: APPROVED (#490, 9.85/10, PASS_V39_3, glow=1.893%)
+//   - A2 Biomechanical 6-Clip Rig @ 288f:
+//       1. idle_lantern_glow      (calm ambient Sim(3) radial lantern breathing + gentle antenna/tail sway)
+//       2. walk_inchworm_crawl    (retrograde peristaltic hump arch + traveling Sim(3) wave + metachronal 6-leg step)
+//       3. shield_fluid_flare     (signature Capcom Hunting Helper Sim(3) sac inflation + proud front rear-up & 6-spine bristle)
+//       4. startle_defensive_curl (sharp jolt recoil + tight elevated armored C-curl dome, 100% floor-clear!)
+//       5. curious_antenna_sniff  (asymmetric low ground-sniff sweeps + rapid feeler wiggle + counter-wagging leaf tail)
+//       6. sleep_curled_ember     (100% floor-flush serene curled ember slumber with splayed prolegs)
+
+@meta {
+  archetype: entity,
+  target_profile: bedrock_entity,
+  texel_density: 32,
+  units_per_block: 16,
+  dsl_version: "4.1",
+  size_step: 0.5,
+  audit_profile: sculpted
+}
+
+@layout {
+  budget max_boxes = 85
+  budget max_bones = 46
+  envelope max_span = [28, 22, 42]
+  envelope grounded = true
+}
+
+@palette {
+  head_charcoal:   ramp(base_lch=[0.26, 0.03, 285], steps=6, hue_shift=[18, 12])
+  collar_obsidian: ramp(base_lch=[0.22, 0.04, 290], steps=6, hue_shift=[20, 14])
+  spine_horn:      ramp(base_lch=[0.18, 0.03, 295], steps=6, hue_shift=[16, 16])
+  antenna_tip:     ramp(base_lch=[0.46, 0.08, 65],  steps=6, hue_shift=[18, 14])
+  lantern_crimson: ramp(base_lch=[0.48, 0.19, 28],  steps=6, hue_shift=[38, 18])
+  lantern_ember:   ramp(base_lch=[0.74, 0.18, 62],  steps=6, hue_shift=[24, 16], emissive=true)
+  lantern_belly:   ramp(base_lch=[0.34, 0.13, 22],  steps=6, hue_shift=[34, 16])
+  bark_chip:       ramp(base_lch=[0.42, 0.07, 68],  steps=6, hue_shift=[22, 16])
+  leaf_ochre:      ramp(base_lch=[0.60, 0.10, 82],  steps=6, hue_shift=[26, 14])
+  leaf_dark:       ramp(base_lch=[0.44, 0.08, 76],  steps=6, hue_shift=[24, 14])
+  proleg_chitin:   ramp(base_lch=[0.24, 0.04, 280], steps=6, hue_shift=[18, 12])
+}
+
+@rig {
+  // ROOT: Plump central paper-lantern abdomen bulb (world y = 5.25u -> core bottom y = 1.50u)
+  root bone body_mid {
+    pivot_local: [0, 5.25, 0]
+    sculpt_group: "mid_bulb_sc"
+
+    box bm_core {
+      size: [9.5, 7.5, 6.5],
+      material: lantern_crimson,
+      prism_group: "mid_bulb_pg"
+    }
+
+    // Proud convex dorsal lantern crown (true smooth highest apex)
+    box bm_dome place(base_box=bm_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+      size: [7.5, 2.0, 5.5],
+      material: lantern_crimson,
+      prism_group: "mid_bulb_pg"
+    }
+
+    // Narrower rounded ventral belly keel (cleanly inboard of proleg sockets -> 0 overlap!)
+    box bm_belly place(base_box=bm_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+      size: [5.0, 1.0, 5.5],
+      material: lantern_belly,
+      prism_group: "mid_bulb_pg"
+    }
+
+    // Mirrored bulging lateral crimson lantern sacs + smooth 44-deg dome bevel + glued dark bark chip
+    bone mid_flank_l attach(parent_box=bm_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.45, 0, 0]) mirror_x(mid_flank_r) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-8, 8], [-10, 10], [-14, 14]]
+      sculpt_group: "mid_bulb_sc"
+
+      box bm_sac {
+        size: [2.5, 5.5, 5.5],
+        material: lantern_crimson,
+        prism_group: "mid_flank_pg",
+        blend_with: [bm_core, bm_dome, bm_belly]
+      }
+
+      // Smoothly recessed 44-deg upper-lateral lantern slope (never pokes above bm_dome!)
+      box bm_bevel_up place(base_box=bm_sac, anchor=[0.45, 1, 0], align=[0, -1, 0], offset=[0.50, -0.90, 0]) {
+        size: [2.0, 2.5, 5.0],
+        rotate: [0, 0, -44], // flush convex paper-lantern dome bevel
+        material: lantern_crimson,
+        prism_group: "mid_flank_pg",
+        blend_with: [bm_core, bm_dome]
+      }
+
+      // Glued wooden bark chip stuck on lower-outer sticky sac (ref_01 & ref_08)
+      box bm_bark place(base_box=bm_sac, anchor=[-1, -0.42, -0.15], align=[1, 0, 0], offset=[0.45, 0, 0]) {
+        size: [1.0, 2.0, 2.0],
+        rotate: [10, 14, 18], // organic glued bark flake tilt
+        material: bark_chip,
+        prism_group: "mid_flank_pg",
+        blend_with: [bm_core]
+      }
+    }
+
+    // Pair 2 prolegs (tapered 2.0 -> 1.5 chunky dark prolegs grounded flush at y = 0.00u, inboard-clear of bm_belly!)
+    bone leg_2_l attach(parent_box=bm_core, anchor=[-0.76, -1, 0.0], align=[0, 1, 0], offset=[0, 0.45, 0]) mirror_x(leg_2_r) {
+      rest_euler: [0, 0, 0]
+      joint_limits: [[-32, 32], [-18, 18], [-24, 24]]
+      bio_joint: arthropod_coxa
+      sculpt_group: "leg2_sc"
+
+      box leg2_hip {
+        size: [2.0, 1.0, 2.0],
+        material: proleg_chitin,
+        prism_group: "leg2_pg",
+        blend_with: [bm_core, bm_sac, mid_flank_r__bm_sac]
+      }
+
+      box leg2_pad place(base_box=leg2_hip, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.05, 0]) {
+        size: [1.5, 1.0, 1.5],
+        material: proleg_chitin,
+        prism_group: "leg2_pg",
+        blend_with: [bm_core]
+      }
+    }
+
+    // ANTERIOR LANTERN SHOULDER SEGMENT (+Z)
+    bone body_front attach(parent_box=bm_core, anchor=[0, -0.10, 1], align=[0, 0, -1], seat=0.28) {
+      rest_euler: [4, 0, 0]
+      joint_limits: [[-40, 28], [-24, 24], [-18, 18]]
+      bio_joint: spine_vertebra
+      sculpt_group: "front_bulb_sc"
+
+      box bf_core {
+        size: [8.0, 6.5, 4.5],
+        material: lantern_crimson,
+        prism_group: "front_bulb_pg",
+        blend_with: [bm_core, bm_dome, bm_belly, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+      }
+
+      // Forward-sloping dorsal dome arch bridging bm_dome smoothly down to spiny collar
+      box bf_dome place(base_box=bf_core, anchor=[0, 1, -0.05], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+        size: [6.0, 1.5, 4.0],
+        rotate: [14, 0, 0], // smooth convex anterior dorsal arch
+        material: lantern_crimson,
+        prism_group: "front_bulb_pg",
+        blend_with: [bm_core, bm_dome, bm_bevel_up, mid_flank_r__bm_bevel_up]
+      }
+
+      box bf_belly place(base_box=bf_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+        size: [4.0, 1.0, 4.0],
+        material: lantern_belly,
+        prism_group: "front_bulb_pg",
+        blend_with: [bm_core, bm_belly]
+      }
+
+      // Mirrored anterior curved lantern flanks + bark chip
+      bone front_flank_l attach(parent_box=bf_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.45, 0, 0]) mirror_x(front_flank_r) {
+        rest_euler: [0, 16, 0] // smooth pear-curve taper inward toward collar
+        joint_limits: [[-8, 8], [-10, 10], [-14, 14]]
+        sculpt_group: "front_bulb_sc"
+
+        box bf_sac {
+          size: [2.0, 4.5, 4.0],
+          material: lantern_crimson,
+          prism_group: "front_flank_pg",
+          blend_with: [bf_core, bf_dome, bf_belly, bm_core, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+        }
+
+        box bf_bevel_up place(base_box=bf_sac, anchor=[0.40, 1, 0], align=[0, -1, 0], offset=[0.45, -0.80, 0]) {
+          size: [2.0, 2.0, 3.5],
+          rotate: [10, 0, -44], // flush convex anterior-upper bevel
+          material: lantern_crimson,
+          prism_group: "front_flank_pg",
+          blend_with: [bf_core, bf_dome, bm_core, bm_dome, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+        }
+
+        box bf_bark place(base_box=bf_sac, anchor=[-1, -0.40, 0.0], align=[1, 0, 0], offset=[0.40, 0, 0]) {
+          size: [1.0, 1.5, 1.5],
+          rotate: [8, 12, 16], // sticky bark chip
+          material: bark_chip,
+          prism_group: "front_flank_pg",
+          blend_with: [bf_core]
+        }
+      }
+
+      // Pair 3 Proud Obsidian Shoulder Spine (2-step cone on outer red-to-dark shoulder border, ref_01 & ref_08)
+      bone collar_sp3_l attach(parent_box=bf_core, anchor=[-1, 0.85, 0.35], align=[0, -1, 0], offset=[-0.40, 0.15, 0]) mirror_x(collar_sp3_r) {
+        rest_euler: [-20, 22, 46] // UP, BACK (-Z), & OUTWARD (-X), cleanly clearing bf_core/bf_bevel_up/sp2!
+        joint_limits: [[-18, 18], [-18, 18], [-20, 20]]
+        bio_joint: ear_pinna
+        sculpt_group: "sp3_sc"
+
+        box sp3_base {
+          size: [1.5, 1.5, 1.5],
+          material: spine_horn,
+          prism_group: "sp3_pg",
+          blend_with: [bf_core, bf_sac, front_flank_r__bf_sac, bf_bevel_up, front_flank_r__bf_bevel_up]
+        }
+
+        box sp3_tip place(base_box=sp3_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+          size: [1.0, 1.0, 1.0],
+          rotate: [-8, 0, 8], // sharp conical obsidian tip
+          material: spine_horn,
+          prism_group: "sp3_pg"
+        }
+      }
+
+      // Pair 1 prolegs (anterior shoulder prolegs grounded flush at y = 0.00u, inboard-clear of bf_belly!)
+      bone leg_1_l attach(parent_box=bf_core, anchor=[-0.76, -1, 0.20], align=[0, 1, 0], offset=[0, 0.40, 0]) mirror_x(leg_1_r) {
+        rest_euler: [-4, 0, 0]
+        joint_limits: [[-34, 34], [-20, 20], [-24, 24]]
+        bio_joint: arthropod_coxa
+        sculpt_group: "leg1_sc"
+
+        box leg1_hip {
+          size: [2.0, 1.0, 2.0],
+          material: proleg_chitin,
+          prism_group: "leg1_pg",
+          blend_with: [bf_core, bf_sac, front_flank_r__bf_sac]
+        }
+
+        box leg1_pad place(base_box=leg1_hip, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.05, 0]) {
+          size: [1.5, 1.0, 1.5],
+          material: proleg_chitin,
+          prism_group: "leg1_pg",
+          blend_with: [bf_core]
+        }
+      }
+
+      // SPINY VOLCANIC-CHARCOAL THORAX COLLAR (+Z)
+      bone collar attach(parent_box=bf_core, anchor=[0, -0.18, 1], align=[0, 0, -1], seat=0.30) {
+        rest_euler: [4, 0, 0]
+        joint_limits: [[-42, 30], [-28, 28], [-20, 20]]
+        bio_joint: neck_vertebra
+        sculpt_group: "collar_sc"
+
+        box collar_core {
+          size: [6.0, 4.5, 3.5],
+          material: collar_obsidian,
+          prism_group: "collar_pg",
+          blend_with: [bf_core, bf_dome, bf_belly, bf_sac, front_flank_r__bf_sac, bf_bevel_up, front_flank_r__bf_bevel_up]
+        }
+
+        box collar_dome place(base_box=collar_core, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.40, 0]) {
+          size: [3.5, 1.5, 3.0],
+          rotate: [10, 0, 0], // arched dark carapace collar top (inboard of sp1 roots!)
+          material: collar_obsidian,
+          prism_group: "collar_pg",
+          blend_with: [bf_core, bf_dome]
+        }
+
+        box collar_belly place(base_box=collar_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.50, 0]) {
+          size: [3.5, 1.0, 3.0],
+          material: collar_obsidian,
+          prism_group: "collar_pg",
+          blend_with: [bf_core, bf_belly]
+        }
+
+        bone collar_side_l attach(parent_box=collar_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.40, 0, 0]) mirror_x(collar_side_r) {
+          rest_euler: [0, 14, 0] // smooth wedge taper from front bulb into head
+          joint_limits: [[-6, 6], [-8, 8], [-8, 8]]
+          sculpt_group: "collar_sc"
+
+          box collar_cheek {
+            size: [1.5, 3.5, 3.0],
+            material: collar_obsidian,
+            prism_group: "collar_side_pg",
+            blend_with: [collar_core, collar_dome, collar_belly, bf_core, bf_sac, front_flank_r__bf_sac, bf_bevel_up, front_flank_r__bf_bevel_up]
+          }
+        }
+
+        // Pair 1 (Front-Dorsal Longest Proud 2-Step Tapered Obsidian Spine — ref_01, ref_07, ref_08)
+        bone collar_sp1_l attach(parent_box=collar_core, anchor=[-0.54, 1, 0.44], align=[0, -1, 0], offset=[0, -0.18, 0]) mirror_x(collar_sp1_r) {
+          rest_euler: [-18, 12, 16] // proud UP, BACK (-Z), & OUTWARD (-X), cleanly clearing head_crown, collar_dome, sp2, & bf_core!
+          joint_limits: [[-18, 18], [-18, 18], [-20, 20]]
+          bio_joint: ear_pinna
+          sculpt_group: "sp1_sc"
+
+          box sp1_base {
+            size: [1.5, 2.0, 1.5],
+            material: spine_horn,
+            prism_group: "sp1_pg",
+            blend_with: [collar_core, collar_dome, collar_cheek, collar_side_r__collar_cheek]
+          }
+
+          box sp1_tip place(base_box=sp1_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+            size: [1.0, 1.5, 1.0],
+            rotate: [-8, 0, 6], // sleek backward-curved conical tip
+            material: spine_horn,
+            prism_group: "sp1_pg"
+          }
+        }
+
+        // Pair 2 (Mid-Dorsolateral Swept Proud 2-Step Obsidian Spine — ref_01, ref_07, ref_08)
+        bone collar_sp2_l attach(parent_box=collar_core, anchor=[-1, 0.62, 0.28], align=[0, -1, 0], offset=[-0.35, -0.05, 0]) mirror_x(collar_sp2_r) {
+          rest_euler: [-6, 10, 56] // bold outward-up-back sweep clearing sp1, sp3, collar_cheek, and bf_core!
+          joint_limits: [[-18, 18], [-18, 18], [-20, 20]]
+          bio_joint: ear_pinna
+          sculpt_group: "sp2_sc"
+
+          box sp2_base {
+            size: [1.5, 1.5, 1.5],
+            material: spine_horn,
+            prism_group: "sp2_pg",
+            blend_with: [collar_core, collar_dome, collar_cheek, collar_side_r__collar_cheek]
+          }
+
+          box sp2_tip place(base_box=sp2_base, anchor=[0, 1, 0], align=[0, -1, 0], offset=[0, -0.25, 0]) {
+            size: [1.0, 1.5, 1.0],
+            rotate: [-8, 0, 8], // sleek tapered tip
+            material: spine_horn,
+            prism_group: "sp2_pg"
+          }
+        }
+
+        // CUTE COMPACT ROUNDED DARK-CHARCOAL CATERPILLAR HEAD (+Z; flush 0.00u painted golden-amber bead eyes!)
+        bone head attach(parent_box=collar_core, anchor=[0, -0.16, 1], align=[0, 0, -1], seat=0.30) {
+          rest_euler: [6, 0, 0] // subtle downward cozy caterpillar graze + clears collar_belly plane
+          joint_limits: [[-36, 34], [-34, 34], [-22, 22]]
+          bio_joint: head_atlas
+          sculpt_group: "head_sc"
+
+          box head_core {
+            size: [5.0, 3.5, 3.5],
+            material: head_charcoal,
+            prism_group: "head_pg",
+            blend_with: [collar_core, collar_dome, collar_belly, collar_cheek, collar_side_r__collar_cheek]
+          }
+
+          // Smooth forward-curving rounded caterpillar forehead dome
+          box head_crown place(base_box=head_core, anchor=[0, 1, -0.05], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+            size: [4.0, 1.0, 3.0],
+            rotate: [12, 0, 0], // rounded forehead bevel
+            material: head_charcoal,
+            prism_group: "head_pg",
+            blend_with: [collar_core, collar_dome, collar_cheek, collar_side_r__collar_cheek]
+          }
+
+          // Softly tucked rounded anterior face pad (no protruding brick snout!)
+          box head_face place(base_box=head_core, anchor=[0, -0.15, 1], align=[0, 0, -1], offset=[0, 0, -0.45]) {
+            size: [3.5, 2.5, 1.0],
+            material: head_charcoal,
+            prism_group: "head_pg"
+          }
+
+          // Tucked lower chin/mandible pad (3.0u width -> narrower than 3.5u head_face, 0 coplanar!)
+          box head_chin place(base_box=head_core, anchor=[0, -1, 0.10], align=[0, 1, 0], offset=[0, 0.35, 0]) {
+            size: [3.0, 1.0, 2.5],
+            material: collar_obsidian,
+            prism_group: "head_pg"
+          }
+
+          // Rounded cheek bevels framing behind/under the flush 0.00u painted golden-amber bead eyes
+          bone head_cheek_l attach(parent_box=head_core, anchor=[-1, -0.05, -0.10], align=[1, 0, 0], offset=[0.40, 0, 0]) mirror_x(head_cheek_r) {
+            rest_euler: [0, 14, 0] // soft rounded cheek taper
+            joint_limits: [[-4, 4], [-4, 4], [-4, 4]]
+            sculpt_group: "head_sc"
+
+            box h_cheek {
+              size: [1.0, 2.5, 2.5],
+              material: head_charcoal,
+              prism_group: "head_cheek_pg",
+              blend_with: [head_core, head_crown, head_face, head_chin, collar_core, collar_cheek, collar_side_r__collar_cheek]
+            }
+          }
+
+          // Cute slender 2-segment curling caterpillar feeler-antennae / mandibles
+          bone antenna_l attach(parent_box=head_face, anchor=[-0.60, -0.45, 1], align=[0, 0, -1], offset=[0.10, 0, -0.25]) mirror_x(antenna_r) {
+            rest_euler: [12, -18, 10]
+            joint_limits: [[-36, 36], [-32, 32], [-24, 24]]
+            bio_joint: ear_pinna
+            sculpt_group: "ant_sc"
+
+            box ant_base {
+              size: [0.5, 0.5, 1.5],
+              material: spine_horn,
+              prism_group: "ant_pg",
+              blend_with: [head_face, head_core, head_chin]
+            }
+
+            box ant_tip place(base_box=ant_base, anchor=[0, 0, 1], align=[0, 0, -1], offset=[0, 0, -0.15]) {
+              size: [0.5, 0.5, 1.0],
+              rotate: [-20, -14, 0], // cute upward-outward feeler curl
+              material: antenna_tip,
+              prism_group: "ant_pg"
+            }
+          }
+        }
+      }
+    }
+
+    // POSTERIOR TAPERING LANTERN BULB SEGMENT (-Z)
+    bone body_rear attach(parent_box=bm_core, anchor=[0, -0.10, -1], align=[0, 0, 1], seat=0.28) {
+      rest_euler: [-4, 0, 0]
+      joint_limits: [[-30, 38], [-24, 24], [-18, 18]]
+      bio_joint: spine_vertebra
+      sculpt_group: "rear_bulb_sc"
+
+      box br_core {
+        size: [8.0, 6.5, 4.5],
+        material: lantern_crimson,
+        prism_group: "rear_bulb_pg",
+        blend_with: [bm_core, bm_dome, bm_belly, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+      }
+
+      // Sloped posterior dorsal dome arch flowing smoothly downward toward cinched waist
+      box br_dome place(base_box=br_core, anchor=[0, 1, 0.05], align=[0, -1, 0], offset=[0, -0.35, 0]) {
+        size: [6.0, 1.5, 4.0],
+        rotate: [-16, 0, 0], // smooth convex rear lantern taper
+        material: lantern_crimson,
+        prism_group: "rear_bulb_pg",
+        blend_with: [bm_core, bm_dome, bm_bevel_up, mid_flank_r__bm_bevel_up]
+      }
+
+      box br_belly place(base_box=br_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.45, 0]) {
+        size: [4.0, 1.0, 4.0],
+        material: lantern_belly,
+        prism_group: "rear_bulb_pg",
+        blend_with: [bm_core, bm_belly]
+      }
+
+      // Cinched crimson-ember tail waist/bud connecting bulbous sac into dried-leaf tail
+      box br_waist place(base_box=br_core, anchor=[0, -0.22, -1], align=[0, 0, 1], offset=[0, 0, 0.45]) {
+        size: [5.0, 4.0, 2.5],
+        material: lantern_belly,
+        prism_group: "rear_bulb_pg"
+      }
+
+      // Mirrored posterior curved lantern flanks + bark chip
+      bone rear_flank_l attach(parent_box=br_core, anchor=[-1, 0, 0], align=[1, 0, 0], offset=[0.45, 0, 0]) mirror_x(rear_flank_r) {
+        rest_euler: [0, -18, 0] // smooth pear-curve taper inward into cinched waist
+        joint_limits: [[-8, 8], [-10, 10], [-14, 14]]
+        sculpt_group: "rear_bulb_sc"
+
+        box br_sac {
+          size: [2.0, 4.5, 4.0],
+          material: lantern_crimson,
+          prism_group: "rear_flank_pg",
+          blend_with: [br_core, br_dome, br_belly, br_waist, bm_core, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+        }
+
+        box br_bevel_up place(base_box=br_sac, anchor=[0.40, 1, 0], align=[0, -1, 0], offset=[0.45, -0.80, 0]) {
+          size: [2.0, 2.0, 3.5],
+          rotate: [-12, 0, -44], // flush convex rear-upper bevel
+          material: lantern_crimson,
+          prism_group: "rear_flank_pg",
+          blend_with: [br_core, br_dome, bm_core, bm_dome, bm_sac, mid_flank_r__bm_sac, bm_bevel_up, mid_flank_r__bm_bevel_up]
+        }
+
+        box br_bark place(base_box=br_sac, anchor=[-1, -0.40, -0.05], align=[1, 0, 0], offset=[0.40, 0, 0]) {
+          size: [1.0, 1.5, 1.5],
+          rotate: [-10, -14, 18], // glued wood/bark chip
+          material: bark_chip,
+          prism_group: "rear_flank_pg",
+          blend_with: [br_core]
+        }
+      }
+
+      // Pair 3 prolegs (posterior lantern prolegs grounded flush at y = 0.00u, inboard-clear of br_belly!)
+      bone leg_3_l attach(parent_box=br_core, anchor=[-0.76, -1, -0.10], align=[0, 1, 0], offset=[0, 0.40, 0]) mirror_x(leg_3_r) {
+        rest_euler: [4, 0, 0]
+        joint_limits: [[-34, 34], [-20, 20], [-24, 24]]
+        bio_joint: arthropod_coxa
+        sculpt_group: "leg3_sc"
+
+        box leg3_hip {
+          size: [2.0, 1.0, 2.0],
+          material: proleg_chitin,
+          prism_group: "leg3_pg",
+          blend_with: [br_core, br_sac, rear_flank_r__br_sac]
+        }
+
+        box leg3_pad place(base_box=leg3_hip, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.05, 0]) {
+          size: [1.5, 1.0, 1.5],
+          material: proleg_chitin,
+          prism_group: "leg3_pg",
+          blend_with: [br_core]
+        }
+      }
+
+      // PROXIMAL OVERLAPPING DRIED AUTUMN-LEAF TAIL SHEATH (-Z, ref_01 & ref_08)
+      bone tail_base attach(parent_box=br_waist, anchor=[0, -0.18, -1], align=[0, 0, 1], seat=0.24) {
+        rest_euler: [-2, 0, 0]
+        joint_limits: [[-34, 38], [-34, 34], [-22, 22]]
+        bio_joint: tail_vertebra
+        sculpt_group: "tail_base_sc"
+
+        box tb_core {
+          size: [3.5, 2.5, 4.5],
+          material: leaf_dark,
+          prism_group: "tail_base_pg",
+          blend_with: [br_waist, br_core]
+        }
+
+        // Overlapping dried autumn leaf blade #1 (zero-blink 0.5u slab)
+        box tb_leaf_top place(base_box=tb_core, anchor=[0, 1, -0.05], align=[0, -1, 0], offset=[0, -0.15, 0]) {
+          size: [4.5, 0.5, 5.0],
+          rotate: [-10, 0, 0], // angled dried autumn leaf overlap
+          material: leaf_ochre,
+          prism_group: "tail_base_pg",
+          blend_with: [br_waist]
+        }
+
+        box tb_ventral place(base_box=tb_core, anchor=[0, -1, 0], align=[0, 1, 0], offset=[0, 0.35, 0]) {
+          size: [3.0, 1.0, 4.0],
+          material: leaf_dark,
+          prism_group: "tail_base_pg"
+        }
+
+        // Broad lanceolate lateral autumn leaf margins flaring wide & tapering cleanly
+        bone tail_leaf_l attach(parent_box=tb_core, anchor=[-1, 0.20, -0.05], align=[1, 0, 0], offset=[0.40, 0, 0]) mirror_x(tail_leaf_r) {
+          rest_euler: [-6, -14, -22] // curved hugging dried leaf wrap
+          joint_limits: [[-8, 8], [-10, 10], [-10, 10]]
+          sculpt_group: "tail_base_sc"
+
+          box tb_leaf_wing {
+            size: [2.0, 0.5, 4.5],
+            material: leaf_ochre,
+            prism_group: "tail_leaf_pg",
+            blend_with: [tb_core, tb_leaf_top, tb_ventral, br_waist]
+          }
+        }
+
+        // DISTAL OVERLAPPING POINTED AUTUMN LEAF TIP (-Z, gentle natural upward curl!)
+        bone tail_tip attach(parent_box=tb_core, anchor=[0, -0.15, -1], align=[0, 0, 1], seat=0.26) {
+          rest_euler: [4, 0, 0] // subtle organic upward leaf-tip lift off ground
+          joint_limits: [[-34, 38], [-38, 38], [-24, 24]]
+          bio_joint: tail_vertebra
+          sculpt_group: "tail_tip_sc"
+
+          box tt_core {
+            size: [2.5, 1.5, 3.5],
+            material: leaf_dark,
+            prism_group: "tail_tip_pg",
+            blend_with: [tb_core, tb_leaf_top, tb_ventral, tb_leaf_wing, tail_leaf_r__tb_leaf_wing]
+          }
+
+          // Staggered second dried leaf layer overlapping tb_leaf_top (3.0u width -> 0 coplanar with 3.5u tb_core!)
+          box tt_leaf_top place(base_box=tt_core, anchor=[0, 1, -0.08], align=[0, -1, 0], offset=[0, 0.0, 0]) {
+            size: [3.0, 0.5, 3.5],
+            rotate: [-8, 0, 0], // staggered roof-tile dried leaf blade #2
+            material: leaf_ochre,
+            prism_group: "tail_tip_pg",
+            blend_with: [tb_core, tb_leaf_top, tb_leaf_wing, tail_leaf_r__tb_leaf_wing]
+          }
+
+          bone tail_tip_wing_l attach(parent_box=tt_core, anchor=[-1, 0.15, -0.18], align=[1, 0, 0], offset=[0.35, 0, 0]) mirror_x(tail_tip_wing_r) {
+            rest_euler: [-4, -26, -16] // converging lanceolate leaf-tip blade
+            joint_limits: [[-8, 8], [-10, 10], [-10, 10]]
+            sculpt_group: "tail_tip_sc"
+
+            box tt_wing {
+              size: [1.5, 0.5, 3.0],
+              material: leaf_ochre,
+              prism_group: "tail_tip_wing_pg",
+              blend_with: [tt_core, tt_leaf_top, tb_core, tb_leaf_top, tb_leaf_wing, tail_leaf_r__tb_leaf_wing]
+            }
+          }
+
+          // Sleek tucked diamond autumn leaf-tip point
+          box tt_point place(base_box=tt_core, anchor=[0, -0.05, -1], align=[0, 0, 1], offset=[0, 0, 0.45]) {
+            size: [1.5, 0.5, 2.0],
+            rotate: [-4, 0, 0],
+            material: leaf_ochre,
+            prism_group: "tail_tip_pg"
+          }
+        }
+      }
+    }
+  }
+}
+
+// ===========================================================================
+// BIOMECHANICAL MUSCLES, SECONDARY SPRINGS & 6 ICONIC CLIPS (A2 Final — v39.4)
+// ===========================================================================
+
+@muscles {
+  // Volume-preserving Sim(3) paper-lantern sac diaphragm breathing & explosive fluid swell
+  muscle lantern_front_pump {
+    origin_bone: body_mid,
+    insertion_bone: body_front,
+    action_axis: x,
+    moment_arm_deg: -1.5,
+    scale_bulge: 0.024
+  }
+  muscle lantern_rear_pump {
+    origin_bone: body_mid,
+    insertion_bone: body_rear,
+    action_axis: x,
+    moment_arm_deg: 1.5,
+    scale_bulge: 0.024
+  }
+  muscle collar_bristle_flex {
+    origin_bone: body_front,
+    insertion_bone: collar,
+    action_axis: x,
+    moment_arm_deg: -1.5,
+    scale_bulge: 0.018
+  }
+}
+
+@kinematics {
+  spring tail_tip { stiffness: 32, damping: 8.5 }
+}
+
+@behavior {
+  // -------------------------------------------------------------------------
+  // CLIP 1: idle_lantern_glow — Calm ambient glowing paper-lantern breathing pulse
+  // -------------------------------------------------------------------------
+  clip idle_lantern_glow {
+    duration_s: 2.4, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.50, freq_hz=0.4167, baseline=0.10)
+    muscle_drive lantern_rear_pump:  activation(peak=0.50, freq_hz=0.4167, baseline=0.10)
+
+    key body_mid.position { 0.0: [0, 0.02, 0], 0.6: [0, 0.22, 0], 1.2: [0, 0.04, 0], 1.8: [0, 0.20, 0], 2.4: [0, 0.02, 0], linear }
+    key body_mid.rotation { 0.0: [0, 0, 0], 0.6: [-1.5, 2.0, 0], 1.2: [0, 0, 0], 1.8: [-1.5, -2.0, 0], 2.4: [0, 0, 0], linear }
+
+    // Visible volume-preserving Sim(3) radial paper-lantern sac pulse (scale_z <= 0.99 clears spines!)
+    key mid_flank_l.scale   { 0.0: [1.0, 1.0, 1.0], 0.6: [1.10, 1.06, 0.98], 1.2: [1.0, 1.0, 1.0], 1.8: [1.09, 1.05, 0.98], 2.4: [1.0, 1.0, 1.0], linear }
+    key mid_flank_r.scale   { 0.0: [1.0, 1.0, 1.0], 0.6: [1.10, 1.06, 0.98], 1.2: [1.0, 1.0, 1.0], 1.8: [1.09, 1.05, 0.98], 2.4: [1.0, 1.0, 1.0], linear }
+    key front_flank_l.scale { 0.0: [1.0, 1.0, 1.0], 0.6: [1.08, 1.05, 0.97], 1.2: [1.0, 1.0, 1.0], 1.8: [1.07, 1.04, 0.97], 2.4: [1.0, 1.0, 1.0], linear }
+    key front_flank_r.scale { 0.0: [1.0, 1.0, 1.0], 0.6: [1.08, 1.05, 0.97], 1.2: [1.0, 1.0, 1.0], 1.8: [1.07, 1.04, 0.97], 2.4: [1.0, 1.0, 1.0], linear }
+    key rear_flank_l.scale  { 0.0: [1.0, 1.0, 1.0], 0.6: [1.08, 1.05, 0.98], 1.2: [1.0, 1.0, 1.0], 1.8: [1.07, 1.04, 0.98], 2.4: [1.0, 1.0, 1.0], linear }
+    key rear_flank_r.scale  { 0.0: [1.0, 1.0, 1.0], 0.6: [1.08, 1.05, 0.98], 1.2: [1.0, 1.0, 1.0], 1.8: [1.07, 1.04, 0.98], 2.4: [1.0, 1.0, 1.0], linear }
+
+    // Collar shares curious side-to-side glance so head_crown cleanly clears sp1_base!
+    key body_front.rotation { 0.0: [0, 0, 0], 0.6: [-2, 3, 0], 1.2: [0, 0, 0], 1.8: [-2, -3, 0], 2.4: [0, 0, 0], linear }
+    key collar.rotation     { 0.0: [0, 0, 0], 0.6: [-3, 6, 0], 1.2: [0, 0, 0], 1.8: [-3, -6, 0], 2.4: [0, 0, 0], linear }
+    key head.rotation       { 0.0: [0, 0, 0], 0.6: [2, 2, 2],  1.2: [1, 0, 0], 1.8: [2, -2, -2], 2.4: [0, 0, 0], linear }
+
+    // Subtle outward-forward breathing bristle on all 3 pairs of obsidian collar spines
+    key collar_sp1_l.rotation { 0.0: [0, 0, 0], 0.6: [-5, 0, 9], 1.2: [0, 0, 0], 1.8: [-5, 0, 9], 2.4: [0, 0, 0], linear }
+    key collar_sp1_r.rotation { 0.0: [0, 0, 0], 0.6: [-5, 0, -9], 1.2: [0, 0, 0], 1.8: [-5, 0, -9], 2.4: [0, 0, 0], linear }
+    key collar_sp2_l.rotation { 0.0: [0, 0, 0], 0.6: [6, -6, 8], 1.2: [0, 0, 0], 1.8: [6, -6, 8], 2.4: [0, 0, 0], linear }
+    key collar_sp2_r.rotation { 0.0: [0, 0, 0], 0.6: [6, 6, -8], 1.2: [0, 0, 0], 1.8: [6, 6, -8], 2.4: [0, 0, 0], linear }
+    key collar_sp3_l.rotation { 0.0: [0, 0, 0], 0.6: [4, -4, 6], 1.2: [0, 0, 0], 1.8: [4, -4, 6], 2.4: [0, 0, 0], linear }
+    key collar_sp3_r.rotation { 0.0: [0, 0, 0], 0.6: [4, 4, -6], 1.2: [0, 0, 0], 1.8: [4, 4, -6], 2.4: [0, 0, 0], linear }
+
+    // Curious alternating antenna micro-bob (stays cleanly above floor!)
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.4: [-12, -8, 0], 0.9: [-2, 4, 0], 1.6: [-14, -10, 0], 2.4: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.6: [-14, 10, 0], 1.2: [-2, -4, 0], 1.9: [-12, 8, 0], 2.4: [0, 0, 0], linear }
+
+    // Flowing counter-balance leaf tail breath hover
+    key body_rear.rotation { 0.0: [0, 0, 0], 0.6: [2, -3, 0], 1.2: [0, 0, 0], 1.8: [2, 3, 0], 2.4: [0, 0, 0], linear }
+    key tail_base.rotation { 0.0: [0, 0, 0], 0.7: [6, -7, 0], 1.3: [1, 0, 0], 1.9: [6, 7, 0], 2.4: [0, 0, 0], linear }
+    key tail_tip.rotation  { 0.0: [0, 0, 0], 0.8: [9, -11, 0], 1.4: [2, 0, 0], 2.0: [9, 11, 0], 2.4: [0, 0, 0], linear }
+
+    // Grounded cushion on prolegs (y = 0.00u flush!)
+    key leg_1_l.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, -2], 1.2: [0, 0, 0], 1.8: [0, 0, -2], 2.4: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, 2],  1.2: [0, 0, 0], 1.8: [0, 0, 2],  2.4: [0, 0, 0], linear }
+    key leg_2_l.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, -2], 1.2: [0, 0, 0], 1.8: [0, 0, -2], 2.4: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, 2],  1.2: [0, 0, 0], 1.8: [0, 0, 2],  2.4: [0, 0, 0], linear }
+    key leg_3_l.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, -2], 1.2: [0, 0, 0], 1.8: [0, 0, -2], 2.4: [0, 0, 0], linear }
+    key leg_3_r.rotation { 0.0: [0, 0, 0], 0.6: [0, 0, 2],  1.2: [0, 0, 0], 1.8: [0, 0, 2],  2.4: [0, 0, 0], linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 2: walk_inchworm_crawl — Retrograde Peristaltic Wave Across All 6 Segments!
+  // Beat 1 (0.0-0.4s): Rear pull-in -> Beat 2 (0.4-0.8s): High Mid-Arch Hump!
+  // Beat 3 (0.8-1.2s): Anterior reach & plant -> Beat 4 (1.2-1.6s): Push-through!
+  // -------------------------------------------------------------------------
+  clip walk_inchworm_crawl {
+    duration_s: 1.6, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.65, freq_hz=0.625, phase_deg=120, baseline=0.08)
+    muscle_drive lantern_rear_pump:  activation(peak=0.65, freq_hz=0.625, phase_deg=0,   baseline=0.08)
+
+    // In-place vertical peristaltic arch heave (root.x=0, root.z=0 strictly!)
+    key body_mid.position { 0.0: [0, 0.16, 0], 0.35: [0, 0.92, 0], 0.72: [0, 1.55, 0], 1.15: [0, 0.45, 0], 1.6: [0, 0.16, 0], linear }
+    key body_mid.rotation { 0.0: [0, 0, 0], 0.35: [3, 0, 0], 0.72: [0, 0, 0], 1.15: [-5, 0, 0], 1.6: [0, 0, 0], linear }
+
+    // Traveling hydrostatic Sim(3) peristaltic bulge wave (rear -> mid -> front; scale_z <= 0.99!)
+    key rear_flank_l.scale  { 0.0: [1.0, 1.0, 0.99], 0.35: [1.16, 1.09, 0.94], 0.75: [1.04, 1.02, 0.98], 1.15: [0.98, 0.99, 0.99], 1.6: [1.0, 1.0, 0.99], linear }
+    key rear_flank_r.scale  { 0.0: [1.0, 1.0, 0.99], 0.35: [1.16, 1.09, 0.94], 0.75: [1.04, 1.02, 0.98], 1.15: [0.98, 0.99, 0.99], 1.6: [1.0, 1.0, 0.99], linear }
+    key mid_flank_l.scale   { 0.0: [1.0, 1.0, 0.99], 0.35: [1.06, 1.04, 0.97], 0.72: [1.18, 1.11, 0.93], 1.15: [1.02, 1.01, 0.99], 1.6: [1.0, 1.0, 0.99], linear }
+    key mid_flank_r.scale   { 0.0: [1.0, 1.0, 0.99], 0.35: [1.06, 1.04, 0.97], 0.72: [1.18, 1.11, 0.93], 1.15: [1.02, 1.01, 0.99], 1.6: [1.0, 1.0, 0.99], linear }
+    key front_flank_l.scale { 0.0: [1.0, 1.0, 0.99], 0.35: [0.98, 0.99, 0.99], 0.72: [1.06, 1.04, 0.97], 1.15: [1.15, 1.08, 0.94], 1.6: [1.0, 1.0, 0.99], linear }
+    key front_flank_r.scale { 0.0: [1.0, 1.0, 0.99], 0.35: [0.98, 0.99, 0.99], 0.72: [1.06, 1.04, 0.97], 1.15: [1.15, 1.08, 0.94], 1.6: [1.0, 1.0, 0.99], linear }
+
+    // Classic inchworm arch pitch wave: +Rx pitches anterior DOWN into arch, -Rx lifts forward reach!
+    key body_front.rotation { 0.0: [0, 0, 0], 0.35: [5, 0, 0], 0.72: [9, 0, 0], 1.15: [-8, 0, 0], 1.6: [0, 0, 0], linear }
+    key collar.rotation     { 0.0: [0, 0, 0], 0.35: [2, 0, 0], 0.72: [4, 0, 0], 1.15: [-6, 0, 0], 1.6: [0, 0, 0], linear }
+    key head.rotation       { 0.0: [0, 0, 0], 0.35: [2, 0, 0], 0.72: [3, 0, 0], 1.15: [8, 0, 0],  1.6: [0, 0, 0], linear }
+
+    // Posterior pitch wave: -Rx pitches body_rear DOWN into inchworm hump, +Rx lifts & stretches aft!
+    key body_rear.rotation  { 0.0: [0, 0, 0], 0.35: [-4, 0, 0], 0.72: [-7, 0, 0], 1.15: [7, 0, 0], 1.6: [0, 0, 0], linear }
+    key tail_base.rotation  { 0.0: [0, 0, 0], 0.35: [12, 0, 0], 0.72: [20, 0, 0], 1.15: [4, 0, 0], 1.6: [0, 0, 0], linear }
+    key tail_tip.rotation   { 0.0: [0, 0, 0], 0.40: [16, 0, 0], 0.80: [24, 0, 0], 1.20: [-2, 0, 0], 1.6: [0, 0, 0], linear }
+
+    // Synchronized metachronal proleg stepping (Pair 3 -> Pair 2 -> Pair 1; -Rz on L lifts outward clearing bm_core/bm_belly!)
+    key leg_3_l.rotation { 0.0: [6, 0, -4],  0.35: [4, 0, -18],  0.72: [14, 0, -8],  1.15: [18, 0, -4],  1.6: [6, 0, -4],  linear }
+    key leg_3_r.rotation { 0.0: [6, 0, 4],   0.35: [4, 0, 18],   0.72: [14, 0, 8],   1.15: [18, 0, 4],   1.6: [6, 0, 4],   linear }
+    key leg_2_l.rotation { 0.0: [8, 0, -4],  0.35: [4, 0, -6],   0.72: [-16, 0, -18], 1.15: [8, 0, -4],  1.6: [8, 0, -4],  linear }
+    key leg_2_r.rotation { 0.0: [8, 0, 4],   0.35: [4, 0, 6],    0.72: [-16, 0, 18],  1.15: [8, 0, 4],   1.6: [8, 0, 4],   linear }
+    key leg_1_l.rotation { 0.0: [-6, 0, -4], 0.35: [2, 0, -8],   0.72: [-4, 0, -10],  1.15: [-22, 0, -16], 1.6: [-6, 0, -4], linear }
+    key leg_1_r.rotation { 0.0: [-6, 0, 4],  0.35: [2, 0, 8],    0.72: [-4, 0, 10],   1.15: [-22, 0, 16],  1.6: [-6, 0, 4],  linear }
+
+    // Active probing antennae (lifted cleanly above floor!) & subtle outward spine rhythm during crawl
+    key antenna_l.rotation { 0.0: [-4, 0, 0], 0.4: [-10, -10, 0], 0.8: [-18, -12, 0], 1.2: [-22, 6, 0], 1.6: [-4, 0, 0], linear }
+    key antenna_r.rotation { 0.0: [-4, 0, 0], 0.4: [-10, 10, 0],  0.8: [-18, 12, 0],  1.2: [-22, -6, 0], 1.6: [-4, 0, 0], linear }
+    key collar_sp1_l.rotation { 0.0: [0, 0, 2], 0.72: [2, 0, 8], 1.15: [6, 0, 10], 1.6: [0, 0, 2], linear }
+    key collar_sp1_r.rotation { 0.0: [0, 0, -2], 0.72: [2, 0, -8], 1.15: [6, 0, -10], 1.6: [0, 0, -2], linear }
+    key collar_sp2_l.rotation { 0.0: [2, -2, 2], 0.72: [6, -6, 8], 1.15: [10, -8, 10], 1.6: [2, -2, 2], linear }
+    key collar_sp2_r.rotation { 0.0: [2, 2, -2], 0.72: [6, 6, -8], 1.15: [10, 8, -10], 1.6: [2, 2, -2], linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 3: shield_fluid_flare — Explosive Sim(3) Lantern Swell + Proud Front Rear-Up!
+  // Signature Capcom Hunting Helper self-defense display ("making it look large")!
+  // -------------------------------------------------------------------------
+  clip shield_fluid_flare {
+    duration_s: 2.0, loop: false, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.90, freq_hz=0.50, phase_deg=0, baseline=0.06)
+    muscle_drive lantern_rear_pump:  activation(peak=0.90, freq_hz=0.50, phase_deg=0, baseline=0.06)
+    muscle_drive collar_bristle_flex: activation(peak=0.80, freq_hz=0.50, phase_deg=0, baseline=0.05)
+
+    // Anticipation coil -> dramatic vertical rear-up -> pressurized tremor hold -> flush touchdown!
+    key body_mid.position { 0.0: [0, 0.02, 0], 0.30: [0, 0.25, 0], 0.75: [0, 1.95, 0], 1.10: [0, 2.15, 0], 1.45: [0, 1.85, 0], 2.0: [0, 0.02, 0], linear }
+    key body_mid.rotation { 0.0: [0, 0, 0],    0.30: [-1, 0, 0],   0.75: [-14, 0, 0],  1.10: [-16, 0, 0],  1.45: [-13, 0, 0],  2.0: [0, 0, 0],    linear }
+
+    // MASSIVE visible Sim(3) RADIAL glowing paper-lantern inflation on ALL 6 flank leaf bones (scale_z <= 0.98 clears spines!)
+    key mid_flank_l.scale   { 0.0: [1.0, 1.0, 1.0], 0.30: [0.95, 0.96, 0.97], 0.75: [1.30, 1.18, 0.96], 1.10: [1.24, 1.14, 0.96], 1.45: [1.30, 1.18, 0.96], 2.0: [1.0, 1.0, 1.0], linear }
+    key mid_flank_r.scale   { 0.0: [1.0, 1.0, 1.0], 0.30: [0.95, 0.96, 0.97], 0.75: [1.30, 1.18, 0.96], 1.10: [1.24, 1.14, 0.96], 1.45: [1.30, 1.18, 0.96], 2.0: [1.0, 1.0, 1.0], linear }
+    key front_flank_l.scale { 0.0: [1.0, 1.0, 1.0], 0.30: [0.96, 0.97, 0.97], 0.75: [1.26, 1.15, 0.95], 1.10: [1.20, 1.11, 0.95], 1.45: [1.26, 1.15, 0.95], 2.0: [1.0, 1.0, 1.0], linear }
+    key front_flank_r.scale { 0.0: [1.0, 1.0, 1.0], 0.30: [0.96, 0.97, 0.97], 0.75: [1.26, 1.15, 0.95], 1.10: [1.20, 1.11, 0.95], 1.45: [1.26, 1.15, 0.95], 2.0: [1.0, 1.0, 1.0], linear }
+    key rear_flank_l.scale  { 0.0: [1.0, 1.0, 1.0], 0.30: [0.96, 0.97, 0.97], 0.75: [1.24, 1.14, 0.96], 1.10: [1.18, 1.10, 0.96], 1.45: [1.24, 1.14, 0.96], 2.0: [1.0, 1.0, 1.0], linear }
+    key rear_flank_r.scale  { 0.0: [1.0, 1.0, 1.0], 0.30: [0.96, 0.97, 0.97], 0.75: [1.24, 1.14, 0.96], 1.10: [1.18, 1.10, 0.96], 1.45: [1.24, 1.14, 0.96], 2.0: [1.0, 1.0, 1.0], linear }
+
+    // Heroic anterior rear-up (-36 deg cumulative!) + fierce level head stare right into Front camera!
+    key body_front.rotation { 0.0: [0, 0, 0], 0.30: [2, 0, 0], 0.75: [-11, 0, 0], 1.10: [-12, 0, 0], 1.45: [-10, 0, 0], 2.0: [0, 0, 0], linear }
+    key collar.rotation     { 0.0: [0, 0, 0], 0.30: [2, 0, 0], 0.75: [-7, 0, 0],  1.10: [-8, 0, 0],  1.45: [-6, 0, 0],  2.0: [0, 0, 0], linear }
+    key head.rotation       { 0.0: [0, 0, 0], 0.30: [2, 0, 0], 0.75: [22, 0, 0],  1.10: [26, 0, 0],  1.45: [20, 0, 0],  2.0: [0, 0, 0], linear }
+
+    // ALL 6 obsidian collar spines bristle dramatically OUTWARD & FORWARD-UP (100% clear of bf_dome/bf_sac/bm_core!)
+    key collar_sp1_l.rotation { 0.0: [0, 0, 0], 0.30: [4, 0, 2],   0.75: [10, -6, 16],  1.10: [12, -8, 18],  1.45: [9, -6, 14],   2.0: [0, 0, 0], linear }
+    key collar_sp1_r.rotation { 0.0: [0, 0, 0], 0.30: [4, 0, -2],  0.75: [10, 6, -16],  1.10: [12, 8, -18],  1.45: [9, 6, -14],   2.0: [0, 0, 0], linear }
+    key collar_sp2_l.rotation { 0.0: [0, 0, 0], 0.30: [4, -4, 4],  0.75: [12, -12, 14], 1.10: [14, -14, 16], 1.45: [10, -10, 12], 2.0: [0, 0, 0], linear }
+    key collar_sp2_r.rotation { 0.0: [0, 0, 0], 0.30: [4, 4, -4],  0.75: [12, 12, -14], 1.10: [14, 14, -16], 1.45: [10, 10, -12], 2.0: [0, 0, 0], linear }
+    key collar_sp3_l.rotation { 0.0: [0, 0, 0], 0.30: [2, -2, -2], 0.75: [6, -6, -6],  1.10: [8, -8, -8],  1.45: [5, -5, -5],  2.0: [0, 0, 0], linear }
+    key collar_sp3_r.rotation { 0.0: [0, 0, 0], 0.30: [2, 2, 2],   0.75: [6, 6, 6],    1.10: [8, 8, 8],    1.45: [5, 5, 5],    2.0: [0, 0, 0], linear }
+
+    // Antennae flare wide & high in warning threat (never dip below floor on anticipation!)
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.30: [-8, -6, 0], 0.75: [-26, -24, 0], 1.10: [-30, -28, 0], 1.45: [-22, -20, 0], 2.0: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.30: [-8, 6, 0],  0.75: [-26, 24, 0],  1.10: [-30, 28, 0],  1.45: [-22, 20, 0],  2.0: [0, 0, 0], linear }
+
+    // Rear body & dried-leaf tail counter-pitch cleanly onto y=0 as a sturdy rear tripod (+Rx lifts tail flush!)
+    key body_rear.rotation { 0.0: [0, 0, 0], 0.30: [1, 0, 0], 0.75: [12, 0, 0], 1.10: [14, 0, 0], 1.45: [11, 0, 0], 2.0: [0, 0, 0], linear }
+    key tail_base.rotation { 0.0: [0, 0, 0], 0.30: [2, 0, 0], 0.75: [10, 0, 0], 1.10: [12, 0, 0], 1.45: [8, 0, 0],  2.0: [0, 0, 0], linear }
+    key tail_tip.rotation  { 0.0: [0, 0, 0], 0.30: [2, 0, 0], 0.75: [8, 0, 0],  1.10: [10, 0, 0], 1.45: [6, 0, 0],  2.0: [0, 0, 0], linear }
+
+    // Front prolegs tuck outward-forward under reared chest; mid & rear prolegs brace wide on earth!
+    key leg_1_l.rotation { 0.0: [0, 0, 0], 0.30: [-2, 0, -4], 0.75: [-24, 0, -18], 1.10: [-28, 0, -20], 1.45: [-20, 0, -16], 2.0: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 0], 0.30: [-2, 0, 4],  0.75: [-24, 0, 18],  1.10: [-28, 0, 20],  1.45: [-20, 0, 16],  2.0: [0, 0, 0], linear }
+    key leg_2_l.rotation { 0.0: [0, 0, 0], 0.30: [0, 0, -2],  0.75: [10, 0, -12],  1.10: [12, 0, -14],  1.45: [8, 0, -10],   2.0: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 0], 0.30: [0, 0, 2],   0.75: [10, 0, 12],   1.10: [12, 0, 14],   1.45: [8, 0, 10],    2.0: [0, 0, 0], linear }
+    key leg_3_l.rotation { 0.0: [0, 0, 0], 0.30: [0, 0, -2],  0.75: [6, 0, -8],    1.10: [8, 0, -10],   1.45: [6, 0, -8],    2.0: [0, 0, 0], linear }
+    key leg_3_r.rotation { 0.0: [0, 0, 0], 0.30: [0, 0, 2],   0.75: [6, 0, 8],     1.10: [8, 0, 10],    1.45: [6, 0, 8],     2.0: [0, 0, 0], linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 4: startle_defensive_curl — Jolt Recoil + Tight Armored Spiny C-Curl Dome!
+  // -------------------------------------------------------------------------
+  clip startle_defensive_curl {
+    duration_s: 1.8, loop: false, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.45, freq_hz=0.5556, baseline=0.05)
+    muscle_drive lantern_rear_pump:  activation(peak=0.45, freq_hz=0.5556, baseline=0.05)
+
+    // Sharp startle flinch -> elevated tight protective C-curl arch (100% floor-clear!) -> cautious unfurl!
+    key body_mid.position { 0.0: [0, 0.02, 0], 0.22: [0, 1.85, 0], 0.65: [0, 3.05, 0], 1.15: [0, 2.85, 0], 1.8: [0, 0.02, 0], linear }
+    key body_mid.rotation { 0.0: [0, 0, 0],    0.22: [-3, 0, 0],   0.65: [1, -3, 0],   0.90: [1, 3, 0],    1.15: [1, -2, 0], 1.8: [0, 0, 0], linear }
+
+    // Tense defensive radial compression on flanks (scale_z <= 0.94!)
+    key mid_flank_l.scale { 0.0: [1.0, 1.0, 1.0], 0.22: [0.95, 1.05, 0.94], 0.70: [1.08, 1.10, 0.91], 1.20: [1.06, 1.08, 0.93], 1.8: [1.0, 1.0, 1.0], linear }
+    key mid_flank_r.scale { 0.0: [1.0, 1.0, 1.0], 0.22: [0.95, 1.05, 0.94], 0.70: [1.08, 1.10, 0.91], 1.20: [1.06, 1.08, 0.93], 1.8: [1.0, 1.0, 1.0], linear }
+
+    // Tight anterior armored hunch (+Rx bends head & collar tightly DOWNWARD under the spiny shield!)
+    key body_front.rotation { 0.0: [0, 0, 0], 0.22: [7, 0, 0],  0.65: [10, 0, 0], 1.15: [9, 0, 0],  1.8: [0, 0, 0], linear }
+    key collar.rotation     { 0.0: [0, 0, 0], 0.22: [10, 0, 0], 0.65: [14, 0, 0], 1.15: [12, 0, 0], 1.8: [0, 0, 0], linear }
+    key head.rotation       { 0.0: [0, 0, 0], 0.22: [10, 0, 0], 0.65: [14, 0, 0], 1.15: [12, 0, 0], 1.8: [0, 0, 0], linear }
+
+    // Spines angle forward-outward shielding the tucked caterpillar face!
+    key collar_sp1_l.rotation { 0.0: [0, 0, 0], 0.22: [8, 0, 8],   0.65: [12, 0, 12],  1.15: [10, 0, 10],  1.8: [0, 0, 0], linear }
+    key collar_sp1_r.rotation { 0.0: [0, 0, 0], 0.22: [8, 0, -8],  0.65: [12, 0, -12], 1.15: [10, 0, -10], 1.8: [0, 0, 0], linear }
+    key collar_sp2_l.rotation { 0.0: [0, 0, 0], 0.22: [8, -6, 8],  0.65: [12, -8, 12], 1.15: [10, -6, 10], 1.8: [0, 0, 0], linear }
+    key collar_sp2_r.rotation { 0.0: [0, 0, 0], 0.22: [8, 6, -8],  0.65: [12, 8, -12], 1.15: [10, 6, -10], 1.8: [0, 0, 0], linear }
+
+    // Antennae fold sideways-up against cheeks (100% floor-clear!)
+    key antenna_l.rotation { 0.0: [0, 0, 0], 0.22: [-18, -22, 0], 0.65: [-24, -28, 0], 1.15: [-20, -24, 0], 1.8: [0, 0, 0], linear }
+    key antenna_r.rotation { 0.0: [0, 0, 0], 0.22: [-18, 22, 0],  0.65: [-24, 28, 0],  1.15: [-20, 24, 0],  1.8: [0, 0, 0], linear }
+
+    // Posterior armored wrap (-Rx curls rear bulb & leaf tail neatly around the back above y >= 0.05u!)
+    key body_rear.rotation { 0.0: [0, 0, 0], 0.22: [-3, 0, 0],  0.65: [-5, 0, 0],   1.15: [-4, 0, 0],  1.8: [0, 0, 0], linear }
+    key tail_base.rotation { 0.0: [0, 0, 0], 0.22: [-7, 0, 0],  0.65: [-12, 0, 0],  1.15: [-11, 0, 0], 1.8: [0, 0, 0], linear }
+    key tail_tip.rotation  { 0.0: [0, 0, 0], 0.22: [-6, 0, 0],  0.65: [-10, 0, 0],  1.15: [-9, 0, 0],  1.8: [0, 0, 0], linear }
+
+    // Prolegs pull UPWARD & OUTWARD cleanly under the crimson flank rim (0 collar_core / bm_core collisions!)
+    key leg_1_l.rotation { 0.0: [0, 0, 0], 0.22: [0, 0, -18],  0.65: [0, 0, -22],   1.15: [0, 0, -20],  1.8: [0, 0, 0], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 0], 0.22: [0, 0, 18],   0.65: [0, 0, 22],    1.15: [0, 0, 20],   1.8: [0, 0, 0], linear }
+    key leg_2_l.rotation { 0.0: [0, 0, 0], 0.22: [0, 0, -18],  0.65: [0, 0, -22],   1.15: [0, 0, -20],  1.8: [0, 0, 0], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 0], 0.22: [0, 0, 18],   0.65: [0, 0, 22],    1.15: [0, 0, 20],   1.8: [0, 0, 0], linear }
+    key leg_3_l.rotation { 0.0: [0, 0, 0], 0.22: [8, 0, -18],  0.65: [12, 0, -22],  1.15: [10, 0, -20], 1.8: [0, 0, 0], linear }
+    key leg_3_r.rotation { 0.0: [0, 0, 0], 0.22: [8, 0, 18],   0.65: [12, 0, 22],   1.15: [10, 0, 20],  1.8: [0, 0, 0], linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 5: curious_antenna_sniff — Low Ground-Sniff Sweeps + Rapid Feeler Wiggle + Leaf-Tail Wag!
+  // -------------------------------------------------------------------------
+  clip curious_antenna_sniff {
+    duration_s: 2.2, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.42, freq_hz=0.9091, baseline=0.08)
+
+    key body_mid.position { 0.0: [0, 0.12, 0], 0.55: [0, 0.85, 0], 1.10: [0, 0.42, 0], 1.65: [0, 0.85, 0], 2.2: [0, 0.12, 0], linear }
+    key body_mid.rotation { 0.0: [0, 0, 0],    0.55: [1, -11, 0],  1.10: [-2, 0, 0],   1.65: [1, 11, 0],   2.2: [0, 0, 0],    linear }
+
+    key mid_flank_l.scale { 0.0: [1.0, 1.0, 0.99], 0.55: [1.06, 1.04, 0.98], 1.10: [1.02, 1.01, 0.99], 1.65: [1.06, 1.04, 0.98], 2.2: [1.0, 1.0, 0.99], linear }
+    key mid_flank_r.scale { 0.0: [1.0, 1.0, 0.99], 0.55: [1.06, 1.04, 0.98], 1.10: [1.02, 1.01, 0.99], 1.65: [1.06, 1.04, 0.98], 2.2: [1.0, 1.0, 0.99], linear }
+
+    // Expressive left/right low ground sniff + cute upward head-tilt peek (0 hip/spine yaw compression!)
+    key body_front.rotation { 0.0: [0, 0, 0], 0.55: [3, -3, 0],   1.10: [-5, 0, 0],  1.65: [3, 3, 0],   2.2: [0, 0, 0], linear }
+    key collar.rotation     { 0.0: [0, 0, 0], 0.55: [3, -4, 0],   1.10: [-5, 0, 0],  1.65: [3, 4, 0],   2.2: [0, 0, 0], linear }
+    key head.rotation       { 0.0: [0, 0, 0], 0.55: [4, -6, -10], 1.10: [2, 0, 16],  1.65: [4, 6, 10],  2.2: [0, 0, 0], linear }
+
+    // Spines fan cleanly outward-forward so head tilt & front bulb never graze spines!
+    key collar_sp1_l.rotation { 0.0: [0, 0, 4],   0.55: [-3, 0, 10],   1.10: [2, 0, 10],    1.65: [-3, 0, 10],   2.2: [0, 0, 4],   linear }
+    key collar_sp1_r.rotation { 0.0: [0, 0, -4],  0.55: [-3, 0, -10],  1.10: [2, 0, -10],   1.65: [-3, 0, -10],  2.2: [0, 0, -4],  linear }
+    key collar_sp2_l.rotation { 0.0: [6, -6, 6],  0.55: [10, -10, 10], 1.10: [10, -10, 10], 1.65: [10, -10, 10], 2.2: [6, -6, 6],  linear }
+    key collar_sp2_r.rotation { 0.0: [6, 6, -6],  0.55: [10, 10, -10], 1.10: [10, 10, -10], 1.65: [10, 10, -10], 2.2: [6, 6, -6],  linear }
+
+    // Rapid alternating curious feeler-antenna sniff wiggle (skims cleanly just above earth y >= +0.15u!)
+    key antenna_l.rotation { 0.0: [-12, 0, 0], 0.27: [-24, -18, 0], 0.55: [-14, 8, 0],  0.82: [-26, -18, 0], 1.10: [-22, -14, 0], 1.38: [-14, 8, 0],  1.65: [-26, -18, 0], 1.92: [-14, 4, 0],  2.2: [-12, 0, 0], linear }
+    key antenna_r.rotation { 0.0: [-12, 0, 0], 0.27: [-14, -8, 0],  0.55: [-26, 18, 0], 0.82: [-14, -4, 0],  1.10: [-22, 14, 0],  1.38: [-24, 18, 0], 1.65: [-14, -8, 0],  1.92: [-26, 18, 0], 2.2: [-12, 0, 0], linear }
+
+    // Counter-wagging lifted dried-leaf tail balancing the sniffing head!
+    key body_rear.rotation { 0.0: [0, 0, 0], 0.55: [4, 3, 0],   1.10: [2, 0, 0], 1.65: [4, -3, 0],   2.2: [0, 0, 0], linear }
+    key tail_base.rotation { 0.0: [0, 0, 0], 0.55: [10, 24, 0], 1.10: [4, 0, 0], 1.65: [10, -24, 0], 2.2: [0, 0, 0], linear }
+    key tail_tip.rotation  { 0.0: [0, 0, 0], 0.55: [14, 32, 0], 1.10: [6, 0, 0], 1.65: [14, -32, 0], 2.2: [0, 0, 0], linear }
+
+    // Gentle outward-braced weight-shift on prolegs (0 bm_core / collar_core collisions!)
+    key leg_1_l.rotation { 0.0: [0, 0, -4], 0.55: [0, 0, -12], 1.10: [0, 0, -4], 1.65: [0, 0, -8],  2.2: [0, 0, -4], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 4],  0.55: [0, 0, 8],   1.10: [0, 0, 4],  1.65: [0, 0, 12],  2.2: [0, 0, 4],  linear }
+    key leg_2_l.rotation { 0.0: [0, 0, -4], 0.55: [0, 0, -8],  1.10: [0, 0, -4], 1.65: [0, 0, -8],  2.2: [0, 0, -4], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 4],  0.55: [0, 0, 8],   1.10: [0, 0, 4],  1.65: [0, 0, 8],   2.2: [0, 0, 4],  linear }
+    key leg_3_l.rotation { 0.0: [4, 0, -4], 0.55: [8, 0, -8],  1.10: [4, 0, -4], 1.65: [6, 0, -10], 2.2: [4, 0, -4], linear }
+    key leg_3_r.rotation { 0.0: [4, 0, 4],  0.55: [6, 0, 10],  1.10: [4, 0, 4],  1.65: [8, 0, 8],   2.2: [4, 0, 4],  linear }
+  }
+
+  // -------------------------------------------------------------------------
+  // CLIP 6: sleep_curled_ember — 100% Floor-Flush Serene Curled Lantern Slumber!
+  // Relaxed splayed prolegs + curled resting head + flat dried-leaf tail kiss y = 0.00u!
+  // -------------------------------------------------------------------------
+  clip sleep_curled_ember {
+    duration_s: 3.2, loop: true, in_place: true, auto_bio_limits: true
+    muscle_drive lantern_front_pump: activation(peak=0.26, freq_hz=0.3125, baseline=0.05)
+    muscle_drive lantern_rear_pump:  activation(peak=0.26, freq_hz=0.3125, baseline=0.05)
+
+    // Splayed-proleg floor-flush slumber (body_mid.y = +0.18..+0.28u keeps ALL pads kissing y ≈ 0.00u flush!)
+    key body_mid.position { 0.0: [0, 0.18, 0], 1.6: [0, 0.28, 0], 3.2: [0, 0.18, 0], linear }
+    key body_mid.rotation { 0.0: [0, -10, 0],  1.6: [-1, -10, 0], 3.2: [0, -10, 0],  linear }
+
+    // Soft flattened sleeping dome + slow ember breathing pulse (scale_y < 1.0 visibly relaxes silhouette!)
+    key mid_flank_l.scale   { 0.0: [1.08, 0.92, 0.96], 1.6: [1.14, 0.97, 0.95], 3.2: [1.08, 0.92, 0.96], linear }
+    key mid_flank_r.scale   { 0.0: [1.08, 0.92, 0.96], 1.6: [1.14, 0.97, 0.95], 3.2: [1.08, 0.92, 0.96], linear }
+    key front_flank_l.scale { 0.0: [1.06, 0.93, 0.96], 1.6: [1.11, 0.98, 0.95], 3.2: [1.06, 0.93, 0.96], linear }
+    key front_flank_r.scale { 0.0: [1.06, 0.93, 0.96], 1.6: [1.11, 0.98, 0.95], 3.2: [1.06, 0.93, 0.96], linear }
+    key rear_flank_l.scale  { 0.0: [1.06, 0.93, 0.96], 1.6: [1.11, 0.98, 0.95], 3.2: [1.06, 0.93, 0.96], linear }
+    key rear_flank_r.scale  { 0.0: [1.06, 0.93, 0.96], 1.6: [1.11, 0.98, 0.95], 3.2: [1.06, 0.93, 0.96], linear }
+
+    // Deep cozy curled crescent posture: head tilts snoozily left & low, dried leaf tail wraps deeply right!
+    key body_front.rotation { 0.0: [2, -3, 0],   1.6: [0, -3, 0],   3.2: [2, -3, 0],   linear }
+    key collar.rotation     { 0.0: [2, -5, 0],   1.6: [0, -5, 0],   3.2: [2, -5, 0],   linear }
+    key head.rotation       { 0.0: [2, -4, -10], 1.6: [0, -2, -8],  3.2: [2, -4, -10], linear }
+
+    // Spines relax cleanly outward-forward away from head_crown & bf_sac during curled slumber
+    key collar_sp1_l.rotation { 0.0: [-2, 0, 8],   1.6: [0, 0, 10],   3.2: [-2, 0, 8],   linear }
+    key collar_sp1_r.rotation { 0.0: [-2, 0, -8],  1.6: [0, 0, -10],  3.2: [-2, 0, -8],  linear }
+    key collar_sp2_l.rotation { 0.0: [10, -10, 10], 1.6: [12, -12, 12], 3.2: [10, -10, 10], linear }
+    key collar_sp2_r.rotation { 0.0: [10, 10, -10], 1.6: [12, 12, -12], 3.2: [10, 10, -10], linear }
+
+    // Relaxed resting sleeping antennae hovering gently right over the soil (y >= +0.10u!) with tiny dream twitch
+    key antenna_l.rotation { 0.0: [-14, -14, 0], 1.4: [-14, -14, 0], 1.65: [-22, -18, 0], 1.9: [-14, -14, 0], 3.2: [-14, -14, 0], linear }
+    key antenna_r.rotation { 0.0: [-14, 14, 0],  1.4: [-14, 14, 0],  1.65: [-20, 18, 0],  1.9: [-14, 14, 0],  3.2: [-14, 14, 0],  linear }
+
+    // Leaf tail curls deeply sideways right along the earth camouflaged as a fallen autumn leaf!
+    key body_rear.rotation { 0.0: [-2, 3, 0],   1.6: [0, 3, 0],   3.2: [-2, 3, 0],   linear }
+    key tail_base.rotation { 0.0: [-3, 28, 0],  1.6: [-1, 28, 0], 3.2: [-3, 28, 0],  linear }
+    key tail_tip.rotation  { 0.0: [-2, 34, 0],  1.6: [0, 32, 0],  3.2: [-2, 34, 0],  linear }
+
+    // Prolegs splay gently outward so their bottoms kiss y = 0.00u flush with ZERO underground sink!
+    key leg_1_l.rotation { 0.0: [0, 0, -16], 1.6: [0, 0, -12], 3.2: [0, 0, -16], linear }
+    key leg_1_r.rotation { 0.0: [0, 0, 16],  1.6: [0, 0, 12],  3.2: [0, 0, 16],  linear }
+    key leg_2_l.rotation { 0.0: [0, 0, -16], 1.6: [0, 0, -12], 3.2: [0, 0, -16], linear }
+    key leg_2_r.rotation { 0.0: [0, 0, 16],  1.6: [0, 0, 12],  3.2: [0, 0, 16],  linear }
+    key leg_3_l.rotation { 0.0: [4, 0, -16], 1.6: [4, 0, -12], 3.2: [4, 0, -16], linear }
+    key leg_3_r.rotation { 0.0: [4, 0, 16],  1.6: [4, 0, 12],  3.2: [4, 0, 16],  linear }
+  }
+}

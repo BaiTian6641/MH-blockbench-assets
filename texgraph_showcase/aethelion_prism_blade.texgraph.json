@@ -1,0 +1,399 @@
+{
+  "version": "2.0",
+  "name": "aethelion_prism_blade_item",
+  "width": 32,
+  "height": 32,
+  "tileable": false,
+  "seed": 901,
+  "output": "final_blade",
+  "emissive": "sword_emissive_emissive",
+  "nodes": [
+    {
+      "id": "blade_silhouette",
+      "op": "sprite_mask",
+      "inputs": {},
+      "params": {
+        "shape": "crystal_blade"
+      }
+    },
+    {
+      "id": "guard_mask",
+      "op": "sprite_mask",
+      "inputs": {},
+      "params": {
+        "shape": "crystal_blade_guard"
+      }
+    },
+    {
+      "id": "energy_core_mask",
+      "op": "sprite_mask",
+      "inputs": {},
+      "params": {
+        "shape": "crystal_blade_core"
+      }
+    },
+    {
+      "id": "gx",
+      "op": "gradient",
+      "inputs": {},
+      "params": {
+        "direction": "horizontal"
+      }
+    },
+    {
+      "id": "gy",
+      "op": "gradient",
+      "inputs": {},
+      "params": {
+        "direction": "vertical"
+      }
+    },
+    {
+      "id": "gy_inv",
+      "op": "levels",
+      "inputs": {
+        "src": "gy"
+      },
+      "params": {
+        "invert": true
+      }
+    },
+    {
+      "id": "diag_grad",
+      "op": "blend",
+      "inputs": {
+        "base": "gx",
+        "top": "gy_inv"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.5
+      }
+    },
+    {
+      "id": "blade_grain",
+      "op": "gabor",
+      "inputs": {},
+      "params": {
+        "scale": 12.0,
+        "angle_deg": 45.0,
+        "anisotropy": 4.0,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "blade_relief",
+      "op": "blend",
+      "inputs": {
+        "base": "diag_grad",
+        "top": "blade_grain"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.26
+      }
+    },
+    {
+      "id": "blade_bevel",
+      "op": "bevel_emboss",
+      "inputs": {
+        "height": "blade_silhouette"
+      },
+      "params": {
+        "strength": 0.52,
+        "light_angle_deg": 135.0
+      }
+    },
+    {
+      "id": "blade_shaded",
+      "op": "blend",
+      "inputs": {
+        "base": "blade_relief",
+        "top": "blade_bevel"
+      },
+      "params": {
+        "mode": "overlay",
+        "opacity": 0.55
+      }
+    },
+    {
+      "id": "obsidian_steel",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "blade_shaded",
+        "alpha_mask": "blade_silhouette"
+      },
+      "params": {
+        "base_lch": [
+          0.5,
+          0.11,
+          252.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.24,
+        "l_light_delta": 0.38,
+        "hue_shift": [
+          24.0,
+          -38.0
+        ]
+      }
+    },
+    {
+      "id": "astrolabe_gold",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "blade_shaded",
+        "alpha_mask": "blade_silhouette"
+      },
+      "params": {
+        "base_lch": [
+          0.76,
+          0.145,
+          82.0
+        ],
+        "steps": 5,
+        "l_dark_delta": -0.26,
+        "l_light_delta": 0.2,
+        "hue_shift": [
+          -26.0,
+          14.0
+        ]
+      }
+    },
+    {
+      "id": "sword_base",
+      "op": "blend",
+      "inputs": {
+        "base": "obsidian_steel",
+        "top": "astrolabe_gold",
+        "mask": "guard_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "blade_energy_f",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 3.0,
+        "octaves": 2,
+        "mode": "fbm",
+        "tileable": true
+      }
+    },
+    {
+      "id": "blade_energy_scroll",
+      "op": "scroll",
+      "inputs": {
+        "src": "blade_energy_f"
+      },
+      "params": {
+        "speed_x": 1.0,
+        "speed_y": -1.0
+      }
+    },
+    {
+      "id": "blade_neon_col",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "blade_energy_scroll"
+      },
+      "params": {
+        "colors": [
+          "#9333EA",
+          "#F43F5E",
+          "#22D3EE",
+          "#A5F3FC",
+          "#FFFFFF"
+        ],
+        "quantize": false
+      }
+    },
+    {
+      "id": "core_pulsed",
+      "op": "pulse",
+      "inputs": {
+        "src": "energy_core_mask"
+      },
+      "params": {
+        "min_val": 0.72,
+        "max_val": 1.0,
+        "freq": 1.0,
+        "phase_offset": 0.0
+      }
+    },
+    {
+      "id": "sword_emissive",
+      "op": "emissive_albedo",
+      "inputs": {
+        "albedo": "sword_base",
+        "mask": "core_pulsed",
+        "color": "blade_neon_col"
+      },
+      "params": {
+        "glow_bleed_px": 1,
+        "glow_strength": 0.48
+      }
+    },
+    {
+      "id": "sword_emissive_emissive",
+      "op": "emissive_map",
+      "inputs": {
+        "albedo": "sword_base",
+        "mask": "core_pulsed",
+        "color": "blade_neon_col"
+      },
+      "params": {
+        "glow_bleed_px": 1,
+        "glow_strength": 0.48
+      }
+    },
+    {
+      "id": "blade_selout",
+      "op": "selout",
+      "inputs": {
+        "src": "sword_emissive"
+      },
+      "params": {
+        "darken": 0.52,
+        "cool_tint": [
+          0.05,
+          0.02,
+          0.22
+        ],
+        "edge_threshold": 0.26,
+        "silhouette": true,
+        "interior": false
+      }
+    },
+    {
+      "id": "final_blade",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "blade_selout"
+      },
+      "params": {
+        "vibrance": 0.22,
+        "contrast": 1.05,
+        "lift": 0.01,
+        "shadow_cool": 0.05
+      }
+    },
+    {
+      "id": "sw_h_mix",
+      "op": "blend",
+      "inputs": {
+        "base": "blade_bevel",
+        "top": "blade_relief"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.45
+      }
+    },
+    {
+      "id": "pbr_blade_height",
+      "op": "math",
+      "inputs": {
+        "a": "blade_silhouette",
+        "b": "sw_h_mix"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "b_met",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.88
+      }
+    },
+    {
+      "id": "g_met",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.96
+      }
+    },
+    {
+      "id": "sw_met_m",
+      "op": "blend",
+      "inputs": {
+        "base": "b_met",
+        "top": "g_met",
+        "mask": "guard_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_blade_metal",
+      "op": "math",
+      "inputs": {
+        "a": "blade_silhouette",
+        "b": "sw_met_m"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "b_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.16
+      }
+    },
+    {
+      "id": "g_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.22
+      }
+    },
+    {
+      "id": "pbr_blade_rough",
+      "op": "blend",
+      "inputs": {
+        "base": "b_r",
+        "top": "g_r",
+        "mask": "guard_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_blade_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "pbr_blade_height"
+      },
+      "params": {
+        "strength": 3.2,
+        "convention": "opengl"
+      }
+    }
+  ],
+  "pbr": {
+    "height": "pbr_blade_height",
+    "normal": "pbr_blade_normal",
+    "roughness": "pbr_blade_rough",
+    "metallic": "pbr_blade_metal"
+  },
+  "pbr_config": {
+    "normal_strength": 3.2,
+    "dielectric_f0": 0.04
+  }
+}

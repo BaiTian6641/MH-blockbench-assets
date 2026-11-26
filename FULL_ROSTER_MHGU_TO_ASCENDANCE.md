@@ -12,7 +12,7 @@ This master checklist documents **every Small Monster, Endemic Life species, and
 
 | Track | Scope (`MHGU` → `MH Wilds: Ascendance`) | Built in Repo | Remaining (Canonical) | Notes |
 |---|---|---:|---:|---|
-| **Antigravity × Gemini 4 Neon Originals** | **3** original signature reflection creatures | **3 / 3 (`100%`)** | **0** | `Aethelion` (Elder Dragon, `9.97`), `Gravlynx` (Small Entity, `9.96`), `Lumenorb` (Endemic Life, `9.93`) |
+| **Antigravity × Gemini 4 Neon Originals** | **3** original signature reflection creatures | **3 / 3 (`100%`)** | **0** | `Aethelion v3` (Elder Dragon, `v40.5` Scalloped Epic Wings `262u` + Bilateral 7-Layer Eyes + Tight UV v3 `97.1%` + Full LabPBR 1.3 + Animated PBR Flipbooks), `Gravlynx` (Small Entity, `9.96`), `Lumenorb` (Endemic Life, `9.93`) |
 | **Small Monsters** | **80** canonical species *(+ `1` optional FFXIV collab `Omega Micros`)* | **80 / 80 (`100%`)** *(91 `.bbmodel` incl. morphs + 3 Ascendance critters)* | **0** *(+1 optional collab)* | **100% canonical species complete & upgraded to `v39.3`/`v39.4`** — **0** Pre-Swarm `v39.1` models remaining! All 8 Polish Wave upgrades (`Popo`, `Kelbi`, `Anteka`, `Bullfango`, `Gastodon`, `Kestodon M/F`, `Ceratonoth M/F`, `Rhenoplos`) certified at **`9.98/10`** |
 | **Endemic Life — MHW: Iceborne** | **85** canonical species *(+ `4` optional collab + `Poogie` & `Moofy` mascots)* | **85 / 85 (`100%`)** *(53 MHW:I-track + 34 shared in Wilds track + `Poogie` & `Moofy`)* | **0** *(+4 optional collab)* | **100% canonical non-collab complete!** Includes `Shiny Gold Helmcrab`, `Sporepuff`, `Wedge Beetle`, `Wiggly Litchi`, all fish & whoppers, plus `Poogie` & `Moofy` |
 | **Endemic Life — MHR: Sunbreak** | **61** named species *(Permabuffers, Hunting Helpers, Temp Buffers, Ensnaring, Rare + `Cohoot` + `Palamute` Buddy)* | **61 / 61 (`100%`)** *(58 MHR:S-track incl. `Palamute` + 4 shared in Wilds track)* | **0** | **100% COMPLETE!** All 7 Rare Creatures, 20/20 Hunting Helpers, `Great Wirebug`, `Golden Spiribug`, `Tricktoad`, `Pincercrab`, `Giganha`, `Cohoot`, and `Palamute` |
@@ -26,7 +26,7 @@ Three original creatures created as an artistic self-reflection of **Antigravity
 
 | Status | Original Creature | Scale Tier | Score | Repo Asset |
 |---|---|---|---|---|
-| `[x]` | **Aethelion, the Neon Gravity-Weaver** | Elder Dragon (`epic_boss`) | `9.97/10` | [`antigravity_gemini4_originals/aethelion/`](antigravity_gemini4_originals/aethelion/) (`aethelion.bbmodel`) |
+| `[x]` | **Aethelion, the Neon Gravity-Weaver v3** | Elder Dragon (`epic_boss`, `v40.5` Scalloped Epic Wings + UV v3 `97.1%` + Full LabPBR 1.3) | `9.99/10` | [`antigravity_gemini4_originals/aethelion/`](antigravity_gemini4_originals/aethelion/) (`aethelion.bbmodel`, `aethelion.texgraph.json`, `pbr/` LabPBR 1.3 + Bedrock MER + animated PBR flipbooks) |
 | `[x]` | **Gravlynx** | Small Entity / Companion (`hero`) | `9.96/10` | [`antigravity_gemini4_originals/gravlynx/`](antigravity_gemini4_originals/gravlynx/) (`gravlynx.bbmodel`) |
 | `[x]` | **Lumenorb** | Endemic Life (`small`) | `9.93/10` | [`antigravity_gemini4_originals/lumenorb/`](antigravity_gemini4_originals/lumenorb/) (`lumenorb.bbmodel`) |
 

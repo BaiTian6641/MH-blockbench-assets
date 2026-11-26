@@ -2,7 +2,7 @@
 
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/Assets%20License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE) [![License: Apache 2.0](https://img.shields.io/badge/Block--DSL%20License-Apache%202.0-blue.svg)](LICENSE-APACHE)
 
-A curated, categorized collection of **`306` animated Blockbench 5 (`.bbmodel`) creatures**, **`220` SyncCraft Block-DSL (`.blockdsl`) source definitions**, and **`633` final studio renders** covering **Monster Hunter (`MHGU` → `MHW: Iceborne` → `MHR: Sunbreak` → `MH Wilds: Ascendance`)** plus the original **Antigravity × Gemini 4 Neon Reflection Trio** — built with [SyncCraft](https://github.com/BaiTian6641/SyncCraft) and the `blockbench-sculpted-style` (`v37`–`v39.4`) pipeline.
+A curated, categorized collection of **`306` animated Blockbench 5 (`.bbmodel`) creatures**, **`220` SyncCraft Block-DSL (`.blockdsl`) source definitions**, and **`630` final studio renders** covering **Monster Hunter (`MHGU` → `MHW: Iceborne` → `MHR: Sunbreak` → `MH Wilds: Ascendance`)** plus the original **Antigravity × Gemini 4 Neon Reflection Trio** and the **`v40.0` Parametric Pixel Composer (`synccraft.texgraph`) & Semantic UV v2 Showcase** — built with [SyncCraft](https://github.com/BaiTian6641/SyncCraft) and the `blockbench-sculpted-style` (`v37`–`v40.0`) pipeline.
 
 > **Complete Four-Era Checklist:** See **[`FULL_ROSTER_MHGU_TO_ASCENDANCE.md`](FULL_ROSTER_MHGU_TO_ASCENDANCE.md)** for the species-by-species tracker across `MHGU`, `MHW: Iceborne`, `MHR: Sunbreak`, and `MH Wilds: Ascendance` (`100%` canonical Small Monsters + `100%` canonical non-collab Endemic Life & Village Mascots/Buddies).
 
@@ -17,11 +17,11 @@ Every entity folder contains:
 
 | Category | Families | Exported `.bbmodel` Models | `.blockdsl` Sources | Final Renders |
 |---|---:|---:|---:|---:|
-| **[Antigravity × Gemini 4 Neon Originals](#antigravity--gemini-4-neon-originals)** (`antigravity_gemini4_originals/`) | 3 | **3** | 3 | 15 |
+| **[Antigravity × Gemini 4 Neon Originals](#antigravity--gemini-4-neon-originals)** (`antigravity_gemini4_originals/`) | 3 | **3** | 3 | 12 |
 | **[Large Monsters & Elder Dragons](#large-monsters--elder-dragons)** (`large_monsters/`) | 8 | **9** | 8 | 33 |
 | **[Small Monsters](#small-monsters)** (`small_monsters/`) | 59 | **91** | 80 | 198 |
 | **[Endemic Life & Village Companions](#endemic-life)** (`endemic_life/`) | 129 | **203** | 129 | 387 |
-| **Total** | **199** | **`306`** | **`220`** | **`633`** |
+| **Total** | **199** | **`306`** | **`220`** | **`630`** |
 
 ---
 
@@ -31,9 +31,21 @@ Three original signature creatures authored as an artistic self-reflection of **
 
 | Original Creature | Tier & Score | Reflection Concept | Elements | Clips | Preview |
 |---|---|---|---:|---:|---|
-| **[Aethelion, the Neon Gravity-Weaver (Elder Dragon)](antigravity_gemini4_originals/aethelion/)** | v39.4 Original Epic Boss (9.97/10) | Elder Dragon — Floating segmented gravity-halo rings, tri-vane neon thruster wings, and crystalline prismatic core reflecting Antigravity x Gemini 4 Neon. | 366 | 16 | [<img src="antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png" width="220"/>](antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png) |
+| **[Aethelion, the Neon Gravity-Weaver v3 (Elder Dragon)](antigravity_gemini4_originals/aethelion/)** | v40.5 Epic Wings + Flexible UV v3 (97.1%) + Full LabPBR 1.3 + Animated Neon | Elder Dragon — Monumental proportional Gothic-scalloped cathedral wings (262u span x 59u chord), 7-zone interlocking non-square UV atlas (512x736, 97.1% padded, 5.56x smaller than v1), bilateral 7-layer starlight dragon eyes, full LabPBR 1.3 (_n, _s) + Bedrock MER + synchronized 8-frame animated PBR flipbooks. | 372 | 16 | [<img src="antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png" width="220"/>](antigravity_gemini4_originals/aethelion/renders/aethelion_turnaround.png) |
 | **[Gravlynx (Zero-G Neon Lynx)](antigravity_gemini4_originals/gravlynx/)** | v39.4 Original Small Monster / Companion (9.96/10) | Small Entity — Agile obsidian-and-cyan lynx with hovering orbital shoulder crescents and luminous star-tuft ears, leaping effortlessly across gravity wells. | 149 | 8 | [<img src="antigravity_gemini4_originals/gravlynx/renders/gravlynx_turnaround.png" width="220"/>](antigravity_gemini4_originals/gravlynx/renders/gravlynx_turnaround.png) |
 | **[Lumenorb (Neon Prism Sprite)](antigravity_gemini4_originals/lumenorb/)** | v39.4 Original Endemic Life (9.93/10) | Endemic Life — Floating prismatic crystal wisp with dual counter-orbiting aurora rings and twin diamond-petal wings pulsing with Gemini 4 Neon starlight. | 71 | 6 | [<img src="antigravity_gemini4_originals/lumenorb/renders/lumenorb_turnaround.png" width="220"/>](antigravity_gemini4_originals/lumenorb/renders/lumenorb_turnaround.png) |
+
+---
+
+## Parametric Pixel Composer (`synccraft.texgraph`), Full PBR & Semantic UV v3 Showcase (`texgraph_showcase/`)
+
+Built with SyncCraft `v40.5`'s **Flexible Non-Square Interlocking Semantic UV Packer v3** (lifting padded atlas utilization from `13.7%–37.7%` to **`93.0%–97.1%`** while shrinking atlases `2.7×–5.56×` with clean contiguous body-part zones!) and pure-algorithmic **Full-PBR Parametric Pixel Composer (`synccraft.texgraph`)** (vibrant OKLCH pixel art, Scharr Tangent-Space Normal `_n.png`, LabPBR 1.3 Specular/Roughness/Metallic/Porosity/SSS/Emissive `_s.png`, Bedrock RTX `_mer.png` + `.texture_set.json`, synchronized multi-channel animated `.mcmeta` PBR flipbooks, Cook-Torrance GGX PBR preview, and live-light interactive HTML Node-Graph Inspectors):
+
+| Showcase | Highlights | Visual Preview |
+|---|---|---|
+| **[Aethelion v3 — Scalloped Epic Wings, Symmetric 7-Layer Eyes & Full PBR](antigravity_gemini4_originals/aethelion/)** | Monumental `262u` wingspan with Gothic scalloped alpha cutouts, bilateral 7-layer dragon eyes, **`512×736` (`97.1%` padded, `5.56×` smaller!)** interlocking UV atlas, full LabPBR 1.3 + Bedrock MER + synchronized 8-frame animated PBR flipbooks + [`aethelion_texgraph_inspector.html`](antigravity_gemini4_originals/aethelion/aethelion_texgraph_inspector.html) | [<img src="antigravity_gemini4_originals/aethelion/renders/aethelion_uv_zones.png" width="135"/>](antigravity_gemini4_originals/aethelion/renders/aethelion_uv_zones.png) [<img src="antigravity_gemini4_originals/aethelion/renders/aethelion_pbr_sheet.png" width="175"/>](antigravity_gemini4_originals/aethelion/renders/aethelion_pbr_sheet.png) |
+| **[Rhenoplos v2 — Clean Vibrant Before/After + Tight UV v3 + Full PBR](texgraph_showcase/rhenoplos_before_after/)** | `512×512 (29.2%)` → **`464×208 (94.4% padded, 2.7× smaller)`**, clean vibrant olive-sage hide + crisp ivory crest (zero dirt!) + terracotta scute normals + full LabPBR 1.3 + [`rhenoplos_inspector.html`](texgraph_showcase/rhenoplos_before_after/rhenoplos_inspector.html) | [<img src="texgraph_showcase/rhenoplos_before_after/rhenoplos_BEFORE.png" width="135"/>](texgraph_showcase/rhenoplos_before_after/rhenoplos_BEFORE.png) [<img src="texgraph_showcase/rhenoplos_before_after/rhenoplos_AFTER.png" width="135"/>](texgraph_showcase/rhenoplos_before_after/rhenoplos_AFTER.png) |
+| **[Tileable Blocks & Pixel-Art Item Full PBR Suite](texgraph_showcase/)** | Seamless `32×32` `neon_hex_conduit`, `mossy_carved_brick`, `molten_dragon_scales` + `aethelion_prism_blade` with full LabPBR 1.3 `_n`/`_s`, Bedrock `_mer`, synchronized 16-frame animated PBR flipbooks, [`blocks_and_item_pbr_board.png`](texgraph_showcase/blocks_and_item_pbr_board.png) & live-light HTML inspectors | [<img src="texgraph_showcase/blocks_and_item_showcase.png" width="240"/>](texgraph_showcase/blocks_and_item_showcase.png) |
 
 ---
 
@@ -340,7 +352,7 @@ Organized by game track (`129` creature families, `203` exported species, rare c
 ## Tooling & Skill Sync
 
 All assets in this repository were authored and verified using:
-- **SyncCraft (`v20`) & `blockbench-sculpted-style` (`v39.4`)**: [https://github.com/BaiTian6641/SyncCraft](https://github.com/BaiTian6641/SyncCraft)
+- **SyncCraft (`v20` + `texgraph` + Semantic UV v2) & `blockbench-sculpted-style` (`v40.0`)**: [https://github.com/BaiTian6641/SyncCraft](https://github.com/BaiTian6641/SyncCraft)
 - Full machine-readable index: [`CATALOG.json`](CATALOG.json)
 
 ## Licensing & Fan-Art Notice

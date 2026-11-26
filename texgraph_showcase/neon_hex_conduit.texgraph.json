@@ -1,0 +1,306 @@
+{
+  "version": "2.0",
+  "name": "neon_hex_conduit_block",
+  "width": 32,
+  "height": 32,
+  "tileable": true,
+  "seed": 404,
+  "output": "final_clean",
+  "emissive": "final_hex_emissive",
+  "nodes": [
+    {
+      "id": "hex_tiles",
+      "op": "hex_grid",
+      "inputs": {},
+      "params": {
+        "cols": 4,
+        "mortar": 0.14,
+        "bevel": 0.2,
+        "output": "height"
+      }
+    },
+    {
+      "id": "hex_channels",
+      "op": "hex_grid",
+      "inputs": {},
+      "params": {
+        "cols": 4,
+        "mortar": 0.18,
+        "output": "edge"
+      }
+    },
+    {
+      "id": "brushed_grain",
+      "op": "gabor",
+      "inputs": {},
+      "params": {
+        "scale": 12.0,
+        "angle_deg": 30.0,
+        "anisotropy": 4.0,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "tile_relief",
+      "op": "blend",
+      "inputs": {
+        "base": "hex_tiles",
+        "top": "brushed_grain"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.28
+      }
+    },
+    {
+      "id": "kuwahara_tiles",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "tile_relief"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "tile_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "kuwahara_tiles"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.85,
+        "spec_strength": 0.32
+      }
+    },
+    {
+      "id": "obsidian_hex_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "tile_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.35,
+          0.078,
+          266.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.18,
+        "l_light_delta": 0.32,
+        "hue_shift": [
+          24.0,
+          -34.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.1
+      }
+    },
+    {
+      "id": "plasma_wave",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 2.0,
+        "octaves": 2,
+        "mode": "fbm",
+        "loop_speed": 1.0,
+        "seed": 421
+      }
+    },
+    {
+      "id": "flowing_wave",
+      "op": "scroll",
+      "inputs": {
+        "src": "plasma_wave"
+      },
+      "params": {
+        "speed_x": 1.0,
+        "speed_y": 1.0
+      }
+    },
+    {
+      "id": "wave_boost",
+      "op": "levels",
+      "inputs": {
+        "src": "flowing_wave"
+      },
+      "params": {
+        "in_min": 0.12,
+        "in_max": 0.92,
+        "gamma": 0.8
+      }
+    },
+    {
+      "id": "conduit_mask",
+      "op": "math",
+      "inputs": {
+        "a": "hex_channels",
+        "b": "wave_boost"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "pulsed_conduit",
+      "op": "pulse",
+      "inputs": {
+        "src": "conduit_mask"
+      },
+      "params": {
+        "min_val": 0.6,
+        "max_val": 1.0,
+        "freq": 1.0,
+        "phase_offset": 0.0
+      }
+    },
+    {
+      "id": "neon_palette",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "flowing_wave"
+      },
+      "params": {
+        "colors": [
+          "#3B0A75",
+          "#B52CE8",
+          "#F04AE8",
+          "#06B6D4",
+          "#67E8F9",
+          "#FFFFFF"
+        ],
+        "quantize": false
+      }
+    },
+    {
+      "id": "final_hex",
+      "op": "emissive_albedo",
+      "inputs": {
+        "albedo": "obsidian_hex_rgba",
+        "mask": "pulsed_conduit",
+        "color": "neon_palette"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.46
+      }
+    },
+    {
+      "id": "final_hex_emissive",
+      "op": "emissive_map",
+      "inputs": {
+        "albedo": "obsidian_hex_rgba",
+        "mask": "pulsed_conduit",
+        "color": "neon_palette"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.46
+      }
+    },
+    {
+      "id": "hex_vibrance",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "final_hex"
+      },
+      "params": {
+        "vibrance": 0.22,
+        "contrast": 1.06,
+        "lift": 0.015,
+        "shadow_cool": 0.05
+      }
+    },
+    {
+      "id": "final_clean",
+      "op": "despeckle",
+      "inputs": {
+        "src": "hex_vibrance"
+      },
+      "params": {
+        "threshold": 0.22
+      }
+    },
+    {
+      "id": "pbr_hex_metallic",
+      "op": "levels",
+      "inputs": {
+        "src": "hex_channels"
+      },
+      "params": {
+        "in_min": 0.2,
+        "in_max": 0.65,
+        "invert": true,
+        "out_min": 0.0,
+        "out_max": 0.88
+      }
+    },
+    {
+      "id": "cap_rough",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.24
+      }
+    },
+    {
+      "id": "glow_rough",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.14
+      }
+    },
+    {
+      "id": "pbr_hex_roughness",
+      "op": "blend",
+      "inputs": {
+        "base": "cap_rough",
+        "top": "glow_rough",
+        "mask": "hex_channels"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_hex_ao",
+      "op": "levels",
+      "inputs": {
+        "src": "hex_tiles"
+      },
+      "params": {
+        "in_min": 0.0,
+        "in_max": 0.75,
+        "out_min": 0.38,
+        "out_max": 1.0
+      }
+    },
+    {
+      "id": "pbr_hex_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "kuwahara_tiles"
+      },
+      "params": {
+        "strength": 2.8,
+        "convention": "opengl"
+      }
+    }
+  ],
+  "pbr": {
+    "height": "kuwahara_tiles",
+    "normal": "pbr_hex_normal",
+    "roughness": "pbr_hex_roughness",
+    "metallic": "pbr_hex_metallic",
+    "ao": "pbr_hex_ao"
+  },
+  "pbr_config": {
+    "normal_strength": 2.8,
+    "dielectric_f0": 0.04
+  }
+}

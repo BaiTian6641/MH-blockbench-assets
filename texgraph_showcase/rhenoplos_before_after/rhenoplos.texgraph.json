@@ -1,0 +1,802 @@
+{
+  "version": "2.0",
+  "name": "rhenoplos_v2_vibrant_pbr",
+  "width": 464,
+  "height": 208,
+  "tileable": false,
+  "seed": 3940,
+  "output": "final_rhenoplos_atlas",
+  "emissive": "final_rhenoplos_emissive",
+  "nodes": [
+    {
+      "id": "hide_3d_mottle",
+      "op": "noise_3d",
+      "inputs": {},
+      "params": {
+        "scale": 0.22,
+        "octaves": 2,
+        "mode": "fbm",
+        "seed": 3941
+      }
+    },
+    {
+      "id": "hide_scales",
+      "op": "imbricated_scales",
+      "inputs": {},
+      "params": {
+        "cols": 33,
+        "rows": 14,
+        "shape": "reptile",
+        "keel": 0.18,
+        "seed": 3947
+      }
+    },
+    {
+      "id": "hide_h_raw",
+      "op": "blend",
+      "inputs": {
+        "base": "hide_scales",
+        "top": "hide_3d_mottle"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.22
+      }
+    },
+    {
+      "id": "hide_kuw",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "hide_h_raw"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "hide_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "hide_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.25,
+        "ao_strength": 0.22,
+        "bevel_strength": 0.24,
+        "cavity_strength": 0.16,
+        "rim_strength": 0.18
+      }
+    },
+    {
+      "id": "desert_hide_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "hide_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.65,
+          0.094,
+          114.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.2,
+        "l_light_delta": 0.2,
+        "hue_shift": [
+          28.0,
+          -18.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.08
+      }
+    },
+    {
+      "id": "rh_nrm_y",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "normal_y",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "belly_countershade_m",
+      "op": "levels",
+      "inputs": {
+        "src": "rh_nrm_y"
+      },
+      "params": {
+        "in_min": 0.05,
+        "in_max": 0.38,
+        "invert": true,
+        "out_max": 0.72
+      }
+    },
+    {
+      "id": "belly_cream_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "hide_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.78,
+          0.055,
+          96.0
+        ],
+        "steps": 5,
+        "l_dark_delta": -0.16,
+        "l_light_delta": 0.14,
+        "hue_shift": [
+          -14.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "id": "hide_with_belly",
+      "op": "blend",
+      "inputs": {
+        "base": "desert_hide_rgba",
+        "top": "belly_cream_rgba",
+        "mask": "belly_countershade_m"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.85
+      }
+    },
+    {
+      "id": "carapace_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(carapace|scute|shell|shield|plate|boss|hump|dorsal|back_shell|mace|club_body|club_side_boss|tail_[1-6]_core|tail_.*_cap|tail_.*_boss|osteoderm|flank_rib|pelvis_cap|waist_cap)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "tortoise_scutes",
+      "op": "mosaic",
+      "inputs": {},
+      "params": {
+        "scale": 16.571428571428573,
+        "jitter": 0.65,
+        "grout": 0.09,
+        "bevel": 0.18,
+        "seed": 3963
+      }
+    },
+    {
+      "id": "scute_kuw",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "tortoise_scutes"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "carapace_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "scute_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.55,
+        "ao_strength": 0.24,
+        "bevel_strength": 0.24,
+        "cavity_strength": 0.2,
+        "spec_strength": 0.18
+      }
+    },
+    {
+      "id": "carapace_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "carapace_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.5,
+          0.082,
+          40.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.18,
+        "l_light_delta": 0.22,
+        "hue_shift": [
+          -24.0,
+          22.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.06
+      }
+    },
+    {
+      "id": "comp_carapace",
+      "op": "blend",
+      "inputs": {
+        "base": "hide_with_belly",
+        "top": "carapace_rgba",
+        "mask": "carapace_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "crest_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(crest_|crown|frill|bulldozer|ear_rim|hoof|hooves)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "crest_flutes",
+      "op": "gabor",
+      "inputs": {},
+      "params": {
+        "scale": 22.0,
+        "angle_deg": 90.0,
+        "anisotropy": 5.0,
+        "octaves": 2,
+        "seed": 3981
+      }
+    },
+    {
+      "id": "crest_h_raw",
+      "op": "blend",
+      "inputs": {
+        "base": "crest_flutes",
+        "top": "hide_3d_mottle"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.16
+      }
+    },
+    {
+      "id": "crest_kuw",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "crest_h_raw"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "crest_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "crest_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.35,
+        "ao_strength": 0.2,
+        "bevel_strength": 0.26,
+        "cavity_strength": 0.14,
+        "spec_strength": 0.18
+      }
+    },
+    {
+      "id": "crest_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "crest_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.84,
+          0.056,
+          88.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.22,
+        "l_light_delta": 0.14,
+        "hue_shift": [
+          -24.0,
+          10.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.06
+      }
+    },
+    {
+      "id": "comp_crest",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_carapace",
+        "top": "crest_rgba",
+        "mask": "crest_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "horn_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(horn|spike|stud|tusk|nose_tip|beak)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "horn_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "crest_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.45,
+        "ao_strength": 0.24,
+        "bevel_strength": 0.34,
+        "spec_strength": 0.36
+      }
+    },
+    {
+      "id": "horn_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "horn_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.34,
+          0.044,
+          52.0
+        ],
+        "steps": 5,
+        "l_dark_delta": -0.16,
+        "l_light_delta": 0.3,
+        "hue_shift": [
+          -22.0,
+          24.0
+        ]
+      }
+    },
+    {
+      "id": "comp_horns",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_crest",
+        "top": "horn_rgba",
+        "mask": "horn_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_lu",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "local_u",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "rh_lv",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "local_v",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "rh_side_sign",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "side_sign",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "rh_eye_socket",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "eye_socket",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "rh_eye_plane",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(^|/|__)eye_[lr]$",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "rh_eye_sock",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": "#1D1912"
+      }
+    },
+    {
+      "id": "comp_rh_eye_sock",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_horns",
+        "top": "rh_eye_sock",
+        "mask": "rh_eye_socket"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_amber_eye",
+      "op": "eye_paint_rgba",
+      "inputs": {
+        "local_u": "rh_lu",
+        "local_v": "rh_lv",
+        "side_sign": "rh_side_sign"
+      },
+      "params": {
+        "iris_inner": "#FFFFFF",
+        "iris_mid": "#FEF08A",
+        "iris_outer": "#F59E0B",
+        "limbal": "#B45309",
+        "sclera": "#F59E0B",
+        "pupil": "#0C0806",
+        "catchlight": "#FFFFFF",
+        "pupil_shape": "round"
+      }
+    },
+    {
+      "id": "rh_amber_eye_em",
+      "op": "eye_paint_emissive",
+      "inputs": {
+        "local_u": "rh_lu",
+        "local_v": "rh_lv",
+        "side_sign": "rh_side_sign"
+      },
+      "params": {
+        "iris_inner": "#FFFFFF",
+        "iris_mid": "#FEF08A",
+        "iris_outer": "#F59E0B",
+        "limbal": "#B45309",
+        "sclera": "#F59E0B",
+        "pupil": "#0C0806",
+        "catchlight": "#FFFFFF",
+        "pupil_shape": "round"
+      }
+    },
+    {
+      "id": "comp_rh_eyes",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_rh_eye_sock",
+        "top": "rh_amber_eye",
+        "mask": "rh_eye_plane"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_eye_em_mask",
+      "op": "math",
+      "inputs": {
+        "a": "rh_eye_plane",
+        "b": "rh_amber_eye_em"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "rh_eye_glow",
+      "op": "emissive_albedo",
+      "inputs": {
+        "albedo": "comp_rh_eyes",
+        "mask": "rh_eye_em_mask",
+        "color": "rh_amber_eye"
+      },
+      "params": {
+        "glow_bleed_px": 1,
+        "glow_strength": 0.22
+      }
+    },
+    {
+      "id": "rh_eye_glow_emissive",
+      "op": "emissive_map",
+      "inputs": {
+        "albedo": "comp_rh_eyes",
+        "mask": "rh_eye_em_mask",
+        "color": "rh_amber_eye"
+      },
+      "params": {
+        "glow_bleed_px": 1,
+        "glow_strength": 0.22
+      }
+    },
+    {
+      "id": "rhenoplos_vibrance",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "rh_eye_glow"
+      },
+      "params": {
+        "vibrance": 0.22,
+        "contrast": 1.05,
+        "lift": 0.015,
+        "shadow_cool": 0.04
+      }
+    },
+    {
+      "id": "rhenoplos_despeckled",
+      "op": "despeckle",
+      "inputs": {
+        "src": "rhenoplos_vibrance"
+      },
+      "params": {
+        "threshold": 0.22
+      }
+    },
+    {
+      "id": "final_rhenoplos_atlas",
+      "op": "pad_islands",
+      "inputs": {
+        "src": "rhenoplos_despeckled"
+      },
+      "params": {
+        "pad": null
+      }
+    },
+    {
+      "id": "final_rhenoplos_emissive",
+      "op": "pad_islands",
+      "inputs": {
+        "src": "rh_eye_glow_emissive"
+      },
+      "params": {
+        "pad": null
+      }
+    },
+    {
+      "id": "pbr_rh_h1",
+      "op": "blend",
+      "inputs": {
+        "base": "hide_kuw",
+        "top": "scute_kuw",
+        "mask": "carapace_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_height",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_rh_h1",
+        "top": "crest_kuw",
+        "mask": "crest_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "pbr_rhenoplos_height"
+      },
+      "params": {
+        "strength": 2.6,
+        "convention": "opengl"
+      }
+    },
+    {
+      "id": "rh_hide_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.72
+      }
+    },
+    {
+      "id": "rh_cara_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.4
+      }
+    },
+    {
+      "id": "pbr_rh_r1",
+      "op": "blend",
+      "inputs": {
+        "base": "rh_hide_r",
+        "top": "rh_cara_r",
+        "mask": "carapace_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_crest_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.52
+      }
+    },
+    {
+      "id": "pbr_rh_r2",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_rh_r1",
+        "top": "rh_crest_r",
+        "mask": "crest_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_horn_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.28
+      }
+    },
+    {
+      "id": "pbr_rh_r3",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_rh_r2",
+        "top": "rh_horn_r",
+        "mask": "horn_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_eye_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.1
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_roughness",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_rh_r3",
+        "top": "rh_eye_r",
+        "mask": "rh_eye_plane"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "rh_horn_m",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.22
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_metallic",
+      "op": "math",
+      "inputs": {
+        "a": "horn_mask",
+        "b": "rh_horn_m"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "rh_hide_por",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.32
+      }
+    },
+    {
+      "id": "rh_crest_por",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.55
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_porosity",
+      "op": "blend",
+      "inputs": {
+        "base": "rh_hide_por",
+        "top": "rh_crest_por",
+        "mask": "crest_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_rhenoplos_ao",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "baked_ao",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    }
+  ],
+  "pbr": {
+    "height": "pbr_rhenoplos_height",
+    "normal": "pbr_rhenoplos_normal",
+    "roughness": "pbr_rhenoplos_roughness",
+    "metallic": "pbr_rhenoplos_metallic",
+    "ao": "pbr_rhenoplos_ao",
+    "porosity": "pbr_rhenoplos_porosity"
+  },
+  "pbr_config": {
+    "normal_strength": 2.6,
+    "dielectric_f0": 0.04
+  }
+}

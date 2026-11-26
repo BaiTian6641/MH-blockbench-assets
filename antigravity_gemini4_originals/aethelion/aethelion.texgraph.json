@@ -1,0 +1,1457 @@
+{
+  "version": "2.0",
+  "name": "aethelion_v3_pbr_neon_gravity_weaver",
+  "width": 512,
+  "height": 736,
+  "tileable": false,
+  "seed": 4204,
+  "output": "final_aethelion_atlas",
+  "emissive": "final_aethelion_emissive",
+  "nodes": [
+    {
+      "id": "macro_3d_mottle",
+      "op": "noise_3d",
+      "inputs": {},
+      "params": {
+        "scale": 0.12,
+        "octaves": 3,
+        "mode": "fbm",
+        "seed": 4205
+      }
+    },
+    {
+      "id": "obsidian_3d_facets",
+      "op": "noise_3d",
+      "inputs": {},
+      "params": {
+        "scale": 0.3,
+        "octaves": 3,
+        "mode": "ridged",
+        "seed": 4217
+      }
+    },
+    {
+      "id": "dragon_scales",
+      "op": "imbricated_scales",
+      "inputs": {},
+      "params": {
+        "cols": 32,
+        "rows": 46,
+        "shape": "dragon",
+        "keel": 0.44,
+        "seed": 4233
+      }
+    },
+    {
+      "id": "cosmic_turing",
+      "op": "gray_scott",
+      "inputs": {},
+      "params": {
+        "preset": "labyrinth",
+        "steps": 220,
+        "sim_scale": 4,
+        "seed": 4257
+      }
+    },
+    {
+      "id": "armor_h_raw",
+      "op": "blend",
+      "inputs": {
+        "base": "dragon_scales",
+        "top": "obsidian_3d_facets"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.42
+      }
+    },
+    {
+      "id": "armor_h_mottle",
+      "op": "blend",
+      "inputs": {
+        "base": "armor_h_raw",
+        "top": "macro_3d_mottle"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.22
+      }
+    },
+    {
+      "id": "armor_kuwahara",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "armor_h_mottle"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "armor_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "armor_kuwahara"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.65,
+        "ao_strength": 0.3,
+        "bevel_strength": 0.38,
+        "cavity_strength": 0.26,
+        "rim_strength": 0.32,
+        "spec_strength": 0.3
+      }
+    },
+    {
+      "id": "obsidian_armor_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.4,
+          0.095,
+          264.0
+        ],
+        "steps": 7,
+        "l_dark_delta": -0.2,
+        "l_light_delta": 0.34,
+        "hue_shift": [
+          28.0,
+          -38.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.1
+      }
+    },
+    {
+      "id": "nrm_y",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "normal_y",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "irid_raw",
+      "op": "math",
+      "inputs": {
+        "a": "cosmic_turing",
+        "b": "nrm_y"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "irid_mask",
+      "op": "levels",
+      "inputs": {
+        "src": "irid_raw"
+      },
+      "params": {
+        "in_min": 0.3,
+        "in_max": 0.76,
+        "out_max": 0.46
+      }
+    },
+    {
+      "id": "cosmic_iridescence_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.54,
+          0.165,
+          306.0
+        ],
+        "steps": 5,
+        "l_dark_delta": -0.2,
+        "l_light_delta": 0.24,
+        "hue_shift": [
+          -22.0,
+          34.0
+        ]
+      }
+    },
+    {
+      "id": "obsidian_iridescent",
+      "op": "blend",
+      "inputs": {
+        "base": "obsidian_armor_rgba",
+        "top": "cosmic_iridescence_rgba",
+        "mask": "irid_mask"
+      },
+      "params": {
+        "mode": "screen",
+        "opacity": 0.48
+      }
+    },
+    {
+      "id": "gold_elem_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(gold|trim|collar|diadem|gemini_star|astrolabe|brow|carpal_hub|elbow_fin|claw_base|vambrace|pauldron|tricep_plate|thigh_armor|patella|knuckle_hood|horn_3|tip_a|tip_b|ring_top|ring_low|nasal_bridge)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "gold_brushed_grain",
+      "op": "gabor",
+      "inputs": {},
+      "params": {
+        "scale": 28.0,
+        "angle_deg": 18.0,
+        "anisotropy": 4.0,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "gold_h",
+      "op": "blend",
+      "inputs": {
+        "base": "gold_brushed_grain",
+        "top": "macro_3d_mottle"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.28
+      }
+    },
+    {
+      "id": "gold_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "gold_h"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.25,
+        "ao_strength": 0.32,
+        "bevel_strength": 0.38,
+        "cavity_strength": 0.28,
+        "spec_strength": 0.42,
+        "spec_power": 16.0
+      }
+    },
+    {
+      "id": "astrolabe_gold_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "gold_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.75,
+          0.135,
+          82.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.28,
+        "l_light_delta": 0.2,
+        "hue_shift": [
+          -28.0,
+          14.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.08
+      }
+    },
+    {
+      "id": "comp_gold",
+      "op": "blend",
+      "inputs": {
+        "base": "obsidian_iridescent",
+        "top": "astrolabe_gold_rgba",
+        "mask": "gold_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "scute_elem_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(ventral|sternum|throat|groin_bridge|pearl|horn_tip|tail_ventral|jaw_ventral)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "scute_ribs",
+      "op": "brick",
+      "inputs": {},
+      "params": {
+        "cols": 16,
+        "rows": 48,
+        "style": "stacked",
+        "mortar": 0.11,
+        "bevel": 0.22,
+        "chip_strength": 0.04
+      }
+    },
+    {
+      "id": "scute_kuw",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "scute_ribs"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 9.0
+      }
+    },
+    {
+      "id": "scute_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "scute_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.35,
+        "ao_strength": 0.32,
+        "bevel_strength": 0.24,
+        "cavity_strength": 0.28
+      }
+    },
+    {
+      "id": "pearl_scute_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "scute_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.82,
+          0.042,
+          232.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.26,
+        "l_light_delta": 0.15,
+        "hue_shift": [
+          24.0,
+          -30.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.08
+      }
+    },
+    {
+      "id": "comp_scute",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_gold",
+        "top": "pearl_scute_rgba",
+        "mask": "scute_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "wing_sail_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(wing_lobe|wing_hum_sail|wing_sail|membrane|patagium)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "mesh_lu",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "local_u",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "mesh_lv",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "local_v",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "mesh_side_sign",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "side_sign",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "wing_updown_face",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "face",
+        "pattern": null,
+        "zone": null,
+        "faces": "up,down"
+      }
+    },
+    {
+      "id": "sail_updown_mask",
+      "op": "math",
+      "inputs": {
+        "a": "wing_sail_mask",
+        "b": "wing_updown_face"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "not_updown",
+      "op": "levels",
+      "inputs": {
+        "src": "wing_updown_face"
+      },
+      "params": {
+        "invert": true
+      }
+    },
+    {
+      "id": "sail_edge_faces",
+      "op": "math",
+      "inputs": {
+        "a": "wing_sail_mask",
+        "b": "not_updown"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "wing_scallop",
+      "op": "wing_scallop_alpha",
+      "inputs": {
+        "local_u": "mesh_lu",
+        "local_v": "mesh_lv"
+      },
+      "params": {
+        "arches": 2,
+        "depth": 0.32,
+        "rim_width": 0.09,
+        "side_taper": 0.06
+      }
+    },
+    {
+      "id": "wing_scallop_rim",
+      "op": "wing_scallop_rim",
+      "inputs": {
+        "local_u": "mesh_lu",
+        "local_v": "mesh_lv"
+      },
+      "params": {
+        "arches": 2,
+        "depth": 0.32,
+        "rim_width": 0.09,
+        "side_taper": 0.06
+      }
+    },
+    {
+      "id": "wing_silk_grain",
+      "op": "feather_barbs",
+      "inputs": {},
+      "params": {
+        "cols": 18,
+        "barb_freq": 38.0,
+        "barb_angle_deg": 24.0,
+        "rachis_width": 0.08,
+        "seed": 4275
+      }
+    },
+    {
+      "id": "wing_kuw",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "wing_silk_grain"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 8.0
+      }
+    },
+    {
+      "id": "wing_3d_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "wing_kuw"
+      },
+      "params": {
+        "use_mesh": true,
+        "bump_strength": 1.3,
+        "ao_strength": 0.3,
+        "bevel_strength": 0.22,
+        "cavity_strength": 0.24,
+        "rim_strength": 0.34
+      }
+    },
+    {
+      "id": "wing_sail_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "wing_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.38,
+          0.155,
+          290.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.18,
+        "l_light_delta": 0.28,
+        "hue_shift": [
+          -18.0,
+          32.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.12
+      }
+    },
+    {
+      "id": "comp_wings",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_scute",
+        "top": "wing_sail_rgba",
+        "mask": "wing_sail_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "oral_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(palate|pharynx|throat_back|oral_floor|cheek_web)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "tongue_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "tongue",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "fang_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(teeth|fang)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "talon_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(talon|claw_tip)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "oral_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.2,
+          0.09,
+          312.0
+        ],
+        "steps": 4
+      }
+    },
+    {
+      "id": "comp_oral",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_wings",
+        "top": "oral_rgba",
+        "mask": "oral_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "tongue_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.48,
+          0.14,
+          345.0
+        ],
+        "steps": 4
+      }
+    },
+    {
+      "id": "comp_tongue",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_oral",
+        "top": "tongue_rgba",
+        "mask": "tongue_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "fang_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.91,
+          0.03,
+          92.0
+        ],
+        "steps": 4
+      }
+    },
+    {
+      "id": "comp_fangs",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_tongue",
+        "top": "fang_rgba",
+        "mask": "fang_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "talon_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "armor_3d_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.22,
+          0.04,
+          268.0
+        ],
+        "steps": 5,
+        "l_light_delta": 0.3
+      }
+    },
+    {
+      "id": "comp_talons",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_fangs",
+        "top": "talon_rgba",
+        "mask": "talon_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "eye_all_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(^|/|__)eye_[lr]",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "eye_outward_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "outward_eye",
+        "pattern": "(^|/|__)eye_[lr]",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "eye_socket_dark",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": "#0A0C1B"
+      }
+    },
+    {
+      "id": "comp_eye_socket",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_talons",
+        "top": "eye_socket_dark",
+        "mask": "eye_all_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "dragon_7layer_eye",
+      "op": "eye_paint_rgba",
+      "inputs": {
+        "local_u": "mesh_lu",
+        "local_v": "mesh_lv",
+        "side_sign": "mesh_side_sign"
+      },
+      "params": {
+        "iris_inner": "#FEF08A",
+        "iris_mid": "#22D3EE",
+        "iris_outer": "#0284C7",
+        "limbal": "#1E1B4B",
+        "sclera": "#0D132B",
+        "pupil": "#050410",
+        "catchlight": "#FFFFFF",
+        "pupil_shape": "slit"
+      }
+    },
+    {
+      "id": "dragon_7layer_eye_em",
+      "op": "eye_paint_emissive",
+      "inputs": {
+        "local_u": "mesh_lu",
+        "local_v": "mesh_lv",
+        "side_sign": "mesh_side_sign"
+      },
+      "params": {
+        "iris_inner": "#FEF08A",
+        "iris_mid": "#22D3EE",
+        "iris_outer": "#0284C7",
+        "limbal": "#1E1B4B",
+        "sclera": "#0D132B",
+        "pupil": "#050410",
+        "catchlight": "#FFFFFF",
+        "pupil_shape": "slit"
+      }
+    },
+    {
+      "id": "comp_eyes",
+      "op": "blend",
+      "inputs": {
+        "base": "comp_eye_socket",
+        "top": "dragon_7layer_eye",
+        "mask": "eye_outward_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "eye_emissive_mask",
+      "op": "math",
+      "inputs": {
+        "a": "eye_outward_mask",
+        "b": "dragon_7layer_eye_em"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "neon_elem_mask",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "element",
+        "pattern": "(slit|gravity_cyan|gravity_mag|gem|halo_energy|thruster_core|neon_conduit)",
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "wing_nebula_veins",
+      "op": "energy_veins",
+      "inputs": {},
+      "params": {
+        "scale": 11.636363636363637,
+        "style": "nebula",
+        "thickness": 0.14,
+        "warp_strength": 0.06,
+        "flow_speed": 1.0,
+        "seed": 4341
+      }
+    },
+    {
+      "id": "sail_vein_cut",
+      "op": "levels",
+      "inputs": {
+        "src": "wing_nebula_veins"
+      },
+      "params": {
+        "in_min": 0.42,
+        "in_max": 0.88,
+        "out_max": 0.92
+      }
+    },
+    {
+      "id": "sail_neon_mask",
+      "op": "math",
+      "inputs": {
+        "a": "sail_updown_mask",
+        "b": "sail_vein_cut"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "sail_scallop_rim_mask",
+      "op": "math",
+      "inputs": {
+        "a": "sail_updown_mask",
+        "b": "wing_scallop_rim"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "seam_energy_3d",
+      "op": "noise_3d",
+      "inputs": {},
+      "params": {
+        "scale": 0.18,
+        "octaves": 2,
+        "mode": "ridged",
+        "flow_vec": [
+          0.0,
+          2.0,
+          2.0
+        ],
+        "seed": 4377
+      }
+    },
+    {
+      "id": "energy_zone_m",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "zone",
+        "pattern": null,
+        "zone": "torso,wings",
+        "faces": null
+      }
+    },
+    {
+      "id": "cav_ch",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "joint_cavity",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "zone_cav_m",
+      "op": "math",
+      "inputs": {
+        "a": "energy_zone_m",
+        "b": "cav_ch"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "seam_spark_cut",
+      "op": "levels",
+      "inputs": {
+        "src": "seam_energy_3d"
+      },
+      "params": {
+        "in_min": 0.76,
+        "in_max": 0.96,
+        "out_max": 0.5
+      }
+    },
+    {
+      "id": "crevice_neon_mask",
+      "op": "math",
+      "inputs": {
+        "a": "zone_cav_m",
+        "b": "seam_spark_cut"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "neon_m1",
+      "op": "math",
+      "inputs": {
+        "a": "neon_elem_mask",
+        "b": "sail_neon_mask"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "neon_m2",
+      "op": "math",
+      "inputs": {
+        "a": "neon_m1",
+        "b": "crevice_neon_mask"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "neon_m3",
+      "op": "math",
+      "inputs": {
+        "a": "neon_m2",
+        "b": "sail_scallop_rim_mask"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "neon_pulsed_mask",
+      "op": "pulse",
+      "inputs": {
+        "src": "neon_m3"
+      },
+      "params": {
+        "min_val": 0.75,
+        "max_val": 1.0,
+        "freq": 1.0,
+        "phase_offset": 0.0
+      }
+    },
+    {
+      "id": "wing_span_grad",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "side_sym",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "body_z_grad",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "front_grad",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    },
+    {
+      "id": "neon_spatial_grad",
+      "op": "blend",
+      "inputs": {
+        "base": "wing_span_grad",
+        "top": "body_z_grad"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.45
+      }
+    },
+    {
+      "id": "neon_shimmer_n",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 4.0,
+        "octaves": 2,
+        "mode": "fbm",
+        "tileable": true
+      }
+    },
+    {
+      "id": "neon_shimmer_scroll",
+      "op": "scroll",
+      "inputs": {
+        "src": "neon_shimmer_n"
+      },
+      "params": {
+        "speed_x": 1.0,
+        "speed_y": 1.0
+      }
+    },
+    {
+      "id": "neon_hue_driver",
+      "op": "blend",
+      "inputs": {
+        "base": "neon_spatial_grad",
+        "top": "neon_shimmer_scroll"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.45
+      }
+    },
+    {
+      "id": "gemini4_neon_ramp",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "neon_hue_driver"
+      },
+      "params": {
+        "colors": [
+          "#0284C7",
+          "#06B6D4",
+          "#67E8F9",
+          "#C084FC",
+          "#EC4899",
+          "#F472B6"
+        ],
+        "quantize": false
+      }
+    },
+    {
+      "id": "all_emissive_mask",
+      "op": "math",
+      "inputs": {
+        "a": "neon_pulsed_mask",
+        "b": "eye_emissive_mask"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "all_emissive_col",
+      "op": "blend",
+      "inputs": {
+        "base": "gemini4_neon_ramp",
+        "top": "dragon_7layer_eye",
+        "mask": "eye_outward_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "aethelion_glow",
+      "op": "emissive_albedo",
+      "inputs": {
+        "albedo": "comp_eyes",
+        "mask": "all_emissive_mask",
+        "color": "all_emissive_col"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.44
+      }
+    },
+    {
+      "id": "aethelion_glow_emissive",
+      "op": "emissive_map",
+      "inputs": {
+        "albedo": "comp_eyes",
+        "mask": "all_emissive_mask",
+        "color": "all_emissive_col"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.44
+      }
+    },
+    {
+      "id": "aethelion_vibrance",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "aethelion_glow"
+      },
+      "params": {
+        "vibrance": 0.22,
+        "contrast": 1.06,
+        "lift": 0.015,
+        "shadow_cool": 0.06
+      }
+    },
+    {
+      "id": "aethelion_despeckled",
+      "op": "despeckle",
+      "inputs": {
+        "src": "aethelion_vibrance"
+      },
+      "params": {
+        "threshold": 0.22
+      }
+    },
+    {
+      "id": "aethelion_scalloped_wings",
+      "op": "set_alpha",
+      "inputs": {
+        "src": "aethelion_despeckled",
+        "alpha": "wing_scallop",
+        "mask": "sail_updown_mask"
+      },
+      "params": {}
+    },
+    {
+      "id": "zero_a",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.0
+      }
+    },
+    {
+      "id": "aethelion_clean_sail_edges",
+      "op": "set_alpha",
+      "inputs": {
+        "src": "aethelion_scalloped_wings",
+        "alpha": "zero_a",
+        "mask": "sail_edge_faces"
+      },
+      "params": {}
+    },
+    {
+      "id": "aethelion_scalloped_em",
+      "op": "set_alpha",
+      "inputs": {
+        "src": "aethelion_glow_emissive",
+        "alpha": "wing_scallop",
+        "mask": "sail_updown_mask"
+      },
+      "params": {}
+    },
+    {
+      "id": "final_aethelion_atlas",
+      "op": "pad_islands",
+      "inputs": {
+        "src": "aethelion_clean_sail_edges"
+      },
+      "params": {
+        "pad": null
+      }
+    },
+    {
+      "id": "final_aethelion_emissive",
+      "op": "pad_islands",
+      "inputs": {
+        "src": "aethelion_scalloped_em"
+      },
+      "params": {
+        "pad": null
+      }
+    },
+    {
+      "id": "pbr_h_1",
+      "op": "blend",
+      "inputs": {
+        "base": "armor_kuwahara",
+        "top": "gold_h",
+        "mask": "gold_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_h_2",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_h_1",
+        "top": "scute_kuw",
+        "mask": "scute_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_aethelion_height",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_h_2",
+        "top": "wing_kuw",
+        "mask": "wing_sail_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_aethelion_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "pbr_aethelion_height"
+      },
+      "params": {
+        "strength": 2.6,
+        "convention": "opengl"
+      }
+    },
+    {
+      "id": "obs_met",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.14
+      }
+    },
+    {
+      "id": "gold_met",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.94
+      }
+    },
+    {
+      "id": "pbr_aethelion_metallic",
+      "op": "blend",
+      "inputs": {
+        "base": "obs_met",
+        "top": "gold_met",
+        "mask": "gold_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "obs_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.32
+      }
+    },
+    {
+      "id": "gold_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.18
+      }
+    },
+    {
+      "id": "pbr_r_1",
+      "op": "blend",
+      "inputs": {
+        "base": "obs_r",
+        "top": "gold_r",
+        "mask": "gold_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "scute_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.38
+      }
+    },
+    {
+      "id": "pbr_r_2",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_r_1",
+        "top": "scute_r",
+        "mask": "scute_elem_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "sail_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.48
+      }
+    },
+    {
+      "id": "pbr_r_3",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_r_2",
+        "top": "sail_r",
+        "mask": "wing_sail_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "eye_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.08
+      }
+    },
+    {
+      "id": "pbr_aethelion_roughness",
+      "op": "blend",
+      "inputs": {
+        "base": "pbr_r_3",
+        "top": "eye_r",
+        "mask": "eye_outward_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "sail_sss_c",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.72
+      }
+    },
+    {
+      "id": "pbr_sss_1",
+      "op": "math",
+      "inputs": {
+        "a": "wing_sail_mask",
+        "b": "sail_sss_c"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "scute_sss_c",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.24
+      }
+    },
+    {
+      "id": "pbr_sss_2",
+      "op": "math",
+      "inputs": {
+        "a": "scute_elem_mask",
+        "b": "scute_sss_c"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "pbr_aethelion_sss",
+      "op": "math",
+      "inputs": {
+        "a": "pbr_sss_1",
+        "b": "pbr_sss_2"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "pbr_aethelion_ao",
+      "op": "mesh_channel",
+      "inputs": {},
+      "params": {
+        "channel": "baked_ao",
+        "pattern": null,
+        "zone": null,
+        "faces": null
+      }
+    }
+  ],
+  "pbr": {
+    "height": "pbr_aethelion_height",
+    "normal": "pbr_aethelion_normal",
+    "roughness": "pbr_aethelion_roughness",
+    "metallic": "pbr_aethelion_metallic",
+    "ao": "pbr_aethelion_ao",
+    "sss": "pbr_aethelion_sss"
+  },
+  "pbr_config": {
+    "normal_strength": 2.6,
+    "dielectric_f0": 0.04
+  }
+}

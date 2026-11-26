@@ -1,0 +1,420 @@
+{
+  "version": "2.0",
+  "name": "mossy_carved_brick_block",
+  "width": 32,
+  "height": 32,
+  "tileable": true,
+  "seed": 108,
+  "output": "final_brick",
+  "emissive": null,
+  "nodes": [
+    {
+      "id": "brick_base",
+      "op": "brick",
+      "inputs": {},
+      "params": {
+        "cols": 2,
+        "rows": 4,
+        "style": "running",
+        "mortar": 0.11,
+        "bevel": 0.2,
+        "chip_strength": 0.12
+      }
+    },
+    {
+      "id": "mortar_mask",
+      "op": "brick",
+      "inputs": {},
+      "params": {
+        "cols": 2,
+        "rows": 4,
+        "style": "running",
+        "mortar": 0.14,
+        "output": "mortar"
+      }
+    },
+    {
+      "id": "stone_grain",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 6.0,
+        "octaves": 3,
+        "mode": "fbm"
+      }
+    },
+    {
+      "id": "weathered_stone_h",
+      "op": "blend",
+      "inputs": {
+        "base": "brick_base",
+        "top": "stone_grain"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.24
+      }
+    },
+    {
+      "id": "eroded_stone_h",
+      "op": "iterate",
+      "inputs": {
+        "src": "weathered_stone_h"
+      },
+      "params": {
+        "operation": "erode_weather",
+        "steps": 3,
+        "strength": 0.22
+      }
+    },
+    {
+      "id": "kuwahara_stone",
+      "op": "kuwahara",
+      "inputs": {
+        "src": "eroded_stone_h"
+      },
+      "params": {
+        "radius": 1,
+        "sharpness": 10.0
+      }
+    },
+    {
+      "id": "stone_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "kuwahara_stone"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.9,
+        "spec_strength": 0.15
+      }
+    },
+    {
+      "id": "stone_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "stone_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.56,
+          0.044,
+          92.0
+        ],
+        "steps": 6,
+        "l_dark_delta": -0.24,
+        "l_light_delta": 0.24,
+        "hue_shift": [
+          -34.0,
+          14.0
+        ],
+        "dither": "clustered",
+        "dither_strength": 0.1
+      }
+    },
+    {
+      "id": "turing_moss",
+      "op": "gray_scott",
+      "inputs": {},
+      "params": {
+        "preset": "coral",
+        "steps": 240,
+        "sim_scale": 1,
+        "seed": 139
+      }
+    },
+    {
+      "id": "grime_drip",
+      "op": "weathering_drip",
+      "inputs": {
+        "src": "brick_base",
+        "cavity": "mortar_mask"
+      },
+      "params": {
+        "streak_length": 5,
+        "strength": 0.8,
+        "decay": 0.8
+      }
+    },
+    {
+      "id": "drip_mask",
+      "op": "levels",
+      "inputs": {
+        "src": "grime_drip"
+      },
+      "params": {
+        "in_min": 0.18,
+        "in_max": 0.72
+      }
+    },
+    {
+      "id": "moss_spread",
+      "op": "math",
+      "inputs": {
+        "a": "turing_moss",
+        "b": "drip_mask"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "moss_iterated",
+      "op": "iterate",
+      "inputs": {
+        "src": "moss_spread"
+      },
+      "params": {
+        "operation": "moss_spread",
+        "steps": 3,
+        "strength": 0.42
+      }
+    },
+    {
+      "id": "moss_alpha",
+      "op": "levels",
+      "inputs": {
+        "src": "moss_iterated"
+      },
+      "params": {
+        "in_min": 0.24,
+        "in_max": 0.52
+      }
+    },
+    {
+      "id": "moss_h",
+      "op": "blend",
+      "inputs": {
+        "base": "moss_iterated",
+        "top": "stone_grain"
+      },
+      "params": {
+        "mode": "soft_light",
+        "opacity": 0.35
+      }
+    },
+    {
+      "id": "moss_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "moss_h"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.55
+      }
+    },
+    {
+      "id": "moss_rgba",
+      "op": "hue_ramp",
+      "inputs": {
+        "src": "moss_shade"
+      },
+      "params": {
+        "base_lch": [
+          0.58,
+          0.145,
+          138.0
+        ],
+        "steps": 5,
+        "l_dark_delta": -0.24,
+        "l_light_delta": 0.22,
+        "hue_shift": [
+          28.0,
+          -26.0
+        ]
+      }
+    },
+    {
+      "id": "moss_over_stone",
+      "op": "blend",
+      "inputs": {
+        "base": "stone_rgba",
+        "top": "moss_rgba",
+        "mask": "moss_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.96
+      }
+    },
+    {
+      "id": "brick_selout",
+      "op": "selout",
+      "inputs": {
+        "src": "moss_over_stone"
+      },
+      "params": {
+        "darken": 0.3,
+        "cool_tint": [
+          0.04,
+          0.06,
+          0.16
+        ],
+        "edge_threshold": 0.24,
+        "silhouette": false,
+        "interior": true
+      }
+    },
+    {
+      "id": "final_brick",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "brick_selout"
+      },
+      "params": {
+        "vibrance": 0.2,
+        "contrast": 1.05,
+        "lift": 0.01,
+        "shadow_cool": 0.05
+      }
+    },
+    {
+      "id": "moss_h_lift",
+      "op": "levels",
+      "inputs": {
+        "src": "moss_h"
+      },
+      "params": {
+        "out_min": 0.58,
+        "out_max": 0.95
+      }
+    },
+    {
+      "id": "pbr_brick_height",
+      "op": "blend",
+      "inputs": {
+        "base": "kuwahara_stone",
+        "top": "moss_h_lift",
+        "mask": "moss_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "stone_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.68
+      }
+    },
+    {
+      "id": "moss_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.9
+      }
+    },
+    {
+      "id": "pbr_brick_rough",
+      "op": "blend",
+      "inputs": {
+        "base": "stone_r",
+        "top": "moss_r",
+        "mask": "moss_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "stone_por",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.45
+      }
+    },
+    {
+      "id": "moss_por",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.85
+      }
+    },
+    {
+      "id": "pbr_brick_porosity",
+      "op": "blend",
+      "inputs": {
+        "base": "stone_por",
+        "top": "moss_por",
+        "mask": "moss_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "moss_sss_c",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.32
+      }
+    },
+    {
+      "id": "pbr_brick_sss",
+      "op": "math",
+      "inputs": {
+        "a": "moss_alpha",
+        "b": "moss_sss_c"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "pbr_brick_ao",
+      "op": "levels",
+      "inputs": {
+        "src": "brick_base"
+      },
+      "params": {
+        "in_min": 0.0,
+        "in_max": 0.65,
+        "out_min": 0.35,
+        "out_max": 1.0
+      }
+    },
+    {
+      "id": "pbr_brick_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "pbr_brick_height"
+      },
+      "params": {
+        "strength": 2.9,
+        "convention": "opengl"
+      }
+    },
+    {
+      "id": "pbr_brick_metal",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.0
+      }
+    }
+  ],
+  "pbr": {
+    "height": "pbr_brick_height",
+    "normal": "pbr_brick_normal",
+    "roughness": "pbr_brick_rough",
+    "metallic": "pbr_brick_metal",
+    "ao": "pbr_brick_ao",
+    "sss": "pbr_brick_sss",
+    "porosity": "pbr_brick_porosity"
+  },
+  "pbr_config": {
+    "normal_strength": 2.9,
+    "dielectric_f0": 0.04
+  }
+}

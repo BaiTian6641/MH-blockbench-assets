@@ -1,0 +1,311 @@
+{
+  "version": "2.1",
+  "name": "stylized_wood_planks_block",
+  "width": 32,
+  "height": 32,
+  "tileable": true,
+  "seed": 207,
+  "output": "final_wood_foliage",
+  "emissive": null,
+  "nodes": [
+    {
+      "id": "wood_height",
+      "op": "wood_planks",
+      "inputs": {},
+      "params": {
+        "planks": 4,
+        "output": "height",
+        "seed": 207
+      }
+    },
+    {
+      "id": "wood_seam",
+      "op": "wood_planks",
+      "inputs": {},
+      "params": {
+        "planks": 4,
+        "output": "seam",
+        "seed": 207
+      }
+    },
+    {
+      "id": "foliage_h",
+      "op": "foliage_clusters",
+      "inputs": {},
+      "params": {
+        "cols": 4,
+        "rows": 4,
+        "output": "height",
+        "seed": 226
+      }
+    },
+    {
+      "id": "top_y",
+      "op": "gradient_field",
+      "inputs": {},
+      "params": {
+        "kind": "linear",
+        "angle_deg": 90.0
+      }
+    },
+    {
+      "id": "top_mask_raw",
+      "op": "levels",
+      "inputs": {
+        "src": "top_y"
+      },
+      "params": {
+        "in_min": 0.0,
+        "in_max": 0.38,
+        "invert": true
+      }
+    },
+    {
+      "id": "leaf_edge",
+      "op": "math",
+      "inputs": {
+        "a": "top_mask_raw",
+        "b": "foliage_h"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "leaf_alpha",
+      "op": "levels",
+      "inputs": {
+        "src": "leaf_edge"
+      },
+      "params": {
+        "in_min": 0.18,
+        "in_max": 0.42
+      }
+    },
+    {
+      "id": "wood_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "wood_height"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.6,
+        "spec_strength": 0.14
+      }
+    },
+    {
+      "id": "wood_rgba",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "wood_shade"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#4B281B"
+          ],
+          [
+            0.3,
+            "#8B5030"
+          ],
+          [
+            0.62,
+            "#C2824F"
+          ],
+          [
+            0.86,
+            "#E3B27E"
+          ],
+          [
+            1.0,
+            "#F6D9AE"
+          ]
+        ],
+        "smooth_blend": 0.72,
+        "quantize_steps": 7
+      }
+    },
+    {
+      "id": "leaf_shade",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "foliage_h"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.5
+      }
+    },
+    {
+      "id": "leaf_rgba",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "leaf_shade"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#1C5926"
+          ],
+          [
+            0.42,
+            "#4EA82A"
+          ],
+          [
+            0.76,
+            "#8CD431"
+          ],
+          [
+            1.0,
+            "#DDF56B"
+          ]
+        ],
+        "smooth_blend": 0.52,
+        "quantize_steps": 5
+      }
+    },
+    {
+      "id": "wood_with_foliage",
+      "op": "blend",
+      "inputs": {
+        "base": "wood_rgba",
+        "top": "leaf_rgba",
+        "mask": "leaf_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "final_wood_foliage",
+      "op": "vibrance_grade",
+      "inputs": {
+        "src": "wood_with_foliage"
+      },
+      "params": {
+        "vibrance": 0.18,
+        "contrast": 1.04,
+        "lift": 0.015,
+        "shadow_cool": 0.05
+      }
+    },
+    {
+      "id": "lf_h_lift",
+      "op": "levels",
+      "inputs": {
+        "src": "foliage_h"
+      },
+      "params": {
+        "out_min": 0.65,
+        "out_max": 1.0
+      }
+    },
+    {
+      "id": "pbr_wood_height",
+      "op": "blend",
+      "inputs": {
+        "base": "wood_height",
+        "top": "lf_h_lift",
+        "mask": "leaf_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "pbr_wood_normal",
+      "op": "height_to_normal",
+      "inputs": {
+        "height": "pbr_wood_height"
+      },
+      "params": {
+        "strength": 2.6,
+        "convention": "opengl"
+      }
+    },
+    {
+      "id": "wd_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.64
+      }
+    },
+    {
+      "id": "lf_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.8
+      }
+    },
+    {
+      "id": "pbr_wood_rough",
+      "op": "blend",
+      "inputs": {
+        "base": "wd_r",
+        "top": "lf_r",
+        "mask": "leaf_alpha"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "lf_sss",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.45
+      }
+    },
+    {
+      "id": "pbr_wood_sss",
+      "op": "math",
+      "inputs": {
+        "a": "leaf_alpha",
+        "b": "lf_sss"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "pbr_wood_ao",
+      "op": "ao_from_height",
+      "inputs": {
+        "height": "pbr_wood_height"
+      },
+      "params": {
+        "radius": 3,
+        "strength": 0.85
+      }
+    },
+    {
+      "id": "wd_m",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.0
+      }
+    }
+  ],
+  "pbr": {
+    "height": "pbr_wood_height",
+    "normal": "pbr_wood_normal",
+    "roughness": "pbr_wood_rough",
+    "metallic": "wd_m",
+    "ao": "pbr_wood_ao",
+    "sss": "pbr_wood_sss"
+  },
+  "pbr_config": {
+    "normal_strength": 2.6,
+    "dielectric_f0": 0.04
+  }
+}

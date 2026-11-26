@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "name": "rhenoplos_v2_vibrant_pbr",
+  "version": "2.1",
+  "name": "rhenoplos_v3_smooth_studio_pbr",
   "width": 464,
   "height": 208,
   "tileable": false,
@@ -9,87 +9,129 @@
   "emissive": "final_rhenoplos_emissive",
   "nodes": [
     {
-      "id": "hide_3d_mottle",
+      "id": "rh_light_wrap",
+      "op": "body_flow_gradient",
+      "inputs": {},
+      "params": {
+        "axis": "top_light_wrap",
+        "bias": 0.0,
+        "gamma": 0.95
+      }
+    },
+    {
+      "id": "rh_island_grad",
+      "op": "per_island_gradient",
+      "inputs": {},
+      "params": {
+        "direction": "top_to_bottom",
+        "curve": 0.9
+      }
+    },
+    {
+      "id": "rh_brush",
+      "op": "brushstrokes",
+      "inputs": {},
+      "params": {
+        "angle_deg": 12.0,
+        "scale_along": 4.0,
+        "scale_across": 16.0,
+        "contrast": 0.18,
+        "seed": 3945
+      }
+    },
+    {
+      "id": "hide_3d_wash",
       "op": "noise_3d",
       "inputs": {},
       "params": {
-        "scale": 0.22,
+        "scale": 0.18,
         "octaves": 2,
         "mode": "fbm",
         "seed": 3941
       }
     },
     {
-      "id": "hide_scales",
-      "op": "imbricated_scales",
-      "inputs": {},
-      "params": {
-        "cols": 33,
-        "rows": 14,
-        "shape": "reptile",
-        "keel": 0.18,
-        "seed": 3947
-      }
-    },
-    {
-      "id": "hide_h_raw",
+      "id": "hide_h_clean",
       "op": "blend",
       "inputs": {
-        "base": "hide_scales",
-        "top": "hide_3d_mottle"
+        "base": "rh_brush",
+        "top": "hide_3d_wash"
       },
       "params": {
         "mode": "soft_light",
-        "opacity": 0.22
-      }
-    },
-    {
-      "id": "hide_kuw",
-      "op": "kuwahara",
-      "inputs": {
-        "src": "hide_h_raw"
-      },
-      "params": {
-        "radius": 1,
-        "sharpness": 10.0
+        "opacity": 0.35
       }
     },
     {
       "id": "hide_3d_shade",
       "op": "directional_shade",
       "inputs": {
-        "height": "hide_kuw"
+        "height": "hide_h_clean"
       },
       "params": {
         "use_mesh": true,
-        "bump_strength": 1.25,
-        "ao_strength": 0.22,
-        "bevel_strength": 0.24,
-        "cavity_strength": 0.16,
+        "bump_strength": 1.05,
+        "ao_strength": 0.2,
+        "bevel_strength": 0.22,
+        "cavity_strength": 0.14,
         "rim_strength": 0.18
       }
     },
     {
-      "id": "desert_hide_rgba",
-      "op": "hue_ramp",
+      "id": "rh_macro_grad",
+      "op": "blend",
       "inputs": {
-        "src": "hide_3d_shade"
+        "base": "rh_light_wrap",
+        "top": "rh_island_grad"
       },
       "params": {
-        "base_lch": [
-          0.65,
-          0.094,
-          114.0
+        "mode": "normal",
+        "opacity": 0.35
+      }
+    },
+    {
+      "id": "hide_smooth_sh",
+      "op": "blend",
+      "inputs": {
+        "base": "hide_3d_shade",
+        "top": "rh_macro_grad"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.34
+      }
+    },
+    {
+      "id": "desert_hide_rgba",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "hide_smooth_sh"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#354F32"
+          ],
+          [
+            0.3,
+            "#5B7D3B"
+          ],
+          [
+            0.62,
+            "#89A94E"
+          ],
+          [
+            0.86,
+            "#B6CF6E"
+          ],
+          [
+            1.0,
+            "#DFF0A1"
+          ]
         ],
-        "steps": 6,
-        "l_dark_delta": -0.2,
-        "l_light_delta": 0.2,
-        "hue_shift": [
-          28.0,
-          -18.0
-        ],
-        "dither": "clustered",
-        "dither_strength": 0.08
+        "smooth_blend": 0.7,
+        "quantize_steps": 7
       }
     },
     {
@@ -118,23 +160,27 @@
     },
     {
       "id": "belly_cream_rgba",
-      "op": "hue_ramp",
+      "op": "multi_stop_gradient",
       "inputs": {
-        "src": "hide_3d_shade"
+        "src": "hide_smooth_sh"
       },
       "params": {
-        "base_lch": [
-          0.78,
-          0.055,
-          96.0
+        "stops": [
+          [
+            0.0,
+            "#8B8A66"
+          ],
+          [
+            0.55,
+            "#C7C299"
+          ],
+          [
+            1.0,
+            "#EBE5C5"
+          ]
         ],
-        "steps": 5,
-        "l_dark_delta": -0.16,
-        "l_light_delta": 0.14,
-        "hue_shift": [
-          -14.0,
-          10.0
-        ]
+        "smooth_blend": 0.75,
+        "quantize_steps": 6
       }
     },
     {
@@ -162,64 +208,90 @@
       }
     },
     {
-      "id": "tortoise_scutes",
-      "op": "mosaic",
+      "id": "carapace_plates",
+      "op": "layered_plates",
       "inputs": {},
       "params": {
-        "scale": 16.571428571428573,
-        "jitter": 0.65,
-        "grout": 0.09,
-        "bevel": 0.18,
+        "cols": 19,
+        "rows": 10,
+        "output": "height",
+        "stagger": 0.5,
+        "gap": 0.07,
+        "top_rim": 0.2,
+        "variance": 0.14,
         "seed": 3963
       }
     },
     {
-      "id": "scute_kuw",
-      "op": "kuwahara",
+      "id": "scute_h_clean",
+      "op": "blend",
       "inputs": {
-        "src": "tortoise_scutes"
+        "base": "carapace_plates",
+        "top": "rh_brush"
       },
       "params": {
-        "radius": 1,
-        "sharpness": 10.0
+        "mode": "soft_light",
+        "opacity": 0.25
       }
     },
     {
       "id": "carapace_3d_shade",
       "op": "directional_shade",
       "inputs": {
-        "height": "scute_kuw"
+        "height": "scute_h_clean"
       },
       "params": {
         "use_mesh": true,
-        "bump_strength": 1.55,
-        "ao_strength": 0.24,
-        "bevel_strength": 0.24,
-        "cavity_strength": 0.2,
+        "bump_strength": 1.35,
+        "ao_strength": 0.22,
+        "bevel_strength": 0.28,
+        "cavity_strength": 0.18,
         "spec_strength": 0.18
       }
     },
     {
-      "id": "carapace_rgba",
-      "op": "hue_ramp",
+      "id": "carapace_smooth_sh",
+      "op": "blend",
       "inputs": {
-        "src": "carapace_3d_shade"
+        "base": "carapace_3d_shade",
+        "top": "rh_island_grad"
       },
       "params": {
-        "base_lch": [
-          0.5,
-          0.082,
-          40.0
+        "mode": "soft_light",
+        "opacity": 0.26
+      }
+    },
+    {
+      "id": "carapace_rgba",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "carapace_smooth_sh"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#4A2226"
+          ],
+          [
+            0.28,
+            "#7D3E35"
+          ],
+          [
+            0.58,
+            "#AC5F45"
+          ],
+          [
+            0.84,
+            "#D48F68"
+          ],
+          [
+            1.0,
+            "#F0C5A1"
+          ]
         ],
-        "steps": 6,
-        "l_dark_delta": -0.18,
-        "l_light_delta": 0.22,
-        "hue_shift": [
-          -24.0,
-          22.0
-        ],
-        "dither": "clustered",
-        "dither_strength": 0.06
+        "smooth_blend": 0.68,
+        "quantize_steps": 7
       }
     },
     {
@@ -251,7 +323,7 @@
       "op": "gabor",
       "inputs": {},
       "params": {
-        "scale": 22.0,
+        "scale": 20.0,
         "angle_deg": 90.0,
         "anisotropy": 5.0,
         "octaves": 2,
@@ -259,64 +331,71 @@
       }
     },
     {
-      "id": "crest_h_raw",
+      "id": "crest_h_clean",
       "op": "blend",
       "inputs": {
         "base": "crest_flutes",
-        "top": "hide_3d_mottle"
+        "top": "rh_island_grad"
       },
       "params": {
         "mode": "soft_light",
-        "opacity": 0.16
-      }
-    },
-    {
-      "id": "crest_kuw",
-      "op": "kuwahara",
-      "inputs": {
-        "src": "crest_h_raw"
-      },
-      "params": {
-        "radius": 1,
-        "sharpness": 10.0
+        "opacity": 0.28
       }
     },
     {
       "id": "crest_3d_shade",
       "op": "directional_shade",
       "inputs": {
-        "height": "crest_kuw"
+        "height": "crest_h_clean"
       },
       "params": {
         "use_mesh": true,
-        "bump_strength": 1.35,
-        "ao_strength": 0.2,
-        "bevel_strength": 0.26,
-        "cavity_strength": 0.14,
-        "spec_strength": 0.18
+        "bump_strength": 1.15,
+        "ao_strength": 0.18,
+        "bevel_strength": 0.24,
+        "cavity_strength": 0.12,
+        "spec_strength": 0.16
+      }
+    },
+    {
+      "id": "crest_smooth_sh",
+      "op": "blend",
+      "inputs": {
+        "base": "crest_3d_shade",
+        "top": "rh_light_wrap"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 0.25
       }
     },
     {
       "id": "crest_rgba",
-      "op": "hue_ramp",
+      "op": "multi_stop_gradient",
       "inputs": {
-        "src": "crest_3d_shade"
+        "src": "crest_smooth_sh"
       },
       "params": {
-        "base_lch": [
-          0.84,
-          0.056,
-          88.0
+        "stops": [
+          [
+            0.0,
+            "#8B7558"
+          ],
+          [
+            0.35,
+            "#C7B593"
+          ],
+          [
+            0.72,
+            "#E8DFC5"
+          ],
+          [
+            1.0,
+            "#FCF8EB"
+          ]
         ],
-        "steps": 6,
-        "l_dark_delta": -0.22,
-        "l_light_delta": 0.14,
-        "hue_shift": [
-          -24.0,
-          10.0
-        ],
-        "dither": "clustered",
-        "dither_strength": 0.06
+        "smooth_blend": 0.76,
+        "quantize_steps": 7
       }
     },
     {
@@ -347,35 +426,43 @@
       "id": "horn_3d_shade",
       "op": "directional_shade",
       "inputs": {
-        "height": "crest_kuw"
+        "height": "crest_h_clean"
       },
       "params": {
         "use_mesh": true,
-        "bump_strength": 1.45,
-        "ao_strength": 0.24,
-        "bevel_strength": 0.34,
-        "spec_strength": 0.36
+        "bump_strength": 1.3,
+        "ao_strength": 0.22,
+        "bevel_strength": 0.32,
+        "spec_strength": 0.34
       }
     },
     {
       "id": "horn_rgba",
-      "op": "hue_ramp",
+      "op": "multi_stop_gradient",
       "inputs": {
         "src": "horn_3d_shade"
       },
       "params": {
-        "base_lch": [
-          0.34,
-          0.044,
-          52.0
+        "stops": [
+          [
+            0.0,
+            "#1F1B1C"
+          ],
+          [
+            0.45,
+            "#4E433E"
+          ],
+          [
+            0.82,
+            "#877568"
+          ],
+          [
+            1.0,
+            "#C9B9A7"
+          ]
         ],
-        "steps": 5,
-        "l_dark_delta": -0.16,
-        "l_light_delta": 0.3,
-        "hue_shift": [
-          -22.0,
-          24.0
-        ]
+        "smooth_blend": 0.7,
+        "quantize_steps": 6
       }
     },
     {
@@ -469,40 +556,68 @@
     },
     {
       "id": "rh_amber_eye",
-      "op": "eye_paint_rgba",
+      "op": "gradient_eye_rgba",
       "inputs": {
         "local_u": "rh_lu",
         "local_v": "rh_lv",
         "side_sign": "rh_side_sign"
       },
       "params": {
-        "iris_inner": "#FFFFFF",
-        "iris_mid": "#FEF08A",
-        "iris_outer": "#F59E0B",
-        "limbal": "#B45309",
-        "sclera": "#F59E0B",
-        "pupil": "#0C0806",
-        "catchlight": "#FFFFFF",
-        "pupil_shape": "round"
+        "stops": [
+          [
+            0.0,
+            "#9A3412"
+          ],
+          [
+            0.35,
+            "#F59E0B"
+          ],
+          [
+            0.72,
+            "#FEF08A"
+          ],
+          [
+            1.0,
+            "#FFFFFF"
+          ]
+        ],
+        "brow_shadow": 0.22,
+        "angle_deg": -15.0,
+        "style": "gradient_glow",
+        "rim_color": "#29180B"
       }
     },
     {
       "id": "rh_amber_eye_em",
-      "op": "eye_paint_emissive",
+      "op": "gradient_eye_emissive",
       "inputs": {
         "local_u": "rh_lu",
         "local_v": "rh_lv",
         "side_sign": "rh_side_sign"
       },
       "params": {
-        "iris_inner": "#FFFFFF",
-        "iris_mid": "#FEF08A",
-        "iris_outer": "#F59E0B",
-        "limbal": "#B45309",
-        "sclera": "#F59E0B",
-        "pupil": "#0C0806",
-        "catchlight": "#FFFFFF",
-        "pupil_shape": "round"
+        "stops": [
+          [
+            0.0,
+            "#9A3412"
+          ],
+          [
+            0.35,
+            "#F59E0B"
+          ],
+          [
+            0.72,
+            "#FEF08A"
+          ],
+          [
+            1.0,
+            "#FFFFFF"
+          ]
+        ],
+        "brow_shadow": 0.22,
+        "angle_deg": -15.0,
+        "style": "gradient_glow",
+        "rim_color": "#29180B"
       }
     },
     {
@@ -539,7 +654,7 @@
       },
       "params": {
         "glow_bleed_px": 1,
-        "glow_strength": 0.22
+        "glow_strength": 0.25
       }
     },
     {
@@ -552,7 +667,7 @@
       },
       "params": {
         "glow_bleed_px": 1,
-        "glow_strength": 0.22
+        "glow_strength": 0.25
       }
     },
     {
@@ -562,10 +677,10 @@
         "src": "rh_eye_glow"
       },
       "params": {
-        "vibrance": 0.22,
-        "contrast": 1.05,
-        "lift": 0.015,
-        "shadow_cool": 0.04
+        "vibrance": 0.16,
+        "contrast": 1.04,
+        "lift": 0.01,
+        "shadow_cool": 0.03
       }
     },
     {
@@ -602,8 +717,8 @@
       "id": "pbr_rh_h1",
       "op": "blend",
       "inputs": {
-        "base": "hide_kuw",
-        "top": "scute_kuw",
+        "base": "hide_h_clean",
+        "top": "scute_h_clean",
         "mask": "carapace_mask"
       },
       "params": {
@@ -616,7 +731,7 @@
       "op": "blend",
       "inputs": {
         "base": "pbr_rh_h1",
-        "top": "crest_kuw",
+        "top": "crest_h_clean",
         "mask": "crest_mask"
       },
       "params": {
@@ -631,7 +746,7 @@
         "height": "pbr_rhenoplos_height"
       },
       "params": {
-        "strength": 2.6,
+        "strength": 2.4,
         "convention": "opengl"
       }
     },
@@ -640,7 +755,7 @@
       "op": "constant",
       "inputs": {},
       "params": {
-        "value": 0.72
+        "value": 0.7
       }
     },
     {
@@ -648,7 +763,7 @@
       "op": "constant",
       "inputs": {},
       "params": {
-        "value": 0.4
+        "value": 0.42
       }
     },
     {
@@ -669,7 +784,7 @@
       "op": "constant",
       "inputs": {},
       "params": {
-        "value": 0.52
+        "value": 0.5
       }
     },
     {
@@ -751,7 +866,7 @@
       "op": "constant",
       "inputs": {},
       "params": {
-        "value": 0.32
+        "value": 0.3
       }
     },
     {
@@ -759,7 +874,7 @@
       "op": "constant",
       "inputs": {},
       "params": {
-        "value": 0.55
+        "value": 0.52
       }
     },
     {
@@ -796,7 +911,7 @@
     "porosity": "pbr_rhenoplos_porosity"
   },
   "pbr_config": {
-    "normal_strength": 2.6,
+    "normal_strength": 2.4,
     "dielectric_f0": 0.04
   }
 }

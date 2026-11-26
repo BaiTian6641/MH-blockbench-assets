@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "name": "molten_dragon_scales_block",
   "width": 32,
   "height": 32,
@@ -9,127 +9,134 @@
   "emissive": "final_molten_emissive",
   "nodes": [
     {
-      "id": "dragon_scales",
-      "op": "imbricated_scales",
+      "id": "chunky_plates",
+      "op": "layered_plates",
       "inputs": {},
       "params": {
         "cols": 4,
         "rows": 4,
-        "shape": "dragon",
-        "keel": 0.48
+        "output": "height",
+        "stagger": 0.5,
+        "gap": 0.11,
+        "top_rim": 0.24,
+        "variance": 0.22,
+        "seed": 777
       }
     },
     {
-      "id": "scale_crevices",
-      "op": "imbricated_scales",
+      "id": "plate_seams",
+      "op": "layered_plates",
       "inputs": {},
       "params": {
         "cols": 4,
         "rows": 4,
-        "shape": "dragon",
-        "output": "edge"
+        "output": "seam",
+        "stagger": 0.5,
+        "gap": 0.13,
+        "seed": 777
       }
     },
     {
-      "id": "scale_micro",
-      "op": "voronoi",
+      "id": "plate_brush",
+      "op": "brushstrokes",
       "inputs": {},
       "params": {
-        "scale": 8.0,
-        "output": "f1"
+        "angle_deg": -15.0,
+        "scale_along": 3.0,
+        "scale_across": 12.0,
+        "contrast": 0.22,
+        "seed": 782
       }
     },
     {
-      "id": "scale_height",
+      "id": "plate_height",
       "op": "blend",
       "inputs": {
-        "base": "dragon_scales",
-        "top": "scale_micro"
+        "base": "chunky_plates",
+        "top": "plate_brush"
       },
       "params": {
         "mode": "soft_light",
-        "opacity": 0.2
+        "opacity": 0.22
       }
     },
     {
-      "id": "scale_kuwahara",
-      "op": "kuwahara",
-      "inputs": {
-        "src": "scale_height"
-      },
-      "params": {
-        "radius": 1,
-        "sharpness": 10.0
-      }
-    },
-    {
-      "id": "scale_shade",
+      "id": "plate_shade",
       "op": "directional_shade",
       "inputs": {
-        "height": "scale_kuwahara"
+        "height": "plate_height"
       },
       "params": {
         "use_mesh": false,
-        "bump_strength": 2.1,
-        "spec_strength": 0.34
+        "bump_strength": 1.9,
+        "spec_strength": 0.28
       }
     },
     {
-      "id": "charcoal_scales",
-      "op": "hue_ramp",
+      "id": "charcoal_plates",
+      "op": "multi_stop_gradient",
       "inputs": {
-        "src": "scale_shade"
+        "src": "plate_shade"
       },
       "params": {
-        "base_lch": [
-          0.3,
-          0.055,
-          290.0
+        "stops": [
+          [
+            0.0,
+            "#181326"
+          ],
+          [
+            0.32,
+            "#2D2A45"
+          ],
+          [
+            0.64,
+            "#4C4E6E"
+          ],
+          [
+            0.86,
+            "#7A82A6"
+          ],
+          [
+            1.0,
+            "#C4D1E8"
+          ]
         ],
-        "steps": 6,
-        "l_dark_delta": -0.16,
-        "l_light_delta": 0.32,
-        "hue_shift": [
-          -18.0,
-          48.0
-        ],
-        "dither": "clustered",
-        "dither_strength": 0.08
+        "smooth_blend": 0.58,
+        "quantize_steps": 6
       }
     },
     {
-      "id": "magma_flow",
-      "op": "energy_veins",
+      "id": "magma_n",
+      "op": "fbm",
       "inputs": {},
       "params": {
-        "scale": 3.0,
-        "style": "nebula",
-        "thickness": 0.3,
-        "warp_strength": 0.1,
-        "flow_speed": 1.0,
+        "scale": 2.5,
+        "octaves": 2,
+        "mode": "fbm",
+        "tileable": true,
         "seed": 786
       }
     },
     {
-      "id": "deep_cracks",
-      "op": "levels",
+      "id": "magma_scroll",
+      "op": "scroll",
       "inputs": {
-        "src": "scale_crevices"
+        "src": "magma_n"
       },
       "params": {
-        "in_min": 0.4,
-        "in_max": 0.88
+        "speed_x": 1.0,
+        "speed_y": 1.0
       }
     },
     {
       "id": "magma_heat",
       "op": "levels",
       "inputs": {
-        "src": "magma_flow"
+        "src": "magma_scroll"
       },
       "params": {
-        "in_min": 0.02,
-        "in_max": 0.7,
+        "in_min": 0.15,
+        "in_max": 0.85,
         "out_min": 0.45,
         "out_max": 1.0
       }
@@ -138,7 +145,7 @@
       "id": "molten_mask",
       "op": "math",
       "inputs": {
-        "a": "deep_cracks",
+        "a": "plate_seams",
         "b": "magma_heat"
       },
       "params": {
@@ -146,47 +153,70 @@
       }
     },
     {
-      "id": "magma_palette",
-      "op": "hue_ramp",
+      "id": "molten_pulse",
+      "op": "pulse",
       "inputs": {
-        "src": "magma_flow"
+        "src": "molten_mask"
       },
       "params": {
-        "colors": [
-          "#7F1D1D",
-          "#DC2626",
-          "#F97316",
-          "#FACC15",
-          "#FEF9C3",
-          "#FFFFFF"
+        "min_val": 0.68,
+        "max_val": 1.0,
+        "freq": 1.0,
+        "phase_offset": 0.0
+      }
+    },
+    {
+      "id": "magma_palette",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "magma_scroll"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#7F1D1D"
+          ],
+          [
+            0.35,
+            "#EA580C"
+          ],
+          [
+            0.72,
+            "#FACC15"
+          ],
+          [
+            1.0,
+            "#FEFCE8"
+          ]
         ],
-        "quantize": false
+        "smooth_blend": 1.0
       }
     },
     {
       "id": "final_molten",
       "op": "emissive_albedo",
       "inputs": {
-        "albedo": "charcoal_scales",
-        "mask": "molten_mask",
+        "albedo": "charcoal_plates",
+        "mask": "molten_pulse",
         "color": "magma_palette"
       },
       "params": {
         "glow_bleed_px": 2,
-        "glow_strength": 0.58
+        "glow_strength": 0.55
       }
     },
     {
       "id": "final_molten_emissive",
       "op": "emissive_map",
       "inputs": {
-        "albedo": "charcoal_scales",
-        "mask": "molten_mask",
+        "albedo": "charcoal_plates",
+        "mask": "molten_pulse",
         "color": "magma_palette"
       },
       "params": {
         "glow_bleed_px": 2,
-        "glow_strength": 0.58
+        "glow_strength": 0.55
       }
     },
     {
@@ -196,28 +226,22 @@
         "src": "final_molten"
       },
       "params": {
-        "vibrance": 0.24,
-        "contrast": 1.08,
-        "lift": 0.01,
+        "vibrance": 0.2,
+        "contrast": 1.06,
+        "lift": 0.015,
         "shadow_cool": 0.05
       }
     },
     {
-      "id": "sc_r",
-      "op": "levels",
-      "inputs": {
-        "src": "dragon_scales"
-      },
+      "id": "pl_r",
+      "op": "constant",
+      "inputs": {},
       "params": {
-        "in_min": 0.2,
-        "in_max": 0.95,
-        "invert": true,
-        "out_min": 0.24,
-        "out_max": 0.52
+        "value": 0.34
       }
     },
     {
-      "id": "mag_r",
+      "id": "mg_r",
       "op": "constant",
       "inputs": {},
       "params": {
@@ -228,9 +252,9 @@
       "id": "pbr_molten_rough",
       "op": "blend",
       "inputs": {
-        "base": "sc_r",
-        "top": "mag_r",
-        "mask": "molten_mask"
+        "base": "pl_r",
+        "top": "mg_r",
+        "mask": "plate_seams"
       },
       "params": {
         "mode": "normal",
@@ -241,49 +265,47 @@
       "id": "pbr_molten_metal",
       "op": "levels",
       "inputs": {
-        "src": "dragon_scales"
+        "src": "chunky_plates"
       },
       "params": {
-        "in_min": 0.55,
+        "in_min": 0.6,
         "in_max": 0.95,
         "out_min": 0.0,
-        "out_max": 0.65
+        "out_max": 0.45
       }
     },
     {
       "id": "pbr_molten_ao",
-      "op": "levels",
+      "op": "ao_from_height",
       "inputs": {
-        "src": "dragon_scales"
+        "height": "plate_height"
       },
       "params": {
-        "in_min": 0.0,
-        "in_max": 0.7,
-        "out_min": 0.35,
-        "out_max": 1.0
+        "radius": 3,
+        "strength": 0.9
       }
     },
     {
       "id": "pbr_molten_normal",
       "op": "height_to_normal",
       "inputs": {
-        "height": "scale_kuwahara"
+        "height": "plate_height"
       },
       "params": {
-        "strength": 3.0,
+        "strength": 2.9,
         "convention": "opengl"
       }
     }
   ],
   "pbr": {
-    "height": "scale_kuwahara",
+    "height": "plate_height",
     "normal": "pbr_molten_normal",
     "roughness": "pbr_molten_rough",
     "metallic": "pbr_molten_metal",
     "ao": "pbr_molten_ao"
   },
   "pbr_config": {
-    "normal_strength": 3.0,
+    "normal_strength": 2.9,
     "dielectric_f0": 0.04
   }
 }

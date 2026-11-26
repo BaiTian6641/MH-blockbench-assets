@@ -1,12 +1,12 @@
 {
-  "version": "2.1",
+  "version": "3.0",
   "name": "temple_carved_stone_block",
   "width": 32,
   "height": 32,
   "tileable": true,
   "seed": 108,
-  "output": "final_temple_stone",
-  "emissive": null,
+  "output": "final_temple_mat.albedo",
+  "emissive": "final_temple_mat.emissive",
   "nodes": [
     {
       "id": "temple_height",
@@ -33,7 +33,43 @@
       }
     },
     {
-      "id": "sun_top_grad",
+      "id": "vine_drip",
+      "op": "weathering_drip",
+      "inputs": {
+        "src": "temple_height",
+        "cavity": "temple_seam"
+      },
+      "params": {
+        "streak_length": 5,
+        "strength": 0.82,
+        "decay": 0.8
+      }
+    },
+    {
+      "id": "drip_mask",
+      "op": "levels",
+      "inputs": {
+        "src": "vine_drip"
+      },
+      "params": {
+        "in_min": 0.18,
+        "in_max": 0.72
+      }
+    },
+    {
+      "id": "ruin_stone_h",
+      "op": "temple_stone",
+      "inputs": {},
+      "params": {
+        "cols": 2,
+        "rows": 4,
+        "output": "height",
+        "carve_motif": true,
+        "seed": 108
+      }
+    },
+    {
+      "id": "ruin_stone_sun",
       "op": "gradient_field",
       "inputs": {},
       "params": {
@@ -43,10 +79,10 @@
       }
     },
     {
-      "id": "stone_shade",
+      "id": "ruin_stone_sh",
       "op": "directional_shade",
       "inputs": {
-        "height": "temple_height"
+        "height": "ruin_stone_h"
       },
       "params": {
         "use_mesh": false,
@@ -55,11 +91,11 @@
       }
     },
     {
-      "id": "stone_sun_mix",
+      "id": "ruin_stone_lit",
       "op": "blend",
       "inputs": {
-        "base": "stone_shade",
-        "top": "sun_top_grad"
+        "base": "ruin_stone_sh",
+        "top": "ruin_stone_sun"
       },
       "params": {
         "mode": "soft_light",
@@ -67,10 +103,10 @@
       }
     },
     {
-      "id": "temple_stone_rgba",
+      "id": "ruin_stone_alb",
       "op": "multi_stop_gradient",
       "inputs": {
-        "src": "stone_sun_mix"
+        "src": "ruin_stone_lit"
       },
       "params": {
         "stops": [
@@ -100,7 +136,34 @@
       }
     },
     {
-      "id": "vine_turing",
+      "id": "ruin_stone_ao",
+      "op": "ao_from_height",
+      "inputs": {
+        "height": "ruin_stone_h"
+      },
+      "params": {
+        "radius": 3,
+        "strength": 0.9
+      }
+    },
+    {
+      "id": "ruin_stone_mat",
+      "op": "material_make",
+      "inputs": {
+        "albedo": "ruin_stone_alb",
+        "height": "ruin_stone_h",
+        "ao": "ruin_stone_ao"
+      },
+      "params": {
+        "normal_strength": 2.8,
+        "roughness": 0.68,
+        "metallic": 0.0,
+        "sss": 0.0,
+        "porosity": 0.45
+      }
+    },
+    {
+      "id": "jungle_moss_turing",
       "op": "gray_scott",
       "inputs": {},
       "params": {
@@ -111,79 +174,22 @@
       }
     },
     {
-      "id": "vine_drip",
-      "op": "weathering_drip",
-      "inputs": {
-        "src": "temple_height",
-        "cavity": "temple_seam"
-      },
-      "params": {
-        "streak_length": 5,
-        "strength": 0.82,
-        "decay": 0.8
-      }
-    },
-    {
-      "id": "drip_cut",
-      "op": "levels",
-      "inputs": {
-        "src": "vine_drip"
-      },
-      "params": {
-        "in_min": 0.22,
-        "in_max": 0.74
-      }
-    },
-    {
-      "id": "moss_spread",
-      "op": "math",
-      "inputs": {
-        "a": "vine_turing",
-        "b": "drip_cut"
-      },
-      "params": {
-        "math_op": "mul"
-      }
-    },
-    {
-      "id": "moss_it",
-      "op": "iterate",
-      "inputs": {
-        "src": "moss_spread"
-      },
-      "params": {
-        "operation": "moss_spread",
-        "steps": 2,
-        "strength": 0.4
-      }
-    },
-    {
-      "id": "moss_alpha",
-      "op": "levels",
-      "inputs": {
-        "src": "moss_it"
-      },
-      "params": {
-        "in_min": 0.26,
-        "in_max": 0.52
-      }
-    },
-    {
-      "id": "moss_sh",
+      "id": "jungle_moss_sh",
       "op": "directional_shade",
       "inputs": {
-        "height": "moss_spread"
+        "height": "jungle_moss_turing"
       },
       "params": {
         "use_mesh": false,
-        "bump_strength": 1.4
+        "bump_strength": 1.5,
+        "spec_strength": 0.08
       }
     },
     {
-      "id": "moss_rgba",
+      "id": "jungle_moss_alb",
       "op": "multi_stop_gradient",
       "inputs": {
-        "src": "moss_sh"
+        "src": "jungle_moss_sh"
       },
       "params": {
         "stops": [
@@ -209,154 +215,232 @@
       }
     },
     {
-      "id": "moss_over_stone",
-      "op": "blend",
+      "id": "jungle_moss_h",
+      "op": "levels",
       "inputs": {
-        "base": "temple_stone_rgba",
-        "top": "moss_rgba",
-        "mask": "moss_alpha"
+        "src": "jungle_moss_turing"
       },
       "params": {
-        "mode": "normal",
-        "opacity": 0.95
+        "out_min": 0.58,
+        "out_max": 0.98
       }
     },
     {
-      "id": "final_temple_stone",
-      "op": "vibrance_grade",
+      "id": "jungle_moss_ao",
+      "op": "ao_from_height",
       "inputs": {
-        "src": "moss_over_stone"
+        "height": "jungle_moss_h"
       },
       "params": {
-        "vibrance": 0.18,
-        "contrast": 1.04,
-        "lift": 0.01,
-        "shadow_cool": 0.05
+        "radius": 3,
+        "strength": 0.85
       }
     },
     {
-      "id": "moss_h",
+      "id": "jungle_moss_mat",
+      "op": "material_make",
+      "inputs": {
+        "albedo": "jungle_moss_alb",
+        "height": "jungle_moss_h",
+        "ao": "jungle_moss_ao"
+      },
+      "params": {
+        "normal_strength": 2.6,
+        "roughness": 0.88,
+        "metallic": 0.0,
+        "sss": 0.35,
+        "porosity": 0.85
+      }
+    },
+    {
+      "id": "moss_seed",
+      "op": "math",
+      "inputs": {
+        "a": "jungle_moss_mat.height",
+        "b": "drip_mask"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "moss_spread",
+      "op": "iterate",
+      "inputs": {
+        "src": "moss_seed"
+      },
+      "params": {
+        "operation": "moss_spread",
+        "steps": 2,
+        "strength": 0.4
+      }
+    },
+    {
+      "id": "moss_blend_mask",
       "op": "levels",
       "inputs": {
         "src": "moss_spread"
       },
       "params": {
-        "out_min": 0.62,
-        "out_max": 0.95
+        "in_min": 0.22,
+        "in_max": 0.58
       }
     },
     {
-      "id": "pbr_temple_height",
-      "op": "blend",
+      "id": "stone_moss_height_blend",
+      "op": "material_height_blend",
       "inputs": {
-        "base": "temple_height",
-        "top": "moss_h",
-        "mask": "moss_alpha"
+        "base": "ruin_stone_mat",
+        "top": "jungle_moss_mat",
+        "mask": "moss_blend_mask"
       },
       "params": {
-        "mode": "normal",
-        "opacity": 1.0
+        "height_offset": 0.12,
+        "contrast": 5.5,
+        "seam_ao_strength": 0.3,
+        "normal_mode": "lerp"
       }
     },
     {
-      "id": "pbr_temple_normal",
-      "op": "height_to_normal",
+      "id": "final_temple_mat",
+      "op": "material_grade",
       "inputs": {
-        "height": "pbr_temple_height"
+        "mat": "stone_moss_height_blend"
       },
       "params": {
-        "strength": 2.8,
-        "convention": "opengl"
-      }
-    },
-    {
-      "id": "st_r",
-      "op": "constant",
-      "inputs": {},
-      "params": {
-        "value": 0.68
-      }
-    },
-    {
-      "id": "ms_r",
-      "op": "constant",
-      "inputs": {},
-      "params": {
-        "value": 0.88
-      }
-    },
-    {
-      "id": "pbr_temple_rough",
-      "op": "blend",
-      "inputs": {
-        "base": "st_r",
-        "top": "ms_r",
-        "mask": "moss_alpha"
-      },
-      "params": {
-        "mode": "normal",
-        "opacity": 1.0
-      }
-    },
-    {
-      "id": "pbr_temple_ao",
-      "op": "ao_from_height",
-      "inputs": {
-        "height": "pbr_temple_height"
-      },
-      "params": {
-        "radius": 3,
-        "strength": 0.9
-      }
-    },
-    {
-      "id": "st_p",
-      "op": "constant",
-      "inputs": {},
-      "params": {
-        "value": 0.45
-      }
-    },
-    {
-      "id": "ms_p",
-      "op": "constant",
-      "inputs": {},
-      "params": {
-        "value": 0.85
-      }
-    },
-    {
-      "id": "pbr_temple_porosity",
-      "op": "blend",
-      "inputs": {
-        "base": "st_p",
-        "top": "ms_p",
-        "mask": "moss_alpha"
-      },
-      "params": {
-        "mode": "normal",
-        "opacity": 1.0
-      }
-    },
-    {
-      "id": "st_m",
-      "op": "constant",
-      "inputs": {},
-      "params": {
-        "value": 0.0
+        "shadows": [
+          -0.01,
+          0.0,
+          0.02
+        ],
+        "highlights": [
+          0.02,
+          0.015,
+          -0.005
+        ],
+        "vibrance": 0.18,
+        "contrast": 1.04,
+        "lift": 0.01
       }
     }
   ],
+  "output_material": "final_temple_mat",
   "pbr": {
-    "height": "pbr_temple_height",
-    "normal": "pbr_temple_normal",
-    "roughness": "pbr_temple_rough",
-    "metallic": "st_m",
-    "ao": "pbr_temple_ao",
-    "porosity": "pbr_temple_porosity"
+    "height": "final_temple_mat.height",
+    "normal": "final_temple_mat.normal",
+    "roughness": "final_temple_mat.roughness",
+    "metallic": "final_temple_mat.metallic",
+    "ao": "final_temple_mat.ao",
+    "sss": "final_temple_mat.sss",
+    "porosity": "final_temple_mat.porosity"
   },
   "pbr_config": {
     "normal_strength": 2.8,
     "dielectric_f0": 0.04
-  }
+  },
+  "passes": [
+    {
+      "name": "pass_1_bake",
+      "title": "Geometry & Seam Bake",
+      "description": "Carved sandstone mortar seams & gravity drip paths.",
+      "nodes": [
+        "temple_height",
+        "temple_seam",
+        "vine_drip",
+        "drip_mask"
+      ],
+      "preview": "temple_height",
+      "color": "#1E293B"
+    },
+    {
+      "name": "pass_2_macro_blockin",
+      "title": "Sandstone Block-In",
+      "description": "Sunlit carved ashlar sandstone MaterialBus subgraph.",
+      "nodes": [
+        "ruin_stone_h",
+        "ruin_stone_sun",
+        "ruin_stone_sh",
+        "ruin_stone_lit",
+        "ruin_stone_alb",
+        "ruin_stone_ao",
+        "ruin_stone_mat"
+      ],
+      "preview": "ruin_stone_mat.albedo",
+      "color": "#422006"
+    },
+    {
+      "name": "pass_3_height_blend",
+      "title": "Height-Blend Moss",
+      "description": "Turing coral moss Height-Blended cleanly into stone seams.",
+      "nodes": [
+        "jungle_moss_turing",
+        "jungle_moss_sh",
+        "jungle_moss_alb",
+        "jungle_moss_h",
+        "jungle_moss_ao",
+        "jungle_moss_mat",
+        "moss_seed",
+        "moss_spread",
+        "moss_blend_mask",
+        "stone_moss_height_blend"
+      ],
+      "preview": "stone_moss_height_blend.albedo",
+      "color": "#14532D"
+    },
+    {
+      "name": "pass_4_grade",
+      "title": "Lighting & Grade",
+      "description": "Sunlit warm highlight balance & perceptual vibrance.",
+      "nodes": [
+        "final_temple_mat"
+      ],
+      "preview": "final_temple_mat.albedo",
+      "color": "#1E3A8A"
+    }
+  ],
+  "exposed_params": {
+    "moss_height_offset": {
+      "node_id": "stone_moss_height_blend",
+      "param_key": "height_offset",
+      "label": "moss_height_offset",
+      "min": -0.4,
+      "max": 0.4,
+      "step": 0.05
+    },
+    "moss_blend_contrast": {
+      "node_id": "stone_moss_height_blend",
+      "param_key": "contrast",
+      "label": "moss_blend_contrast",
+      "min": 1.0,
+      "max": 12.0,
+      "step": 0.5
+    }
+  },
+  "groups": [
+    {
+      "name": "Subgraph: carved_ruin_stone_pbr (ruin_stone)",
+      "nodes": [
+        "ruin_stone_h",
+        "ruin_stone_sun",
+        "ruin_stone_sh",
+        "ruin_stone_lit",
+        "ruin_stone_alb",
+        "ruin_stone_ao",
+        "ruin_stone_mat"
+      ],
+      "color": "#172554"
+    },
+    {
+      "name": "Subgraph: emerald_moss_pbr (jungle_moss)",
+      "nodes": [
+        "jungle_moss_turing",
+        "jungle_moss_sh",
+        "jungle_moss_alb",
+        "jungle_moss_h",
+        "jungle_moss_ao",
+        "jungle_moss_mat"
+      ],
+      "color": "#172554"
+    }
+  ]
 }

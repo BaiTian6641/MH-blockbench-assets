@@ -1,0 +1,362 @@
+{
+  "version": "3.1",
+  "name": "arcane_ember_vfx_block",
+  "width": 32,
+  "height": 32,
+  "tileable": true,
+  "seed": 808,
+  "output": "final_arcane_ember_mat.albedo",
+  "emissive": "final_arcane_ember_mat.emissive",
+  "nodes": [
+    {
+      "id": "basalt_plates",
+      "op": "layered_plates",
+      "inputs": {},
+      "params": {
+        "cols": 3,
+        "rows": 3,
+        "output": "height",
+        "stagger": 0.5,
+        "gap": 0.14,
+        "top_rim": 0.22,
+        "variance": 0.18,
+        "seed": 808
+      }
+    },
+    {
+      "id": "basalt_seams",
+      "op": "layered_plates",
+      "inputs": {},
+      "params": {
+        "cols": 3,
+        "rows": 3,
+        "output": "seam",
+        "stagger": 0.5,
+        "gap": 0.16,
+        "seed": 808
+      }
+    },
+    {
+      "id": "basalt_sh",
+      "op": "directional_shade",
+      "inputs": {
+        "height": "basalt_plates"
+      },
+      "params": {
+        "use_mesh": false,
+        "bump_strength": 1.9,
+        "spec_strength": 0.22
+      }
+    },
+    {
+      "id": "basalt_rgba",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "basalt_sh"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#120D1D"
+          ],
+          [
+            0.35,
+            "#231F38"
+          ],
+          [
+            0.7,
+            "#3D3C5C"
+          ],
+          [
+            1.0,
+            "#757BA3"
+          ]
+        ],
+        "smooth_blend": 0.62,
+        "quantize_steps": 6
+      }
+    },
+    {
+      "id": "basalt_ao",
+      "op": "ao_from_height",
+      "inputs": {
+        "height": "basalt_plates"
+      },
+      "params": {
+        "radius": 3,
+        "strength": 1.0
+      }
+    },
+    {
+      "id": "basalt_mat",
+      "op": "material_make",
+      "inputs": {
+        "albedo": "basalt_rgba",
+        "height": "basalt_plates",
+        "ao": "basalt_ao"
+      },
+      "params": {
+        "normal_strength": 2.8,
+        "roughness": 0.52,
+        "metallic": 0.12,
+        "sss": 0.0,
+        "porosity": 0.0
+      }
+    },
+    {
+      "id": "iterated_fissures",
+      "op": "iterate_inline",
+      "inputs": {
+        "src": "basalt_seams"
+      },
+      "params": {
+        "mode": "warp_cascade",
+        "steps": 4,
+        "strength": 0.28,
+        "decay": 0.78,
+        "seed": 821
+      }
+    },
+    {
+      "id": "forge_fluid_sim",
+      "op": "fluid_smoke_sim",
+      "inputs": {
+        "source_mask": "iterated_fissures"
+      },
+      "params": {
+        "steps": 14,
+        "buoyancy": 1.75,
+        "curl_strength": 1.95,
+        "dissipation": 0.92,
+        "seed": 837,
+        "color_stops": [
+          [
+            0.0,
+            "#1C0818"
+          ],
+          [
+            0.3,
+            "#9A1B29"
+          ],
+          [
+            0.6,
+            "#EA580C"
+          ],
+          [
+            0.85,
+            "#FACC15"
+          ],
+          [
+            1.0,
+            "#FFFBEB"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ember_particles",
+      "op": "particle_sim",
+      "inputs": {
+        "emitter_mask": "basalt_seams"
+      },
+      "params": {
+        "count": 28,
+        "emitter": "bottom",
+        "vel_y": -0.65,
+        "spread": 0.22,
+        "gravity_y": -0.12,
+        "turbulence": 0.25,
+        "size_px": 1.5,
+        "trail_steps": 3,
+        "seed": 849,
+        "color_stops": [
+          [
+            0.0,
+            "#EA580C"
+          ],
+          [
+            0.55,
+            "#FACC15"
+          ],
+          [
+            1.0,
+            "#FFFFFF"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "spark_feedback",
+      "op": "feedback_loop",
+      "inputs": {
+        "src": "ember_particles.density"
+      },
+      "params": {
+        "decay": 0.76,
+        "drift_x_px": 0.0,
+        "drift_y_px": -1.0,
+        "blur_radius": 1,
+        "pre_roll": 5,
+        "loop_frames": 16,
+        "blend_mode": "screen"
+      }
+    },
+    {
+      "id": "fl_seam_m",
+      "op": "math",
+      "inputs": {
+        "a": "forge_fluid_sim.density",
+        "b": "iterated_fissures"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "vfx_em_mask",
+      "op": "math",
+      "inputs": {
+        "a": "fl_seam_m",
+        "b": "spark_feedback"
+      },
+      "params": {
+        "math_op": "max"
+      }
+    },
+    {
+      "id": "animated_forge_glow",
+      "op": "emissive_composite",
+      "inputs": {
+        "albedo": "basalt_mat.albedo",
+        "mask": "vfx_em_mask",
+        "color": "forge_fluid_sim.rgba"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.58
+      }
+    },
+    {
+      "id": "lava_r",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.18
+      }
+    },
+    {
+      "id": "final_r",
+      "op": "blend",
+      "inputs": {
+        "base": "basalt_mat.roughness",
+        "top": "lava_r",
+        "mask": "vfx_em_mask"
+      },
+      "params": {
+        "mode": "normal",
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": "final_arcane_ember_mat",
+      "op": "material_make",
+      "inputs": {
+        "albedo": "animated_forge_glow.albedo",
+        "height": "basalt_mat.height",
+        "normal": "basalt_mat.normal",
+        "roughness": "final_r",
+        "metallic": "basalt_mat.metallic",
+        "ao": "basalt_mat.ao",
+        "emissive": "animated_forge_glow.emissive"
+      },
+      "params": {
+        "normal_strength": 2.8,
+        "sss": 0.0,
+        "porosity": 0.0
+      }
+    }
+  ],
+  "output_material": "final_arcane_ember_mat",
+  "pbr": {
+    "height": "final_arcane_ember_mat.height",
+    "normal": "final_arcane_ember_mat.normal",
+    "roughness": "final_arcane_ember_mat.roughness",
+    "metallic": "final_arcane_ember_mat.metallic",
+    "ao": "final_arcane_ember_mat.ao",
+    "sss": "final_arcane_ember_mat.sss",
+    "porosity": "final_arcane_ember_mat.porosity"
+  },
+  "pbr_config": {
+    "normal_strength": 2.8,
+    "dielectric_f0": 0.04
+  },
+  "passes": [
+    {
+      "name": "pass_1_generate",
+      "title": "Generate Base",
+      "description": "Basalt masonry tiles & forge vent emitter mask.",
+      "nodes": [
+        "basalt_plates",
+        "basalt_seams",
+        "basalt_sh",
+        "basalt_rgba",
+        "basalt_ao",
+        "basalt_mat"
+      ],
+      "preview": "basalt_mat.albedo",
+      "color": "#1E293B"
+    },
+    {
+      "name": "pass_2_iterate",
+      "title": "Iterate Inline",
+      "description": "Multi-step recursive curl-warp cascade along forge fissures.",
+      "nodes": [
+        "iterated_fissures"
+      ],
+      "preview": "iterated_fissures",
+      "color": "#431407"
+    },
+    {
+      "name": "pass_3_simulate",
+      "title": "Simulate Fluid & Sparks",
+      "description": "Semi-Lagrangian 2D flame advection + looping pixel particles + temporal feedback trails.",
+      "nodes": [
+        "forge_fluid_sim",
+        "ember_particles",
+        "spark_feedback",
+        "fl_seam_m",
+        "vfx_em_mask"
+      ],
+      "preview": "forge_fluid_sim.rgba",
+      "color": "#7C2D12"
+    },
+    {
+      "name": "pass_4_animate",
+      "title": "Animate Drivers & PBR",
+      "description": "Seamless wiggler & sine drivers pulsing glow intensity and PBR emissive output.",
+      "nodes": [
+        "animated_forge_glow",
+        "lava_r",
+        "final_r",
+        "final_arcane_ember_mat"
+      ],
+      "preview": "final_arcane_ember_mat.albedo",
+      "color": "#312E81"
+    }
+  ],
+  "drivers": [
+    {
+      "node_id": "animated_forge_glow",
+      "param_key": "glow_strength",
+      "kind": "wiggler",
+      "min_val": 0.45,
+      "max_val": 0.78,
+      "freq": 1.0,
+      "phase_offset": 0.0,
+      "duty": 0.5,
+      "octaves": 3,
+      "seed": 815
+    }
+  ]
+}

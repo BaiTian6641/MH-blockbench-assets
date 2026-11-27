@@ -15,6 +15,7 @@
   "use strict";
 
   const DEFAULT_BRIDGE_URL = "http://127.0.0.1:18765";
+  const DEFAULT_STUDIO_URL = "http://127.0.0.1:18790";
 
   const BAKE_PRESETS = {
     studio_hero: {
@@ -364,7 +365,12 @@
       viewportActive: false,
       savedMaterials: new Map(),
       injectedLights: [],
-      createdThreeObjects: []
+      createdThreeObjects: [],
+      liveLinkActive: false,
+      liveLinkUrl: (options && options.studioUrl) || DEFAULT_STUDIO_URL,
+      liveLinkSource: null,
+      liveLinkTimer: null,
+      liveLinkLastRev: -1
     };
     const registeredActions = [];
 
@@ -676,12 +682,100 @@
       );
     }
 
+    async function applyLiveStudioPayload(pkt) {
+      if (!pkt || !pkt.channels) return false;
+      if (typeof pkt.rev === "number" && pkt.rev === state.liveLinkLastRev) return false;
+      state.liveLinkLastRev = typeof pkt.rev === "number" ? pkt.rev : (state.liveLinkLastRev + 1);
+      const srcUrl = pkt.channels.baked || pkt.channels.albedo || pkt.channels.pbr_lit;
+      if (!srcUrl) return false;
+      const tex = getActiveTexture();
+      if (tex && typeof tex.fromDataURL === "function") {
+        tex.fromDataURL(srcUrl);
+        if (rt.Canvas && typeof rt.Canvas.updateAll === "function") rt.Canvas.updateAll();
+      }
+      // Also refresh loaded PBR maps for Three.js live viewport if active!
+      if (pkt.channels.albedo || pkt.channels.normal) {
+        const fakeManifest = {
+          embedded_data_urls: {
+            albedo: pkt.channels.albedo || srcUrl,
+            normal: pkt.channels.normal || undefined,
+            labpbr_n: pkt.channels.labpbr_n || undefined,
+            labpbr_s: pkt.channels.labpbr_s || undefined,
+            bedrock_mer: pkt.channels.bedrock_mer || undefined,
+            emissive: pkt.channels.emissive || undefined
+          }
+        };
+        try {
+          await loadManifestObject(fakeManifest);
+          if (state.viewportActive) toggleViewportPbr(true);
+        } catch (_) {}
+      }
+      return true;
+    }
+
+    function stopStudioLiveLink() {
+      state.liveLinkActive = false;
+      if (state.liveLinkSource) {
+        try { state.liveLinkSource.close(); } catch (_) {}
+        state.liveLinkSource = null;
+      }
+      if (state.liveLinkTimer) {
+        clearInterval(state.liveLinkTimer);
+        state.liveLinkTimer = null;
+      }
+      if (rt.Blockbench && rt.Blockbench.showQuickMessage) {
+        rt.Blockbench.showQuickMessage("SyncCraft Studio Live Link Disconnected", 1800);
+      }
+      return { liveLinkActive: false };
+    }
+
+    function toggleStudioLiveLink(studioUrl) {
+      if (state.liveLinkActive) return stopStudioLiveLink();
+      const base = String(studioUrl || state.liveLinkUrl || DEFAULT_STUDIO_URL).replace(/\/+$/, "");
+      state.liveLinkUrl = base;
+      state.liveLinkActive = true;
+      state.liveLinkLastRev = -1;
+
+      const pollOnce = async () => {
+        if (!state.liveLinkActive || typeof rt.fetch !== "function") return;
+        try {
+          const res = await rt.fetch(`${base}/api/bridge/latest?since=${state.liveLinkLastRev}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const pkt = await res.json();
+          if (pkt && pkt.changed) await applyLiveStudioPayload(pkt);
+        } catch (_) {}
+      };
+
+      if (typeof rt.EventSource === "function") {
+        try {
+          const es = new rt.EventSource(`${base}/api/bridge/events`);
+          es.onmessage = (ev) => {
+            try {
+              const pkt = JSON.parse(ev.data);
+              applyLiveStudioPayload(pkt);
+            } catch (_) {}
+          };
+          es.onerror = () => {
+            // Seamlessly keep fallback poll active if SSE drops
+          };
+          state.liveLinkSource = es;
+        } catch (_) {}
+      }
+      pollOnce();
+      state.liveLinkTimer = setInterval(pollOnce, 900);
+      if (rt.Blockbench && rt.Blockbench.showQuickMessage) {
+        rt.Blockbench.showQuickMessage(`SyncCraft Live Link Connected (${base})`, 2400);
+      }
+      return { liveLinkActive: true, studioUrl: base };
+    }
+
     function onload() {
       if (!rt.Action) return;
       const defs = [
         ["synccraft_pbr_import", "SyncCraft PBR: Import Bundle (.synccraft.pbr.json)", "folder_open", openImportManifestDialog],
         ["synccraft_pbr_viewport", "SyncCraft PBR: Toggle Live Three.js PBR Viewport", "wb_sunny", () => toggleViewportPbr()],
         ["synccraft_pbr_bake", "SyncCraft PBR: Rebuild & Bake Studio Texture...", "auto_fix_high", openBakeDialog],
+        ["synccraft_studio_live_link", "SyncCraft Studio: Toggle Real-Time Live Link (127.0.0.1:18790)", "link", () => toggleStudioLiveLink()],
         ["synccraft_pbr_bridge", "SyncCraft PBR: Live Re-Run TexGraph via Bridge", "sync", () => rebuildViaBridge({})]
       ];
       for (const [id, name, icon, click] of defs) {
@@ -694,6 +788,7 @@
     }
 
     function onunload() {
+      stopStudioLiveLink();
       restoreViewportPbr();
       while (registeredActions.length > 0) {
         const act = registeredActions.pop();
@@ -711,6 +806,9 @@
       restoreViewportPbr,
       rebuildAndBakeTexture,
       rebuildViaBridge,
+      toggleStudioLiveLink,
+      stopStudioLiveLink,
+      applyLiveStudioPayload,
       openBakeDialog,
       openImportManifestDialog
     };
@@ -720,11 +818,11 @@
   if (pluginRegistry && typeof pluginRegistry.register === "function") {
     const controller = createPbrRebuilderController(globalThis);
     pluginRegistry.register("synccraft_pbr_rebuilder", {
-      title: "SyncCraft PBR Texture Rebuilder",
+      title: "SyncCraft PBR Texture Rebuilder & Live Link",
       author: "SyncCraft Team",
-      description: "Import LabPBR 1.3 / Bedrock MER / .synccraft.pbr.json bundles, preview live Three.js PBR materials in viewport, and rebuild/bake studio lighting into Blockbench textures offline or via live SyncCraft bridge.",
+      description: "Import LabPBR 1.3 / Bedrock MER / .synccraft.pbr.json bundles, preview live Three.js PBR materials in viewport, rebuild/bake studio lighting offline, and stream real-time live textures from SyncCraft Studio v15 (127.0.0.1:18790).",
       icon: "auto_fix_high",
-      version: "1.0.0",
+      version: "2.0.0",
       variant: "both",
       onload: controller.onload,
       onunload: controller.onunload

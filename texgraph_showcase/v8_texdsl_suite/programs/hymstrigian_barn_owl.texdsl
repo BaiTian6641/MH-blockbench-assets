@@ -1,0 +1,46 @@
+# TexGraph v8 — Part-Aware Barn Owl (Hymstrigian) in .texdsl
+# Scalloped golden-buff & cream barred plumage + PROTECTED big glossy obsidian/amber owl eyes, golden keratin beak & dark talons!
+
+@texture {
+  name: "hymstrigian_barn_owl_v8"
+  size: [256, 256]
+  domain: "entity"
+  seed: 303
+}
+
+@palette {
+  owl_back:  ["#2A2532", "#65585E", "#A68C76", "#D9B991", "#F5E4C8"]
+  owl_chest: ["#8E868C", "#C5BDB8", "#E9E3DC", "#FAF7F2"]
+  owl_beak:  ["#3B302A", "#8B6C42", "#D5B167", "#EFE0B2"]
+}
+
+@pass plumage_and_parts "Barn Owl Barred Plumage + Pale Facial Disc + Protected Eyes, Beak & Talons" {
+  ao      = mesh_channel("baked_ao")
+  m_disc  = select(pattern="cheek_pad|belly_front_puff|chest_collar|belly_cloak")
+  plumage = layered_plumage(feather_stops=@owl_back, marking="speckled", cols=11, rows=14, iridescence=0.10, seed=303)
+  cream   = layered_plumage(feather_stops=@owl_chest, marking="solid", cols=12, rows=16, iridescence=0.05, seed=307)
+  merged  = material_height_blend(plumage, cream, mask=m_disc, contrast=5.5, seam_ao_strength=0.30)
+  det     = paint_entity_eyes_and_parts(
+    merged,
+    eye_facing="both",
+    eye_style="creature",
+    eye_iris="#D97706",
+    eye_iris_inner="#FDE68A",
+    eye_iris_outer="#78350F",
+    eye_sclera="#14101A",
+    eye_pupil="#06040A",
+    eye_pupil_shape="round",
+    eye_glow=0.32,
+    socket_darken=0.55,
+    beak_pattern="snout_dome|jaw_chin_front",
+    beak_stops=@owl_beak,
+    tongue_color="#B85668",
+    claw_root="#2B2226",
+    claw_tip="#8C7B6E",
+    seed=303
+  )
+  graded = material_grade(det, ao_bake=ao, ao_darken=0.32, atmosphere_strength=0.12, vibrance=0.14, contrast=1.05)
+  final  = material_pad_islands(graded, pad=2)
+}
+
+@output material(final, normal_strength=2.3)

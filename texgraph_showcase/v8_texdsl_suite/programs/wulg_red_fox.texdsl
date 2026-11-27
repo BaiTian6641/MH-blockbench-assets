@@ -1,0 +1,49 @@
+# TexGraph v8 — Part-Aware Red Fox (Wulg) in .texdsl
+# Vibrant russet fox fur + dark charcoal sock/ear accents + cream muzzle/belly + PROTECTED amber slit eyes, wet black nose, ivory fangs & dark claws!
+
+@texture {
+  name: "wulg_red_fox_v8"
+  size: [256, 256]
+  domain: "entity"
+  seed: 202
+}
+
+@palette {
+  fox_coat:  ["#3B1716", "#85331C", "#CA5E26", "#EB964F", "#FCD49A"]
+  fox_belly: ["#8C7B7A", "#C4B5AC", "#EBE2D6", "#FAF5EC"]
+  fox_socks: ["#16131C", "#29232E", "#443A45", "#6B5D63"]
+}
+
+@pass fur_and_parts "Part-Aware Red Fox Coat + Charcoal Socks + Protected Facial Landmarks" {
+  ao      = mesh_channel("baked_ao")
+  m_socks = select(pattern="paw_|foot_|leg_ankle|arm_fore|ear_tip")
+  coat    = organic_fur_pelt(coat_stops=@fox_coat, belly_stops=@fox_belly, pattern="saddle", tuft_scale=12.0, countershade_height=0.48, seed=202)
+  socks   = organic_fur_pelt(coat_stops=@fox_socks, belly_stops=@fox_socks, pattern="solid", tuft_scale=12.0, countershade_height=0.05, seed=205)
+  fox_fur = material_height_blend(coat, socks, mask=m_socks, contrast=6.0, seam_ao_strength=0.30)
+  det     = paint_entity_eyes_and_parts(
+    fox_fur,
+    eye_facing="auto",
+    eye_style="creature",
+    eye_iris="#F59E0B",
+    eye_iris_inner="#FEF08A",
+    eye_iris_outer="#B45309",
+    eye_sclera="#18121B",
+    eye_pupil="#08050D",
+    eye_pupil_shape="slit",
+    eye_glow=0.36,
+    socket_darken=0.50,
+    nose_color="#1A151D",
+    mouth_color="#2A1422",
+    tongue_color="#C45C6F",
+    tusk_root="#3D2F2A",
+    tusk_tip="#F1E7CE",
+    claw_root="#1F1920",
+    claw_tip="#6B5F5B",
+    paw_pad_color="#241C21",
+    seed=202
+  )
+  graded  = material_grade(det, ao_bake=ao, ao_darken=0.34, atmosphere_strength=0.12, vibrance=0.18, contrast=1.05)
+  final   = material_pad_islands(graded, pad=2)
+}
+
+@output material(final, normal_strength=2.3)

@@ -1,0 +1,108 @@
+# SyncCraft TexGraph v8 — Ironjaw Orc Warlord (7-Material Animated PBR Program)
+# Programmed 100% declaratively in .texdsl — zero bespoke Python needed!
+
+@texture {
+  name: "ironjaw_orc_warlord"
+  size: [256, 256]
+  domain: "entity"
+  seed: 808
+  tileable: false
+  frames: 8
+  frametime: 3
+  interpolate: false
+  # Hold wide-open blazing ember eyes for 18 ticks, then breathe & blink smoothly!
+  frames_schedule: [{index: 0, time: 18}, 1, 2, 3, 4, 5, 6, 7]
+}
+
+@palette {
+  orc_skin:      ["#152723", "#234633", "#3D733C", "#6C9B47", "#A6C35A", "#D3DF86"]
+  iron_steel:    ["#1A1624", "#303243", "#4F5568", "#8792A8", "#C4D1E2", "#EEF5FC"]
+  gold_ring:     ["#5A2D12", "#A9631B", "#E2A634", "#FAD96D", "#FFF7D2"]
+  stitched_hide: ["#221413", "#47291C", "#72462B", "#9D6C46", "#C69A6E"]
+  crimson_cloth: ["#220B15", "#4E1622", "#86252F", "#B64246", "#DF776E"]
+  wood_haft:     ["#1E1315", "#3E261E", "#64412D", "#8F6546", "#B98D68"]
+  wolf_pelt:     ["#181826", "#333548", "#5E6278", "#969CB2", "#D6DCE8"]
+  wolf_under:    ["#4E5060", "#7D8294", "#B6BCCB", "#E6EAF2"]
+}
+
+@pass bake "Pass 1: 3D Mesh Bake & Semantic Armor/Gear Masks" {
+  ao        = mesh_channel("baked_ao")
+  m_metal   = select(pattern="pauldron_l_|pauldron_r_cap|chest_plate|gorget|bracer_plate|knee_guard|greave_plate|boot_cap|belt_buckle|axe_blade|axe_back_spike|axe_collar|axe_pommel|hair_topknot_band")
+  m_gold    = select(pattern="ear_gold_ring")
+  m_leather = select(pattern="pelvis_core|war_belt|belt_pouch|baldric_strap|pauldron_r_plate|bracer_strap|boot_cuff|axe_grip_wrap")
+  m_cloth   = select(pattern="loincloth|hip_tasset")
+  m_fur     = select(pattern="fur_mantle|hair_braid_fur")
+  m_wood    = select(pattern="axe_haft")
+  preview m_metal
+}
+
+@pass materials "Pass 2: 7 Distinct Studio PBR Materials (Hue-Shifted & Roughness-Separated)" {
+  skin_mat    = orc_flesh_skin(stops=@orc_skin, subsurface_color="#9E4B3B", subsurface_strength=0.26, scar_amount=0.34, warpaint_color="#9E2424", warpaint_amount=0.32, seed=808)
+  metal_mat   = forged_battle_metal(stops=@iron_steel, scratches=0.52, rivets=0.58, rust=0.20, roughness_base=0.24, metallic_base=0.90, seed=811)
+  gold_mat    = forged_battle_metal(stops=@gold_ring, scratches=0.18, rivets=0.0, rust=0.0, roughness_base=0.18, metallic_base=0.94, seed=813)
+  leather_mat = stitched_leather(stops=@stitched_hide, stitch_color="#E0CA9E", stitch_density=1.1, wear=0.36, roughness_base=0.64, seed=817)
+  cloth_mat   = woven_battle_cloth(stops=@crimson_cloth, fold_contrast=0.46, trim_color="#CFA052", trim_width=0.13, roughness_base=0.86, seed=821)
+  fur_mat     = organic_fur_pelt(coat_stops=@wolf_pelt, belly_stops=@wolf_under, pattern="saddle", tuft_scale=10.0, countershade_height=0.38, seed=823)
+  wood_mat    = bark_and_timber(bark_stops=@wood_haft, furrow_count=7.0, moss_amount=0.0, tileable=false, seed=827)
+  preview skin_mat
+}
+
+@pass composite "Pass 3: Height-Blended Layered Armor + 1px Cast Shadows + Protected Facial Landmarks" {
+  c1 = material_height_blend(skin_mat, cloth_mat,   mask=m_cloth,   contrast=7.5, seam_ao_strength=0.44)
+  c2 = material_height_blend(c1,       leather_mat, mask=m_leather, contrast=8.0, seam_ao_strength=0.46)
+  c3 = material_height_blend(c2,       fur_mat,     mask=m_fur,     contrast=5.8, seam_ao_strength=0.36)
+  c4 = material_height_blend(c3,       wood_mat,    mask=m_wood,    contrast=8.0, seam_ao_strength=0.42)
+  c5 = material_height_blend(c4,       metal_mat,   mask=m_metal,   contrast=9.0, seam_ao_strength=0.50)
+  c6 = material_height_blend(c5,       gold_mat,    mask=m_gold,    contrast=9.0, seam_ao_strength=0.40)
+
+  # Protected anatomical landmark pass — NEVER covers eyes, sockets, ivory tusks, teeth, tongue, horn trophies, or axe runes!
+  detailed = paint_entity_eyes_and_parts(
+    c6,
+    eye_facing="front",
+    eye_style="gradient",
+    eye_iris="#FF6E1A",
+    eye_iris_inner="#FFF3B0",
+    eye_iris_outer="#B91C1C",
+    eye_sclera="#170E18",
+    eye_pupil="#0A040A",
+    eye_pupil_shape="slit",
+    eye_glow=0.92,
+    eye_blink=0.0,
+    eyelid_color="#2A4C32",
+    socket_darken=0.58,
+    nose_pattern="nose_bridge",
+    nose_color="#5C7C42",
+    mouth_color="#291220",
+    tongue_color="#A84A58",
+    tusk_root="#3D2E27",
+    tusk_tip="#F1E6CC",
+    claw_root="#2B2123",
+    claw_tip="#E4D6B8",
+    ear_inner_color="#485B38",
+    rune_pattern="axe_rune|belt_rune",
+    rune_color="#FF6B1A",
+    rune_core_color="#FFF7C8",
+    rune_glow=0.95,
+    seed=829
+  )
+  preview detailed
+}
+
+@pass grade "Pass 4: Unified Studio Atmosphere & UV Island Padding" {
+  graded    = material_grade(detailed, ao_bake=ao, ao_darken=0.38, atmosphere_strength=0.14, vibrance=0.16, contrast=1.06, shadow_cool=0.05)
+  final_mat = material_pad_islands(graded, pad=2)
+  preview final_mat
+}
+
+@animate {
+  drive detailed.eye_glow  = sine(min_val=0.55, max_val=1.0, freq=1.0)
+  drive detailed.rune_glow = sine(min_val=0.42, max_val=1.0, freq=1.0, phase_offset=0.20)
+  drive detailed.eye_blink = keyframes([[0.0, 0.0], [0.62, 0.0], [0.75, 0.96], [0.88, 0.0], [1.0, 0.0]])
+}
+
+@expose {
+  scar_intensity: skin_mat.scar_amount [0.0..1.0 step=0.05]
+  armor_rust:     metal_mat.rust [0.0..1.0 step=0.05]
+}
+
+@output material(final_mat, normal_strength=2.5)

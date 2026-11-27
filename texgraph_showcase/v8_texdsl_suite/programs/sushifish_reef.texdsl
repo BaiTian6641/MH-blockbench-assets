@@ -1,0 +1,42 @@
+# TexGraph v8 — Part-Aware Reef Fish (Sushifish) in .texdsl
+# Shimmering wet turquoise cycloid scales + warm coral-gold crown + PROTECTED glassy round fish eyes & translucent ray-striated fins!
+
+@texture {
+  name: "sushifish_reef_v8"
+  size: [256, 256]
+  domain: "entity"
+  seed: 606
+}
+
+@palette {
+  reef_scales: ["#09254A", "#0E628E", "#1DB2C6", "#78E7DF", "#E5FFF9"]
+  coral_crown: ["#7C1D24", "#C94032", "#F28B3B", "#FCE08B"]
+}
+
+@pass scales_and_parts "Wet Reef Scales + Coral Crown + Protected Glassy Eyes & Backlit Fins" {
+  ao      = mesh_channel("baked_ao")
+  m_crown = select(pattern="crown")
+  scales  = aquatic_scales_skin(base_stops=@reef_scales, mode="fish_scales", scale_cols=14, scale_rows=14, wetness=0.86, seed=606)
+  crown   = aquatic_scales_skin(base_stops=@coral_crown, mode="fish_scales", scale_cols=14, scale_rows=14, wetness=0.84, seed=609)
+  body    = material_height_blend(scales, crown, mask=m_crown, contrast=5.0, seam_ao_strength=0.22)
+  det     = paint_entity_eyes_and_parts(
+    body,
+    eye_facing="lateral",
+    eye_style="creature",
+    eye_iris="#FBBF24",
+    eye_iris_inner="#FEF9C3",
+    eye_iris_outer="#B45309",
+    eye_sclera="#0A1B2E",
+    eye_pupil="#050812",
+    eye_pupil_shape="round",
+    eye_glow=0.25,
+    socket_darken=0.40,
+    fin_base_color="#0E6491",
+    fin_tip_color="#FDE08B",
+    seed=606
+  )
+  graded = material_grade(det, ao_bake=ao, ao_darken=0.28, atmosphere_strength=0.14, vibrance=0.22, contrast=1.06)
+  final  = material_pad_islands(graded, pad=2)
+}
+
+@output material(final, normal_strength=2.2)

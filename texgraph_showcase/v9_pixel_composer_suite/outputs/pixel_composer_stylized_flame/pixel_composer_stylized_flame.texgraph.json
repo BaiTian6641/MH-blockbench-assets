@@ -1,0 +1,626 @@
+{
+  "version": "3.0",
+  "name": "pixel_composer_stylized_flame",
+  "width": 64,
+  "height": 64,
+  "tileable": false,
+  "seed": 941,
+  "output": "final_mat.albedo",
+  "emissive": "final_mat.emissive",
+  "nodes": [
+    {
+      "id": "base_bulb",
+      "op": "sdf_shape",
+      "inputs": {},
+      "params": {
+        "shape": "circle",
+        "center": [
+          0.5,
+          0.66
+        ],
+        "size": [
+          0.35,
+          0.3
+        ],
+        "bevel_width": 0.28
+      }
+    },
+    {
+      "id": "main_spire",
+      "op": "sdf_shape",
+      "inputs": {},
+      "params": {
+        "shape": "teardrop",
+        "center": [
+          0.5,
+          0.44
+        ],
+        "size": [
+          0.38,
+          0.48
+        ],
+        "bevel_width": 0.28
+      }
+    },
+    {
+      "id": "wisp_left",
+      "op": "sdf_shape",
+      "inputs": {},
+      "params": {
+        "shape": "teardrop",
+        "center": [
+          0.32,
+          0.54
+        ],
+        "size": [
+          0.24,
+          0.34
+        ],
+        "angle_deg": -16.0,
+        "bevel_width": 0.2
+      }
+    },
+    {
+      "id": "wisp_right",
+      "op": "sdf_shape",
+      "inputs": {},
+      "params": {
+        "shape": "teardrop",
+        "center": [
+          0.68,
+          0.52
+        ],
+        "size": [
+          0.24,
+          0.36
+        ],
+        "angle_deg": 16.0,
+        "bevel_width": 0.2
+      }
+    },
+    {
+      "id": "body_1",
+      "op": "sdf_boolean",
+      "inputs": {
+        "a": "base_bulb.sdf",
+        "b": "main_spire.sdf"
+      },
+      "params": {
+        "smoothness": 0.07,
+        "bool_op": "smooth_union"
+      }
+    },
+    {
+      "id": "wisps",
+      "op": "sdf_boolean",
+      "inputs": {
+        "a": "wisp_left.sdf",
+        "b": "wisp_right.sdf"
+      },
+      "params": {
+        "bool_op": "union"
+      }
+    },
+    {
+      "id": "flame_sdf",
+      "op": "sdf_boolean",
+      "inputs": {
+        "a": "body_1.sdf",
+        "b": "wisps.sdf"
+      },
+      "params": {
+        "smoothness": 0.06,
+        "bool_op": "smooth_union"
+      }
+    },
+    {
+      "id": "hot_core",
+      "op": "sdf_shape",
+      "inputs": {},
+      "params": {
+        "shape": "teardrop",
+        "center": [
+          0.5,
+          0.68
+        ],
+        "size": [
+          0.2,
+          0.24
+        ],
+        "bevel_width": 0.16
+      }
+    },
+    {
+      "id": "turb_raw_x",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 3.8,
+        "octaves": 3,
+        "tileable": true,
+        "seed": 943
+      }
+    },
+    {
+      "id": "turb_raw_y",
+      "op": "fbm",
+      "inputs": {},
+      "params": {
+        "scale": 4.5,
+        "octaves": 3,
+        "tileable": true,
+        "seed": 949
+      }
+    },
+    {
+      "id": "turb_x",
+      "op": "scroll",
+      "inputs": {
+        "src": "turb_raw_x"
+      },
+      "params": {
+        "speed_x": 0.0,
+        "speed_y": -1.0
+      }
+    },
+    {
+      "id": "turb_y",
+      "op": "scroll",
+      "inputs": {
+        "src": "turb_raw_y"
+      },
+      "params": {
+        "speed_x": 0.0,
+        "speed_y": -1.0
+      }
+    },
+    {
+      "id": "v_grad",
+      "op": "gradient",
+      "inputs": {},
+      "params": {
+        "direction": "top_to_bottom"
+      }
+    },
+    {
+      "id": "_const_014",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.22
+      }
+    },
+    {
+      "id": "_mul_015",
+      "op": "math",
+      "inputs": {
+        "a": "flame_sdf.mask",
+        "b": "_const_014"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "_const_016",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.44
+      }
+    },
+    {
+      "id": "_mul_017",
+      "op": "math",
+      "inputs": {
+        "a": "flame_sdf.bevel",
+        "b": "_const_016"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "_add_018",
+      "op": "math",
+      "inputs": {
+        "a": "_mul_015",
+        "b": "_mul_017"
+      },
+      "params": {
+        "math_op": "add"
+      }
+    },
+    {
+      "id": "_const_019",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.4
+      }
+    },
+    {
+      "id": "_mul_020",
+      "op": "math",
+      "inputs": {
+        "a": "hot_core.bevel",
+        "b": "_const_019"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "_mul_021",
+      "op": "math",
+      "inputs": {
+        "a": "_mul_020",
+        "b": "v_grad"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "raw_heat",
+      "op": "math",
+      "inputs": {
+        "a": "_add_018",
+        "b": "_mul_021"
+      },
+      "params": {
+        "math_op": "add"
+      }
+    },
+    {
+      "id": "warped_h",
+      "op": "displace_uv",
+      "inputs": {
+        "src": "raw_heat",
+        "disp_map": "turb_x",
+        "disp_y_map": "turb_y"
+      },
+      "params": {
+        "strength_x": 5.0,
+        "strength_y": 3.5,
+        "pixel_snap": true,
+        "tileable": false
+      }
+    },
+    {
+      "id": "_const_024",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.34
+      }
+    },
+    {
+      "id": "_mul_025",
+      "op": "math",
+      "inputs": {
+        "a": "_const_024",
+        "b": "turb_x"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "_const_026",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.78
+      }
+    },
+    {
+      "id": "_add_027",
+      "op": "math",
+      "inputs": {
+        "a": "_const_026",
+        "b": "_mul_025"
+      },
+      "params": {
+        "math_op": "add"
+      }
+    },
+    {
+      "id": "_mul_028",
+      "op": "math",
+      "inputs": {
+        "a": "warped_h",
+        "b": "_add_027"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "_const_029",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 1.0
+      }
+    },
+    {
+      "id": "_sub_030",
+      "op": "math",
+      "inputs": {
+        "a": "_const_029",
+        "b": "v_grad"
+      },
+      "params": {
+        "math_op": "sub"
+      }
+    },
+    {
+      "id": "_const_031",
+      "op": "constant",
+      "inputs": {},
+      "params": {
+        "value": 0.08
+      }
+    },
+    {
+      "id": "_mul_032",
+      "op": "math",
+      "inputs": {
+        "a": "_sub_030",
+        "b": "_const_031"
+      },
+      "params": {
+        "math_op": "mul"
+      }
+    },
+    {
+      "id": "flame_h",
+      "op": "math",
+      "inputs": {
+        "a": "_mul_028",
+        "b": "_mul_032"
+      },
+      "params": {
+        "math_op": "sub"
+      }
+    },
+    {
+      "id": "flame_mask",
+      "op": "histogram_scan",
+      "inputs": {
+        "src": "flame_h"
+      },
+      "params": {
+        "position": 0.8,
+        "contrast": 0.94
+      }
+    },
+    {
+      "id": "colored",
+      "op": "multi_stop_gradient",
+      "inputs": {
+        "src": "flame_h"
+      },
+      "params": {
+        "stops": [
+          [
+            0.0,
+            "#1E1148"
+          ],
+          [
+            0.25,
+            "#2747CC"
+          ],
+          [
+            0.5,
+            "#1FA2F8"
+          ],
+          [
+            0.75,
+            "#76F3FF"
+          ],
+          [
+            1.0,
+            "#F5FFFF"
+          ]
+        ],
+        "space": "oklab",
+        "smooth_blend": 0.06,
+        "quantize_steps": 5
+      }
+    },
+    {
+      "id": "masked",
+      "op": "set_alpha",
+      "inputs": {
+        "src": "colored",
+        "alpha": "flame_mask"
+      },
+      "params": {}
+    },
+    {
+      "id": "posterized",
+      "op": "palette_posterize",
+      "inputs": {
+        "src": "masked"
+      },
+      "params": {
+        "palette": [
+          [
+            0.0,
+            "#1E1148"
+          ],
+          [
+            0.25,
+            "#2747CC"
+          ],
+          [
+            0.5,
+            "#1FA2F8"
+          ],
+          [
+            0.75,
+            "#76F3FF"
+          ],
+          [
+            1.0,
+            "#F5FFFF"
+          ]
+        ],
+        "space": "oklab",
+        "posterize_alpha": true,
+        "alpha_threshold": 0.45
+      }
+    },
+    {
+      "id": "no_jags",
+      "op": "de_corner",
+      "inputs": {
+        "src": "posterized"
+      },
+      "params": {
+        "strictness": "medium",
+        "iterations": 1
+      }
+    },
+    {
+      "id": "clean_art",
+      "op": "de_stray",
+      "inputs": {
+        "src": "no_jags"
+      },
+      "params": {
+        "strictness": "medium",
+        "iterations": 1
+      }
+    },
+    {
+      "id": "outlined",
+      "op": "pixel_outline",
+      "inputs": {
+        "src": "clean_art"
+      },
+      "params": {
+        "width": 1,
+        "position": "outside",
+        "color": "#120829",
+        "corner_mode": "4way"
+      }
+    },
+    {
+      "id": "em_mask",
+      "op": "histogram_scan",
+      "inputs": {
+        "src": "flame_h"
+      },
+      "params": {
+        "position": 0.45,
+        "contrast": 0.72
+      }
+    },
+    {
+      "id": "em",
+      "op": "emissive_composite",
+      "inputs": {
+        "albedo": "outlined",
+        "mask": "em_mask"
+      },
+      "params": {
+        "glow_bleed_px": 2,
+        "glow_strength": 0.46
+      }
+    },
+    {
+      "id": "final_mat",
+      "op": "material_make",
+      "inputs": {
+        "albedo": "em.albedo",
+        "height": "flame_h",
+        "emissive": "em.emissive"
+      },
+      "params": {
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "ao": 1.0
+      }
+    }
+  ],
+  "output_material": "final_mat",
+  "pbr": {
+    "height": "final_mat.height",
+    "normal": "final_mat.normal",
+    "roughness": "final_mat.roughness",
+    "metallic": "final_mat.metallic",
+    "ao": "final_mat.ao",
+    "sss": "final_mat.sss",
+    "porosity": "final_mat.porosity"
+  },
+  "pbr_config": {
+    "normal_strength": 1.4,
+    "dielectric_f0": 0.04
+  },
+  "passes": [
+    {
+      "name": "flame_shape",
+      "title": "Pass 1: Big Multi-Tongue Flame Silhouette + Rising Scrolled Turbulence",
+      "description": "",
+      "nodes": [
+        "base_bulb",
+        "main_spire",
+        "wisp_left",
+        "wisp_right",
+        "body_1",
+        "wisps",
+        "flame_sdf",
+        "hot_core",
+        "turb_raw_x",
+        "turb_raw_y",
+        "turb_x",
+        "turb_y",
+        "v_grad",
+        "_const_014",
+        "_mul_015",
+        "_const_016",
+        "_mul_017",
+        "_add_018",
+        "_const_019",
+        "_mul_020",
+        "_mul_021",
+        "raw_heat",
+        "warped_h",
+        "_const_024",
+        "_mul_025",
+        "_const_026",
+        "_add_027",
+        "_mul_028",
+        "_const_029",
+        "_sub_030",
+        "_const_031",
+        "_mul_032",
+        "flame_h",
+        "flame_mask"
+      ],
+      "preview": "flame_h",
+      "color": "#1E293B"
+    },
+    {
+      "name": "pixel_composer_fx",
+      "title": "Pass 2: Pixel Composer Posterize -> De-Corner -> De-Stray -> 4-Way Outline",
+      "description": "",
+      "nodes": [
+        "colored",
+        "masked",
+        "posterized",
+        "no_jags",
+        "clean_art",
+        "outlined",
+        "em_mask",
+        "em",
+        "final_mat"
+      ],
+      "preview": "final_mat",
+      "color": "#1E293B"
+    }
+  ]
+}

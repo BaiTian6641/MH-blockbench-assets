@@ -1,0 +1,86 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #2: Wackyblocks Mech Armor Plate
+# Benchmarked directly against Wackyblocks Robot (`step_100_shot_1.png` & `step_100_shot_3.png`):
+# Calm 65%+ slate-steel plate interior, anti-wireframe broken 1px top-left `#C7D6D5` catchlights,
+# dark recessed sub-panel & bezel seams, weathered bronze access hatch with corner bolts,
+# crisp recessed vent louvers, tucked cavity rust & glowing crimson LED status core!
+
+@texture {
+  name: "wackyblocks_mech_armor_plate"
+  size: [64, 64]
+  domain: "block"
+  tileable: false
+  seed: 922
+}
+
+@palette {
+  mech_slate:  ["#171A24", "#2C3242", "#4B5568", "#738196", "#A2B2C2", "#D0E0E0"]
+  mech_bronze: ["#2E1C18", "#5E3929", "#965E3D", "#C88E5B", "#EDD09B"]
+  mech_rust:   ["#2B1412", "#6A2F22", "#A44E32", "#CF774C"]
+  led_crimson: ["#4A0918", "#C81E32", "#FB4C64", "#FFF0F2"]
+}
+
+@pass plate_relief "Pass 1: Panel Seams, Weathered Bronze Hatch, Louvered Vent & Corner Bolts" {
+  main_plate = sdf_shape("rounded_box", center=[0.50, 0.50], size=[0.46, 0.46], corner_radius=0.05, bevel_width=0.08, outline_width=0.03)
+  sub_panel  = sdf_shape("rounded_box", center=[0.30, 0.34], size=[0.19, 0.20], corner_radius=0.03, bevel_width=0.06, outline_width=0.025)
+  vent_box   = sdf_shape("rounded_box", center=[0.71, 0.68], size=[0.16, 0.15], corner_radius=0.02, bevel_width=0.04, outline_width=0.022)
+  led_frame  = sdf_shape("rounded_box", center=[0.72, 0.25], size=[0.14, 0.075], corner_radius=0.02, bevel_width=0.03, outline_width=0.02)
+  led_slot   = sdf_shape("rounded_box", center=[0.72, 0.25], size=[0.105, 0.042], corner_radius=0.015, bevel_width=0.02)
+
+  # Four corner bolts anchoring the armor plate & bronze access hatch
+  bolt_1     = sdf_shape("circle", center=[0.16, 0.19], size=[0.024, 0.024], bevel_width=0.02)
+  bolt_2     = sdf_shape("circle", center=[0.44, 0.19], size=[0.024, 0.024], bevel_width=0.02)
+  bolt_3     = sdf_shape("circle", center=[0.16, 0.49], size=[0.024, 0.024], bevel_width=0.02)
+  bolt_4     = sdf_shape("circle", center=[0.44, 0.49], size=[0.024, 0.024], bevel_width=0.02)
+  bolts_t    = sdf_boolean(bolt_1.sdf, bolt_2.sdf, op="union")
+  bolts_b    = sdf_boolean(bolt_3.sdf, bolt_4.sdf, op="union")
+  bolts_all  = sdf_boolean(bolts_t.sdf, bolts_b.sdf, op="union")
+
+  # Four crisp louvered horizontal vent slats deeply recessed inside vent_box
+  slat1      = sdf_shape("box", center=[0.71, 0.60], size=[0.125, 0.015], bevel_width=0.01)
+  slat2      = sdf_shape("box", center=[0.71, 0.655], size=[0.125, 0.015], bevel_width=0.01)
+  slat3      = sdf_shape("box", center=[0.71, 0.71], size=[0.125, 0.015], bevel_width=0.01)
+  slat4      = sdf_shape("box", center=[0.71, 0.765], size=[0.125, 0.015], bevel_width=0.01)
+  slats_12   = sdf_boolean(slat1.sdf, slat2.sdf, op="union")
+  slats_34   = sdf_boolean(slat3.sdf, slat4.sdf, op="union")
+  slats_all  = sdf_boolean(slats_12.sdf, slats_34.sdf, op="union")
+
+  brushed    = fbm(scale=8.0, octaves=2, seed=925)
+  dir_bev    = pixel_bevel_directional(light_angle_deg=-135.0, bevel_width=0.095, chip_amount=0.46, seed=929)
+  seams      = (sub_panel.outline * 0.85) + (vent_box.outline * 0.75) + (led_frame.outline * 0.85)
+
+  plate_h    = (main_plate.mask * 0.56) + (sub_panel.mask * 0.14) + (bolts_all.bevel * 0.22) + (dir_bev.highlight * 0.22) - (dir_bev.shadow * 0.18) - (dir_bev.chips * 0.24) - (seams * 0.28) - (slats_all.mask * 0.46) + (brushed * 0.09)
+  cast_sh    = heightmap_shadow(plate_h, light_angle_deg=-135.0, elevation_deg=34.0, max_steps=4, strength=0.78, tileable=false)
+  preview plate_h
+}
+
+@pass armor_paint "Pass 2: Anti-Wireframe Slate Clusters, Bronze Hatch, Seams, Cavity Rust & LED" {
+  diag_lit   = 1.0 - gradient("diagonal")
+  slate_tone = 0.22 + (plate_h * 0.34) + (diag_lit * 0.22) + (dir_bev.highlight * 0.42) + (bolts_all.bevel * 0.30) - (dir_bev.shadow * 0.28) - (dir_bev.chips * 0.32) - (seams * 0.36) - (slats_all.mask * 0.52) - ((1.0 - cast_sh) * 0.30)
+  slate_raw  = multi_stop_gradient(slate_tone, stops=@mech_slate, space="oklab", smooth_blend=0.14, quantize_steps=6)
+  slate_cl   = pixel_clusters(slate_raw, palette=@mech_slate, direction="diag_pos", cluster_size=2, clean_strays=true, clean_corners=true)
+
+  # Weathered bronze accent access hatch with visible panel bevel & rivets
+  bronze_tone = 0.18 + (sub_panel.bevel * 0.32) + (diag_lit * 0.28) + (bolts_all.bevel * 0.36) + (brushed * 0.18) - (sub_panel.outline * 0.42) - ((1.0 - cast_sh) * 0.24)
+  bronze_raw = multi_stop_gradient(bronze_tone, stops=@mech_bronze, space="oklab", smooth_blend=0.16, quantize_steps=5)
+  bronze_cl  = pixel_clusters(bronze_raw, palette=@mech_bronze, direction="horizontal", cluster_size=2, clean_strays=true, clean_corners=true)
+  base_rgb   = blend(slate_cl, bronze_cl, mode="normal", opacity=1.0, mask=sub_panel.mask)
+
+  # Crisp dark vent louver slots & tucked cavity rust along seams/chips
+  rust_n     = fbm(scale=10.0, octaves=2, seed=937)
+  rust_m     = histogram_scan(((1.0 - cast_sh) * 0.55 + seams * 0.55 + dir_bev.chips * 0.55) * rust_n, position=0.30, contrast=0.78)
+  rust_raw   = multi_stop_gradient(rust_n, stops=@mech_rust, space="oklab", smooth_blend=0.14, quantize_steps=4)
+  rusted_rgb = blend(base_rgb, rust_raw, mode="normal", opacity=0.80, mask=rust_m)
+
+  # Glowing crimson status LED bar + warm pixel glow bleed onto dark metal bezel!
+  led_rgb    = multi_stop_gradient(0.25 + led_slot.bevel * 0.75, stops=@led_crimson, space="oklab", smooth_blend=0.12, quantize_steps=4)
+  with_led   = blend(rusted_rgb, led_rgb, mode="normal", opacity=1.0, mask=led_slot.mask)
+  cleaned    = de_stray(de_corner(with_led, strictness="medium"), strictness="low")
+  em         = emissive_composite(cleaned, led_slot.mask, glow_bleed_px=3, glow_strength=0.62)
+
+  rough_m    = 0.24 + (rust_m * 0.58) + ((1.0 - cast_sh) * 0.24) - (led_slot.mask * 0.16)
+  metal_m    = 0.90 - (rust_m * 0.78) - (led_slot.mask * 0.85)
+  final_mat  = material_make(em.albedo, height=plate_h, roughness=rough_m, metallic=metal_m, ao=cast_sh, emissive=em.emissive)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=2.7)

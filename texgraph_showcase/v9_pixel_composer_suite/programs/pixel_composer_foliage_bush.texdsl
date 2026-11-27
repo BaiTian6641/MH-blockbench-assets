@@ -1,0 +1,86 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #4: Hand-Clustered Foliage Bush
+# Benchmarked directly against MakhamDev's Pixel Composer Bush Generator (`step_30.png`):
+# Full-frame Leaf SDF stamp -> Multi-Lobe Bush Canopy Envelope -> Dense Tile Sampler Scatter ->
+# Ray-Marched Heightmap Cast Shadows -> Sunlit Bayer 2x2 Palette-Locked Dither -> Posterize ->
+# De-Corner -> De-Stray -> Warm Wild Berries -> Crisp 4-Way Deep Pine Outline!
+
+@texture {
+  name: "pixel_composer_foliage_bush"
+  size: [64, 64]
+  domain: "item"
+  tileable: false
+  seed: 953
+}
+
+@palette {
+  lush_canopy: ["#132624", "#204A35", "#3A7E40", "#70B844", "#B8E362", "#ECFAA0"]
+  sun_berries: ["#5E1226", "#D4283C", "#FF6E54", "#FFE2A6"]
+}
+
+@pass scatter_leaves "Pass 1: Full-Frame Leaf Stamp -> Multi-Lobe Bush Envelope -> Dense Leaf Scatter" {
+  # Full-frame leaf stamp so every scattered leaf cluster is a lush 10-14px multi-pixel foliage puff!
+  leaf_sdf   = sdf_shape("leaf", center=[0.50, 0.50], size=[0.46, 0.48], bevel_width=0.26)
+
+  # Organic 3-lobe bush silhouette (left, center-crown, right) like MakhamDev's Bush Generator!
+  lobe_c     = sdf_shape("circle", center=[0.50, 0.46], size=[0.30, 0.28], bevel_width=0.22)
+  lobe_l     = sdf_shape("circle", center=[0.31, 0.58], size=[0.24, 0.22], bevel_width=0.18)
+  lobe_r     = sdf_shape("circle", center=[0.69, 0.58], size=[0.24, 0.22], bevel_width=0.18)
+  lobe_lr    = sdf_boolean(lobe_l.sdf, lobe_r.sdf, op="smooth_union", smoothness=0.05)
+  bush_env   = sdf_boolean(lobe_c.sdf, lobe_lr.sdf, op="smooth_union", smoothness=0.06)
+
+  canopy_sc  = tile_sampler(
+    leaf_sdf.bevel,
+    density_map=bush_env.mask,
+    count_x=6,
+    count_y=6,
+    distribution="jitter_grid",
+    pos_jitter=0.40,
+    scale_base=1.85,
+    scale_jitter=0.28,
+    rot_jitter_deg=180.0,
+    lum_jitter=0.38,
+    density=1.0,
+    tileable=false,
+    seed=955
+  )
+  # Combine scattered leaf clusters with solid bush core so there are zero stray holes!
+  bush_h     = (canopy_sc.height * 0.65) + (bush_env.bevel * 0.55)
+  bush_mask  = histogram_scan((canopy_sc.height * 0.72) + (bush_env.mask * 0.65), position=0.38, contrast=0.96)
+  leaf_sh    = heightmap_shadow(bush_h, light_angle_deg=-130.0, elevation_deg=36.0, max_steps=5, strength=0.74, tileable=false)
+  preview bush_h
+}
+
+@pass pixel_art_craft "Pass 2: Bayer 2x2 Dither -> Posterize -> De-Corner -> De-Stray -> Berries -> Outline" {
+  sun_grad   = gradient("diagonal")
+  canopy_lit = (bush_h * 0.46) + ((1.0 - sun_grad) * 0.36) + (leaf_sh * 0.30) - 0.14
+  dithered   = pixel_dither(canopy_lit, palette=@lush_canopy, pattern="bayer_2x2", contrast=0.60, seed=957)
+  masked     = set_alpha(dithered, bush_mask)
+  posterized = palette_posterize(masked, palette=@lush_canopy, space="oklab", posterize_alpha=true, alpha_threshold=0.5)
+  no_jags    = de_corner(posterized, strictness="medium", iterations=1)
+  clean_bush = de_stray(no_jags, strictness="medium", iterations=1)
+
+  # Scatter crisp 4-5px wild crimson-gold berries nestled across the sunlit leaves!
+  berry_sdf  = sdf_shape("circle", center=[0.50, 0.50], size=[0.42, 0.42], bevel_width=0.26)
+  berries_sc = tile_sampler(
+    berry_sdf.bevel,
+    density_map=bush_env.bevel,
+    count_x=5,
+    count_y=5,
+    distribution="jitter_grid",
+    pos_jitter=0.45,
+    scale_base=0.58,
+    scale_jitter=0.14,
+    density=0.42,
+    tileable=false,
+    seed=961
+  )
+  berry_m    = histogram_scan(berries_sc.height, position=0.22, contrast=0.96) * bush_mask
+  berry_rgb  = multi_stop_gradient(berries_sc.height * 0.72, stops=@sun_berries, space="oklab", smooth_blend=0.08, quantize_steps=4)
+  with_berry = blend(clean_bush, berry_rgb, mode="normal", opacity=1.0, mask=berry_m)
+  outlined   = pixel_outline(with_berry, width=1, position="outside", color="#0D1D1C", corner_mode="4way")
+
+  final_mat  = material_make(outlined, height=bush_h, roughness=0.76, metallic=0.0, ao=leaf_sh, sss=0.28)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=2.2)

@@ -1,0 +1,59 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #5: Shiny Arcane Gem (8-Frame Hold-Frame Animated!)
+# Benchmarked directly against Le Lu's Pixel Composer Shiny Gem (`step_32.png`):
+# 18 atomic nodes — Faceted Octagonal Gem SDF -> Pixel Mirror symmetry -> Specular Facet
+# Level Selector -> Sweeping Animated Glint Band -> Palette Posterize -> De-Corner ->
+# Crisp 4-Way Outline + Hold-Frame .mcmeta & GIF animation!
+
+@texture {
+  name: "shiny_arcane_gem_animated"
+  size: [32, 32]
+  domain: "item"
+  tileable: false
+  seed: 971
+  frames: 8
+  frametime: 2
+  interpolate: false
+  # Hold crisp jewel pose for 14 ticks, then sweep a dazzling specular glint diagonally across facets!
+  frames_schedule: [{index: 0, time: 14}, 1, 2, 3, 4, 5, 6, 7]
+}
+
+@palette {
+  arcane_emerald: ["#0B1E29", "#0E4A56", "#14998A", "#3FE0B6", "#A6FFE2", "#F4FFF9"]
+}
+
+@pass facet_geometry "Pass 1: Mirrored Octagonal Facet Relief & Specular Table" {
+  gem_outer  = sdf_shape("gem", center=[0.50, 0.50], size=[0.38, 0.42], bevel_width=0.18)
+  gem_table  = sdf_shape("gem", center=[0.50, 0.48], size=[0.20, 0.24], bevel_width=0.05)
+
+  # Asymmetric top-left key light across the pavilion bevel + bright flat crown table
+  diag_light = gradient("diagonal")
+  top_light  = gradient("top_to_bottom")
+  facet_raw  = (gem_outer.bevel * 0.46) + (gem_table.mask * 0.26) + ((1.0 - diag_light) * 0.34) + ((1.0 - top_light) * 0.14) - 0.12
+  # Isolate crisp specular facet ridge using Pixel Composer Level Selector!
+  ridge_band = level_selector(gem_outer.bevel, center=0.58, width=0.18, softness=0.03)
+  sym_mask   = pixel_mirror(gem_outer.mask, axis="x")
+
+  # Animated diagonal specular glint bar sweeping seamlessly across the gem!
+  glint_bar  = sdf_shape("box", center=[0.50, 0.50], size=[0.09, 0.85], angle_deg=36.0, bevel_width=0.04)
+  glint_anim = scroll(glint_bar.bevel, speed_x=1.0, speed_y=0.0)
+  glint_hit  = glint_anim * sym_mask
+
+  gem_tone   = facet_raw + (ridge_band * 0.26) + (glint_hit * 0.42)
+  preview gem_tone
+}
+
+@pass gem_polish "Pass 2: Posterize -> De-Corner -> 4-Way Outline & Starlight Emissive" {
+  gem_col    = multi_stop_gradient(gem_tone, stops=@arcane_emerald, space="oklab", smooth_blend=0.08, quantize_steps=6)
+  gem_cut    = set_alpha(gem_col, sym_mask)
+  posterized = palette_posterize(gem_cut, palette=@arcane_emerald, space="oklab", posterize_alpha=true, alpha_threshold=0.5)
+  clean_gem  = de_stray(de_corner(posterized, strictness="medium", iterations=1), strictness="low", iterations=1)
+  outlined   = pixel_outline(clean_gem, width=1, position="outside", color="#08161E", corner_mode="4way")
+
+  # Crisp animated emissive glow along table ridge & moving glint sweep
+  em_mask    = histogram_scan((glint_hit * 0.85) + (ridge_band * 0.45 * sym_mask), position=0.35, contrast=0.80)
+  em         = emissive_composite(outlined, em_mask, glow_bleed_px=1, glow_strength=0.45)
+  final_mat  = material_make(em.albedo, height=gem_outer.bevel, roughness=0.12, metallic=0.15, ao=1.0, emissive=em.emissive, sss=0.45)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=2.8)

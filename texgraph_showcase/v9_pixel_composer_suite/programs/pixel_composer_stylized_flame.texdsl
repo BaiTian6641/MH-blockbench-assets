@@ -1,0 +1,66 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #3: Stylized Cobalt Flame (12-Frame Animated!)
+# Benchmarked directly against MakhamDev's Pixel Composer Fire Effect (`step_18.png`):
+# Big vibrant multi-tongue rising pixel flame with ALL 5 concentric heat bands (deep violet rim ->
+# cobalt -> electric azure -> glowing cyan -> incandescent white base core) -> Palette Posterize ->
+# De-Corner -> De-Stray -> 4-Way Outline -> 12-frame seamless looping .mcmeta & GIF!
+
+@texture {
+  name: "pixel_composer_stylized_flame"
+  size: [64, 64]
+  domain: "item"
+  tileable: false
+  seed: 941
+  frames: 12
+  frametime: 2
+  interpolate: false
+}
+
+@palette {
+  cobalt_flame: ["#1E1148", "#2747CC", "#1FA2F8", "#76F3FF", "#F5FFFF"]
+}
+
+@pass flame_shape "Pass 1: Big Multi-Tongue Flame Silhouette + Rising Scrolled Turbulence" {
+  # Generous flame bulb + tall central spire + twin licking outer wisps filling ~75% of canvas!
+  base_bulb  = sdf_shape("circle", center=[0.50, 0.66], size=[0.35, 0.30], bevel_width=0.28)
+  main_spire = sdf_shape("teardrop", center=[0.50, 0.44], size=[0.38, 0.48], bevel_width=0.28)
+  wisp_left  = sdf_shape("teardrop", center=[0.32, 0.54], size=[0.24, 0.34], angle_deg=-16.0, bevel_width=0.20)
+  wisp_right = sdf_shape("teardrop", center=[0.68, 0.52], size=[0.24, 0.36], angle_deg=16.0, bevel_width=0.20)
+
+  body_1     = sdf_boolean(base_bulb.sdf, main_spire.sdf, op="smooth_union", smoothness=0.07)
+  wisps      = sdf_boolean(wisp_left.sdf, wisp_right.sdf, op="union")
+  flame_sdf  = sdf_boolean(body_1.sdf, wisps.sdf, op="smooth_union", smoothness=0.06)
+
+  hot_core   = sdf_shape("teardrop", center=[0.50, 0.68], size=[0.20, 0.24], bevel_width=0.16)
+
+  # Seamlessly rising upward flame turbulence (vertical scroll loops 100% cleanly across 12 frames!)
+  turb_raw_x = fbm(scale=3.8, octaves=3, tileable=true, seed=943)
+  turb_raw_y = fbm(scale=4.5, octaves=3, tileable=true, seed=949)
+  turb_x     = scroll(turb_raw_x, speed_x=0.0, speed_y=-1.0)
+  turb_y     = scroll(turb_raw_y, speed_x=0.0, speed_y=-1.0)
+
+  # Smooth concentric heat ramp [0.0..1.0] so all 5 cobalt->cyan->white bands read clearly!
+  v_grad     = gradient("top_to_bottom")
+  raw_heat   = (flame_sdf.mask * 0.22) + (flame_sdf.bevel * 0.44) + (hot_core.bevel * 0.40 * v_grad)
+  warped_h   = displace_uv(raw_heat, turb_x, disp_y_map=turb_y, strength_x=5.0, strength_y=3.5, pixel_snap=true, tileable=false)
+  flame_h    = (warped_h * (0.78 + 0.34 * turb_x)) - ((1.0 - v_grad) * 0.08)
+  # Substance histogram_scan: position=0.80 selects top 80% of heat range (flame_h > ~0.20)!
+  flame_mask = histogram_scan(flame_h, position=0.80, contrast=0.94)
+  preview flame_h
+}
+
+@pass pixel_composer_fx "Pass 2: Pixel Composer Posterize -> De-Corner -> De-Stray -> 4-Way Outline" {
+  colored    = multi_stop_gradient(flame_h, stops=@cobalt_flame, space="oklab", smooth_blend=0.06, quantize_steps=5)
+  masked     = set_alpha(colored, flame_mask)
+  posterized = palette_posterize(masked, palette=@cobalt_flame, space="oklab", posterize_alpha=true, alpha_threshold=0.45)
+  no_jags    = de_corner(posterized, strictness="medium", iterations=1)
+  clean_art  = de_stray(no_jags, strictness="medium", iterations=1)
+  outlined   = pixel_outline(clean_art, width=1, position="outside", color="#120829", corner_mode="4way")
+
+  # Selective emissive glow on bright electric cyan/white flame core (top 45% of heat!)
+  em_mask    = histogram_scan(flame_h, position=0.45, contrast=0.72)
+  em         = emissive_composite(outlined, em_mask, glow_bleed_px=2, glow_strength=0.46)
+  final_mat  = material_make(em.albedo, height=flame_h, roughness=0.22, metallic=0.0, ao=1.0, emissive=em.emissive)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=1.4)

@@ -1,0 +1,48 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #6: Seamless Turing Coral Stone Tile
+# Benchmarked directly against CMZW's Reaction-Diffusion Pixel Art (`step_85.png`):
+# 100% seamless toroidal Gray-Scott labyrinth -> Slope Blur stone chipping -> Ray-Marched
+# Heightmap Cast Shadows -> Bayer 2x2 Palette-Locked Dither -> Palette Posterize ->
+# De-Corner -> De-Stray -> Bioluminescent Turquoise Crevice Channels!
+
+@texture {
+  name: "turing_coral_stone_tile"
+  size: [64, 64]
+  domain: "block"
+  tileable: true
+  seed: 983
+}
+
+@palette {
+  reef_stone: ["#111726", "#202D44", "#344A68", "#506D8A", "#7797AC", "#A4C2CE"]
+  reef_veins: ["#06223B", "#0A5A78", "#0EA0BA", "#48F0D8"]
+}
+
+@pass simulate_coral "Pass 1: Seamless Gray-Scott Labyrinth & Slope-Blur Stone Relief" {
+  turing_raw = gray_scott("labyrinth", steps=420, tileable=true, seed=983)
+  chip_n     = fbm(scale=6.0, octaves=3, tileable=true, seed=987)
+  # Raised stone labyrinth ridges with deep dark carved channels!
+  stone_base = 1.0 - turing_raw
+  coral_h    = slope_blur(stone_base, chip_n, intensity=0.90, samples=4, mode="min", tileable=true)
+  coral_sh   = heightmap_shadow(coral_h, light_angle_deg=-135.0, elevation_deg=34.0, max_steps=5, strength=0.82, tileable=true)
+  preview coral_h
+}
+
+@pass pixel_craft "Pass 2: Bayer 2x2 Dither -> Posterize -> De-Corner/De-Stray + Bioluminescent Crevices" {
+  # Rich moody slate-indigo labyrinth stone with crisp sunlit edges & glowing turquoise grooves!
+  lit_tone   = (coral_h * 0.48) + (coral_sh * 0.30) + (chip_n * 0.14) - 0.16
+  dithered   = pixel_dither(lit_tone, palette=@reef_stone, pattern="bayer_2x2", contrast=0.58, seed=991)
+  posterized = palette_posterize(dithered, palette=@reef_stone, space="oklab", posterize_alpha=false)
+  cleaned    = de_stray(de_corner(posterized, strictness="medium", iterations=1), strictness="medium", iterations=1)
+
+  # Substance histogram_scan: position=0.22 selects ONLY the deepest ~22% Turing floor channels!
+  crevice_m  = histogram_scan(1.0 - coral_h, position=0.24, contrast=0.88)
+  vein_rgb   = multi_stop_gradient(0.25 + crevice_m * 0.75, stops=@reef_veins, space="oklab", smooth_blend=0.14, quantize_steps=4)
+  merged_rgb = blend(cleaned, vein_rgb, mode="normal", opacity=0.90, mask=crevice_m)
+  em         = emissive_composite(merged_rgb, crevice_m, glow_bleed_px=1, glow_strength=0.45)
+
+  rough_m    = 0.76 - (crevice_m * 0.48) - (coral_h * 0.14)
+  final_mat  = material_make(em.albedo, height=coral_h, roughness=rough_m, metallic=0.10, ao=coral_sh, emissive=em.emissive)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=2.9)

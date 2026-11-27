@@ -1,0 +1,90 @@
+# TexGraph v9 — Composable Pixel Composer Node Graph #1: Hytale Wood & Forged Steel Chest
+# Benchmarked directly against Pseudo Elephant / Hytale Chest (`step_75_shot_3.png`):
+# Rich horizontal wood plank clusters, forged steel rim straps casting crisp 1-2 px drop shadows
+# onto the planks, chipped asymmetric top-left bevels, corner bolts & golden keyhole escutcheon!
+
+@texture {
+  name: "hytale_wood_and_steel_chest"
+  size: [64, 64]
+  domain: "block"
+  tileable: false
+  seed: 901
+}
+
+@palette {
+  hytale_wood:  ["#281816", "#4D2C1F", "#7A482B", "#A86C3D", "#CF9458", "#E9BC7F"]
+  hytale_steel: ["#1A1C28", "#33394B", "#58647A", "#8A9AB2", "#C0CFD9", "#EDF5FA"]
+  chest_brass:  ["#4A2610", "#8C5119", "#D1932C", "#F6CE5B", "#FFF4BC"]
+}
+
+@pass wood_planks_pass "Pass 1: Clustered Wood Planks & Horizontal Grain Relief" {
+  plank_h   = wood_planks(planks=5, output="height", seed=901)
+  grain     = fbm(scale=12.0, octaves=3, seed=905)
+  wood_h    = (plank_h * 0.78) + (grain * 0.22)
+  wood_sh   = heightmap_shadow(wood_h, light_angle_deg=-115.0, elevation_deg=42.0, max_steps=3, strength=0.64, tileable=false)
+  wood_lit  = (wood_h * 0.68) + (wood_sh * 0.32)
+  wood_raw  = multi_stop_gradient(wood_lit, stops=@hytale_wood, space="oklab", smooth_blend=0.20, quantize_steps=6)
+  wood_cl   = pixel_clusters(wood_raw, palette=@hytale_wood, direction="horizontal", cluster_size=2, clean_strays=true, clean_corners=true)
+  wood_mat  = material_make(wood_cl, height=wood_h, roughness=0.78, metallic=0.02, ao=wood_sh)
+  preview wood_mat
+}
+
+@pass steel_straps_pass "Pass 2: Forged Steel Straps, Cast Drop Shadow, Chipped Bevel & Corner Rivets" {
+  band_top   = sdf_shape("box", center=[0.5, 0.13], size=[0.50, 0.095], bevel_width=0.05)
+  band_bot   = sdf_shape("box", center=[0.5, 0.87], size=[0.50, 0.095], bevel_width=0.05)
+  band_left  = sdf_shape("box", center=[0.09, 0.50], size=[0.08, 0.50], bevel_width=0.05)
+  band_right = sdf_shape("box", center=[0.91, 0.50], size=[0.08, 0.50], bevel_width=0.05)
+  lock_plate = sdf_shape("rounded_box", center=[0.50, 0.44], size=[0.145, 0.175], corner_radius=0.03, bevel_width=0.06)
+
+  # Four crisp forged corner rivets anchoring the steel frame!
+  riv_tl     = sdf_shape("circle", center=[0.10, 0.12], size=[0.032, 0.032], bevel_width=0.025)
+  riv_tr     = sdf_shape("circle", center=[0.90, 0.12], size=[0.032, 0.032], bevel_width=0.025)
+  riv_bl     = sdf_shape("circle", center=[0.10, 0.88], size=[0.032, 0.032], bevel_width=0.025)
+  riv_br     = sdf_shape("circle", center=[0.90, 0.88], size=[0.032, 0.032], bevel_width=0.025)
+  riv_t      = sdf_boolean(riv_tl.sdf, riv_tr.sdf, op="union")
+  riv_b      = sdf_boolean(riv_bl.sdf, riv_br.sdf, op="union")
+  riv_all    = sdf_boolean(riv_t.sdf, riv_b.sdf, op="union")
+
+  frame_tb   = sdf_boolean(band_top.sdf, band_bot.sdf, op="union")
+  frame_lr   = sdf_boolean(band_left.sdf, band_right.sdf, op="union")
+  frame_all  = sdf_boolean(frame_tb.sdf, frame_lr.sdf, op="union")
+  strap_sdf  = sdf_boolean(frame_all.sdf, lock_plate.sdf, op="union")
+
+  # Real 1-2 px directional cast drop-shadow from raised steel straps onto the wood below!
+  strap_h    = (strap_sdf.mask * 0.62) + (strap_sdf.bevel * 0.30) + (riv_all.bevel * 0.25)
+  cast_sh    = heightmap_shadow(strap_h, light_angle_deg=-125.0, elevation_deg=34.0, max_steps=4, strength=0.80, tileable=false)
+
+  # Anti-wireframe chipped top-left bevel & bold diagonal steel glint sweep
+  dir_bev    = pixel_bevel_directional(light_angle_deg=-135.0, bevel_width=0.11, chip_amount=0.45, seed=911)
+  diag_swp   = gradient("diagonal")
+  metal_tone = (strap_sdf.bevel * 0.30) + ((1.0 - diag_swp) * 0.34) + (dir_bev.highlight * 0.36) + (riv_all.bevel * 0.34) - (dir_bev.shadow * 0.22) - (dir_bev.chips * 0.28) + 0.14
+  steel_raw  = multi_stop_gradient(metal_tone, stops=@hytale_steel, space="oklab", smooth_blend=0.16, quantize_steps=6)
+  steel_cl   = pixel_clusters(steel_raw, palette=@hytale_steel, direction="diag_pos", cluster_size=2, clean_strays=true, clean_corners=true)
+  steel_mat  = material_make(steel_cl, height=strap_h, roughness=0.22, metallic=0.88, ao=cast_sh)
+  preview steel_mat
+}
+
+@pass keyhole_and_composite "Pass 3: Brass Lock Trim, Keyhole Recess & Height-Blended Composite" {
+  brass_ring = sdf_shape("rounded_box", center=[0.50, 0.44], size=[0.095, 0.12], corner_radius=0.025, bevel_width=0.05)
+  key_top    = sdf_shape("circle", center=[0.50, 0.41], size=[0.036, 0.036], bevel_width=0.02)
+  key_slot   = sdf_shape("box", center=[0.50, 0.47], size=[0.020, 0.048], bevel_width=0.015)
+  keyhole    = sdf_boolean(key_top.sdf, key_slot.sdf, op="union")
+
+  brass_lit  = (brass_ring.bevel * 0.50) + ((1.0 - gradient("diagonal")) * 0.50)
+  brass_raw  = multi_stop_gradient(brass_lit, stops=@chest_brass, space="oklab", smooth_blend=0.14, quantize_steps=5)
+  brass_cl   = pixel_clusters(brass_raw, palette=@chest_brass, direction="isotropic", cluster_size=2, clean_strays=true, clean_corners=true)
+  brass_mat  = material_make(brass_cl, height=brass_ring.bevel, roughness=0.18, metallic=0.92, ao=1.0)
+
+  dark_void  = multi_stop_gradient(0.05, stops=@hytale_steel, space="oklab", smooth_blend=0.0)
+  void_mat   = material_make(dark_void, height=0.02, roughness=0.95, metallic=0.0, ao=0.12)
+
+  # Darken wood directly underneath the steel straps using cast_sh before height-blending!
+  wood_shd   = material_grade(wood_mat, ao_bake=cast_sh, ao_darken=0.60, contrast=1.04)
+  c1         = material_height_blend(wood_shd, steel_mat, mask=strap_sdf.mask, contrast=10.0, seam_ao_strength=0.46)
+  c2         = material_height_blend(c1, brass_mat, mask=brass_ring.mask, contrast=10.0, seam_ao_strength=0.38)
+  c3         = material_blend(c2, void_mat, mask=keyhole.mask, opacity=1.0)
+  final_mat  = material_grade(c3, vibrance=0.10, contrast=1.05, shadow_cool=0.04)
+  preview final_mat
+}
+
+@output material(final_mat, normal_strength=2.6)

@@ -1,7 +1,7 @@
 {
   "schema_version": "4.0",
   "engine_version": "10.0",
-  "node_count": 144,
+  "node_count": 149,
   "subgraph_count": 22,
   "param_schema_coverage_pct": 100.0,
   "port_colors": {
@@ -101,7 +101,8 @@
     "Scatter & Layout",
     "World Blocks (PBR)",
     "Character & Gear (PBR)",
-    "Pixel Composer FX"
+    "Pixel Composer FX",
+    "Region & Per-UV Pixel Composer"
   ],
   "nodes_by_category": {
     "Gradients & Paths": [
@@ -6529,6 +6530,12 @@
               "uv_seam",
               "edge_bevel",
               "joint_cavity",
+              "island_edge_px",
+              "island_inner_area",
+              "island_size_min",
+              "face_is_up",
+              "face_is_side",
+              "face_is_down",
               "top_grad",
               "front_grad",
               "normal_y",
@@ -9334,6 +9341,884 @@
             "step": null,
             "choices": [],
             "group": "General",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          }
+        ],
+        "time_aware": false
+      }
+    ],
+    "Region & Per-UV Pixel Composer": [
+      {
+        "op": "uv_island_coords",
+        "category": "Region & Per-UV Pixel Composer",
+        "display_name": "UV Island Coordinates & Inner Area",
+        "description": "Pixel Composer Node_UV_Area & PB FX Bevel Inner Area parity: emits per-island local_u/local_v, border pixel distance, eroded Inner Area mask, island scale, or face direction strictly for a target body part.",
+        "inputs": [],
+        "output_type": "SCALAR",
+        "outputs": [],
+        "params": [
+          {
+            "name": "channel",
+            "widget": "select",
+            "default": "inner_area",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [
+              "inner_area",
+              "local_u",
+              "local_v",
+              "edge_px",
+              "island_scale",
+              "face_up",
+              "face_side",
+              "face_down",
+              "part_mask"
+            ],
+            "group": "Channel",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "part_pattern",
+            "widget": "text",
+            "default": "",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "Regex matching element/bone name (prefix ! to negate)",
+            "visible_if": null
+          },
+          {
+            "name": "face_filter",
+            "widget": "select",
+            "default": "all",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [
+              "all",
+              "up",
+              "side",
+              "down",
+              "north",
+              "south",
+              "east",
+              "west"
+            ],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "min_island_px",
+            "widget": "slider",
+            "default": 0.0,
+            "min_val": 0.0,
+            "max_val": 32.0,
+            "step": 1.0,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "inner_margin_px",
+            "widget": "slider",
+            "default": 1.0,
+            "min_val": 0.0,
+            "max_val": 6.0,
+            "step": 0.5,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          }
+        ],
+        "time_aware": false
+      },
+      {
+        "op": "region_base_fill",
+        "category": "Region & Per-UV Pixel Composer",
+        "display_name": "Region Base Fill & Border Trim",
+        "description": "Clean per-UV-island directional value blocking (up/side/down + 3D continuity) with optional pixel-locked border-exact hem/cuff/collar trim (zero cross-island bleeding).",
+        "inputs": [],
+        "output_type": "MATERIAL",
+        "outputs": [
+          {
+            "name": "albedo",
+            "dtype": "RGBA",
+            "optional": false
+          },
+          {
+            "name": "height",
+            "dtype": "HEIGHT",
+            "optional": false
+          },
+          {
+            "name": "normal",
+            "dtype": "NORMAL",
+            "optional": false
+          },
+          {
+            "name": "roughness",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "metallic",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "ao",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "region_mask",
+            "dtype": "MASK",
+            "optional": false
+          },
+          {
+            "name": "trim_mask",
+            "dtype": "MASK",
+            "optional": false
+          }
+        ],
+        "params": [
+          {
+            "name": "part_pattern",
+            "widget": "text",
+            "default": "",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "Regex matching target body part(s); empty = full atlas",
+            "visible_if": null
+          },
+          {
+            "name": "stops",
+            "widget": "gradient_stops",
+            "default": [
+              [
+                0.0,
+                "#242240"
+              ],
+              [
+                0.35,
+                "#6E6A9E"
+              ],
+              [
+                0.72,
+                "#C4C6E6"
+              ],
+              [
+                1.0,
+                "#F7F8FF"
+              ]
+            ],
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Palette",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "top_boost",
+            "widget": "slider",
+            "default": 0.16,
+            "min_val": 0.0,
+            "max_val": 0.4,
+            "step": 0.02,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "bottom_darken",
+            "widget": "slider",
+            "default": 0.18,
+            "min_val": 0.0,
+            "max_val": 0.4,
+            "step": 0.02,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "side_grad",
+            "widget": "slider",
+            "default": 0.2,
+            "min_val": 0.0,
+            "max_val": 0.5,
+            "step": 0.02,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "body_grad",
+            "widget": "slider",
+            "default": 0.12,
+            "min_val": 0.0,
+            "max_val": 0.4,
+            "step": 0.02,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "smooth_blend",
+            "widget": "slider",
+            "default": 0.72,
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "step": 0.05,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "quantize_steps",
+            "widget": "int",
+            "default": 6,
+            "min_val": 0,
+            "max_val": 16,
+            "step": 1,
+            "choices": [],
+            "group": "Value Blocking",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "trim_edge",
+            "widget": "select",
+            "default": "none",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [
+              "none",
+              "bottom",
+              "top",
+              "both",
+              "border"
+            ],
+            "group": "Border Trim",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "trim_color",
+            "widget": "color",
+            "default": "#ECC560",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Border Trim",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "trim_width_px",
+            "widget": "slider",
+            "default": 2.0,
+            "min_val": 1.0,
+            "max_val": 8.0,
+            "step": 0.5,
+            "choices": [],
+            "group": "Border Trim",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "trim_faces",
+            "widget": "select",
+            "default": "side",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [
+              "side",
+              "all",
+              "up",
+              "down"
+            ],
+            "group": "Border Trim",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "roughness_base",
+            "widget": "slider",
+            "default": 0.64,
+            "min_val": 0.04,
+            "max_val": 1.0,
+            "step": 0.02,
+            "choices": [],
+            "group": "PBR",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "metallic_base",
+            "widget": "slider",
+            "default": 0.0,
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "step": 0.02,
+            "choices": [],
+            "group": "PBR",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          }
+        ],
+        "time_aware": false
+      },
+      {
+        "op": "region_restrained_noise",
+        "category": "Region & Per-UV Pixel Composer",
+        "display_name": "Region Restrained Pixel Noise",
+        "description": "Pixel Composer area-restrained texel-locked noise: two-stage Level In/Out clamp, Inner Area 1px rim protection, min_island_px gate & quantized 2px pixel clumps (zero static confetti).",
+        "inputs": [
+          {
+            "name": "mat",
+            "dtype": "MATERIAL",
+            "optional": false
+          }
+        ],
+        "output_type": "MATERIAL",
+        "outputs": [
+          {
+            "name": "albedo",
+            "dtype": "RGBA",
+            "optional": false
+          },
+          {
+            "name": "height",
+            "dtype": "HEIGHT",
+            "optional": false
+          },
+          {
+            "name": "normal",
+            "dtype": "NORMAL",
+            "optional": false
+          },
+          {
+            "name": "roughness",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "metallic",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "ao",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "noise_mask",
+            "dtype": "MASK",
+            "optional": false
+          }
+        ],
+        "params": [
+          {
+            "name": "part_pattern",
+            "widget": "text",
+            "default": "",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "Optional regex further restricting noise to specific part(s)",
+            "visible_if": null
+          },
+          {
+            "name": "pattern",
+            "widget": "select",
+            "default": "organic_clump",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [
+              "organic_clump",
+              "clump_scales",
+              "weave_fabric",
+              "brushed_metal",
+              "leather_grain",
+              "crystal_facet"
+            ],
+            "group": "Pattern",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "scale",
+            "widget": "slider",
+            "default": 1.0,
+            "min_val": 0.25,
+            "max_val": 4.0,
+            "step": 0.05,
+            "choices": [],
+            "group": "Pattern",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "amplitude",
+            "widget": "slider",
+            "default": 0.14,
+            "min_val": 0.0,
+            "max_val": 0.45,
+            "step": 0.01,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "level_in_lo",
+            "widget": "slider",
+            "default": 0.28,
+            "min_val": 0.0,
+            "max_val": 0.8,
+            "step": 0.02,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "level_in_hi",
+            "widget": "slider",
+            "default": 0.72,
+            "min_val": 0.2,
+            "max_val": 1.0,
+            "step": 0.02,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "clump_px",
+            "widget": "int",
+            "default": 2,
+            "min_val": 1,
+            "max_val": 4,
+            "step": 1,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "edge_restraint",
+            "widget": "slider",
+            "default": 0.85,
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "step": 0.05,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "1.0 strictly protects 1px outer borders via Inner Area mask",
+            "visible_if": null
+          },
+          {
+            "name": "min_island_px",
+            "widget": "slider",
+            "default": 4.0,
+            "min_val": 0.0,
+            "max_val": 16.0,
+            "step": 1.0,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "height_bump",
+            "widget": "slider",
+            "default": 0.16,
+            "min_val": 0.0,
+            "max_val": 0.6,
+            "step": 0.02,
+            "choices": [],
+            "group": "PBR",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "roughness_var",
+            "widget": "slider",
+            "default": 0.1,
+            "min_val": 0.0,
+            "max_val": 0.4,
+            "step": 0.02,
+            "choices": [],
+            "group": "PBR",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          }
+        ],
+        "time_aware": false
+      },
+      {
+        "op": "region_bevel_and_ao",
+        "category": "Region & Per-UV Pixel Composer",
+        "display_name": "Region Bevel & Hue-Shifted AO",
+        "description": "Pixel Composer PB FX Bevel per UV island: broken sunlit 1px leading edge bevel + trailing shadow rim + hue-shifted 3D baked AO & joint cavity.",
+        "inputs": [
+          {
+            "name": "mat",
+            "dtype": "MATERIAL",
+            "optional": false
+          }
+        ],
+        "output_type": "MATERIAL",
+        "outputs": [
+          {
+            "name": "albedo",
+            "dtype": "RGBA",
+            "optional": false
+          },
+          {
+            "name": "height",
+            "dtype": "HEIGHT",
+            "optional": false
+          },
+          {
+            "name": "normal",
+            "dtype": "NORMAL",
+            "optional": false
+          },
+          {
+            "name": "ao",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "bevel_mask",
+            "dtype": "MASK",
+            "optional": false
+          }
+        ],
+        "params": [
+          {
+            "name": "part_pattern",
+            "widget": "text",
+            "default": "",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "highlight_strength",
+            "widget": "slider",
+            "default": 0.16,
+            "min_val": 0.0,
+            "max_val": 0.5,
+            "step": 0.02,
+            "choices": [],
+            "group": "Bevel",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "shadow_strength",
+            "widget": "slider",
+            "default": 0.2,
+            "min_val": 0.0,
+            "max_val": 0.5,
+            "step": 0.02,
+            "choices": [],
+            "group": "Bevel",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "shadow_tint",
+            "widget": "color",
+            "default": "#1C1A3A",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Colors",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "highlight_tint",
+            "widget": "color",
+            "default": "#FFF8EE",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Colors",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "bevel_breakup",
+            "widget": "slider",
+            "default": 0.45,
+            "min_val": 0.0,
+            "max_val": 0.9,
+            "step": 0.05,
+            "choices": [],
+            "group": "Bevel",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "ao_strength",
+            "widget": "slider",
+            "default": 0.28,
+            "min_val": 0.0,
+            "max_val": 0.7,
+            "step": 0.02,
+            "choices": [],
+            "group": "Occlusion",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "cavity_strength",
+            "widget": "slider",
+            "default": 0.34,
+            "min_val": 0.0,
+            "max_val": 0.75,
+            "step": 0.02,
+            "choices": [],
+            "group": "Occlusion",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "min_island_px",
+            "widget": "slider",
+            "default": 3.0,
+            "min_val": 0.0,
+            "max_val": 12.0,
+            "step": 1.0,
+            "choices": [],
+            "group": "Restraint",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          }
+        ],
+        "time_aware": false
+      },
+      {
+        "op": "region_composite",
+        "category": "Region & Per-UV Pixel Composer",
+        "display_name": "Region Composite (Preserve Alpha)",
+        "description": "Pixel Composer Node_Composite with Preserve Alpha, 1px hue-shifted boundary contact seam AO, and optional per-region OKLab palette ramp snap.",
+        "inputs": [
+          {
+            "name": "base",
+            "dtype": "MATERIAL",
+            "optional": false
+          },
+          {
+            "name": "layer",
+            "dtype": "MATERIAL",
+            "optional": false
+          },
+          {
+            "name": "mask",
+            "dtype": "MASK",
+            "optional": true
+          }
+        ],
+        "output_type": "MATERIAL",
+        "outputs": [
+          {
+            "name": "albedo",
+            "dtype": "RGBA",
+            "optional": false
+          },
+          {
+            "name": "height",
+            "dtype": "HEIGHT",
+            "optional": false
+          },
+          {
+            "name": "normal",
+            "dtype": "NORMAL",
+            "optional": false
+          },
+          {
+            "name": "roughness",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "metallic",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "ao",
+            "dtype": "SCALAR",
+            "optional": false
+          },
+          {
+            "name": "emissive",
+            "dtype": "RGBA",
+            "optional": false
+          },
+          {
+            "name": "blend_mask",
+            "dtype": "MASK",
+            "optional": false
+          },
+          {
+            "name": "seam_mask",
+            "dtype": "MASK",
+            "optional": false
+          }
+        ],
+        "params": [
+          {
+            "name": "part_pattern",
+            "widget": "text",
+            "default": "",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Region",
+            "animatable": true,
+            "tooltip": "Optional regex; falls back to layer's region_mask/alpha",
+            "visible_if": null
+          },
+          {
+            "name": "opacity",
+            "widget": "slider",
+            "default": 1.0,
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "step": 0.05,
+            "choices": [],
+            "group": "Blend",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "seam_ao_strength",
+            "widget": "slider",
+            "default": 0.3,
+            "min_val": 0.0,
+            "max_val": 0.8,
+            "step": 0.02,
+            "choices": [],
+            "group": "Seam AO",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "seam_tint",
+            "widget": "color",
+            "default": "#1A1834",
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Seam AO",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "palette_snap_mix",
+            "widget": "slider",
+            "default": 0.0,
+            "min_val": 0.0,
+            "max_val": 1.0,
+            "step": 0.05,
+            "choices": [],
+            "group": "Palette Cohesion",
+            "animatable": true,
+            "tooltip": "",
+            "visible_if": null
+          },
+          {
+            "name": "preserve_alpha",
+            "widget": "checkbox",
+            "default": true,
+            "min_val": null,
+            "max_val": null,
+            "step": null,
+            "choices": [],
+            "group": "Blend",
             "animatable": true,
             "tooltip": "",
             "visible_if": null

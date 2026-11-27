@@ -1,6 +1,6 @@
-# SyncCraft TexGraph v10 — Kaelith, the Chrono-Amethyst Artificer Dragonborn (Final T2 PBR)
-# D&D 5e Time Dragon (Planescape) x Amethyst Dragon (Fizban's) x Antigravity & Gemini-4 Artificer (100% Declarative .texdsl!)
-# 9 Studio PBR Materials + 3D Ray-Traced Shadow/Bent-Normal/Thickness + Emissive Bounce + Animated Cyan-Amethyst-Gold Gradient Eyes!
+# SyncCraft TexGraph v11 — Kaelith, the Chrono-Amethyst Artificer Dragonborn (Per-UV / Per-Body-Part Pixel Composer PBR!)
+# D&D 5e Time Dragon (Silvery-White / Pearlescent Scales) x Fizban Amethyst Dragon x Antigravity & Gemini-4 Artificer
+# True Pixel Composer Workflow: Per-Body-Part region_base_fill -> region_restrained_noise (Inner Area + Level In/Out) -> region_bevel_and_ao -> region_composite!
 
 @texture {
   name: "kaelith_chrono_dragonborn"
@@ -16,66 +16,90 @@
 }
 
 @palette {
-  # D&D Time Dragon metallic silvery-slate scales fused with Fizban Amethyst crystalline violet hues
-  chrono_scales:  ["#19172E", "#2F2954", "#504184", "#7C66B8", "#B297E4", "#E6D9FF"]
-  # Warm champagne-gold overlapping ventral throat, chest plastron & tail scutes
-  ventral_scutes: ["#3E3130", "#70594A", "#A68A6E", "#D1B896", "#F2E4C9"]
-  # Deep midnight-indigo woven Artificer trench coat with celestial gold trim
-  coat_indigo:    ["#0D1020", "#1A2242", "#2B3868", "#445590", "#6B80BC"]
+  # D&D Time Dragon luminous silvery-white / pearlescent alabaster scales with cool amethyst-slate shadows!
+  chrono_scales:  ["#363452", "#65638A", "#9CA0C4", "#CBD0E8", "#EAEFF9", "#FAFBFF"]
+  # Warm alabaster-champagne overlapping ventral throat, chest plastron & tail scutes
+  ventral_scutes: ["#574C4C", "#88766A", "#BDA892", "#E2D3BC", "#F7EFE0"]
+  # Deep midnight-indigo woven Artificer trench coat (razor-crisp contrast against silvery-white scales!)
+  coat_indigo:    ["#0C1022", "#192244", "#2A386A", "#435692", "#6C83BF"]
   # Chronal aged celestial brass & astrolabe gold (high metallic specular!)
-  chronal_brass:  ["#462614", "#8C5420", "#CA9035", "#ECC560", "#FFF2B2"]
+  chronal_brass:  ["#5E3818", "#9E6424", "#D49B3E", "#F0CA66", "#FFF5BC"]
   # Dark forged gunmetal steel for Chrono-Gauntlets, waistcoat, knee-cops & greaves
-  dark_steel:     ["#141825", "#282F44", "#444E6B", "#6D7B9E", "#A7B6D4"]
+  dark_steel:     ["#141826", "#293148", "#465170", "#7180A6", "#AAB9D8"]
   # Stitched dark chestnut leather V-harness & belt
-  craft_leather:  ["#1F1315", "#3E251F", "#613D2E", "#885D44", "#B08668"]
+  craft_leather:  ["#211416", "#422821", "#664030", "#8D6248", "#B68C6D"]
   # Iridescent Time-Dragon turquoise-cyan ceramic inlay for equatorial astrolabe
   chrono_cyan:    ["#0E283A", "#194C6B", "#267C9E", "#3BB9D9", "#7CF4FF"]
   # Faceted translucent Royal-Amethyst crystal for tail spines, branching timeline horn tips & wrist rings
   amethyst_gem:   ["#241145", "#4D1F82", "#7E36BD", "#B260F2", "#E3AEFF"]
-  # Dark Time-Dragon hourglass orbital eye-mask scales
-  hourglass_mask: ["#0C0B19", "#191632", "#2B254F", "#483C75"]
+  # Dark Time-Dragon hourglass orbital eye-mask scales framing the recessed gradient eyes
+  hourglass_mask: ["#141228", "#252048", "#3D356C", "#5E5494"]
 }
 
-@pass bake "Pass 1: 3D Mesh Bake & Semantic W3 Artificer Masks" {
+@pass bake "Pass 1: 3D Mesh Bake & Per-UV Inner Area Map" {
   ao         = mesh_channel("baked_ao")
-  m_ventral  = select(pattern="ventral|throat_scutes|chest_plastron")
-  m_coat     = select(pattern="coat_|waist_core|pelvis_core|chest_core|trapezius|lat_wedge|collar_nape$|collar_side|sleeve_|shoulder_pad|thigh_")
-  m_brass    = select(pattern="belt_buckle|collar_nape_trim|collar_rim|halo_spoke|halo_v_|halo_eq_side|horn_1_core|horn_2_core|cheek_spur|gauntlet_cuff")
-  m_steel    = select(pattern="waistcoat_front|gauntlet_core|hand_palm|greave_plate|knee_cop|ankle_guard")
-  m_leather  = select(pattern="belt_band|harness_strap")
-  m_cyan     = select(pattern="halo_inner|halo_eq_back|halo_eq_front|halo_eq_fl|halo_eq_bl")
-  m_amethyst = select(pattern="horn_2_tine|horn_3_tip|gauntlet_wrist|tail_.*_crystal|tail_5_tip")
-  m_mask     = select(pattern="brow_ridge")
-  preview m_brass
+  inner_area = uv_island_coords("inner_area")
+  preview inner_area
 }
 
-@pass materials "Pass 2: 9 Studio PBR Materials (Time Dragon x Amethyst x Artificer)" {
-  scale_mat    = aquatic_scales_skin(base_stops=@chrono_scales, spot_stops=@ventral_scutes, mode="fish_scales", scale_cols=10, scale_rows=12, wetness=0.40, smooth_blend=0.60, quantize_steps=6, seed=4204)
-  ventral_mat  = woven_battle_cloth(stops=@ventral_scutes, fold_contrast=0.36, trim_color="#C88E34", trim_width=0.07, roughness_base=0.50, seed=4207)
-  coat_mat     = woven_battle_cloth(stops=@coat_indigo, fold_contrast=0.44, trim_color="#E0B152", trim_width=0.12, roughness_base=0.82, seed=4211)
-  brass_mat    = forged_battle_metal(stops=@chronal_brass, scratches=0.28, rivets=0.42, rust=0.04, roughness_base=0.18, metallic_base=0.93, seed=4213)
-  steel_mat    = forged_battle_metal(stops=@dark_steel, scratches=0.42, rivets=0.52, rust=0.07, roughness_base=0.25, metallic_base=0.88, seed=4217)
-  leather_mat  = stitched_leather(stops=@craft_leather, stitch_color="#E8CE98", stitch_density=1.15, wear=0.30, roughness_base=0.60, seed=4219)
-  cyan_mat     = forged_battle_metal(stops=@chrono_cyan, scratches=0.16, rivets=0.30, rust=0.02, roughness_base=0.16, metallic_base=0.82, seed=4223)
-  amethyst_mat = forged_battle_metal(stops=@amethyst_gem, scratches=0.14, rivets=0.22, rust=0.01, roughness_base=0.14, metallic_base=0.78, seed=4225)
-  mask_mat     = aquatic_scales_skin(base_stops=@hourglass_mask, spot_stops=@chrono_scales, mode="fish_scales", scale_cols=9, scale_rows=11, wetness=0.30, smooth_blend=0.62, quantize_steps=5, seed=4229)
+@pass region_blocks "Pass 2: Per-Body-Part Clean Blocking, Border-Exact Trim & Restrained Noise" {
+  # 1. Silvery-White D&D Time-Dragon Scales (full base canvas -> restrained imbricated scale clumps strictly inside Inner Area!)
+  scale_base    = region_base_fill(stops=@chrono_scales, top_boost=0.18, bottom_darken=0.16, side_grad=0.18, body_grad=0.14, smooth_blend=0.74, quantize_steps=6, roughness_base=0.46, metallic_base=0.12, seed=4204)
+  scale_tex     = region_restrained_noise(scale_base, pattern="clump_scales", scale=1.05, amplitude=0.11, level_in_lo=0.26, level_in_hi=0.74, clump_px=2, edge_restraint=0.88, min_island_px=4.0, height_bump=0.18, roughness_var=0.08, seed=4204)
+  scale_mat     = region_bevel_and_ao(scale_tex, highlight_strength=0.14, shadow_strength=0.18, shadow_tint="#2B284E", highlight_tint="#FFFFFF", bevel_breakup=0.48, ao_strength=0.24, cavity_strength=0.30, seed=4205)
+
+  # 2. Warm Champagne-Alabaster Ventral Throat & Tail Scutes
+  ventral_base  = region_base_fill(part_pattern="ventral|throat_scutes|chest_plastron", stops=@ventral_scutes, top_boost=0.14, bottom_darken=0.16, side_grad=0.16, body_grad=0.10, roughness_base=0.52, metallic_base=0.04, seed=4207)
+  ventral_mat   = region_restrained_noise(ventral_base, pattern="organic_clump", scale=1.0, amplitude=0.09, clump_px=2, edge_restraint=0.86, min_island_px=4.0, height_bump=0.14, seed=4208)
+
+  # 3. Dark Twilight Hourglass Brow Mask (frames recessed eyes cleanly!)
+  mask_base     = region_base_fill(part_pattern="brow_ridge", stops=@hourglass_mask, top_boost=0.12, bottom_darken=0.18, side_grad=0.16, roughness_base=0.48, metallic_base=0.08, seed=4209)
+  mask_mat      = region_restrained_noise(mask_base, pattern="clump_scales", scale=1.1, amplitude=0.08, clump_px=2, edge_restraint=0.90, min_island_px=3.0, seed=4210)
+
+  # 4. Midnight-Indigo Artificer Coat with BORDER-EXACT Pixel-Locked Celestial Gold Hem & Cuff Trim!
+  coat_base     = region_base_fill(part_pattern="coat_|waist_core|pelvis_core|chest_core|trapezius|lat_wedge|collar_nape$|collar_side|sleeve_|shoulder_pad|thigh_", stops=@coat_indigo, top_boost=0.14, bottom_darken=0.18, side_grad=0.22, body_grad=0.10, trim_edge="bottom", trim_color="#E8BE5E", trim_width_px=2.0, trim_faces="side", trim_metallic=0.88, trim_roughness=0.22, roughness_base=0.82, metallic_base=0.0, seed=4211)
+  coat_tex      = region_restrained_noise(coat_base, pattern="weave_fabric", scale=1.0, amplitude=0.10, level_in_lo=0.28, level_in_hi=0.72, clump_px=2, edge_restraint=0.90, min_island_px=4.0, height_bump=0.12, protect_trim=true, seed=4211)
+  coat_mat      = region_bevel_and_ao(coat_tex, highlight_strength=0.14, shadow_strength=0.22, shadow_tint="#0C1024", bevel_breakup=0.45, ao_strength=0.28, cavity_strength=0.36, seed=4212)
+
+  # 5. Stitched Chestnut Leather Harness & Belt (1px crisp border stitching!)
+  leather_base  = region_base_fill(part_pattern="belt_band|harness_strap", stops=@craft_leather, top_boost=0.12, bottom_darken=0.18, side_grad=0.14, trim_edge="border", trim_color="#C9A474", trim_width_px=1.0, trim_faces="all", trim_metallic=0.0, trim_roughness=0.62, roughness_base=0.60, metallic_base=0.0, seed=4219)
+  leather_mat   = region_restrained_noise(leather_base, pattern="leather_grain", scale=1.0, amplitude=0.11, clump_px=2, edge_restraint=0.88, min_island_px=4.0, protect_trim=true, seed=4220)
+
+  # 6. Dark Forged Gunmetal Steel Gauntlets, Waistcoat & Greaves
+  steel_base    = region_base_fill(part_pattern="waistcoat_front|gauntlet_core|hand_palm|greave_plate|knee_cop|ankle_guard", stops=@dark_steel, top_boost=0.18, bottom_darken=0.20, side_grad=0.22, roughness_base=0.26, metallic_base=0.88, seed=4217)
+  steel_tex     = region_restrained_noise(steel_base, pattern="brushed_metal", scale=1.1, amplitude=0.13, clump_px=2, edge_restraint=0.86, min_island_px=4.0, height_bump=0.16, seed=4217)
+  steel_mat     = region_bevel_and_ao(steel_tex, highlight_strength=0.22, shadow_strength=0.24, shadow_tint="#101424", highlight_tint="#E6F0FF", bevel_breakup=0.42, ao_strength=0.26, cavity_strength=0.34, seed=4218)
+
+  # 7. Celestial Chronal Brass Halo, Timeline Horns & Trim
+  brass_base    = region_base_fill(part_pattern="belt_buckle|collar_nape_trim|collar_rim|halo_spoke|halo_v_|halo_eq_side|horn_1_core|horn_2_core|cheek_spur|gauntlet_cuff", stops=@chronal_brass, top_boost=0.20, bottom_darken=0.18, side_grad=0.20, roughness_base=0.18, metallic_base=0.93, seed=4213)
+  brass_tex     = region_restrained_noise(brass_base, pattern="brushed_metal", scale=1.0, amplitude=0.12, clump_px=2, edge_restraint=0.86, min_island_px=4.0, height_bump=0.15, seed=4213)
+  brass_mat     = region_bevel_and_ao(brass_tex, highlight_strength=0.24, shadow_strength=0.22, shadow_tint="#3B1E10", highlight_tint="#FFF8D0", bevel_breakup=0.40, ao_strength=0.24, cavity_strength=0.32, seed=4214)
+
+  # 8. Iridescent Chrono-Cyan Equatorial Astrolabe
+  cyan_base     = region_base_fill(part_pattern="halo_inner|halo_eq_back|halo_eq_front|halo_eq_fl|halo_eq_bl", stops=@chrono_cyan, top_boost=0.16, bottom_darken=0.18, side_grad=0.18, roughness_base=0.16, metallic_base=0.80, seed=4223)
+  cyan_mat      = region_restrained_noise(cyan_base, pattern="crystal_facet", scale=1.1, amplitude=0.14, clump_px=2, edge_restraint=0.82, min_island_px=3.0, height_bump=0.18, seed=4223)
+
+  # 9. Faceted Royal Amethyst Horn Tines, Tail Spines & Wrist Rings
+  amethyst_base = region_base_fill(part_pattern="horn_2_tine|horn_3_tip|gauntlet_wrist|tail_.*_crystal|tail_5_tip", stops=@amethyst_gem, top_boost=0.18, bottom_darken=0.16, side_grad=0.20, roughness_base=0.14, metallic_base=0.74, seed=4225)
+  amethyst_mat  = region_restrained_noise(amethyst_base, pattern="crystal_facet", scale=1.15, amplitude=0.16, clump_px=2, edge_restraint=0.82, min_island_px=3.0, height_bump=0.20, seed=4225)
+
   preview scale_mat
 }
 
-@pass composite "Pass 3: Height-Blended Assembly & Selective Focal Glow (<= 4% Area!)" {
-  c1 = material_height_blend(scale_mat, ventral_mat,  mask=m_ventral,  contrast=7.2, seam_ao_strength=0.38)
-  c2 = material_height_blend(c1,        mask_mat,     mask=m_mask,     contrast=7.6, seam_ao_strength=0.36)
-  c3 = material_height_blend(c2,        coat_mat,     mask=m_coat,     contrast=8.0, seam_ao_strength=0.46)
-  c4 = material_height_blend(c3,        leather_mat,  mask=m_leather,  contrast=8.0, seam_ao_strength=0.44)
-  c5 = material_height_blend(c4,        cyan_mat,     mask=m_cyan,     contrast=8.4, seam_ao_strength=0.40)
-  c6 = material_height_blend(c5,        amethyst_mat, mask=m_amethyst, contrast=8.6, seam_ao_strength=0.40)
-  c7 = material_height_blend(c6,        steel_mat,    mask=m_steel,    contrast=8.6, seam_ao_strength=0.46)
-  c8 = material_height_blend(c7,        brass_mat,    mask=m_brass,    contrast=8.8, seam_ao_strength=0.46)
+@pass composite "Pass 3: Alpha-Preserving Region Composite, Seam AO & Protected Focal Landmarks" {
+  c1 = region_composite(scale_mat, ventral_mat,  seam_ao_strength=0.28, seam_tint="#2C2848", palette_snap_stops=@ventral_scutes, palette_snap_mix=0.30)
+  c2 = region_composite(c1,        mask_mat,     seam_ao_strength=0.34, seam_tint="#16122C", palette_snap_stops=@hourglass_mask, palette_snap_mix=0.35)
+  c3 = region_composite(c2,        coat_mat,     seam_ao_strength=0.40, seam_tint="#10142A", palette_snap_stops=@coat_indigo,    palette_snap_mix=0.22)
+  c4 = region_composite(c3,        leather_mat,  seam_ao_strength=0.38, seam_tint="#1A1014", palette_snap_stops=@craft_leather,  palette_snap_mix=0.28)
+  c5 = region_composite(c4,        cyan_mat,     seam_ao_strength=0.34, seam_tint="#0C2032", palette_snap_stops=@chrono_cyan,    palette_snap_mix=0.30)
+  c6 = region_composite(c5,        amethyst_mat, seam_ao_strength=0.34, seam_tint="#1C0E38", palette_snap_stops=@amethyst_gem,   palette_snap_mix=0.32)
+  c7 = region_composite(c6,        steel_mat,    seam_ao_strength=0.40, seam_tint="#121626", palette_snap_stops=@dark_steel,     palette_snap_mix=0.28)
+  c8 = region_composite(c7,        brass_mat,    seam_ao_strength=0.40, seam_tint="#341C10", palette_snap_stops=@chronal_brass,  palette_snap_mix=0.28)
 
   # Protected focal landmark pass:
-  # - Non-standard luminous Cyan -> Amethyst -> Celestial Gold gradient eyes inside dark hourglass sockets!
+  # - Non-standard luminous Cyan -> Amethyst -> Celestial Gold gradient eyes recessed cleanly inside dark orbital sockets!
   # - Restrained focal emissive glow (<= 4.0% atlas area!) ONLY on eyes, 3 floating crown prisms, chrono-vials & gauntlet emitters!
-  # - Crisp silver-ivory draconic claws + deep smoked-plum tongue!
+  # - Crisp alabaster-pearl draconic claws + deep smoked-plum tongue!
   detailed = paint_entity_eyes_and_parts(
     c8,
     eye_facing="front",
@@ -88,17 +112,17 @@
     eye_pupil_shape="slit",
     eye_glow=0.98,
     eye_blink=0.0,
-    eyelid_color="#231D44",
+    eyelid_color="#252048",
     socket_darken=0.68,
     nose_pattern="__none__",
-    nose_color="#1B1633",
+    nose_color="#2A2648",
     mouth_color="#240F20",
     tongue_color="#9A456A",
-    tusk_root="#3D3248",
-    tusk_tip="#F4ECD8",
-    claw_root="#2B243E",
-    claw_tip="#F0E8FC",
-    ear_inner_color="#3A2C5E",
+    tusk_root="#4B486A",
+    tusk_tip="#FAFBFF",
+    claw_root="#3D3B5C",
+    claw_tip="#F6F7FF",
+    ear_inner_color="#4A4578",
     rune_pattern="crystal_center|crystal_side|vial_cyan|vial_amethyst|gauntlet_emitter",
     rune_color="#A855F7",
     rune_core_color="#4FF8FF",
@@ -109,9 +133,9 @@
 }
 
 @pass shadow_pbr "Pass 4: 3D Ray-Traced Shadow Special PBR, Emissive Bounce & UV Pad" {
-  shadowed  = precompute_shadow_pbr(detailed, shadow_strength=0.54, bent_normal_strength=0.44, thickness_sss_strength=0.40, bake_into_albedo=0.36, sss_color="#B46BFF", shadow_tint="#181A38", sky_tint="#B8DCFF")
-  bounced   = bake_emissive_bounce(shadowed, radius_units=7.2, intensity=0.54, posterize_steps=5)
-  graded    = material_grade(bounced, ao_bake=ao, ao_darken=0.34, atmosphere_strength=0.14, vibrance=0.18, contrast=1.04, shadow_cool=0.06)
+  shadowed  = precompute_shadow_pbr(detailed, shadow_strength=0.48, bent_normal_strength=0.42, thickness_sss_strength=0.34, bake_into_albedo=0.30, sss_color="#B46BFF", shadow_tint="#24264A", sky_tint="#DCEEFF")
+  bounced   = bake_emissive_bounce(shadowed, radius_units=6.8, intensity=0.48, posterize_steps=5)
+  graded    = material_grade(bounced, ao_bake=ao, ao_darken=0.28, atmosphere_strength=0.12, vibrance=0.16, contrast=1.04, shadow_cool=0.05)
   final_mat = material_pad_islands(graded, pad=2)
   preview final_mat
 }
@@ -123,10 +147,10 @@
 }
 
 @expose {
-  scale_gloss:          scale_mat.wetness [0.0..1.0 step=0.05]
-  brass_scratches:      brass_mat.scratches [0.0..1.0 step=0.05]
+  scale_noise_amp:      scale_tex.amplitude [0.0..0.35 step=0.01]
+  coat_edge_restraint:  coat_tex.edge_restraint [0.0..1.0 step=0.05]
   shadow_strength:      shadowed.shadow_strength [0.0..1.0 step=0.05]
   emissive_bounce:      bounced.intensity [0.0..1.0 step=0.05]
 }
 
-@output material(final_mat, normal_strength=2.5)
+@output material(final_mat, normal_strength=2.4)

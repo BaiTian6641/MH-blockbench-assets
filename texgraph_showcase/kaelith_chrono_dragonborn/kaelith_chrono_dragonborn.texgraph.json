@@ -56,10 +56,10 @@
           ]
         ],
         "top_boost": 0.18,
-        "bottom_darken": 0.16,
-        "side_grad": 0.18,
+        "bottom_darken": 0.17,
+        "side_grad": 0.19,
         "body_grad": 0.14,
-        "smooth_blend": 0.74,
+        "smooth_blend": 0.72,
         "quantize_steps": 6,
         "roughness_base": 0.46,
         "metallic_base": 0.12,
@@ -75,13 +75,13 @@
       "params": {
         "pattern": "clump_scales",
         "scale": 1.05,
-        "amplitude": 0.11,
-        "level_in_lo": 0.26,
-        "level_in_hi": 0.74,
+        "amplitude": 0.12,
+        "level_in_lo": 0.25,
+        "level_in_hi": 0.75,
         "clump_px": 2,
         "edge_restraint": 0.88,
         "min_island_px": 4.0,
-        "height_bump": 0.18,
+        "height_bump": 0.19,
         "roughness_var": 0.08,
         "seed": 4204
       }
@@ -93,13 +93,13 @@
         "mat": "scale_tex"
       },
       "params": {
-        "highlight_strength": 0.14,
-        "shadow_strength": 0.18,
+        "highlight_strength": 0.17,
+        "shadow_strength": 0.21,
         "shadow_tint": "#2B284E",
         "highlight_tint": "#FFFFFF",
-        "bevel_breakup": 0.48,
-        "ao_strength": 0.24,
-        "cavity_strength": 0.3,
+        "bevel_breakup": 0.46,
+        "ao_strength": 0.25,
+        "cavity_strength": 0.32,
         "seed": 4205
       }
     },
@@ -269,16 +269,52 @@
       }
     },
     {
+      "id": "velvet_pbr",
+      "op": "mat_velvet_silk",
+      "inputs": {},
+      "params": {
+        "cloth_color": "#233264",
+        "sheen_color": "#6E86CC",
+        "weave_scale": 32,
+        "fold_strength": 0.34,
+        "roughness": 0.76,
+        "seed": 4211
+      }
+    },
+    {
+      "id": "coat_interior",
+      "op": "mask_uv_box",
+      "inputs": {},
+      "params": {
+        "mode": "island_interior",
+        "border_px": 2.0
+      }
+    },
+    {
+      "id": "coat_layered",
+      "op": "material_region_apply",
+      "inputs": {
+        "base": "coat_tex",
+        "top": "velvet_pbr",
+        "mask": "coat_interior"
+      },
+      "params": {
+        "part_pattern": "coat_|waist_core|pelvis_core|chest_core|trapezius|lat_wedge|collar_nape$|collar_side|sleeve_|shoulder_pad|thigh_",
+        "opacity": 0.34,
+        "seam_ao_strength": 0.0
+      }
+    },
+    {
       "id": "coat_mat",
       "op": "region_bevel_and_ao",
       "inputs": {
-        "mat": "coat_tex"
+        "mat": "coat_layered"
       },
       "params": {
-        "highlight_strength": 0.14,
-        "shadow_strength": 0.22,
+        "highlight_strength": 0.17,
+        "shadow_strength": 0.25,
         "shadow_tint": "#0C1024",
-        "bevel_breakup": 0.45,
+        "bevel_breakup": 0.44,
         "ao_strength": 0.28,
         "cavity_strength": 0.36,
         "seed": 4212
@@ -403,8 +439,8 @@
         "mat": "steel_tex"
       },
       "params": {
-        "highlight_strength": 0.22,
-        "shadow_strength": 0.24,
+        "highlight_strength": 0.24,
+        "shadow_strength": 0.25,
         "shadow_tint": "#101424",
         "highlight_tint": "#E6F0FF",
         "bevel_breakup": 0.42,
@@ -450,34 +486,60 @@
       }
     },
     {
-      "id": "brass_tex",
-      "op": "region_restrained_noise",
+      "id": "brass_pbr_raw",
+      "op": "mat_brass",
+      "inputs": {},
+      "params": {
+        "base_color": "#E8B94E",
+        "patina_color": "#6E4A24",
+        "roughness": 0.2,
+        "brushed_strength": 0.6,
+        "patina_amount": 0.07,
+        "wear_amount": 0.4,
+        "scratches": 0.36,
+        "seed": 4213
+      }
+    },
+    {
+      "id": "brass_pbr",
+      "op": "material_weathering",
       "inputs": {
-        "mat": "brass_base"
+        "mat": "brass_pbr_raw"
       },
       "params": {
-        "pattern": "brushed_metal",
-        "scale": 1.0,
-        "amplitude": 0.12,
-        "clump_px": 2,
-        "edge_restraint": 0.86,
-        "min_island_px": 4.0,
-        "height_bump": 0.15,
-        "seed": 4213
+        "preset": "edge_wear",
+        "amount": 0.28,
+        "color": "#FFF6C8",
+        "roughness_target": 0.14,
+        "metallic_target": 0.98,
+        "seed": 4214
+      }
+    },
+    {
+      "id": "brass_layered",
+      "op": "material_region_apply",
+      "inputs": {
+        "base": "brass_base",
+        "top": "brass_pbr"
+      },
+      "params": {
+        "part_pattern": "belt_buckle|collar_nape_trim|collar_rim|halo_spoke|halo_v_|halo_eq_side|horn_1_core|horn_2_core|cheek_spur|chin_spur|gauntlet_cuff",
+        "opacity": 0.56,
+        "seam_ao_strength": 0.16
       }
     },
     {
       "id": "brass_mat",
       "op": "region_bevel_and_ao",
       "inputs": {
-        "mat": "brass_tex"
+        "mat": "brass_layered"
       },
       "params": {
-        "highlight_strength": 0.24,
-        "shadow_strength": 0.22,
+        "highlight_strength": 0.26,
+        "shadow_strength": 0.24,
         "shadow_tint": "#3B1E10",
         "highlight_tint": "#FFF8D0",
-        "bevel_breakup": 0.4,
+        "bevel_breakup": 0.38,
         "ao_strength": 0.24,
         "cavity_strength": 0.32,
         "seed": 4214
@@ -573,20 +635,47 @@
       }
     },
     {
-      "id": "amethyst_mat",
-      "op": "region_restrained_noise",
+      "id": "amethyst_pbr",
+      "op": "mat_crystal_gem",
+      "inputs": {},
+      "params": {
+        "crystal_color": "#9647E5",
+        "core_glow_color": "#4FF8FF",
+        "opacity": 0.96,
+        "facet_scale": 26.0,
+        "glow_strength": 0.0,
+        "roughness": 0.1,
+        "seed": 4225
+      }
+    },
+    {
+      "id": "amethyst_layered",
+      "op": "material_region_apply",
       "inputs": {
-        "mat": "amethyst_base"
+        "base": "amethyst_base",
+        "top": "amethyst_pbr"
       },
       "params": {
-        "pattern": "crystal_facet",
-        "scale": 1.15,
-        "amplitude": 0.16,
-        "clump_px": 2,
-        "edge_restraint": 0.82,
-        "min_island_px": 3.0,
-        "height_bump": 0.2,
-        "seed": 4225
+        "part_pattern": "horn_2_tine|horn_3_tip|gauntlet_wrist|tail_.*_crystal|tail_5_tip",
+        "opacity": 0.58,
+        "seam_ao_strength": 0.16
+      }
+    },
+    {
+      "id": "amethyst_mat",
+      "op": "region_bevel_and_ao",
+      "inputs": {
+        "mat": "amethyst_layered"
+      },
+      "params": {
+        "highlight_strength": 0.24,
+        "shadow_strength": 0.22,
+        "shadow_tint": "#220C44",
+        "highlight_tint": "#F0D0FF",
+        "bevel_breakup": 0.36,
+        "ao_strength": 0.2,
+        "cavity_strength": 0.28,
+        "seed": 4226
       }
     },
     {
@@ -890,6 +979,7 @@
         "tongue_color": "#9A456A",
         "tusk_root": "#4B486A",
         "tusk_tip": "#FAFBFF",
+        "claw_pattern": "(claw|talon|hoof)",
         "claw_root": "#3D3B5C",
         "claw_tip": "#F6F7FF",
         "ear_inner_color": "#4A4578",
@@ -997,6 +1087,9 @@
         "mask_mat",
         "coat_base",
         "coat_tex",
+        "velvet_pbr",
+        "coat_interior",
+        "coat_layered",
         "coat_mat",
         "leather_base",
         "leather_mat",
@@ -1004,11 +1097,15 @@
         "steel_tex",
         "steel_mat",
         "brass_base",
-        "brass_tex",
+        "brass_pbr_raw",
+        "brass_pbr",
+        "brass_layered",
         "brass_mat",
         "cyan_base",
         "cyan_mat",
         "amethyst_base",
+        "amethyst_pbr",
+        "amethyst_layered",
         "amethyst_mat"
       ],
       "preview": "scale_mat",

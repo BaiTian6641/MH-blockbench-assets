@@ -470,11 +470,12 @@
       });
       state.createdThreeObjects.push(pbrMat);
 
-      if (rt.Canvas && rt.Canvas.materials) {
-        const tex = getActiveTexture();
-        if (tex && tex.uuid && rt.Canvas.materials[tex.uuid]) {
-          state.savedMaterials.set(rt.Canvas.materials, rt.Canvas.materials[tex.uuid]);
-        }
+      // Blockbench 5.2.2 stores per-texture materials on `tex.material` (not `Canvas.materials`)
+      const activeTex = getActiveTexture();
+      if (activeTex && activeTex.material) {
+        state.savedMaterials.set(activeTex, activeTex.material);
+      } else if (rt.Canvas && rt.Canvas.materials && activeTex && activeTex.uuid && rt.Canvas.materials[activeTex.uuid]) {
+        state.savedMaterials.set(rt.Canvas.materials, rt.Canvas.materials[activeTex.uuid]);
       }
       if (rt.Cube && Array.isArray(rt.Cube.all)) {
         for (const cube of rt.Cube.all) {
@@ -682,35 +683,148 @@
       );
     }
 
+    function getTextureForSlot(slotIndex) {
+      if (rt.Texture && Array.isArray(rt.Texture.all) && typeof slotIndex === "number" && slotIndex >= 0 && slotIndex < rt.Texture.all.length) {
+        return rt.Texture.all[slotIndex];
+      }
+      return getActiveTexture();
+    }
+
+    /**
+     * Safely apply live skeletal pose sync from SyncCraft Studio (`v18`) without mutating persisted rest poses!
+     * Follows Blockbench 5.2.2 `Animation` / `Timeline` / `Animator` / `Group.mesh.fix_rotation` rules.
+     */
+    function applyLivePose(pose) {
+      if (!pose || typeof pose !== "object") return false;
+      let applied = false;
+      const clipName = pose.clip ? String(pose.clip) : null;
+      const tVal = typeof pose.time === "number" && Number.isFinite(pose.time) ? Math.max(0, pose.time) : 0;
+
+      if (!clipName) {
+        if (rt.Animator && typeof rt.Animator.showDefaultPose === "function") {
+          rt.Animator.showDefaultPose();
+          applied = true;
+        } else if (rt.Canvas && typeof rt.Canvas.updateAllBones === "function") {
+          rt.Canvas.updateAllBones();
+          applied = true;
+        }
+      } else if (rt.Animation && Array.isArray(rt.Animation.all)) {
+        const anim = rt.Animation.all.find((a) => a && a.name === clipName);
+        if (anim) {
+          if (typeof anim.select === "function") anim.select();
+          if (rt.Timeline && typeof rt.Timeline.setTime === "function") {
+            rt.Timeline.setTime(tVal);
+          }
+          // Explicitly invoke Animator.preview() because anim.select() only previews when Modes.animate is true!
+          if (rt.Animator && typeof rt.Animator.preview === "function") {
+            rt.Animator.preview();
+          }
+          applied = true;
+        }
+      }
+
+      // Optional per-bone pose offsets strictly relative to `mesh.fix_rotation` / `mesh.fix_position`
+      const overrides = pose.bone_overrides;
+      if (overrides && typeof overrides === "object" && rt.Group && Array.isArray(rt.Group.all)) {
+        const D2R = Math.PI / 180.0;
+        for (const grp of rt.Group.all) {
+          if (!grp || !grp.name || !grp.mesh) continue;
+          const ov = overrides[grp.name] || overrides[grp.uuid];
+          if (!ov) continue;
+          if (Array.isArray(ov.rot) && ov.rot.length >= 3 && grp.mesh.fix_rotation && grp.mesh.rotation && typeof grp.mesh.rotation.set === "function") {
+            grp.mesh.rotation.set(
+              grp.mesh.fix_rotation.x + ov.rot[0] * D2R,
+              grp.mesh.fix_rotation.y + ov.rot[1] * D2R,
+              grp.mesh.fix_rotation.z + ov.rot[2] * D2R
+            );
+            applied = true;
+          }
+          if (Array.isArray(ov.pos) && ov.pos.length >= 3 && grp.mesh.fix_position && grp.mesh.position && typeof grp.mesh.position.set === "function") {
+            grp.mesh.position.set(
+              grp.mesh.fix_position.x + ov.pos[0],
+              grp.mesh.fix_position.y + ov.pos[1],
+              grp.mesh.fix_position.z + ov.pos[2]
+            );
+            applied = true;
+          }
+          if (typeof grp.mesh.updateMatrixWorld === "function") grp.mesh.updateMatrixWorld();
+        }
+      }
+      return applied;
+    }
+
+    async function pushCurrentPoseToStudio(fetchImpl) {
+      const doFetch = fetchImpl || (typeof rt.fetch === "function" ? rt.fetch : null);
+      if (!doFetch) throw new Error("fetch is unavailable");
+      const base = String(state.liveLinkUrl || DEFAULT_STUDIO_URL).replace(/\/+$/, "");
+      const clip = (rt.Animation && rt.Animation.selected && rt.Animation.selected.name) || null;
+      const time = (rt.Timeline && typeof rt.Timeline.time === "number") ? rt.Timeline.time : 0;
+      const playing = Boolean(rt.Timeline && rt.Timeline.playing);
+      const resp = await doFetch(`${base}/api/bridge/pose`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clip, time, playing })
+      });
+      const data = await resp.json();
+      if (rt.Blockbench && rt.Blockbench.showQuickMessage) {
+        rt.Blockbench.showQuickMessage(`Synced Pose -> Studio (${clip || "Bind Pose"} @ ${time.toFixed(2)}s)`, 2000);
+      }
+      return data;
+    }
+
     async function applyLiveStudioPayload(pkt) {
-      if (!pkt || !pkt.channels) return false;
+      if (!pkt) return false;
       if (typeof pkt.rev === "number" && pkt.rev === state.liveLinkLastRev) return false;
       state.liveLinkLastRev = typeof pkt.rev === "number" ? pkt.rev : (state.liveLinkLastRev + 1);
-      const srcUrl = pkt.channels.baked || pkt.channels.albedo || pkt.channels.pbr_lit;
-      if (!srcUrl) return false;
-      const tex = getActiveTexture();
-      if (tex && typeof tex.fromDataURL === "function") {
-        tex.fromDataURL(srcUrl);
-        if (rt.Canvas && typeof rt.Canvas.updateAll === "function") rt.Canvas.updateAll();
+
+      let updated = false;
+      // 1. Live Skeletal Pose Sync (`v18`)
+      if (pkt.pose) {
+        updated = applyLivePose(pkt.pose) || updated;
       }
-      // Also refresh loaded PBR maps for Three.js live viewport if active!
-      if (pkt.channels.albedo || pkt.channels.normal) {
-        const fakeManifest = {
-          embedded_data_urls: {
-            albedo: pkt.channels.albedo || srcUrl,
-            normal: pkt.channels.normal || undefined,
-            labpbr_n: pkt.channels.labpbr_n || undefined,
-            labpbr_s: pkt.channels.labpbr_s || undefined,
-            bedrock_mer: pkt.channels.bedrock_mer || undefined,
-            emissive: pkt.channels.emissive || undefined
+
+      // 2. Multi-Texture Slot Selection + Live PBR Texture Update
+      const slotIdx = typeof pkt.texture_slot === "number" ? pkt.texture_slot : -1;
+      const tex = getTextureForSlot(slotIdx);
+      if (slotIdx >= 0 && tex && typeof tex.select === "function") {
+        try { tex.select(); } catch (_) {}
+      }
+      if (pkt.channels) {
+        const srcUrl = pkt.channels.baked || pkt.channels.albedo || pkt.channels.pbr_lit;
+        if (srcUrl && tex) {
+          if (typeof tex.updateSource === "function") {
+            tex.updateSource(srcUrl);
+          } else if (typeof tex.fromDataURL === "function") {
+            tex.fromDataURL(srcUrl);
+          } else {
+            tex.source = srcUrl;
           }
-        };
-        try {
-          await loadManifestObject(fakeManifest);
-          if (state.viewportActive) toggleViewportPbr(true);
-        } catch (_) {}
+          if (rt.Canvas && typeof rt.Canvas.updateAllFaces === "function") {
+            rt.Canvas.updateAllFaces(tex);
+          } else if (rt.Canvas && typeof rt.Canvas.updateAll === "function") {
+            rt.Canvas.updateAll();
+          }
+          updated = true;
+        }
+        // Also refresh loaded PBR maps for Three.js live viewport if active!
+        if (pkt.channels.albedo || pkt.channels.normal) {
+          const fakeManifest = {
+            embedded_data_urls: {
+              albedo: pkt.channels.albedo || srcUrl,
+              normal: pkt.channels.normal || undefined,
+              labpbr_n: pkt.channels.labpbr_n || undefined,
+              labpbr_s: pkt.channels.labpbr_s || undefined,
+              bedrock_mer: pkt.channels.bedrock_mer || undefined,
+              emissive: pkt.channels.emissive || undefined
+            }
+          };
+          try {
+            await loadManifestObject(fakeManifest);
+            if (state.viewportActive) toggleViewportPbr(true);
+          } catch (_) {}
+        }
       }
-      return true;
+      return updated;
     }
 
     function stopStudioLiveLink() {
@@ -776,6 +890,7 @@
         ["synccraft_pbr_viewport", "SyncCraft PBR: Toggle Live Three.js PBR Viewport", "wb_sunny", () => toggleViewportPbr()],
         ["synccraft_pbr_bake", "SyncCraft PBR: Rebuild & Bake Studio Texture...", "auto_fix_high", openBakeDialog],
         ["synccraft_studio_live_link", "SyncCraft Studio: Toggle Real-Time Live Link (127.0.0.1:18790)", "link", () => toggleStudioLiveLink()],
+        ["synccraft_studio_push_pose", "SyncCraft Studio: Push Active Skeletal Pose to Studio", "accessibility_new", () => pushCurrentPoseToStudio()],
         ["synccraft_pbr_bridge", "SyncCraft PBR: Live Re-Run TexGraph via Bridge", "sync", () => rebuildViaBridge({})]
       ];
       for (const [id, name, icon, click] of defs) {
@@ -809,6 +924,8 @@
       toggleStudioLiveLink,
       stopStudioLiveLink,
       applyLiveStudioPayload,
+      applyLivePose,
+      pushCurrentPoseToStudio,
       openBakeDialog,
       openImportManifestDialog
     };
@@ -820,9 +937,9 @@
     pluginRegistry.register("synccraft_pbr_rebuilder", {
       title: "SyncCraft PBR Texture Rebuilder & Live Link",
       author: "SyncCraft Team",
-      description: "Import LabPBR 1.3 / Bedrock MER / .synccraft.pbr.json bundles, preview live Three.js PBR materials in viewport, rebuild/bake studio lighting offline, and stream real-time live textures from SyncCraft Studio v15 (127.0.0.1:18790).",
+      description: "Import LabPBR 1.3 / Bedrock MER / .synccraft.pbr.json bundles, preview live Three.js PBR materials in viewport, rebuild/bake studio lighting offline, switch multi-texture slots, and stream live textures + skeletal poses with SyncCraft Studio v18 (127.0.0.1:18790).",
       icon: "auto_fix_high",
-      version: "2.0.0",
+      version: "2.1.0",
       variant: "both",
       onload: controller.onload,
       onunload: controller.onunload
